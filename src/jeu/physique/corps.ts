@@ -1,0 +1,64 @@
+/* État physique du skateur : au sol (sur un tracé) ou en l'air. */
+import { type Grille } from '../geometrie/grille';
+import { type Trace } from '../geometrie/trace';
+
+export interface AuSol {
+  trace: number;
+  s: number;
+  /** vitesse le long du tracé (positive dans le sens du tracé) */
+  vitesse: number;
+}
+
+/** Bord de rampe d'où l'on est sorti à la verticale : on y retombe. */
+export interface Rentree {
+  trace: number;
+  x: number;
+  y: number;
+}
+
+export interface Corps {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  sol: AuSol | null;
+  /** angle d'affichage (radians) : celui du tracé au sol, redressé peu à peu en l'air */
+  angle: number;
+  sens: 1 | -1;
+  ignore: { trace: number; temps: number } | null;
+  rentree: Rentree | null;
+}
+
+export interface Terrain {
+  traces: readonly Trace[];
+  grille: Grille;
+}
+
+export interface Commande {
+  /** -1 gauche, 0 rien, 1 droite */
+  dir: -1 | 0 | 1;
+  accroupi: boolean;
+  /** false pendant un manual ou un grind : les flèches servent à l'équilibre */
+  pousseAutorisee: boolean;
+}
+
+export const corpsAuRepos = (x: number, y: number): Corps => ({
+  x,
+  y,
+  vx: 0,
+  vy: 0,
+  sol: null,
+  angle: 0,
+  sens: 1,
+  ignore: null,
+  rentree: null,
+});
+
+export const traceDe = (terrain: Terrain, id: number): Trace => {
+  const t = terrain.traces[id];
+  if (!t) throw new Error(`Tracé inconnu : ${id}`);
+  return t;
+};
+
+/** Vitesse scalaire actuelle (au sol : le long du tracé). */
+export const vitesseDe = (c: Corps): number => (c.sol ? Math.abs(c.sol.vitesse) : Math.hypot(c.vx, c.vy));

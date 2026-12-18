@@ -1,0 +1,77 @@
+/* Tous les réglages du jeu, en unités du monde (u) et en secondes.
+   Le skateur mesure HAUTEUR_SKATEUR u debout ; les valeurs de physique s'inspirent des jeux de plateforme
+   rapides des années 90 (pente qui accélère, boucles, décroché à basse vitesse sur un mur). */
+
+export const HAUTEUR_SKATEUR = 48;
+
+export const PHYSIQUE = {
+  gravite: 945,
+  /** accélération due à la pente (debout, puis accroupi : on « pompe ») */
+  pente: 540,
+  penteAccroupi: 760,
+  pousse: 260,
+  frein: 900,
+  frottement: 60,
+  frottementAccroupi: 25,
+  vitessePousseeMax: 420,
+  vitesseMax: 1150,
+  /** en dessous de cette vitesse, on décroche d'un mur ou d'un plafond */
+  vitesseDecroche: 180,
+  /** inclinaison (cosinus de l'angle avec la verticale) au-delà de laquelle on peut décrocher */
+  cosinusMur: 0.4,
+  airControle: 300,
+  airVitesseControleMax: 420,
+  ollieMin: 330,
+  ollieMax: 540,
+  chargeMax: 0.45,
+  /** après un décroché, on ignore ce tracé un court instant pour ne pas s'y recoller */
+  delaiRecollage: 0.25,
+  /** écart horizontal toléré pour retomber dans la rampe d'où l'on est sorti à la verticale */
+  toleranceRentree: 22,
+  /** tangente presque verticale en bout de tracé : sortie « vert » (on retombera dans la rampe) */
+  sinusVert: 0.9,
+  /** vitesse de redressement du skateur en l'air (radians par seconde) */
+  redressement: 5,
+} as const;
+
+export const TRICKS = {
+  /** appui plus long que ceci sur Trick = grab, plus court = flip */
+  seuilGrab: 0.16,
+  dureeFlip: 0.42,
+  recuperationGrab: 0.12,
+  pointsGrabParSeconde: 240,
+  /** réception dans ce délai après la fin du dernier trick : réception parfaite */
+  fenetreParfaite: 0.22,
+  bonusParfait: 0.5,
+  /** tolérance : un trick presque fini à la réception compte quand même */
+  grace: 0.06,
+  /** répéter un trick dans le même combo rapporte moins */
+  facteurRepetition: 0.5,
+  pointsManualParSeconde: 120,
+  pointsGrindParSeconde: 200,
+  /** dérive de l'équilibre en manual, qui augmente avec la durée */
+  deriveManual: 0.9,
+  deriveManualCroissance: 0.35,
+  correctionManual: 2.6,
+  /** durée minimale d'un manual pour qu'il compte */
+  manualMin: 0.4,
+  /** fenêtre pour déclencher un manual juste après la réception */
+  fenetreManual: 0.18,
+  airMinPoints: 0.9,
+  pointsAirParSeconde: 60,
+  grosCombo: 1500,
+} as const;
+
+export const JEU = {
+  pointsEtoile: 10,
+  invincibilite: 2,
+  etoilesPerduesMax: 20,
+  dureeChute: 1.1,
+  rayonEtoile: 9,
+  rayonRessort: 18,
+  vitesseRessort: 820,
+  vitesseBoost: 950,
+  /** temps de référence par niveau pour le bonus de temps (secondes) */
+  bonusTempsParSeconde: 50,
+  respawnHauteur: 2000,
+} as const;

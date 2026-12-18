@@ -1,0 +1,28 @@
+/* Point d'entrée : écran, ressources de la banque, application, vérification de version. */
+import { chargeRessources } from './moteur/banque';
+import { creeEcran } from './moteur/ecran';
+import { surveilleVersion } from './moteur/mise-a-jour';
+import { App } from './ui/app';
+import './ui/style.css';
+
+const PERSONNAGE = 'mat';
+
+function banniereMiseAJour(): void {
+  const maj = document.getElementById('maj');
+  maj?.querySelector('button')?.addEventListener('click', () => location.reload());
+  surveilleVersion(__VERSION__, () => {
+    if (maj) maj.dataset.disponible = '1';
+  });
+}
+
+async function demarre(): Promise<void> {
+  const canvas = document.getElementById('ecran') as HTMLCanvasElement;
+  const ecran = creeEcran(canvas);
+  banniereMiseAJour();
+  const res = await chargeRessources(PERSONNAGE);
+  const app = new App(ecran, res);
+  (window as unknown as { app: App }).app = app;
+  document.addEventListener('contextmenu', (e) => e.preventDefault());
+}
+
+void demarre();

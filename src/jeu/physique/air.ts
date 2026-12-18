@@ -1,0 +1,103 @@
+/* Déplacement en l'air : gravité, léger contrôle, puis réception sur le premier segment traversé
+   par les pieds du skateur, du côté où l'on roule (les tracés sont « à sens unique »). */
+import { type Trace, angleSegment, segmentDe } from '../geometrie/trace';
+import { type Vec, direction, normaleDe, rapprocheAngle, scalaire } from '../geometrie/vecteur';
+import { PHYSIQUE as P } from '../reglages';
+import { type Commande, type Corps, type Terrain, traceDe } from './corps';
+
+export interface Impact {
+  trace: number;
+  s: number;
+  /** fraction du déplacement de cette image avant le contact */
+  k: number;
+  x: number;
+  y: number;
+}
+
+function controleAir(c: Corps, cmd: Commande, dt: number): void {
+  c.vy += P.gravite * dt;
+  if (cmd.dir === 0) return;
+  const memeSens = Math.sign(c.vx) === cmd.dir;
+  if (!memeSens || Math.abs(c.vx) < P.airVitesseControleMax) c.vx += cmd.dir * P.airControle * dt;
+}
+
+/** Contact entre le déplacement a → b et le segment i du tracé t, ou null. */
+export function contactSegment(t: Trace, i: number, a: Vec, b: Vec, v: Vec): Impact | null {
+  const p = t.points[i]!;
+  const q = t.points[i + 1]!;
+  const longueur = t.cumul[i + 1]! - t.cumul[i]!;
+  if (longueur <= 0) return null;
+  const tan = { x: (q.x - p.x) / longueur, y: (q.y - p.y) / longueur };
+  const n = normaleDe(tan);
+  const d0 = (a.x - p.x) * n.x + (a.y - p.y) * n.y;
+  const d1 = (b.x - p.x) * n.x + (b.y - p.y) * n.y;
+  if (d0 < -0.5 || d1 >= 0 || scalaire(v, n) >= 0) return null;
+  const k = d0 <= 0 ? 0 : d0 / (d0 - d1);
+  const x = a.x + (b.x - a.x) * k;
+  const y = a.y + (b.y - a.y) * k;
+  const u = (x - p.x) * tan.x + (y - p.y) * tan.y;
+  if (u < 0 || u > longueur) return null;
+  return { trace: t.id, s: t.cumul[i]! + u, k, x, y };
+}
+
+function premierContact(c: Corps, terrain: Terrain, b: Vec): Impact | null {
+  const a = { x: c.x, y: c.y };
+  const v = { x: c.vx, y: c.vy };
+  let meilleur: Impact | null = null;
+  for (const r of terrain.grille.cherche(a.x, a.y, b.x, b.y)) {
+    if (c.ignore && c.ignore.trace === r.trace) continue;
+    const impact = contactSegment(traceDe(terrain, r.trace), r.i, a, b, v);
+    if (impact && (!meilleur || impact.k < meilleur.k)) meilleur = impact;
+  }
+  return meilleur;
+}
+
+function pose(c: Corps, trace: number, s: number, vitesse: number): void {
+  c.sol = { trace, s, vitesse };
+  c.rentree = null;
+  c.vx = 0;
+  c.vy = 0;
+}
+
+/** Retombe dans la rampe d'où l'on est sorti à la verticale (demi-tour, on redescend la courbe). */
+function rentre(c: Corps, terrain: Terrain, b: Vec): Impact | null {
+  const r = c.rentree;
+  if (!r || c.vy <= 0 || b.y < r.y || Math.abs(b.x - r.x) > P.toleranceRentree) return null;
+  const t = traceDe(terrain, r.trace);
+  const bout = t.longueur - 0.5;
+  pose(c, r.trace, bout, -Math.hypot(c.vx, c.vy));
+  c.x = r.x;
+  c.y = r.y;
+  return { trace: r.trace, s: bout, k: 1, x: r.x, y: r.y };
+}
+
+export function avanceAir(c: Corps, terrain: Terrain, cmd: Commande, dt: number): Impact | null {
+  controleAir(c, cmd, dt);
+  if (c.ignore) {
+    c.ignore.temps -= dt;
+    if (c.ignore.temps <= 0) c.ignore = null;
+  }
+  const b = { x: c.x + c.vx * dt, y: c.y + c.vy * dt };
+  const retour = rentre(c, terrain, b);
+  if (retour) return retour;
+  const impact = premierContact(c, terrain, b);
+  if (!impact) {
+    c.x = b.x;
+    c.y = b.y;
+    if (c.vx !== 0) c.sens = c.vx > 0 ? 1 : -1;
+    if (!c.rentree) c.angle = rapprocheAngle(c.angle, 0, P.redressement * dt);
+    return null;
+  }
+  return atterrit(c, terrain, impact);
+}
+
+function atterrit(c: Corps, terrain: Terrain, impact: Impact): Impact {
+  const t = traceDe(terrain, impact.trace);
+  const angle = angleSegment(t, segmentDe(t, impact.s));
+  const tan = direction(angle);
+  pose(c, impact.trace, impact.s, c.vx * tan.x + c.vy * tan.y);
+  c.x = impact.x;
+  c.y = impact.y;
+  c.angle = angle;
+  return impact;
+}

@@ -1,0 +1,128 @@
+/* Une partie en cours à l'écran : intro, jeu, arrivée ; caméra, animation, sons. */
+import { type Pose, poseDe } from '../jeu/animation';
+import { type Camera, majCamera, vuePour } from '../jeu/camera';
+import { type EntreeJeu, entreeVide } from '../jeu/entree';
+import { type Niveau } from '../jeu/niveaux/types';
+import { type Partie, bilan, creePartie, majPartie } from '../jeu/partie';
+import { PHYSIQUE } from '../jeu/reglages';
+import { type Rang, dureeIntro, poseArrivee, poseIntro, rangDe } from '../jeu/sequences';
+import { type Audio } from '../moteur/audio';
+import { Lecteur } from '../rendu/lecteur';
+import { type Fantome } from '../rendu/fantomes';
+import { type Visuels, dessineJeu } from '../rendu/scene';
+import { type Cadre } from '../rendu/vue';
+import { joueSon } from './sons';
+
+/** Le résultat est affiché un peu après l'arrivée. */
+export const DELAI_RESULTAT = 2;
+
+export class Session {
+  readonly partie: Partie;
+  readonly cam: Camera;
+  readonly lecteur = new Lecteur();
+  temps = 0;
+  pose: Pose;
+  /** vrai sur l'écran titre : le skateur attend, on ne joue pas */
+  constructor(
+    niveau: Niveau,
+    private readonly audio: Audio,
+    readonly vitrine = false,
+  ) {
+    this.partie = creePartie(niveau);
+    const c = this.partie.skateur.corps;
+    this.cam = { x: c.x + 60, y: c.y - 40 };
+    this.pose = poseDe(this.partie.skateur, niveau.ambiance);
+    if (vitrine) this.temps = dureeIntro;
+  }
+
+  get enIntro(): boolean {
+    return this.temps < dureeIntro;
+  }
+
+  get rang(): Rang {
+    return rangDe(bilan(this.partie).total, this.partie.niveau.paliers);
+  }
+
+  get resultatPret(): boolean {
+    return (this.partie.arrivee ?? 0) >= DELAI_RESULTAT;
+  }
+
+  maj(entree: EntreeJeu, dt: number, vue: { largeur: number; hauteur: number }): void {
+    this.temps += dt;
+    const p = this.partie;
+    const intro = poseIntro(this.temps);
+    if (!intro) majPartie(p, this.vitrine ? entreeVide() : entree, dt);
+    const sol = p.skateur.corps.sol;
+    if (p.arrivee !== null && sol) sol.vitesse *= 1 - Math.min(1, 1.6 * dt);
+    this.pose =
+      intro?.pose ??
+      (p.arrivee !== null ? poseArrivee(p.arrivee, this.rang) : null) ??
+      poseDe(p.skateur, p.niveau.ambiance);
+    this.lecteur.avance(this.pose, dt);
+    this.sons(sol?.vitesse ?? 0);
+    const c = p.skateur.corps;
+    const vx = sol ? sol.vitesse * Math.cos(c.angle) : c.vx;
+    const limites = { xMin: p.niveau.xMin, xMax: p.niveau.xMax };
+    const decalage = this.vitrine ? vue.largeur * 0.22 : 0;
+    majCamera(
+      this.cam,
+      { x: c.x + decalage, y: c.y, vx: this.vitrine ? 0 : vx, vy: sol ? 0 : c.vy },
+      vue,
+      limites,
+      dt,
+    );
+  }
+
+  private sons(vitesse: number): void {
+    for (const s of this.partie.sons) joueSon(this.audio, s);
+    this.partie.sons.length = 0;
+    const roule = this.partie.skateur.corps.sol !== null && !this.vitrine;
+    const k = Math.min(1, Math.abs(vitesse) / PHYSIQUE.vitesseMax);
+    const grind = this.partie.skateur.tricks.phase === 'grind';
+    this.audio.regleRoulement(roule ? k * (grind ? 0.5 : 0.25) : 0, grind ? 2400 : 300 + k * 900);
+  }
+
+  /** Où en est le skateur, pour les autres joueurs (pendant l'intro, il arrive à pied). */
+  etatVisible(): {
+    x: number;
+    y: number;
+    angle: number;
+    sens: 1 | -1;
+    anim: string;
+    image: number;
+    horsPlanche: boolean;
+  } {
+    const c = this.partie.skateur.corps;
+    const a = this.visuels?.res.anims.get(this.pose.anim);
+    return {
+      x: c.x - (poseIntro(this.temps)?.recul ?? 0),
+      y: c.y,
+      angle: c.angle,
+      sens: c.sens,
+      anim: this.pose.anim,
+      image: a ? this.lecteur.image(this.pose, a) : 0,
+      horsPlanche: this.pose.horsPlanche,
+    };
+  }
+
+  private visuels: Visuels | null = null;
+
+  dessine(cadre: Omit<Cadre, 'cam' | 'vue' | 'zoom'>, v: Visuels, fantomes: readonly Fantome[] = []): void {
+    this.visuels = v;
+    const { vue, zoom } = vuePour(cadre.largeur, cadre.hauteur);
+    const c = this.partie.skateur.corps;
+    const intro = poseIntro(this.temps);
+    const x = c.x;
+    if (intro) c.x -= intro.recul;
+    dessineJeu(
+      { ...cadre, cam: this.cam, vue, zoom },
+      this.partie,
+      this.pose,
+      this.lecteur,
+      v,
+      fantomes,
+      !this.vitrine,
+    );
+    c.x = x;
+  }
+}

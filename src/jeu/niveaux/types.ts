@@ -1,0 +1,46 @@
+/* Description d'un niveau : ses tracés, ses objets, son décor. Données pures, sans dessin. */
+import { type Trace } from '../geometrie/trace';
+
+export type Ambiance = 'jour' | 'couchant' | 'neige';
+
+export type GenrePnj = 'trottinette' | 'roller' | 'skateur';
+
+export type ObjetNiveau =
+  | { genre: 'etoile'; x: number; y: number }
+  | { genre: 'ressort'; x: number; y: number; angle: number }
+  | { genre: 'boost'; trace: number; s: number; sens: 1 | -1 }
+  | { genre: 'balise'; trace: number; s: number }
+  | { genre: 'arrivee'; trace: number; s: number }
+  | { genre: 'pnj'; pnj: GenrePnj; trace: number; s0: number; s1: number }
+  | { genre: 'pigeon'; x: number; y: number };
+
+/** Objet de décor de la banque (props/), posé au sol, devant ou derrière le skateur. */
+export interface Decor {
+  prop: string;
+  variante: number;
+  x: number;
+  y: number;
+  /** échelle relative à la largeur de la fiche (1 = taille normale) */
+  echelle: number;
+  /** 1 = au niveau du skateur, < 1 = au loin (défile plus lentement) */
+  profondeur: number;
+}
+
+export interface Niveau {
+  numero: number;
+  nom: string;
+  ambiance: Ambiance;
+  traces: Trace[];
+  objets: ObjetNiveau[];
+  decors: Decor[];
+  depart: { trace: number; s: number };
+  /** temps de référence (s) : en dessous, bonus de temps */
+  tempsReference: number;
+  /** totaux à atteindre pour les rangs B, A et S */
+  paliers: [number, number, number];
+  /** limites horizontales du monde */
+  xMin: number;
+  xMax: number;
+  /** en dessous de cette hauteur, on est tombé dans un trou */
+  yChute: number;
+}

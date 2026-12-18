@@ -1,0 +1,186 @@
+/* Aide à l'écriture des niveaux : enchaîne les tracés du sol, pose les modules (tremplins, rampes),
+   plateformes, rails et objets, en créant les liens entre tracés. */
+import { Tortue } from '../geometrie/tortue';
+import { type GenreTrace, type Trace, normaleA, pointA } from '../geometrie/trace';
+import { type Ambiance, type Decor, type GenrePnj, type Niveau, type ObjetNiveau } from './types';
+
+const DEGRE = Math.PI / 180;
+const HAUTEUR_ETOILES = 26;
+/** abscisse de départ sur le premier tracé (il faut de la place pour l'intro à pied) */
+const DEPART = 150;
+
+export class Constructeur {
+  readonly traces: Trace[] = [];
+  readonly objets: ObjetNiveau[] = [];
+  readonly decors: Decor[] = [];
+
+  ajoute(tortue: Tortue, genre: GenreTrace): Trace {
+    const t = tortue.fin(this.traces.length, genre);
+    this.traces.push(t);
+    return t;
+  }
+
+  /** Relie deux tracés dans les deux sens : fin de `a` ↔ début de `b` (par défaut). */
+  relie(a: Trace, b: Trace, sA = a.longueur, sB = 0): void {
+    a.liens.push({ s: sA, sens: 1, vers: b.id, sVers: sB });
+    b.liens.push({ s: sB, sens: -1, vers: a.id, sVers: sA });
+  }
+
+  /** Abscisse du premier point du tracé à l'abscisse horizontale x. */
+  sA(t: Trace, x: number): number {
+    for (let i = 0; i < t.points.length - 1; i++) {
+      const a = t.points[i]!;
+      const b = t.points[i + 1]!;
+      if ((a.x - x) * (b.x - x) <= 0 && a.x !== b.x) {
+        return t.cumul[i]! + ((x - a.x) / (b.x - a.x)) * (t.cumul[i + 1]! - t.cumul[i]!);
+      }
+    }
+    throw new Error(`x = ${x} hors du tracé ${t.id}`);
+  }
+
+  /** Tortue posée sur le tracé à l'abscisse horizontale x, au cap du tracé. */
+  tortueSur(t: Trace, x: number): { tortue: Tortue; s: number } {
+    const s = this.sA(t, x);
+    const p = pointA(t, s);
+    return { tortue: new Tortue(p.x, p.y, p.angle / DEGRE), s };
+  }
+
+  /** Module qui part du sol à l'abscisse x (tremplin, quart de rampe…) : on y monte en roulant. */
+  module(sol: Trace, x: number, dessine: (t: Tortue) => void): Trace {
+    const { tortue, s } = this.tortueSur(sol, x);
+    dessine(tortue);
+    const m = this.ajoute(tortue, 'module');
+    sol.liens.push({ s, sens: 1, vers: m.id, sVers: 0 });
+    m.liens.push({ s: 0, sens: -1, vers: sol.id, sVers: s });
+    return m;
+  }
+
+  /** Tremplin simple : monte en arc jusqu'à `degres` et s'arrête net (on décolle). */
+  tremplin(sol: Trace, x: number, longueur: number, degres: number): Trace {
+    return this.module(sol, x, (t) => t.courbe(longueur / (degres * DEGRE), degres));
+  }
+
+  plateforme(x: number, y: number, longueur: number, genre: GenreTrace = 'plateforme'): Trace {
+    return this.ajoute(new Tortue(x, y).droit(longueur), genre);
+  }
+
+  /** Rail incliné : de (x, y) sur `longueur` en descendant de `chute`. */
+  rail(x: number, y: number, longueur: number, chute = 0): Trace {
+    const t = new Tortue(x, y, Math.atan2(chute, longueur) / DEGRE);
+    return this.ajoute(t.droit(Math.hypot(longueur, chute)), 'rail');
+  }
+
+  /** Hauteur du sol à l'abscisse horizontale x. */
+  yA(t: Trace, x: number): number {
+    return pointA(t, this.sA(t, x)).y;
+  }
+
+  /** Rail à `hauteur` au-dessus du sol en x, sur `longueur`, en descendant de `chute`. */
+  railSur(sol: Trace, x: number, hauteur: number, longueur: number, chute = 0): Trace {
+    return this.rail(x, this.yA(sol, x) - hauteur, longueur, chute);
+  }
+
+  plateformeSur(sol: Trace, x: number, hauteur: number, longueur: number): Trace {
+    return this.plateforme(x, this.yA(sol, x) - hauteur, longueur);
+  }
+
+  /** Rangée d'étoiles à `hauteur` au-dessus du sol pris en x. */
+  etoilesAuDessus(sol: Trace, x: number, hauteur: number, n: number, ecart = 34): void {
+    this.etoilesLigne(x, this.yA(sol, x) - hauteur, n, ecart);
+  }
+
+  /** Arc d'étoiles au-dessus d'un saut qui part de x. */
+  etoilesSaut(sol: Trace, x: number, n: number, largeur: number, hauteur: number): void {
+    this.etoilesArc(x, this.yA(sol, x) - 40, n, largeur, hauteur);
+  }
+
+  etoile(x: number, y: number): void {
+    this.objets.push({ genre: 'etoile', x, y });
+  }
+
+  etoilesLigne(x: number, y: number, n: number, ecart = 30, montee = 0): void {
+    for (let i = 0; i < n; i++) this.etoile(x + i * ecart, y - i * montee);
+  }
+
+  /** Étoiles alignées juste au-dessus du sol, de x0 sur n étoiles. */
+  etoilesSol(t: Trace, x0: number, n: number, ecart = 34): void {
+    for (let i = 0; i < n; i++) {
+      const p = pointA(t, this.sA(t, x0 + i * ecart));
+      this.etoile(p.x, p.y - HAUTEUR_ETOILES);
+    }
+  }
+
+  /** Étoiles en arc de parabole (au-dessus d'un saut). */
+  etoilesArc(x: number, y: number, n: number, largeur: number, hauteur: number): void {
+    for (let i = 0; i < n; i++) {
+      const k = n === 1 ? 0.5 : i / (n - 1);
+      this.etoile(x + k * largeur, y - 4 * hauteur * k * (1 - k));
+    }
+  }
+
+  /** Étoiles le long d'un tracé, juste au-dessus (dans une boucle, elles suivent l'anneau). */
+  etoilesSur(t: Trace, s0: number, s1: number, n: number): void {
+    for (let i = 0; i < n; i++) {
+      const s = s0 + ((s1 - s0) * i) / Math.max(1, n - 1);
+      const p = pointA(t, s);
+      const nrm = normaleA(t, s);
+      this.etoile(p.x + nrm.x * HAUTEUR_ETOILES, p.y + nrm.y * HAUTEUR_ETOILES);
+    }
+  }
+
+  ressort(t: Trace, x: number, angleDegres = 0): void {
+    const p = pointA(t, this.sA(t, x));
+    this.objets.push({ genre: 'ressort', x: p.x, y: p.y, angle: angleDegres * DEGRE });
+  }
+
+  boost(t: Trace, x: number, sens: 1 | -1 = 1): void {
+    this.objets.push({ genre: 'boost', trace: t.id, s: this.sA(t, x), sens });
+  }
+
+  balise(t: Trace, x: number): void {
+    this.objets.push({ genre: 'balise', trace: t.id, s: this.sA(t, x) });
+  }
+
+  arrivee(t: Trace, x: number): void {
+    this.objets.push({ genre: 'arrivee', trace: t.id, s: this.sA(t, x) });
+  }
+
+  pnj(pnj: GenrePnj, t: Trace, x0: number, x1: number): void {
+    this.objets.push({ genre: 'pnj', pnj, trace: t.id, s0: this.sA(t, x0), s1: this.sA(t, x1) });
+  }
+
+  pigeon(t: Trace, x: number): void {
+    this.objets.push({ genre: 'pigeon', x, y: this.yA(t, x) });
+  }
+
+  decor(prop: string, t: Trace, x: number, options: Partial<Omit<Decor, 'prop' | 'x' | 'y'>> = {}): void {
+    const p = pointA(t, this.sA(t, x));
+    this.decors.push({ prop, variante: 0, echelle: 1, profondeur: 1, ...options, x: p.x, y: p.y });
+  }
+
+  niveau(infos: {
+    numero: number;
+    nom: string;
+    ambiance: Ambiance;
+    depart: Trace;
+    tempsReference: number;
+    paliers: [number, number, number];
+  }): Niveau {
+    const xs = this.traces.flatMap((t) => t.points.map((p) => p.x));
+    const ys = this.traces.flatMap((t) => t.points.map((p) => p.y));
+    return {
+      numero: infos.numero,
+      nom: infos.nom,
+      ambiance: infos.ambiance,
+      traces: this.traces,
+      objets: this.objets,
+      decors: this.decors,
+      depart: { trace: infos.depart.id, s: DEPART },
+      tempsReference: infos.tempsReference,
+      paliers: infos.paliers,
+      xMin: Math.min(...xs),
+      xMax: Math.max(...xs),
+      yChute: Math.max(...ys) + 400,
+    };
+  }
+}

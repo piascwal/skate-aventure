@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#1b1b2b" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <title>Skate Aventure</title>
+  </head>
+  <body>
+    <div id="jeu">
+      <canvas id="ecran"></canvas>
+      <div id="tactile" hidden>
+        <div class="pouces gauche">
+          <button class="touche" data-action="gauche" aria-label="Gauche">◀</button>
+          <button class="touche" data-action="droite" aria-label="Droite">▶</button>
+        </div>
+        <div class="pouces droite">
+          <button class="touche trick" data-action="trick" aria-label="Trick">TRICK</button>
+          <button class="touche saut" data-action="saut" aria-label="Saut">SAUT</button>
+        </div>
+      </div>
+      <button id="bouton-pause" class="icone" hidden aria-label="Pause"></button>
+      <div id="couche"></div>
+      <div id="maj" hidden><span>Nouvelle version</span><button>Mettre à jour</button></div>
+    </div>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

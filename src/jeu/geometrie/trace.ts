@@ -1,0 +1,78 @@
+/* Un tracé : ligne brisée sur laquelle le skateur roule (sol, module, plateforme, rail).
+   On y repère une position par son abscisse curviligne `s` (distance depuis le début). */
+import { direction, normaleDe, type Vec } from './vecteur';
+
+export type GenreTrace = 'sol' | 'module' | 'plateforme' | 'rail';
+
+/** Passage d'un tracé à un autre quand on franchit l'abscisse `s` dans le sens `sens`. */
+export interface Lien {
+  s: number;
+  sens: 1 | -1;
+  vers: number;
+  sVers: number;
+}
+
+export interface Trace {
+  id: number;
+  genre: GenreTrace;
+  points: Vec[];
+  /** cumul[i] : abscisse curviligne du point i */
+  cumul: number[];
+  longueur: number;
+  liens: Lien[];
+  /** plages de points dessinées en anneau (boucles), exclues du remplissage du sol */
+  boucles: [number, number][];
+}
+
+export interface PointTrace {
+  x: number;
+  y: number;
+  angle: number;
+}
+
+export function creeTrace(
+  id: number,
+  genre: GenreTrace,
+  points: Vec[],
+  boucles: [number, number][] = [],
+): Trace {
+  const cumul = [0];
+  for (let i = 1; i < points.length; i++) {
+    const a = points[i - 1]!;
+    const b = points[i]!;
+    cumul.push(cumul[i - 1]! + Math.hypot(b.x - a.x, b.y - a.y));
+  }
+  return { id, genre, points, cumul, longueur: cumul[cumul.length - 1] ?? 0, liens: [], boucles };
+}
+
+/** Indice du segment qui contient l'abscisse s (recherche dichotomique). */
+export function segmentDe(t: Trace, s: number): number {
+  let bas = 0;
+  let haut = t.points.length - 2;
+  while (bas < haut) {
+    const milieu = (bas + haut + 1) >> 1;
+    if (t.cumul[milieu]! <= s) bas = milieu;
+    else haut = milieu - 1;
+  }
+  return Math.max(0, bas);
+}
+
+export function angleSegment(t: Trace, i: number): number {
+  const a = t.points[i]!;
+  const b = t.points[i + 1] ?? a;
+  return Math.atan2(b.y - a.y, b.x - a.x);
+}
+
+/** Position et angle à l'abscisse s (bornée au tracé). */
+export function pointA(t: Trace, s: number): PointTrace {
+  const sb = Math.min(t.longueur, Math.max(0, s));
+  const i = segmentDe(t, sb);
+  const a = t.points[i]!;
+  const b = t.points[i + 1] ?? a;
+  const l = t.cumul[i + 1]! - t.cumul[i]! || 1;
+  const k = (sb - t.cumul[i]!) / l;
+  return { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k, angle: angleSegment(t, i) };
+}
+
+export const tangenteA = (t: Trace, s: number): Vec => direction(pointA(t, s).angle);
+export const normaleA = (t: Trace, s: number): Vec => normaleDe(tangenteA(t, s));

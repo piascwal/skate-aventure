@@ -1,0 +1,5 @@
+node_modules
+dist
+# copiés depuis sprite-bank à chaque construction (npm run sprites)
+public/sprites
+.cache

@@ -1,0 +1,91 @@
+/* Déplacement au sol : la pente accélère, on pousse, on freine, on suit les liens entre tracés,
+   on décolle en bout de tracé et on décroche d'un mur quand on va trop lentement. */
+import { type Trace, pointA } from '../geometrie/trace';
+import { direction, normaleDe } from '../geometrie/vecteur';
+import { PHYSIQUE as P } from '../reglages';
+import { type AuSol, type Commande, type Corps, type Terrain, traceDe } from './corps';
+
+export type IssueSol = 'roule' | 'decolle' | 'decroche';
+
+function accelere(sol: AuSol, angle: number, cmd: Commande, dt: number): void {
+  sol.vitesse += (cmd.accroupi ? P.penteAccroupi : P.pente) * Math.sin(angle) * dt;
+  const v = sol.vitesse;
+  const sens = Math.sign(v);
+  if (cmd.pousseAutorisee && cmd.dir !== 0 && !cmd.accroupi) {
+    if (sens === 0 || cmd.dir === sens) {
+      if (Math.abs(v) < P.vitessePousseeMax) sol.vitesse += cmd.dir * P.pousse * dt;
+      return;
+    }
+    // freiner, puis repartir dans l'autre sens
+    sol.vitesse = v + cmd.dir * P.frein * dt;
+    return;
+  }
+  const frottement = (cmd.accroupi ? P.frottementAccroupi : P.frottement) * dt;
+  sol.vitesse = Math.abs(v) <= frottement ? 0 : v - sens * frottement;
+}
+
+/** Suit un lien franchi entre l'ancienne et la nouvelle abscisse ; renvoie true si l'on a changé de tracé. */
+function suitLien(sol: AuSol, t: Trace, ancien: number): boolean {
+  for (const l of t.liens) {
+    const franchi = l.sens === 1 ? ancien < l.s && sol.s >= l.s : ancien > l.s && sol.s <= l.s;
+    if (!franchi) continue;
+    sol.s = l.sVers + (sol.s - l.s);
+    sol.trace = l.vers;
+    return true;
+  }
+  return false;
+}
+
+/** Quitte le tracé par son bout : la vitesse devient celle de la tangente. */
+function decolleDuBout(c: Corps, t: Trace, sol: AuSol): void {
+  const bout = sol.s > t.longueur ? t.longueur : 0;
+  const p = pointA(t, bout);
+  const tan = direction(p.angle);
+  c.x = p.x;
+  c.y = p.y;
+  c.vx = tan.x * sol.vitesse;
+  c.vy = tan.y * sol.vitesse;
+  c.sol = null;
+  c.ignore = { trace: t.id, temps: P.delaiRecollage };
+  c.rentree = Math.abs(tan.y) > P.sinusVert ? { trace: t.id, x: p.x, y: p.y } : null;
+  if (c.rentree) c.vx = 0;
+}
+
+/** Décroche d'un mur ou d'un plafond : on tombe, légèrement écarté de la surface. */
+function decroche(c: Corps, sol: AuSol, angle: number): void {
+  const tan = direction(angle);
+  const n = normaleDe(tan);
+  c.vx = tan.x * sol.vitesse + n.x * 30;
+  c.vy = tan.y * sol.vitesse + n.y * 30;
+  c.x += n.x * 2;
+  c.y += n.y * 2;
+  c.ignore = { trace: sol.trace, temps: P.delaiRecollage };
+  c.rentree = null;
+  c.sol = null;
+}
+
+export function avanceSol(c: Corps, terrain: Terrain, cmd: Commande, dt: number): IssueSol {
+  const sol = c.sol;
+  if (!sol) return 'decolle';
+  let t = traceDe(terrain, sol.trace);
+  accelere(sol, pointA(t, sol.s).angle, cmd, dt);
+  sol.vitesse = Math.max(-P.vitesseMax, Math.min(P.vitesseMax, sol.vitesse));
+  const ancien = sol.s;
+  sol.s += sol.vitesse * dt;
+  if (suitLien(sol, t, ancien)) t = traceDe(terrain, sol.trace);
+  if (sol.s > t.longueur || sol.s < 0) {
+    decolleDuBout(c, t, sol);
+    return 'decolle';
+  }
+  const p = pointA(t, sol.s);
+  c.x = p.x;
+  c.y = p.y;
+  c.angle = p.angle;
+  if (sol.vitesse !== 0) c.sens = sol.vitesse > 0 ? 1 : -1;
+  const n = normaleDe(direction(p.angle));
+  if (-n.y < P.cosinusMur && Math.abs(sol.vitesse) < P.vitesseDecroche) {
+    decroche(c, sol, p.angle);
+    return 'decroche';
+  }
+  return 'roule';
+}

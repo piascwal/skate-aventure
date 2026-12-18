@@ -1,0 +1,143 @@
+/* Une partie sur un niveau : le skateur, les objets, le score, le chrono, les messages à l'écran. */
+import { Grille } from './geometrie/grille';
+import { type EntreeJeu, entreeVide } from './entree';
+import { interagit } from './interactions';
+import { type Niveau } from './niveaux/types';
+import { type Objets, creeObjets, majPerdue, majPigeon, majPnj } from './objets';
+import { type Terrain } from './physique/corps';
+import { JEU, TRICKS } from './reglages';
+import { type Skateur, creeSkateur, majSkateur } from './skateur';
+import { type Combo } from './tricks/combo';
+
+export type Son =
+  | 'ollie'
+  | 'reception'
+  | 'parfait'
+  | 'trick'
+  | 'banque'
+  | 'chute'
+  | 'etoile'
+  | 'ressort'
+  | 'boost'
+  | 'balise'
+  | 'paf'
+  | 'perte'
+  | 'arrivee';
+
+export interface Message {
+  texte: string;
+  x: number;
+  y: number;
+  vie: number;
+  genre: 'trick' | 'points' | 'parfait' | 'info';
+}
+
+export interface Partie {
+  niveau: Niveau;
+  terrain: Terrain;
+  skateur: Skateur;
+  objets: Objets;
+  temps: number;
+  score: number;
+  etoiles: number;
+  meilleurCombo: number;
+  respawn: { trace: number; s: number };
+  /** temps depuis l'arrivée, ou null tant qu'on n'y est pas */
+  arrivee: number | null;
+  messages: Message[];
+  sons: Son[];
+  /** dernier combo en cours (pour l'affichage) */
+  comboAffiche: Combo | null;
+}
+
+export function creePartie(niveau: Niveau): Partie {
+  const terrain = { traces: niveau.traces, grille: new Grille(niveau.traces) };
+  return {
+    niveau,
+    terrain,
+    skateur: creeSkateur(terrain, niveau.depart.trace, niveau.depart.s),
+    objets: creeObjets(niveau),
+    temps: 0,
+    score: 0,
+    etoiles: 0,
+    meilleurCombo: 0,
+    respawn: { ...niveau.depart },
+    arrivee: null,
+    messages: [],
+    sons: [],
+    comboAffiche: null,
+  };
+}
+
+export function message(p: Partie, texte: string, genre: Message['genre']): void {
+  const c = p.skateur.corps;
+  p.messages.push({ texte, x: c.x, y: c.y - 70, vie: genre === 'points' ? 1.6 : 1, genre });
+}
+
+function traiteTricks(p: Partie): void {
+  const sk = p.skateur;
+  for (const ev of sk.tricks.evenements) {
+    if (ev.type === 'trick') p.sons.push('trick');
+    if (ev.type === 'parfait') {
+      p.sons.push('parfait');
+      message(p, 'PARFAIT !', 'parfait');
+    }
+    if (ev.type === 'banque') {
+      p.score += ev.points;
+      p.meilleurCombo = Math.max(p.meilleurCombo, ev.points);
+      p.sons.push('banque');
+      message(p, `+${ev.points}`, 'points');
+      if (ev.points >= TRICKS.grosCombo && sk.corps.sol) sk.fete = 1.2;
+    }
+  }
+  sk.tricks.evenements.length = 0;
+  p.comboAffiche = sk.tricks.combo.elements.length ? sk.tricks.combo : null;
+}
+
+const SONS_SKATEUR = { ollie: 'ollie', reception: 'reception', chute: 'chute' } as const;
+
+function traiteSignaux(p: Partie): void {
+  for (const s of p.skateur.signaux)
+    if (s in SONS_SKATEUR) p.sons.push(SONS_SKATEUR[s as keyof typeof SONS_SKATEUR]);
+}
+
+function majObjets(p: Partie, dt: number): void {
+  const c = p.skateur.corps;
+  for (const pnj of p.objets.pnjs) majPnj(pnj, p.niveau.traces, dt);
+  for (const pg of p.objets.pigeons) majPigeon(pg, c.x, c.y, dt);
+  for (const e of p.objets.perdues) majPerdue(e, dt);
+  p.objets.perdues = p.objets.perdues.filter((e) => e.vie > 0);
+  for (const r of p.objets.ressorts) r.depuis += dt;
+  for (const m of p.messages) {
+    m.vie -= dt;
+    m.y -= 30 * dt;
+  }
+  p.messages = p.messages.filter((m) => m.vie > 0);
+}
+
+/** Tombé dans un trou : on repart de la dernière balise. */
+function repart(p: Partie): void {
+  const sk = creeSkateur(p.terrain, p.respawn.trace, p.respawn.s);
+  sk.invincible = JEU.invincibilite;
+  p.skateur = sk;
+  p.sons.push('perte');
+}
+
+export function majPartie(p: Partie, entree: EntreeJeu, dt: number): void {
+  const finie = p.arrivee !== null;
+  if (finie) p.arrivee! += dt;
+  else p.temps += dt;
+  majSkateur(p.skateur, p.terrain, finie ? entreeVide() : entree, dt);
+  traiteSignaux(p);
+  interagit(p);
+  traiteTricks(p);
+  majObjets(p, dt);
+  if (p.skateur.corps.y > p.niveau.yChute) repart(p);
+}
+
+/** Total de fin de niveau : score, étoiles et bonus de temps. */
+export function bilan(p: Partie): { score: number; etoiles: number; temps: number; total: number } {
+  const etoiles = p.etoiles * JEU.pointsEtoile;
+  const temps = Math.max(0, Math.round((p.niveau.tempsReference - p.temps) * JEU.bonusTempsParSeconde));
+  return { score: p.score, etoiles, temps, total: p.score + etoiles + temps };
+}

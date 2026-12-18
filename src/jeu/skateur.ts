@@ -1,0 +1,190 @@
+/* Le skateur : corps physique + figures + saut chargé + chute + attente. Relie les entrées du joueur
+   à la physique et au système de tricks. */
+import { pointA } from './geometrie/trace';
+import { direction, normaleDe } from './geometrie/vecteur';
+import { type EntreeJeu, actif } from './entree';
+import { avanceAir } from './physique/air';
+import { type Commande, type Corps, type Terrain, corpsAuRepos, traceDe } from './physique/corps';
+import { avanceSol } from './physique/sol';
+import { JEU, PHYSIQUE as P } from './reglages';
+import { capDe } from './tricks/catalogue';
+import {
+  type EntreeTricks,
+  type EtatTricks,
+  chute,
+  decolle,
+  etatTricks,
+  majAir,
+  majSol,
+  reception,
+  releve,
+} from './tricks/figures';
+
+export type Signal = 'ollie' | 'reception' | 'chute' | 'decolle' | 'ressort';
+
+export interface Skateur {
+  corps: Corps;
+  tricks: EtatTricks;
+  /** temps de charge du saut (bouton Saut tenu au sol), ou null */
+  charge: number | null;
+  chute: number;
+  chuteSurRail: boolean;
+  invincible: number;
+  /** temps depuis la dernière réception (animation) */
+  depuisReception: number;
+  depuisDecollage: number;
+  /** ressort ou tremplin spécial : animation de saut acrobatique */
+  propulse: boolean;
+  /** temps passé immobile sans rien toucher */
+  arret: number;
+  /** temps passé vite (pour souffler à l'arrêt) */
+  tempsRapide: number;
+  essouffle: boolean;
+  /** remonte sur la planche après l'attente */
+  reprise: number;
+  fete: number;
+  /** pousse sur le sol (animation) */
+  pousse: boolean;
+  signaux: Signal[];
+}
+
+export function creeSkateur(terrain: Terrain, trace: number, s: number): Skateur {
+  const p = pointA(traceDe(terrain, trace), s);
+  const corps = corpsAuRepos(p.x, p.y);
+  corps.sol = { trace, s, vitesse: 0 };
+  return {
+    corps,
+    tricks: etatTricks(),
+    charge: null,
+    chute: 0,
+    chuteSurRail: false,
+    invincible: 0,
+    depuisReception: 99,
+    depuisDecollage: 99,
+    propulse: false,
+    arret: 0,
+    tempsRapide: 0,
+    essouffle: false,
+    reprise: 0,
+    fete: 0,
+    pousse: false,
+    signaux: [],
+  };
+}
+
+const entreeTricks = (sk: Skateur, e: EntreeJeu): EntreeTricks => ({
+  appui: e.trickAppui,
+  tenu: e.trickTenu,
+  relache: e.trickRelache,
+  variante: e.sautTenu,
+  cap: capDe(e.dir, sk.corps.sens),
+});
+
+/** Saut : le long de la normale du sol, plus haut si on a chargé longtemps. */
+export function ollie(sk: Skateur, terrain: Terrain): void {
+  const sol = sk.corps.sol;
+  if (!sol) return;
+  const p = pointA(traceDe(terrain, sol.trace), sol.s);
+  const tan = direction(p.angle);
+  const n = normaleDe(tan);
+  const k = Math.min(1, (sk.charge ?? 0) / P.chargeMax);
+  const force = P.ollieMin + (P.ollieMax - P.ollieMin) * k;
+  sk.corps.vx = tan.x * sol.vitesse + n.x * force;
+  sk.corps.vy = tan.y * sol.vitesse + n.y * force;
+  sk.corps.sol = null;
+  sk.corps.rentree = null;
+  sk.corps.ignore = { trace: sol.trace, temps: 0.08 };
+  sk.charge = null;
+  sk.propulse = false;
+  sk.depuisDecollage = 0;
+  decolle(sk.tricks);
+  sk.signaux.push('ollie');
+}
+
+/** Coup reçu ou réception ratée : le combo est perdu, on tombe un instant. */
+export function faitChuter(sk: Skateur, surRail = false): void {
+  if (sk.tricks.phase !== 'chute') chute(sk.tricks);
+  sk.chute = JEU.dureeChute;
+  sk.chuteSurRail = surRail;
+  sk.charge = null;
+  sk.signaux.push('chute');
+}
+
+function majSurSol(sk: Skateur, terrain: Terrain, e: EntreeJeu, dt: number): void {
+  const libre = sk.chute <= 0 && sk.reprise <= 0;
+  if (libre && e.sautAppui) sk.charge = 0;
+  if (sk.charge !== null) sk.charge += dt;
+  if (libre && sk.charge !== null && !e.sautTenu) return ollie(sk, terrain);
+  const phase = sk.tricks.phase;
+  const cmd: Commande = {
+    dir: libre ? e.dir : 0,
+    accroupi: sk.charge !== null,
+    pousseAutorisee: phase !== 'manual' && phase !== 'grind',
+  };
+  const avant = sk.corps.sol?.trace;
+  const issue = avanceSol(sk.corps, terrain, cmd, dt);
+  const sol = sk.corps.sol;
+  if (sol && sk.chute > 0) sol.vitesse *= 1 - Math.min(1, 3 * dt);
+  sk.pousse =
+    sol !== null &&
+    cmd.pousseAutorisee &&
+    cmd.dir !== 0 &&
+    cmd.dir === Math.sign(sol.vitesse || cmd.dir) &&
+    Math.abs(sol.vitesse) < P.vitessePousseeMax &&
+    !cmd.accroupi;
+  if (issue !== 'roule') {
+    sk.depuisDecollage = 0;
+    sk.charge = null;
+    if (sk.chute <= 0) decolle(sk.tricks);
+    if (avant !== undefined && traceDe(terrain, avant).genre === 'rail') sk.signaux.push('decolle');
+    return;
+  }
+  if (libre) majSol(sk.tricks, entreeTricks(sk, e), dt);
+  if (sk.tricks.phase === 'chute' && sk.chute <= 0) faitChuter(sk);
+}
+
+function majEnLAir(sk: Skateur, terrain: Terrain, e: EntreeJeu, dt: number): void {
+  const et = entreeTricks(sk, e);
+  if (sk.chute <= 0) majAir(sk.tricks, et, dt);
+  sk.depuisDecollage += dt;
+  const impact = avanceAir(sk.corps, terrain, { dir: e.dir, accroupi: false, pousseAutorisee: true }, dt);
+  if (!impact) return;
+  sk.depuisReception = 0;
+  sk.propulse = false;
+  if (sk.chute > 0) return;
+  const surRail = traceDe(terrain, impact.trace).genre === 'rail';
+  const r = reception(sk.tricks, et, surRail);
+  if (r === 'chute') return faitChuter(sk, surRail);
+  sk.signaux.push('reception');
+  if (e.sautTenu) sk.charge = 0;
+}
+
+function majAttente(sk: Skateur, e: EntreeJeu, dt: number): void {
+  const vitesse = sk.corps.sol ? Math.abs(sk.corps.sol.vitesse) : 99;
+  const immobile = vitesse < 4 && sk.chute <= 0 && sk.tricks.phase === 'sol';
+  if (actif(e) && sk.arret > 5.5) sk.reprise = 0.4;
+  if (!immobile || actif(e)) {
+    sk.arret = 0;
+    if (vitesse > P.vitessePousseeMax) sk.tempsRapide += dt;
+    if (vitesse < 60) sk.essouffle = sk.tempsRapide > 8;
+    if (vitesse < 60 && !sk.essouffle) sk.tempsRapide = 0;
+    return;
+  }
+  sk.arret += dt;
+  if (sk.arret > 6) sk.tempsRapide = 0;
+}
+
+export function majSkateur(sk: Skateur, terrain: Terrain, e: EntreeJeu, dt: number): void {
+  sk.signaux.length = 0;
+  sk.invincible = Math.max(0, sk.invincible - dt);
+  sk.fete = Math.max(0, sk.fete - dt);
+  sk.reprise = Math.max(0, sk.reprise - dt);
+  sk.depuisReception += dt;
+  if (sk.chute > 0) {
+    sk.chute -= dt;
+    if (sk.chute <= 0) releve(sk.tricks);
+  }
+  majAttente(sk, e, dt);
+  if (sk.corps.sol) majSurSol(sk, terrain, e, dt);
+  else majEnLAir(sk, terrain, e, dt);
+}

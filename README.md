@@ -1,0 +1,76 @@
+# Skate Aventure
+
+Jeu de skate en 2D, pixel art 8 bits, avec les sensations des jeux de plateforme rapides : pentes qui
+accélèrent, boucles, tremplins, demi-lunes, ressorts et boosters. En l'air, on enchaîne flips et grabs ; la
+réception au bon moment rapporte un bonus, et un manual ou un grind prolonge le combo. Le skateur (MAT, de
+sprite-bank) vit sa vie : il pousse, se réceptionne, fête ses gros combos, et quand on le laisse tranquille il
+tape sa planche, descend, regarde autour, s'étire, bâille… jusqu'à s'endormir.
+
+Jouable au clavier et au tactile, en plein écran, sur ordinateur, tablette et téléphone. À plusieurs sur le même
+Wi-Fi (lan-kit) : chacun voit les autres en fantômes sur le même niveau, classement à l'arrivée.
+
+## Commandes
+
+Toutes les touches sont dans **Réglages > Commandes** (source unique : `src/jeu/commandes.ts`).
+
+- Gauche / droite : freiner, pousser (et garder l'équilibre en manual).
+- **Saut** : tenir = se pencher (on prend de la vitesse dans les pentes), lâcher = ollie, plus haut si l'on a
+  tenu longtemps.
+- **Trick** en l'air : appui court = flip, appui long = grab tenu. La direction tenue choisit le trick, et Saut
+  tenu en même temps donne une variante (6 flips, 6 grabs).
+- Il faut avoir fini son trick (ou lâché son grab) avant de toucher le sol, sinon c'est la chute ; lâcher juste
+  avant = réception parfaite (+50 %).
+- Trick tenu à la réception (ou au sol) = manual ; se poser sur un rail = grind. Le combo vaut la somme des
+  points × le nombre de tricks enchaînés.
+
+## Développer
+
+```bash
+npm install
+npm run dev        # récupère les images de sprite-bank puis lance Vite
+npm run check      # types, lint, format, tests
+npm run build      # dist/ (avec version.json)
+```
+
+`npm run sprites` prend l'étiquette la plus récente de la version majeure de `sprites.json` (`v2` → `v2.x`), la
+clone dans `.cache/` et lance le script de la banque qui copie dans `public/sprites/` les seules images que
+demande `games/skate-aventure.json` (publié dans la banque). Pour essayer une banque pas encore publiée :
+`SPRITE_BANK_DIR=../sprite-bank npm run sprites`.
+
+## Publication
+
+`.github/workflows/deploy.yml` : à chaque changement sur `main`, récupère les images, lance `npm run check`,
+construit et publie sur GitHub Pages (réglage du dépôt : Pages > Source = GitHub Actions). La banque relance
+aussi ce workflow à chaque nouvelle version (liste `rebuild` de son `version.yml`).
+
+La version (`package.json`) et le commit sont injectés au build et affichés sur l'écran titre et dans
+Réglages. Le jeu relit `version.json` au lancement, au retour au premier plan et toutes les 10 minutes : si une
+version plus récente est en ligne, un bandeau « Mettre à jour » s'affiche (jamais pendant une course).
+
+## Architecture
+
+```
+src/moteur/     boucle à pas fixe, écran, entrées, audio synthétisé, ressources de la banque, version
+src/jeu/        règles pures et testées (sans DOM ni canvas)
+  geometrie/    tracés (lignes brisées), tortue pour les écrire, grille de recherche
+  physique/     au sol (pente, poussée, liens entre tracés, décroché) et en l'air (réception à sens unique)
+  tricks/       catalogue, combo, figures (flip, grab, réception, manual, grind)
+  niveaux/      constructeur et les trois niveaux
+  skateur.ts    entrées → physique → tricks ; animation.ts et attente.ts choisissent l'animation
+  partie.ts     une partie : objets, score, chrono ; interactions.ts : étoiles, ressorts, passants…
+src/rendu/      dessin canvas : fond en couches, terrain, objets, skateur, fantômes, interface, police pixel
+src/reseau/     protocole validé, hôte et invité autour de lan-kit, fantômes
+src/ui/         application, menus, réglages, tactile, sons, écrans du jeu à plusieurs
+```
+
+### Le terrain
+
+Un niveau est une suite de **tracés** : des lignes brisées écrites à la tortue (`droit`, `courbe`, `pente`,
+`bosse`, `boucle`, `demiLune`). Au sol, le skateur avance le long d'un tracé (abscisse `s`, vitesse le long du
+tracé) : la pente accélère, et l'on passe d'un tracé à l'autre par des **liens** (un tremplin posé sur le sol, le
+sol qui continue après une demi-lune). En bout de tracé, on décolle ; si le bout est vertical (bord de rampe),
+on retombera dedans. En l'air, on se réceptionne sur le premier segment traversé par les pieds, seulement du
+côté où l'on roule : c'est ce qui permet les boucles et les plateformes traversables par-dessous.
+
+Les tests `tests/niveaux.test.ts` font jouer un joueur automatique qui tient la droite : chaque niveau doit
+pouvoir se finir.

@@ -1,0 +1,47 @@
+import { describe, expect, it } from 'vitest';
+import { type EntreeJeu, entreeVide } from '../src/jeu/entree';
+import { NIVEAUX } from '../src/jeu/niveaux';
+import { type Partie, creePartie, majPartie } from '../src/jeu/partie';
+
+const DT = 1 / 120;
+
+/** Joueur automatique très simple : tient la droite, saute s'il est bloqué. */
+function joueSeul(p: Partie, secondes: number): { bloque: number[] } {
+  let lent = 0;
+  let charge = 0;
+  const bloque: number[] = [];
+  for (let t = 0; t < secondes && p.arrivee === null; t += DT) {
+    const e: EntreeJeu = { ...entreeVide(), dir: 1 };
+    const sol = p.skateur.corps.sol;
+    lent = sol && Math.abs(sol.vitesse) < 60 ? lent + DT : 0;
+    if (lent > 1.5 && charge === 0) {
+      charge = 0.45;
+      bloque.push(Math.round(p.skateur.corps.x));
+    }
+    if (charge > 0) {
+      charge -= DT;
+      e.sautTenu = charge > 0;
+      e.sautAppui = Math.abs(charge - 0.45 + DT) < DT / 2;
+    }
+    majPartie(p, e, DT);
+  }
+  return { bloque };
+}
+
+describe('niveaux', () => {
+  NIVEAUX.forEach((creer, i) => {
+    it(`niveau ${i + 1} : on peut aller au bout en tenant la droite`, () => {
+      const p = creePartie(creer());
+      const { bloque } = joueSeul(p, 240);
+      expect(
+        p.arrivee,
+        `bloqué vers x = ${bloque.join(', ')} ; fini en x = ${Math.round(p.skateur.corps.x)}`,
+      ).not.toBeNull();
+    });
+
+    it(`niveau ${i + 1} : chaque lien mène à un tracé existant`, () => {
+      const n = creer();
+      for (const t of n.traces) for (const l of t.liens) expect(n.traces[l.vers]).toBeDefined();
+    });
+  });
+});

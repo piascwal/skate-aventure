@@ -1,0 +1,308 @@
+/* Plein écran, sans défilement ni geste du navigateur ; look 8 bits. */
+:root {
+  --fond: #1b1b2b;
+  --texte: #ffffff;
+  --or: #ffd84a;
+  --accent: #ff4a4a;
+  --bouton: #2c2c48;
+  --bord: #000000;
+  --pixel: clamp(2px, 0.55vmin, 6px);
+  --police: ui-monospace, 'Courier New', monospace;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--fond);
+  color: var(--texte);
+  font-family: var(--police);
+  font-weight: 700;
+  touch-action: none;
+  overscroll-behavior: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+#jeu {
+  position: fixed;
+  inset: 0;
+  height: 100dvh;
+}
+
+#ecran {
+  width: 100%;
+  height: 100%;
+  display: block;
+  image-rendering: pixelated;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+/* --- Boutons tactiles, aux pouces --- */
+#tactile {
+  position: absolute;
+  inset: auto 0 0 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  padding: 0 max(14px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom))
+    max(14px, env(safe-area-inset-left));
+  pointer-events: none;
+}
+
+.pouces {
+  display: flex;
+  gap: 14px;
+  pointer-events: auto;
+}
+
+.pouces.droite {
+  align-items: flex-end;
+}
+
+.touche {
+  width: clamp(60px, 15vmin, 104px);
+  height: clamp(60px, 15vmin, 104px);
+  border: var(--pixel) solid #ffffff55;
+  background: #00000040;
+  font-size: clamp(16px, 4vmin, 28px);
+  border-radius: 18%;
+}
+
+.touche.trick {
+  margin-bottom: clamp(40px, 10vmin, 80px);
+  font-size: clamp(12px, 2.8vmin, 20px);
+  background: #3a8cff40;
+}
+
+.touche.saut {
+  width: clamp(72px, 19vmin, 128px);
+  height: clamp(72px, 19vmin, 128px);
+  font-size: clamp(13px, 3vmin, 22px);
+  background: #ff4a4a40;
+}
+
+.touche.appuye {
+  background: #ffffff70;
+  transform: scale(0.94);
+}
+
+/* --- Icônes (images de la banque) --- */
+.icone {
+  width: clamp(44px, 9vmin, 64px);
+  height: clamp(44px, 9vmin, 64px);
+  border: var(--pixel) solid var(--bord);
+  background: var(--bouton) center / 64% no-repeat;
+  image-rendering: pixelated;
+}
+
+#bouton-pause {
+  position: absolute;
+  top: max(10px, env(safe-area-inset-top));
+  right: max(10px, env(safe-area-inset-right));
+}
+
+/* --- Menus --- */
+#couche {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.ecran-menu {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: auto;
+  padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
+}
+
+.ecran-menu.voile {
+  background: #0b0b18b0;
+}
+
+.panneau {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(8px, 2vmin, 18px);
+  max-height: 100%;
+  max-width: min(94vw, 720px);
+  overflow: auto;
+}
+
+.titre {
+  margin: 0;
+  font-size: clamp(30px, 9vmin, 92px);
+  line-height: 0.95;
+  text-align: center;
+  color: var(--or);
+  letter-spacing: 0.04em;
+  text-shadow:
+    var(--pixel) var(--pixel) 0 var(--accent),
+    calc(var(--pixel) * 2) calc(var(--pixel) * 2) 0 var(--bord);
+}
+
+.sous-titre {
+  margin: 0;
+  font-size: clamp(16px, 4vmin, 34px);
+  color: var(--texte);
+  text-shadow: var(--pixel) var(--pixel) 0 var(--bord);
+}
+
+.rangee {
+  display: flex;
+  gap: clamp(8px, 2vmin, 16px);
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.bouton {
+  min-height: 56px;
+  min-width: 56px;
+  padding: 0 clamp(16px, 4vmin, 32px);
+  border: var(--pixel) solid var(--bord);
+  background: var(--bouton);
+  font-size: clamp(16px, 3.6vmin, 28px);
+  box-shadow: inset 0 calc(var(--pixel) * -2) 0 #00000060;
+}
+
+.bouton.principal {
+  background: var(--accent);
+  font-size: clamp(20px, 5vmin, 40px);
+  min-height: clamp(56px, 11vmin, 88px);
+}
+
+.bouton:active,
+.icone:active {
+  transform: translateY(2px);
+}
+
+.bouton:disabled {
+  opacity: 0.4;
+}
+
+.version {
+  position: absolute;
+  right: max(8px, env(safe-area-inset-right));
+  bottom: max(6px, env(safe-area-inset-bottom));
+  font-size: 12px;
+  opacity: 0.7;
+  pointer-events: none;
+}
+
+.tableau {
+  display: grid;
+  grid-template-columns: auto auto;
+  gap: 6px clamp(12px, 4vmin, 36px);
+  font-size: clamp(14px, 3.2vmin, 24px);
+  text-shadow: 2px 2px 0 var(--bord);
+}
+
+.tableau > :nth-child(even) {
+  text-align: right;
+  color: var(--or);
+}
+
+.rang {
+  font-size: clamp(48px, 14vmin, 120px);
+  color: var(--or);
+  text-shadow: calc(var(--pixel) * 2) calc(var(--pixel) * 2) 0 var(--accent);
+}
+
+.reglages {
+  display: grid;
+  gap: 10px;
+  width: min(92vw, 560px);
+  font-size: clamp(13px, 2.8vmin, 20px);
+  text-shadow: 2px 2px 0 var(--bord);
+}
+
+.reglages .ligne {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+}
+
+.reglages input[type='range'] {
+  width: 50%;
+  accent-color: var(--or);
+}
+
+.reglages .touches {
+  color: var(--or);
+  text-align: right;
+}
+
+.reglages .astuce {
+  font-weight: 400;
+  opacity: 0.85;
+}
+
+#maj {
+  position: absolute;
+  top: max(10px, env(safe-area-inset-top));
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 6px 6px 6px 14px;
+  background: var(--bouton);
+  border: var(--pixel) solid var(--bord);
+  z-index: 5;
+}
+
+#maj button {
+  min-height: 44px;
+  border: 0;
+  background: var(--or);
+  color: #000;
+  padding: 0 14px;
+}
+
+.liste-salons {
+  display: grid;
+  gap: 8px;
+  width: min(92vw, 520px);
+}
+
+.salon {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  font-size: clamp(14px, 3vmin, 22px);
+}
+
+.discret {
+  font-weight: 400;
+  opacity: 0.8;
+  font-size: clamp(12px, 2.6vmin, 18px);
+}
+
+@media (max-height: 420px) {
+  .titre {
+    font-size: clamp(26px, 12vmin, 60px);
+  }
+}
+
+[hidden] {
+  display: none !important;
+}

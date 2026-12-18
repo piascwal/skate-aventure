@@ -1,0 +1,80 @@
+/* Choisit l'animation du skateur (nom dans la banque) selon ce qu'il fait. Le dessin lit ensuite la
+   planche correspondante ; ici, aucune image : seulement des noms et des numéros d'image. */
+import { poseAttente } from './attente';
+import { type Ambiance } from './niveaux/types';
+import { TRICKS } from './reglages';
+import { type Skateur } from './skateur';
+
+export interface Pose {
+  anim: string;
+  /** l'animation repart du début quand la clé change */
+  cle: string;
+  /** images à jouer dans l'ordre (toutes celles de l'animation si absent) */
+  images?: readonly number[];
+  /** images par seconde (celle de la fiche si absent) */
+  fps?: number;
+  boucle: boolean;
+  /** planche posée au sol à côté du skateur */
+  horsPlanche: boolean;
+}
+
+const pose = (anim: string, boucle: boolean, extra: Partial<Pose> = {}): Pose => ({
+  anim,
+  cle: anim,
+  boucle,
+  horsPlanche: false,
+  ...extra,
+});
+
+function poseEnLAir(sk: Skateur): Pose {
+  const f = sk.tricks.figure;
+  if (f) {
+    if (f.def.famille === 'flip') {
+      return pose(f.def.anim, false, {
+        images: f.def.images,
+        fps: f.def.images.length / TRICKS.dureeFlip,
+        cle: `${f.def.id}-${sk.tricks.combo.elements.length}`,
+      });
+    }
+    return pose(f.def.anim, false, { images: f.tenu ? f.def.images : [2], cle: `${f.def.id}-${f.tenu}` });
+  }
+  if (sk.propulse) return pose('p8_sk_boneless', false, { images: [1, 2] });
+  if (sk.depuisDecollage < 0.3) return pose('p8_sk_ollie', false, { images: [1, 2, 3], cle: 'ollie' });
+  return pose('p8_sk_ollie', false, { images: [3], cle: 'en-l-air' });
+}
+
+function poseAuSol(sk: Skateur, ambiance: Ambiance): Pose {
+  const t = sk.tricks;
+  if (t.phase === 'grind' && t.grind) return pose(t.grind.anim, true);
+  if (t.phase === 'manual') return pose('p8_sk_manual', true);
+  if (sk.reprise > 0) return pose('p8_sk_kickup', false, { images: [2, 1, 0], fps: 8, cle: 'reprise' });
+  if (sk.charge !== null) return pose('p8_sk_ollie', false, { images: [0], cle: 'charge' });
+  if (sk.depuisReception < 0.2) return pose('p8_sk_reception', false);
+  if (sk.fete > 0) return pose('p8_sk_fete', true);
+  if (sk.pousse) return pose('p8_sk_pousse', true);
+  const vitesse = Math.abs(sk.corps.sol?.vitesse ?? 0);
+  if (vitesse > 4 || sk.arret <= 0) return pose('p8_sk_roule', true);
+  const a = poseAttente(sk.arret, ambiance, sk.essouffle);
+  return pose(a.anim, a.boucle, { cle: a.cle, horsPlanche: a.horsPlanche });
+}
+
+export function poseDe(sk: Skateur, ambiance: Ambiance): Pose {
+  if (sk.chute > 0) return pose(sk.chuteSurRail ? 'p8_sk_gamelle_rail' : 'p8_sk_chute', false);
+  return sk.corps.sol ? poseAuSol(sk, ambiance) : poseEnLAir(sk);
+}
+
+/** Animations du skateur hors tricks et attente (la liste complète est dans `noms-anims.ts`). */
+export const ANIMS_SKATEUR: readonly string[] = [
+  'p8_sk_chute',
+  'p8_sk_gamelle_rail',
+  'p8_sk_manual',
+  'p8_sk_kickup',
+  'p8_sk_ollie',
+  'p8_sk_reception',
+  'p8_sk_fete',
+  'p8_sk_pousse',
+  'p8_sk_roule',
+  'p8_sk_boneless',
+  'p8_sk_drop',
+  'p8_sk_porte',
+];

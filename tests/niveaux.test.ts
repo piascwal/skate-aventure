@@ -11,7 +11,7 @@ function joueSeul(p: Partie, secondes: number): { bloque: number[] } {
   let charge = 0;
   const bloque: number[] = [];
   for (let t = 0; t < secondes && p.arrivee === null; t += DT) {
-    const e: EntreeJeu = { ...entreeVide(), dir: 1 };
+    const e: EntreeJeu = { ...entreeVide(), dirX: 1 };
     const sol = p.skateur.corps.sol;
     lent = sol && Math.abs(sol.vitesse) < 60 ? lent + DT : 0;
     if (lent > 1.5 && charge === 0) {
@@ -20,8 +20,7 @@ function joueSeul(p: Partie, secondes: number): { bloque: number[] } {
     }
     if (charge > 0) {
       charge -= DT;
-      e.sautTenu = charge > 0;
-      e.sautAppui = Math.abs(charge - 0.45 + DT) < DT / 2;
+      e.saut = { tenu: charge > 0, appui: Math.abs(charge - 0.45 + DT) < DT / 2, relache: false };
     }
     majPartie(p, e, DT);
   }

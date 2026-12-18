@@ -1,6 +1,7 @@
 /* Dessin d'une image d'animation de la banque, posée sur ses pieds, tournée et retournée. */
 import { HAUTEUR_SKATEUR } from '../jeu/reglages';
 import { type Anim } from '../moteur/banque';
+import { echelleGabarit } from './gabarits';
 
 export interface Placement {
   x: number;
@@ -11,7 +12,7 @@ export interface Placement {
 }
 
 export function dessineImageAnim(ctx: CanvasRenderingContext2D, a: Anim, image: number, p: Placement): void {
-  const k = HAUTEUR_SKATEUR / a.hauteurDebout;
+  const k = (HAUTEUR_SKATEUR / a.hauteurDebout) * echelleGabarit(a.name);
   ctx.save();
   ctx.translate(p.x, p.y);
   ctx.rotate(p.angle);

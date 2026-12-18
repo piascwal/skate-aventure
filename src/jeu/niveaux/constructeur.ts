@@ -2,17 +2,26 @@
    plateformes, rails et objets, en créant les liens entre tracés. */
 import { Tortue } from '../geometrie/tortue';
 import { type GenreTrace, type Trace, normaleA, pointA } from '../geometrie/trace';
-import { type Ambiance, type Decor, type GenrePnj, type Niveau, type ObjetNiveau } from './types';
+import {
+  type Ambiance,
+  type Decor,
+  type GenrePnj,
+  type Niveau,
+  type ObjetNiveau,
+  type Public,
+} from './types';
 
 const DEGRE = Math.PI / 180;
 const HAUTEUR_ETOILES = 26;
 /** abscisse de départ sur le premier tracé (il faut de la place pour l'intro à pied) */
 const DEPART = 150;
+const ECART_PUBLIC = 15;
 
 export class Constructeur {
   readonly traces: Trace[] = [];
   readonly objets: ObjetNiveau[] = [];
   readonly decors: Decor[] = [];
+  readonly publics: Public[] = [];
 
   ajoute(tortue: Tortue, genre: GenreTrace): Trace {
     const t = tortue.fin(this.traces.length, genre);
@@ -158,6 +167,15 @@ export class Constructeur {
     this.decors.push({ prop, variante: 0, echelle: 1, profondeur: 1, ...options, x: p.x, y: p.y });
   }
 
+  /** Public derrière une barrière, de `debut` à `fin` (bornés au tracé), posé sur son sol. */
+  public(t: Trace, debut: number, fin: number): void {
+    const xs = t.points.map((p) => p.x);
+    const x0 = Math.max(debut, Math.min(...xs));
+    const n = Math.floor((Math.min(fin, Math.max(...xs)) - x0) / ECART_PUBLIC);
+    const ys = Array.from({ length: n + 1 }, (_, i) => this.yA(t, x0 + i * ECART_PUBLIC));
+    this.publics.push({ x0, pas: ECART_PUBLIC, ys });
+  }
+
   niveau(infos: {
     numero: number;
     nom: string;
@@ -175,6 +193,7 @@ export class Constructeur {
       traces: this.traces,
       objets: this.objets,
       decors: this.decors,
+      publics: this.publics,
       depart: { trace: infos.depart.id, s: DEPART },
       tempsReference: infos.tempsReference,
       paliers: infos.paliers,

@@ -6,22 +6,29 @@ réception au bon moment rapporte un bonus, et un manual ou un grind prolonge le
 sprite-bank) vit sa vie : il pousse, se réceptionne, fête ses gros combos, et quand on le laisse tranquille il
 tape sa planche, descend, regarde autour, s'étire, bâille… jusqu'à s'endormir.
 
-Jouable au clavier et au tactile, en plein écran, sur ordinateur, tablette et téléphone. À plusieurs sur le même
-Wi-Fi (lan-kit) : chacun voit les autres en fantômes sur le même niveau, classement à l'arrivée.
+Entre les niveaux, une **histoire** : MAT, Clem et Roro (personnages 8 bits de la banque) préparent le Grand
+Contest, du port jusqu'à la finale à la station. Chaque niveau rapporte des **points de stats** (Vitesse, Pop,
+Équilibre, Style) qui changent vraiment la conduite. Décor en parallaxe, public qui réagit aux combos, terrain
+texturé, grain et particules.
+
+Jouable au clavier, à la manette et au tactile, en plein écran, sur ordinateur, tablette et téléphone. À
+plusieurs sur le même Wi-Fi (lan-kit) : chacun voit les autres en fantômes sur le même niveau, classement à
+l'arrivée (sans histoire ni stats : tout le monde a les mêmes talents).
 
 ## Commandes
 
-Toutes les touches sont dans **Réglages > Commandes** (source unique : `src/jeu/commandes.ts`).
+Toutes les touches sont dans **Réglages > Commandes** (source unique : `src/jeu/commandes.ts`). Disposition de
+manette de console : un joystick (flèches, stick ou joystick tactile) et quatre boutons en croix.
 
-- Gauche / droite : freiner, pousser (et garder l'équilibre en manual).
-- **Saut** : tenir = se pencher (on prend de la vitesse dans les pentes), lâcher = ollie, plus haut si l'on a
-  tenu longtemps.
-- **Trick** en l'air : appui court = flip, appui long = grab tenu. La direction tenue choisit le trick, et Saut
-  tenu en même temps donne une variante (6 flips, 6 grabs).
-- Il faut avoir fini son trick (ou lâché son grab) avant de toucher le sol, sinon c'est la chute ; lâcher juste
-  avant = réception parfaite (+50 %).
-- Trick tenu à la réception (ou au sol) = manual ; se poser sur un rail = grind. Le combo vaut la somme des
-  points × le nombre de tricks enchaînés.
+- Joystick gauche / droite : freiner, pousser (et garder l'équilibre en manual) ; bas : s'accroupir (pomper).
+- **Saut** (bas) : tenir = se préparer, lâcher = ollie, plus haut si l'on a tenu longtemps. Option dans
+  Réglages : préparer l'ollie avec le joystick vers le bas.
+- **Flip** (gauche) et **Grab** (droite, tenu) en l'air : la direction du joystick choisit la figure (neutre,
+  avant, arrière, haut, bas : 5 flips, 5 grabs).
+- **Slide** (haut) : en l'air, il faut l'appuyer pour se poser sur un rail (sinon on passe à travers) ; la
+  direction choisit le slide. Tenu à la réception ou au sol : manual.
+- Il faut avoir fini sa figure (ou lâché son grab) avant de toucher le sol, sinon c'est la chute ; lâcher juste
+  avant = réception parfaite (+50 %). Le combo vaut la somme des points × le nombre de figures enchaînées.
 
 ## Développer
 
@@ -55,12 +62,15 @@ src/jeu/        règles pures et testées (sans DOM ni canvas)
   geometrie/    tracés (lignes brisées), tortue pour les écrire, grille de recherche
   physique/     au sol (pente, poussée, liens entre tracés, décroché) et en l'air (réception à sens unique)
   tricks/       catalogue, combo, figures (flip, grab, réception, manual, grind)
-  niveaux/      constructeur et les trois niveaux
+  niveaux/      constructeur et les quatre niveaux (port, centre-ville, skatepark de nuit, station)
+  histoire/     scénario (répliques, émotions) et déroulé d'un chapitre ; progression.ts : stats et talents
   skateur.ts    entrées → physique → tricks ; animation.ts et attente.ts choisissent l'animation
   partie.ts     une partie : objets, score, chrono ; interactions.ts : étoiles, ressorts, passants…
-src/rendu/      dessin canvas : fond en couches, terrain, objets, skateur, fantômes, interface, police pixel
+src/rendu/      dessin canvas : fond en parallaxe par lieu, public, terrain texturé (tuiles générées),
+                objets, skateur, particules et étalonnage (vignette, grain), cinématiques, police pixel
 src/reseau/     protocole validé, hôte et invité autour de lan-kit, fantômes
-src/ui/         application, menus, réglages, tactile, sons, écrans du jeu à plusieurs
+src/ui/         application, menus, réglages, progression, histoire, joystick tactile et manette, sons,
+                écrans du jeu à plusieurs
 ```
 
 ### Le terrain

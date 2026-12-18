@@ -17,8 +17,8 @@ export const PHYSIQUE = {
   vitesseMax: 1150,
   /** en dessous de cette vitesse, on décroche d'un mur ou d'un plafond */
   vitesseDecroche: 180,
-  /** inclinaison (cosinus de l'angle avec la verticale) au-delà de laquelle on peut décrocher */
-  cosinusMur: 0.4,
+  /** on décroche seulement d'un surplomb (normale tournée vers le bas) : jamais d'un mur de rampe */
+  cosinusMur: -0.15,
   airControle: 300,
   airVitesseControleMax: 420,
   ollieMin: 330,
@@ -35,8 +35,6 @@ export const PHYSIQUE = {
 } as const;
 
 export const TRICKS = {
-  /** appui plus long que ceci sur Trick = grab, plus court = flip */
-  seuilGrab: 0.16,
   dureeFlip: 0.42,
   recuperationGrab: 0.12,
   pointsGrabParSeconde: 240,
@@ -74,4 +72,10 @@ export const JEU = {
   /** temps de référence par niveau pour le bonus de temps (secondes) */
   bonusTempsParSeconde: 50,
   respawnHauteur: 2000,
+  /** points d'un combo qui mettent le public au maximum */
+  pointsFerveur: 1500,
+  /** au-delà de ce combo, le public acclame */
+  pointsAcclamation: 600,
+  /** retombée de l'excitation du public, par seconde */
+  baisseFerveur: 0.22,
 } as const;

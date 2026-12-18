@@ -1,14 +1,16 @@
-/* Une partie en cours à l'écran : intro, jeu, arrivée ; caméra, animation, sons. */
+/* Une partie en cours à l'écran : intro, jeu, arrivée ; caméra, animation, sons et effets. */
 import { type Pose, poseDe } from '../jeu/animation';
-import { type Camera, majCamera, vuePour } from '../jeu/camera';
+import { type Camera, creeCamera, majCamera, vuePour } from '../jeu/camera';
 import { type EntreeJeu, entreeVide } from '../jeu/entree';
 import { type Niveau } from '../jeu/niveaux/types';
-import { type Partie, bilan, creePartie, majPartie } from '../jeu/partie';
+import { type Partie, type Son, bilan, creePartie, majPartie } from '../jeu/partie';
+import { type Talents } from '../jeu/progression';
 import { PHYSIQUE } from '../jeu/reglages';
 import { type Rang, dureeIntro, poseArrivee, poseIntro, rangDe } from '../jeu/sequences';
 import { type Audio } from '../moteur/audio';
-import { Lecteur } from '../rendu/lecteur';
+import { Effets } from '../rendu/effets';
 import { type Fantome } from '../rendu/fantomes';
+import { Lecteur } from '../rendu/lecteur';
 import { type Visuels, dessineJeu } from '../rendu/scene';
 import { type Cadre } from '../rendu/vue';
 import { joueSon } from './sons';
@@ -16,21 +18,39 @@ import { joueSon } from './sons';
 /** Le résultat est affiché un peu après l'arrivée. */
 export const DELAI_RESULTAT = 2;
 
+export interface EtatVisible {
+  x: number;
+  y: number;
+  angle: number;
+  sens: 1 | -1;
+  anim: string;
+  image: number;
+  horsPlanche: boolean;
+}
+
 export class Session {
   readonly partie: Partie;
   readonly cam: Camera;
   readonly lecteur = new Lecteur();
+  readonly effets = new Effets();
   temps = 0;
   pose: Pose;
-  /** vrai sur l'écran titre : le skateur attend, on ne joue pas */
+  private visuels: Visuels | null = null;
+  private poussiere = 0;
+  /** hauteur du sol suivie lentement (le fond s'y accroche) */
+  private sol: number;
+
+  /** `vitrine` : sur l'écran titre, le skateur attend, on ne joue pas */
   constructor(
     niveau: Niveau,
     private readonly audio: Audio,
     readonly vitrine = false,
+    talents?: Talents,
   ) {
-    this.partie = creePartie(niveau);
+    this.partie = creePartie(niveau, talents);
     const c = this.partie.skateur.corps;
-    this.cam = { x: c.x + 60, y: c.y - 40 };
+    this.cam = creeCamera(c.x + 60, c.y - 40);
+    this.sol = c.y;
     this.pose = poseDe(this.partie.skateur, niveau.ambiance);
     if (vitrine) this.temps = dureeIntro;
   }
@@ -59,22 +79,65 @@ export class Session {
       (p.arrivee !== null ? poseArrivee(p.arrivee, this.rang) : null) ??
       poseDe(p.skateur, p.niveau.ambiance);
     this.lecteur.avance(this.pose, dt);
+    this.effetsContinus(dt);
     this.sons(sol?.vitesse ?? 0);
+    this.effets.maj(dt);
     const c = p.skateur.corps;
-    const vx = sol ? sol.vitesse * Math.cos(c.angle) : c.vx;
+    if (sol) this.sol += (c.y - this.sol) * Math.min(1, 0.6 * dt);
+    // au sol, la vitesse le long de la piste : elle ne s'inverse pas en haut d'une boucle
+    const avance = sol ? Math.abs(sol.vitesse) * c.sens : c.vx;
     const limites = { xMin: p.niveau.xMin, xMax: p.niveau.xMax };
     const decalage = this.vitrine ? vue.largeur * 0.22 : 0;
     majCamera(
       this.cam,
-      { x: c.x + decalage, y: c.y, vx: this.vitrine ? 0 : vx, vy: sol ? 0 : c.vy },
+      { x: c.x + decalage, y: c.y, avance: this.vitrine ? 0 : avance, chute: sol ? 0 : c.vy },
       vue,
       limites,
       dt,
     );
   }
 
+  /** Poussière quand on pousse, étincelles en grind. */
+  private effetsContinus(dt: number): void {
+    const sk = this.partie.skateur;
+    const c = sk.corps;
+    if (sk.tricks.phase === 'grind' && Math.random() < 0.7)
+      this.effets.emet('etincelle', c.x, c.y, 2, c.sens);
+    this.poussiere -= dt;
+    if (sk.pousse && this.poussiere <= 0) {
+      this.poussiere = 0.28;
+      this.effets.emet(this.partie.niveau.ambiance === 'neige' ? 'neige' : 'poussiere', c.x, c.y, 3, c.sens);
+    }
+  }
+
+  /** Effet visuel de chaque son du jeu (réception, chute, étoile…). */
+  private effetDe(s: Son): void {
+    const sk = this.partie.skateur;
+    const c = sk.corps;
+    const sol = this.partie.niveau.ambiance === 'neige' ? 'neige' : 'poussiere';
+    const e = this.effets;
+    if (s === 'reception' || s === 'ollie') e.emet(sol, c.x, c.y, s === 'ollie' ? 5 : 10, c.sens);
+    if (s === 'chute') {
+      e.emet(sol, c.x, c.y, 18, c.sens);
+      this.cam.secousse = 6;
+    }
+    if (s === 'parfait') {
+      e.emet('eclat', c.x, c.y - 24, 16);
+      e.eclair = 0.35;
+    }
+    if (s === 'etoile' || s === 'ressort' || s === 'boost') e.emet('eclat', c.x, c.y - 24, 6);
+    if (s === 'acclamation') {
+      e.emet('confetti', c.x, c.y - 60, 40);
+      this.cam.secousse = 2.5;
+    }
+    if (s === 'paf' || s === 'perte') this.cam.secousse = 4;
+  }
+
   private sons(vitesse: number): void {
-    for (const s of this.partie.sons) joueSon(this.audio, s);
+    for (const s of this.partie.sons) {
+      joueSon(this.audio, s);
+      this.effetDe(s);
+    }
     this.partie.sons.length = 0;
     const roule = this.partie.skateur.corps.sol !== null && !this.vitrine;
     const k = Math.min(1, Math.abs(vitesse) / PHYSIQUE.vitesseMax);
@@ -83,15 +146,7 @@ export class Session {
   }
 
   /** Où en est le skateur, pour les autres joueurs (pendant l'intro, il arrive à pied). */
-  etatVisible(): {
-    x: number;
-    y: number;
-    angle: number;
-    sens: 1 | -1;
-    anim: string;
-    image: number;
-    horsPlanche: boolean;
-  } {
+  etatVisible(): EtatVisible {
     const c = this.partie.skateur.corps;
     const a = this.visuels?.res.anims.get(this.pose.anim);
     return {
@@ -105,8 +160,6 @@ export class Session {
     };
   }
 
-  private visuels: Visuels | null = null;
-
   dessine(cadre: Omit<Cadre, 'cam' | 'vue' | 'zoom'>, v: Visuels, fantomes: readonly Fantome[] = []): void {
     this.visuels = v;
     const { vue, zoom } = vuePour(cadre.largeur, cadre.hauteur);
@@ -115,13 +168,17 @@ export class Session {
     const x = c.x;
     if (intro) c.x -= intro.recul;
     dessineJeu(
-      { ...cadre, cam: this.cam, vue, zoom },
+      { ...cadre, cam: this.cam, vue, zoom, sol: this.sol },
       this.partie,
       this.pose,
       this.lecteur,
       v,
-      fantomes,
-      !this.vitrine,
+      {
+        fantomes,
+        hud: !this.vitrine,
+        effets: this.effets,
+        ferveur: this.vitrine ? 0.3 : this.partie.ferveur,
+      },
     );
     c.x = x;
   }

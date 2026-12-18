@@ -27,6 +27,10 @@ function premierePartie(k: Constructeur): Trace {
   k.decor('palmier', sol, 2500, { profondeur: 0.6 });
   k.decor('poubelle', sol, 3700);
   k.decor('van', sol, 4300, { profondeur: 0.6 });
+  k.decor('caisse', sol, 2200);
+  k.decor('baril', sol, 2232);
+  k.decor('panneau-radio', sol, 2700, { profondeur: 0.6 });
+  k.decor('stand-trottinette', sol, 3500, { profondeur: 0.6 });
   return sol;
 }
 
@@ -39,6 +43,7 @@ function demiLune(k: Constructeur, avant: Trace): { x: number; y: number } {
   k.etoilesLigne(lip.x - 4, lip.y - 70, 1);
   k.etoilesLigne(lip.x + 40, lip.y - 150, 4, 34);
   k.decor('halfpipe', u, fin.x + 60, { profondeur: 0.4, echelle: 1.3 });
+  k.public(avant, fin.x - 700, fin.x - 20);
   return lip;
 }
 
@@ -60,6 +65,10 @@ function finDeNiveau(k: Constructeur, lip: { x: number; y: number }): void {
   k.decor('table-skate', sol, x0 + 3050);
   k.decor('lampadaire', sol, x0 + 3150);
   k.arrivee(sol, x0 + 3300);
+  k.public(sol, x0 + 2800, x0 + 3700);
+  k.decor('buvette', sol, x0 + 1700, { profondeur: 0.6 });
+  k.decor('enceinte-34', sol, x0 + 3420);
+  k.decor('portique-flat', sol, x0 + 3300, { profondeur: 0.95 });
 }
 
 export function niveau1(): Niveau {

@@ -1,7 +1,7 @@
 /* Description d'un niveau : ses tracés, ses objets, son décor. Données pures, sans dessin. */
 import { type Trace } from '../geometrie/trace';
 
-export type Ambiance = 'jour' | 'couchant' | 'neige';
+export type Ambiance = 'jour' | 'couchant' | 'nuit' | 'neige';
 
 export type GenrePnj = 'trottinette' | 'roller' | 'skateur';
 
@@ -26,6 +26,15 @@ export interface Decor {
   profondeur: number;
 }
 
+/** Zone de public derrière une barrière, au bord de la piste (décor). */
+export interface Public {
+  x0: number;
+  /** écart entre deux spectateurs */
+  pas: number;
+  /** hauteur du sol sous chaque spectateur */
+  ys: number[];
+}
+
 export interface Niveau {
   numero: number;
   nom: string;
@@ -33,6 +42,7 @@ export interface Niveau {
   traces: Trace[];
   objets: ObjetNiveau[];
   decors: Decor[];
+  publics: Public[];
   depart: { trace: number; s: number };
   /** temps de référence (s) : en dessous, bonus de temps */
   tempsReference: number;

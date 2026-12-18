@@ -1,10 +1,18 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { poseAttente } from '../src/jeu/attente';
+import { type Perso, animsDe } from '../src/jeu/histoire/scenario';
 import { NOMS_ANIMS } from '../src/jeu/noms-anims';
 import { Lecteur } from '../src/rendu/lecteur';
 
-const FICHE = 'public/sprites/animations/mat/animations.json';
+const fiche = (perso: string) => `public/sprites/animations/${perso}/animations.json`;
+
+function animsPresentes(perso: string): Set<string> {
+  const f = JSON.parse(readFileSync(fiche(perso), 'utf8')) as {
+    sheets: Record<string, { animations: { name: string }[] }>;
+  };
+  return new Set(Object.values(f.sheets).flatMap((s) => s.animations.map((a) => a.name)));
+}
 
 describe('animations', () => {
   it('à l’arrêt, le skateur finit par descendre de sa planche puis s’endormir', () => {
@@ -23,11 +31,18 @@ describe('animations', () => {
     expect(l.image({ ...pose, boucle: true }, { frames: 4, fps: 10 })).toBe(2);
   });
 
-  it.skipIf(!existsSync(FICHE))('la banque fournit toutes les animations demandées', () => {
-    const fiche = JSON.parse(readFileSync(FICHE, 'utf8')) as {
-      sheets: Record<string, { animations: { name: string }[] }>;
-    };
-    const presentes = new Set(Object.values(fiche.sheets).flatMap((s) => s.animations.map((a) => a.name)));
+  it.skipIf(!existsSync(fiche('mat')))('la banque fournit toutes les animations demandées', () => {
+    const presentes = animsPresentes('mat');
     expect(NOMS_ANIMS.filter((n) => !presentes.has(n))).toEqual([]);
+  });
+
+  it.skipIf(!existsSync(fiche('roro')))('chaque personnage de l’histoire a ses animations', () => {
+    for (const perso of ['mat', 'clem', 'roro'] as Perso[]) {
+      const presentes = animsPresentes(perso);
+      expect(
+        animsDe(perso).filter((n) => !presentes.has(n)),
+        perso,
+      ).toEqual([]);
+    }
   });
 });

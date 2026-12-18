@@ -33,8 +33,19 @@ const BRUITAGES: Partial<Record<Son, readonly Note[]>> = {
   ],
 };
 
+/** Le public acclame : plusieurs souffles de bruit, comme des cris et des applaudissements. */
+function acclame(audio: Audio): void {
+  audio.souffle(1.1, 900, 0.22);
+  audio.souffle(0.7, 1800, 0.12);
+  audio.joue([
+    n(0.05, 1200, 0.12, { vers: 1600, onde: 'triangle', volume: 0.06 }),
+    n(0.25, 1400, 0.1, { vers: 1900, onde: 'triangle', volume: 0.05 }),
+  ]);
+}
+
 export function joueSon(audio: Audio, son: Son): void {
   if (son === 'reception') return audio.souffle(0.12, 400, 0.35);
+  if (son === 'acclamation') return acclame(audio);
   if (son === 'chute') {
     audio.souffle(0.35, 250, 0.5);
     return audio.joue([n(0, 200, 0.25, { vers: 60, onde: 'sawtooth', volume: 0.2 })]);
@@ -54,6 +65,11 @@ const THEMES: Record<Ambiance, { tempo: number; basse: number[]; melodie: number
     tempo: 138,
     basse: [110, 0, 110, 165, 98, 0, 98, 147, 87, 0, 87, 131, 98, 0, 123, 147],
     melodie: [440, 0, 523, 0, 587, 523, 440, 0, 392, 0, 440, 523, 494, 0, 392, 0],
+  },
+  nuit: {
+    tempo: 160,
+    basse: [82, 82, 0, 82, 98, 0, 110, 0, 82, 82, 0, 82, 123, 0, 110, 98],
+    melodie: [330, 0, 392, 0, 440, 0, 392, 330, 0, 294, 330, 0, 392, 440, 494, 0],
   },
   neige: {
     tempo: 128,

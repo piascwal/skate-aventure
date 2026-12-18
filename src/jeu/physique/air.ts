@@ -40,13 +40,15 @@ export function contactSegment(t: Trace, i: number, a: Vec, b: Vec, v: Vec): Imp
   return { trace: t.id, s: t.cumul[i]! + u, k, x, y };
 }
 
-function premierContact(c: Corps, terrain: Terrain, b: Vec): Impact | null {
+function premierContact(c: Corps, terrain: Terrain, b: Vec, rails: boolean): Impact | null {
   const a = { x: c.x, y: c.y };
   const v = { x: c.vx, y: c.vy };
   let meilleur: Impact | null = null;
   for (const r of terrain.grille.cherche(a.x, a.y, b.x, b.y)) {
     if (c.ignore && c.ignore.trace === r.trace) continue;
-    const impact = contactSegment(traceDe(terrain, r.trace), r.i, a, b, v);
+    const t = traceDe(terrain, r.trace);
+    if (!rails && t.genre === 'rail') continue;
+    const impact = contactSegment(t, r.i, a, b, v);
     if (impact && (!meilleur || impact.k < meilleur.k)) meilleur = impact;
   }
   return meilleur;
@@ -80,7 +82,7 @@ export function avanceAir(c: Corps, terrain: Terrain, cmd: Commande, dt: number)
   const b = { x: c.x + c.vx * dt, y: c.y + c.vy * dt };
   const retour = rentre(c, terrain, b);
   if (retour) return retour;
-  const impact = premierContact(c, terrain, b);
+  const impact = premierContact(c, terrain, b, cmd.rails ?? true);
   if (!impact) {
     c.x = b.x;
     c.y = b.y;

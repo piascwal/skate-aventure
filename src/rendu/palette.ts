@@ -1,62 +1,102 @@
-/* Couleurs de chaque ambiance : ciel en bandes, immeubles, sol, modules. */
+/* Couleurs de chaque ambiance : ciel en bandes, lointains, sol, modules, tags, lumières. */
 import { type Ambiance } from '../jeu/niveaux/types';
 
 export interface Palette {
   ciel: string[];
+  /** couche la plus lointaine (montagnes, skyline) */
   loin: string;
+  /** couche du milieu (immeubles, grues, sapins) */
   proche: string;
+  /** mur ou palissade juste derrière la piste */
+  mur: string;
   fenetre: string;
   sol: string;
-  solMotif: string;
   bord: string;
   trait: string;
   module: string;
-  moduleMotif: string;
+  astre: string;
+  nuages: string | null;
   eau: string | null;
   neige: boolean;
+  /** ciel étoilé et projecteurs */
+  nuit: boolean;
+  /** couleurs des tags sur les murs */
+  tags: string[];
+  /** voile de couleur posé sur l'image (étalonnage) */
+  voile: string;
 }
 
 export const PALETTES: Record<Ambiance, Palette> = {
   jour: {
     ciel: ['#3c7dd9', '#4e92e6', '#63a7f0', '#7dbcf6', '#9dd1fa', '#c3e6fd'],
     loin: '#9cc2e0',
-    proche: '#6f97c0',
+    proche: '#5f86b0',
+    mur: '#b8a48a',
     fenetre: '#cfe6f8',
-    sol: '#8c8c9c',
-    solMotif: '#7a7a8a',
+    sol: '#8f8f9c',
     bord: '#e8e8f0',
-    trait: '#2c2c3a',
+    trait: '#25252f',
     module: '#c88d4f',
-    moduleMotif: '#a8703a',
+    astre: '#fff3a8',
+    nuages: '#ffffff',
     eau: '#2f6fb8',
     neige: false,
+    nuit: false,
+    tags: ['#ff4a6a', '#2fd4c8', '#ffd84a', '#7a5cff'],
+    voile: '#ffd0a010',
   },
   couchant: {
     ciel: ['#3b2a5e', '#6a3a78', '#a64a7a', '#e0656a', '#f6965e', '#ffc46e'],
     loin: '#7a4a7e',
     proche: '#4a2e5a',
+    mur: '#8a4a48',
     fenetre: '#ffd76a',
-    sol: '#6e5a6e',
-    solMotif: '#5e4a5e',
+    sol: '#77656f',
     bord: '#e8c8a8',
     trait: '#1e1428',
     module: '#b0603a',
-    moduleMotif: '#8e4a2c',
+    astre: '#ffb35e',
+    nuages: '#ff9e8a',
     eau: null,
     neige: false,
+    nuit: false,
+    tags: ['#3ae0ff', '#ffe14a', '#ff5ad0', '#8aff5a'],
+    voile: '#ff60301a',
+  },
+  nuit: {
+    ciel: ['#070a1e', '#0c1230', '#131b44', '#1c2658', '#26326a', '#34407a'],
+    loin: '#1a2148',
+    proche: '#121733',
+    mur: '#2a2c48',
+    fenetre: '#ffe58a',
+    sol: '#565a72',
+    bord: '#c8d0ff',
+    trait: '#05060f',
+    module: '#8a5a3c',
+    astre: '#f4f0d8',
+    nuages: null,
+    eau: null,
+    neige: false,
+    nuit: true,
+    tags: ['#ff3aa0', '#3affd2', '#fff04a', '#ff7a2a'],
+    voile: '#2030ff14',
   },
   neige: {
     ciel: ['#5a86c0', '#6e9acc', '#86b0da', '#a2c6e6', '#c0dcf0', '#e0eefa'],
     loin: '#c8dcf0',
-    proche: '#94b4d4',
+    proche: '#6f8fb4',
+    mur: '#7a5a46',
     fenetre: '#fff4c0',
-    sol: '#a8bcd4',
-    solMotif: '#98aec8',
+    sol: '#dfe9f6',
     bord: '#ffffff',
     trait: '#2a3a5a',
     module: '#8a6a52',
-    moduleMotif: '#725642',
+    astre: '#ffffff',
+    nuages: '#f4f8ff',
     eau: null,
     neige: true,
+    nuit: false,
+    tags: ['#ff4a4a', '#3a6aff', '#ffb02a'],
+    voile: '#a0c8ff10',
   },
 };

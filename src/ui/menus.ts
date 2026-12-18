@@ -6,6 +6,7 @@ import { basculePleinEcran } from './reglages';
 export interface ActionsTitre {
   jouer: (niveau: number) => void;
   plusieurs: () => void;
+  progression: () => void;
   reglages: () => void;
 }
 
@@ -33,6 +34,7 @@ export function menuTitre(
       el(
         'div',
         { class: 'rangee' },
+        boutonIcone(urlIcone('trophee'), 'Progression', a.progression),
         boutonIcone(urlIcone('joueurs'), 'À plusieurs', a.plusieurs),
         boutonIcone(urlIcone('reglages'), 'Réglages', a.reglages),
         boutonIcone(urlIcone('plein-ecran'), 'Plein écran', basculePleinEcran),

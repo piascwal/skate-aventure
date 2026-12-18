@@ -7,6 +7,7 @@ import { avanceAir } from './physique/air';
 import { type Commande, type Corps, type Terrain, corpsAuRepos, traceDe } from './physique/corps';
 import { avanceSol } from './physique/sol';
 import { JEU, PHYSIQUE as P } from './reglages';
+import { TALENTS_NEUTRES, type Talents } from './progression';
 import { capDe } from './tricks/catalogue';
 import {
   type EntreeTricks,
@@ -45,16 +46,22 @@ export interface Skateur {
   fete: number;
   /** pousse sur le sol (animation) */
   pousse: boolean;
+  talents: Talents;
   signaux: Signal[];
 }
 
-export function creeSkateur(terrain: Terrain, trace: number, s: number): Skateur {
+export function creeSkateur(
+  terrain: Terrain,
+  trace: number,
+  s: number,
+  talents: Talents = TALENTS_NEUTRES,
+): Skateur {
   const p = pointA(traceDe(terrain, trace), s);
   const corps = corpsAuRepos(p.x, p.y);
   corps.sol = { trace, s, vitesse: 0 };
   return {
     corps,
-    tricks: etatTricks(),
+    tricks: etatTricks(talents),
     charge: null,
     chute: 0,
     chuteSurRail: false,
@@ -68,16 +75,18 @@ export function creeSkateur(terrain: Terrain, trace: number, s: number): Skateur
     reprise: 0,
     fete: 0,
     pousse: false,
+    talents,
     signaux: [],
   };
 }
 
 const entreeTricks = (sk: Skateur, e: EntreeJeu): EntreeTricks => ({
-  appui: e.trickAppui,
-  tenu: e.trickTenu,
-  relache: e.trickRelache,
-  variante: e.sautTenu,
-  cap: capDe(e.dir, sk.corps.sens),
+  flip: e.flip.appui,
+  grabAppui: e.grab.appui,
+  grabTenu: e.grab.tenu,
+  slideAppui: e.slide.appui,
+  slideTenu: e.slide.tenu,
+  cap: capDe(e.dirX, e.dirY, sk.corps.sens),
 });
 
 /** Saut : le long de la normale du sol, plus haut si on a chargé longtemps. */
@@ -88,7 +97,7 @@ export function ollie(sk: Skateur, terrain: Terrain): void {
   const tan = direction(p.angle);
   const n = normaleDe(tan);
   const k = Math.min(1, (sk.charge ?? 0) / P.chargeMax);
-  const force = P.ollieMin + (P.ollieMax - P.ollieMin) * k;
+  const force = (P.ollieMin + (P.ollieMax - P.ollieMin) * k) * sk.talents.ollie;
   sk.corps.vx = tan.x * sol.vitesse + n.x * force;
   sk.corps.vy = tan.y * sol.vitesse + n.y * force;
   sk.corps.sol = null;
@@ -112,14 +121,15 @@ export function faitChuter(sk: Skateur, surRail = false): void {
 
 function majSurSol(sk: Skateur, terrain: Terrain, e: EntreeJeu, dt: number): void {
   const libre = sk.chute <= 0 && sk.reprise <= 0;
-  if (libre && e.sautAppui) sk.charge = 0;
+  if (libre && e.saut.appui) sk.charge = 0;
   if (sk.charge !== null) sk.charge += dt;
-  if (libre && sk.charge !== null && !e.sautTenu) return ollie(sk, terrain);
+  if (libre && sk.charge !== null && !e.saut.tenu) return ollie(sk, terrain);
   const phase = sk.tricks.phase;
   const cmd: Commande = {
-    dir: libre ? e.dir : 0,
-    accroupi: sk.charge !== null,
+    dir: libre ? e.dirX : 0,
+    accroupi: sk.charge !== null || (libre && e.dirY === 1),
     pousseAutorisee: phase !== 'manual' && phase !== 'grind',
+    pousse: sk.talents.pousse,
   };
   const avant = sk.corps.sol?.trace;
   const issue = avanceSol(sk.corps, terrain, cmd, dt);
@@ -130,7 +140,7 @@ function majSurSol(sk: Skateur, terrain: Terrain, e: EntreeJeu, dt: number): voi
     cmd.pousseAutorisee &&
     cmd.dir !== 0 &&
     cmd.dir === Math.sign(sol.vitesse || cmd.dir) &&
-    Math.abs(sol.vitesse) < P.vitessePousseeMax &&
+    Math.abs(sol.vitesse) < P.vitessePousseeMax * sk.talents.pousse &&
     !cmd.accroupi;
   if (issue !== 'roule') {
     sk.depuisDecollage = 0;
@@ -147,7 +157,8 @@ function majEnLAir(sk: Skateur, terrain: Terrain, e: EntreeJeu, dt: number): voi
   const et = entreeTricks(sk, e);
   if (sk.chute <= 0) majAir(sk.tricks, et, dt);
   sk.depuisDecollage += dt;
-  const impact = avanceAir(sk.corps, terrain, { dir: e.dir, accroupi: false, pousseAutorisee: true }, dt);
+  const cmd: Commande = { dir: e.dirX, accroupi: false, pousseAutorisee: true, rails: sk.tricks.arme };
+  const impact = avanceAir(sk.corps, terrain, cmd, dt);
   if (!impact) return;
   sk.depuisReception = 0;
   sk.propulse = false;
@@ -156,7 +167,7 @@ function majEnLAir(sk: Skateur, terrain: Terrain, e: EntreeJeu, dt: number): voi
   const r = reception(sk.tricks, et, surRail);
   if (r === 'chute') return faitChuter(sk, surRail);
   sk.signaux.push('reception');
-  if (e.sautTenu) sk.charge = 0;
+  if (e.saut.tenu) sk.charge = 0;
 }
 
 function majAttente(sk: Skateur, e: EntreeJeu, dt: number): void {

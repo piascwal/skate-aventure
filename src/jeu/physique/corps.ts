@@ -40,6 +40,10 @@ export interface Commande {
   accroupi: boolean;
   /** false pendant un manual ou un grind : les flèches servent à l'équilibre */
   pousseAutorisee: boolean;
+  /** en l'air : Slide appuyé, on peut se poser sur un rail (sinon on passe à travers) */
+  rails?: boolean;
+  /** multiplicateur de la poussée (stat Vitesse) */
+  pousse?: number;
 }
 
 export const corpsAuRepos = (x: number, y: number): Corps => ({

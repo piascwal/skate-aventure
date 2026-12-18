@@ -1,13 +1,30 @@
-/* Dessin des tracés : sol rempli jusqu'en bas avec un motif de dalles, boucles en anneau, modules en
-   bois, plateformes en béton, rails métalliques sur poteaux. */
+/* Dessin des tracés, avec de la matière : sol en béton granuleux (ou neige tassée) ombré en profondeur,
+   bordure éclairée, tags ; boucles en anneau ; modules en planches avec coping métallique ; plateformes
+   en béton peintes ; rails métalliques sur poteaux, avec un reflet qui file. */
 import { type Trace } from '../jeu/geometrie/trace';
 import { type Vec } from '../jeu/geometrie/vecteur';
+import { hasard, tag } from './fond-outils';
 import { type Palette } from './palette';
+import { Motifs, nuance, tuileBeton, tuileBois, tuileNeige } from './textures';
 import { type Cadre, visibleX } from './vue';
 
 const EPAISSEUR_BORD = 5;
 const EPAISSEUR_PLATEFORME = 16;
-const MOTIF = 24;
+const ECART_TAGS = 900;
+
+const motifs = new WeakMap<CanvasRenderingContext2D, Motifs>();
+
+function matiere(c: Cadre, p: Palette, genre: 'sol' | 'module'): CanvasPattern | string {
+  let m = motifs.get(c.ctx);
+  if (!m) motifs.set(c.ctx, (m = new Motifs(c.ctx)));
+  const motif =
+    genre === 'module'
+      ? m.motif(`bois${p.module}`, () => tuileBois(p.module))
+      : p.neige
+        ? m.motif(`neige${p.sol}`, () => tuileNeige(p.sol))
+        : m.motif(`beton${p.sol}`, () => tuileBeton(p.sol));
+  return motif ?? (genre === 'module' ? p.module : p.sol);
+}
 
 /** Indices des points visibles (avec un point de marge de chaque côté). */
 function plageVisible(t: Trace, c: Cadre): [number, number] | null {
@@ -26,24 +43,38 @@ function plageVisible(t: Trace, c: Cadre): [number, number] | null {
 
 const dansBoucle = (t: Trace, i: number) => t.boucles.some(([a, b]) => i > a && i < b);
 
-function chemin(ctx: CanvasRenderingContext2D, pts: readonly Vec[]): void {
+function chemin(ctx: CanvasRenderingContext2D, pts: readonly Vec[], dy = 0): void {
   ctx.beginPath();
-  pts.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)));
+  pts.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y + dy) : ctx.moveTo(p.x, p.y + dy)));
 }
 
-function motif(
-  ctx: CanvasRenderingContext2D,
-  couleur: string,
-  x0: number,
-  x1: number,
-  y0: number,
-  y1: number,
-) {
-  ctx.fillStyle = couleur;
-  for (let y = Math.floor(y0 / MOTIF) * MOTIF; y < y1; y += MOTIF) {
-    const decale = (Math.floor(y / MOTIF) & 1) * (MOTIF / 2);
-    for (let x = Math.floor(x0 / MOTIF) * MOTIF - decale; x < x1; x += MOTIF)
-      ctx.fillRect(x + 2, y + 2, MOTIF - 4, 3);
+/** Ombre qui suit le relief sous la surface : la matière s'assombrit en profondeur. */
+function profondeur(ctx: CanvasRenderingContext2D, pts: readonly Vec[]): void {
+  ctx.lineJoin = 'round';
+  for (const [dy, l, a] of [
+    [70, 120, 0.16],
+    [150, 140, 0.18],
+    [260, 200, 0.22],
+  ] as const) {
+    chemin(ctx, pts, dy);
+    ctx.strokeStyle = `rgba(0,0,0,${a})`;
+    ctx.lineWidth = l;
+    ctx.stroke();
+  }
+  chemin(ctx, pts, 12);
+  ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+  ctx.lineWidth = 10;
+  ctx.stroke();
+}
+
+function tags(c: Cadre, pts: readonly Vec[], p: Palette): void {
+  if (p.neige) return;
+  const debut = Math.ceil(pts[0]!.x / ECART_TAGS);
+  for (let n = debut; n * ECART_TAGS < pts[pts.length - 1]!.x; n++) {
+    if (hasard(n * 7.7) < 0.45) continue;
+    const x = n * ECART_TAGS;
+    const q = pts.find((v) => v.x >= x);
+    if (q) tag(c, n * 5, x, q.y + 36 + hasard(n) * 30, 0.9, p.tags);
   }
 }
 
@@ -58,25 +89,29 @@ function sol(c: Cadre, t: Trace, p: Palette): void {
   ctx.lineTo(pts[pts.length - 1]!.x, bas);
   ctx.lineTo(pts[0]!.x, bas);
   ctx.closePath();
-  ctx.fillStyle = p.sol;
+  ctx.fillStyle = matiere(c, p, 'sol');
   ctx.fill();
   ctx.save();
   ctx.clip();
-  const ys = pts.map((q) => q.y);
-  motif(ctx, p.solMotif, pts[0]!.x, pts[pts.length - 1]!.x, Math.min(...ys), bas);
+  tags(c, pts, p);
+  profondeur(ctx, pts);
   ctx.restore();
   bord(ctx, pts, p);
 }
 
-function bord(ctx: CanvasRenderingContext2D, pts: readonly Vec[], p: Palette): void {
+function bord(ctx: CanvasRenderingContext2D, pts: readonly Vec[], p: Palette, couleur = p.bord): void {
   ctx.lineJoin = 'round';
   ctx.lineCap = 'round';
   chemin(ctx, pts);
   ctx.strokeStyle = p.trait;
   ctx.lineWidth = EPAISSEUR_BORD + 3;
   ctx.stroke();
-  ctx.strokeStyle = p.bord;
+  ctx.strokeStyle = nuance(couleur, -0.25);
   ctx.lineWidth = EPAISSEUR_BORD;
+  ctx.stroke();
+  chemin(ctx, pts, -1);
+  ctx.strokeStyle = couleur;
+  ctx.lineWidth = 2;
   ctx.stroke();
 }
 
@@ -86,10 +121,13 @@ function boucles(c: Cadre, t: Trace, p: Palette): void {
     c.ctx.lineJoin = 'round';
     chemin(c.ctx, pts);
     c.ctx.strokeStyle = p.trait;
-    c.ctx.lineWidth = 30;
+    c.ctx.lineWidth = 32;
     c.ctx.stroke();
-    c.ctx.strokeStyle = p.sol;
-    c.ctx.lineWidth = 26;
+    c.ctx.strokeStyle = matiere(c, p, 'sol');
+    c.ctx.lineWidth = 28;
+    c.ctx.stroke();
+    c.ctx.strokeStyle = 'rgba(0,0,0,0.2)';
+    c.ctx.lineWidth = 12;
     c.ctx.stroke();
     bord(c.ctx, pts, p);
   }
@@ -103,14 +141,21 @@ function module(c: Cadre, t: Trace, p: Palette): void {
   ctx.lineTo(pts[pts.length - 1]!.x, base);
   ctx.lineTo(pts[0]!.x, base);
   ctx.closePath();
-  ctx.fillStyle = p.module;
+  ctx.fillStyle = matiere(c, p, 'module');
   ctx.fill();
   ctx.save();
   ctx.clip();
-  ctx.fillStyle = p.moduleMotif;
-  for (let x = pts[0]!.x; x < pts[pts.length - 1]!.x + 20; x += 14) ctx.fillRect(x, base - 400, 2, 400);
+  chemin(ctx, pts, 18);
+  ctx.strokeStyle = 'rgba(0,0,0,0.25)';
+  ctx.lineWidth = 30;
+  ctx.stroke();
   ctx.restore();
-  bord(ctx, pts, { ...p, bord: '#d8d8e0' });
+  bord(ctx, pts, p, '#e4e6ee');
+  const fin = pts[pts.length - 1]!;
+  ctx.fillStyle = p.trait;
+  ctx.fillRect(fin.x - 3, fin.y - 3, 6, 6);
+  ctx.fillStyle = '#f4f6ff';
+  ctx.fillRect(fin.x - 2, fin.y - 2, 2, 2);
 }
 
 function plateforme(c: Cadre, t: Trace, p: Palette): void {
@@ -119,29 +164,52 @@ function plateforme(c: Cadre, t: Trace, p: Palette): void {
   chemin(ctx, pts);
   for (let i = pts.length - 1; i >= 0; i--) ctx.lineTo(pts[i]!.x, pts[i]!.y + EPAISSEUR_PLATEFORME);
   ctx.closePath();
-  ctx.fillStyle = p.solMotif;
+  ctx.fillStyle = matiere(c, p, 'sol');
+  ctx.fill();
+  ctx.fillStyle = 'rgba(0,0,0,0.3)';
   ctx.fill();
   ctx.strokeStyle = p.trait;
   ctx.lineWidth = 2;
   ctx.stroke();
+  if (p.nuit || !p.neige) {
+    const a = pts[0]!;
+    const b = pts[pts.length - 1]!;
+    for (let x = a.x; x < b.x - 8; x += 16) {
+      ctx.fillStyle = p.nuit ? '#ffd84a' : nuance(p.bord, -0.1);
+      ctx.fillRect(x, a.y + 4 + ((b.y - a.y) * (x - a.x)) / Math.max(1, b.x - a.x), 8, 4);
+    }
+  }
   bord(ctx, pts, p);
 }
 
 function rail(c: Cadre, t: Trace, p: Palette): void {
   const ctx = c.ctx;
-  ctx.fillStyle = p.trait;
   for (let s = 10; s < t.longueur; s += 110) {
     const q = t.points[Math.min(t.points.length - 1, Math.round((s / t.longueur) * (t.points.length - 1)))]!;
-    ctx.fillRect(q.x - 2, q.y, 4, 60);
+    ctx.fillStyle = p.trait;
+    ctx.fillRect(q.x - 3, q.y, 6, 60);
+    ctx.fillStyle = '#9aa2b4';
+    ctx.fillRect(q.x - 1, q.y + 2, 2, 58);
   }
   chemin(ctx, t.points);
   ctx.lineCap = 'round';
   ctx.strokeStyle = p.trait;
-  ctx.lineWidth = 6;
+  ctx.lineWidth = 7;
   ctx.stroke();
-  ctx.strokeStyle = '#e4e8f0';
-  ctx.lineWidth = 3;
+  ctx.strokeStyle = '#b8c0d0';
+  ctx.lineWidth = 4;
   ctx.stroke();
+  chemin(ctx, t.points, -1);
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+  const a = t.points[0]!;
+  const b = t.points[t.points.length - 1]!;
+  const k = (c.temps * 0.6) % 1.4;
+  if (k <= 1) {
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(a.x + (b.x - a.x) * k - 6, a.y + (b.y - a.y) * k - 3, 12, 3);
+  }
 }
 
 export function dessineTerrain(c: Cadre, traces: readonly Trace[], p: Palette): void {

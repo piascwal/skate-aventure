@@ -9,6 +9,8 @@ export interface Cadre {
   cam: Camera;
   vue: Vue;
   temps: number;
+  /** hauteur du sol autour du skateur (lissée) : le fond s'y accroche, même en haut d'une montagne */
+  sol?: number;
 }
 
 /** Place le repère du monde (unités) sur l'écran, avec un effet de profondeur (1 = premier plan). */

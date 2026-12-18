@@ -38,6 +38,9 @@ function rails(k: Constructeur, avant: Trace): Trace {
   k.decor('poubelle', sol, x0 + 200);
   k.decor('barriere', sol, x0 + 1100);
   k.decor('van', sol, x0 + 1800, { profondeur: 0.6 });
+  k.decor('panneau-toto-pizz', sol, x0 + 600, { profondeur: 0.6 });
+  k.decor('cloture', sol, x0 + 1600, { variante: 1 });
+  k.public(sol, x0 + 150, x0 + 1000);
   return sol;
 }
 
@@ -71,6 +74,10 @@ function demiLuneEtFin(k: Constructeur, avant: Trace): void {
   k.decor('stand-skate', sol, lip.x + 900, { profondeur: 0.6 });
   k.decor('table-skate', sol, lip.x + 3300);
   k.arrivee(sol, lip.x + 3450);
+  k.public(sol, lip.x + 2900, lip.x + 3800);
+  k.decor('portique-flat', sol, lip.x + 3450, { profondeur: 0.95 });
+  k.decor('enceinte-rose', sol, lip.x + 3600);
+  k.decor('arbre', sol, lip.x + 1200, { profondeur: 0.6 });
 }
 
 export function niveau2(): Niveau {

@@ -12,19 +12,20 @@
     <title>Skate Aventure</title>
     <meta
       name="claude:search"
-      content="Jeu de skate en 2D en pixel art 8 bits, à la manière des jeux de plateforme rapides : pentes, boucles, tremplins et demi-lunes. On enchaîne flips, grabs, manuals et grinds pour faire des combos, au clavier ou au tactile."
+      content="Jeu de skate en 2D en pixel art 8 bits, à la manière des jeux de plateforme rapides : pentes, boucles, tremplins et demi-lunes. On enchaîne flips, grabs, manuals et slides pour faire des combos, au clavier, à la manette ou au tactile, et on suit l'histoire de MAT et de sa bande jusqu'au grand contest."
     />
   </head>
   <body>
     <div id="jeu">
       <canvas id="ecran"></canvas>
       <div id="tactile" hidden>
-        <div class="pouces gauche">
-          <button class="touche" data-action="gauche" aria-label="Gauche">◀</button>
-          <button class="touche" data-action="droite" aria-label="Droite">▶</button>
+        <div id="zone-stick">
+          <div class="stick"><div class="stick-bouton"></div></div>
         </div>
-        <div class="pouces droite">
-          <button class="touche trick" data-action="trick" aria-label="Trick">TRICK</button>
+        <div class="croix">
+          <button class="touche slide" data-action="slide" aria-label="Slide">SLIDE</button>
+          <button class="touche flip" data-action="flip" aria-label="Flip">FLIP</button>
+          <button class="touche grab" data-action="grab" aria-label="Grab">GRAB</button>
           <button class="touche saut" data-action="saut" aria-label="Saut">SAUT</button>
         </div>
       </div>

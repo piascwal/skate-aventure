@@ -33,6 +33,16 @@ function lignesSon(prefs: Preferences, audio: Audio): HTMLElement[] {
   ];
 }
 
+function caseACocher(prefs: Preferences, cle: 'ollieJoystick' | 'histoire', libelle: string): HTMLElement {
+  const c = el('input', { type: 'checkbox', 'aria-label': libelle });
+  c.checked = prefs[cle];
+  c.addEventListener('change', () => {
+    prefs[cle] = c.checked;
+    enregistrePreferences(prefs);
+  });
+  return el('label', { class: 'ligne' }, libelle, c);
+}
+
 function lignesCommandes(): HTMLElement[] {
   const tactile = matchMedia('(pointer: coarse)').matches;
   return [
@@ -57,7 +67,14 @@ export function menuReglages(prefs: Preferences, audio: Audio, retour: () => voi
       'div',
       { class: 'panneau' },
       el('h2', { class: 'sous-titre' }, 'Réglages'),
-      el('div', { class: 'reglages' }, ...lignesSon(prefs, audio), ...lignesCommandes()),
+      el(
+        'div',
+        { class: 'reglages' },
+        ...lignesSon(prefs, audio),
+        caseACocher(prefs, 'histoire', 'Histoire'),
+        caseACocher(prefs, 'ollieJoystick', 'Ollie au joystick (↓ puis lâcher)'),
+        ...lignesCommandes(),
+      ),
       el('div', { class: 'discret' }, `v${__VERSION__} · ${__COMMIT__}`),
       bouton('Retour', retour, 'bouton principal'),
     ),

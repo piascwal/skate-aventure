@@ -13,7 +13,8 @@ function accelere(sol: AuSol, angle: number, cmd: Commande, dt: number): void {
   const sens = Math.sign(v);
   if (cmd.pousseAutorisee && cmd.dir !== 0 && !cmd.accroupi) {
     if (sens === 0 || cmd.dir === sens) {
-      if (Math.abs(v) < P.vitessePousseeMax) sol.vitesse += cmd.dir * P.pousse * dt;
+      const k = cmd.pousse ?? 1;
+      if (Math.abs(v) < P.vitessePousseeMax * k) sol.vitesse += cmd.dir * P.pousse * k * dt;
       return;
     }
     // freiner, puis repartir dans l'autre sens
@@ -83,6 +84,7 @@ export function avanceSol(c: Corps, terrain: Terrain, cmd: Commande, dt: number)
   c.angle = p.angle;
   if (sol.vitesse !== 0) c.sens = sol.vitesse > 0 ? 1 : -1;
   const n = normaleDe(direction(p.angle));
+  // on ne décroche que d'un surplomb (plafond, haut de boucle) : sur un mur de rampe, on redescend
   if (-n.y < P.cosinusMur && Math.abs(sol.vitesse) < P.vitesseDecroche) {
     decroche(c, sol, p.angle);
     return 'decroche';

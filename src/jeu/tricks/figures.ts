@@ -1,5 +1,7 @@
-/* Les figures et le combo, sans dessin ni physique : un bouton Trick (appui court = flip,
-   appui long = grab tenu), réception jugée au bon moment, manual et grind qui prolongent le combo. */
+/* Les figures et le combo, sans dessin ni physique. En l'air : Flip (figure courte) ou Grab (tenu),
+   choisis par la direction ; Slide arme le grind pour se poser sur un rail. Au sol : Slide tenu = manual.
+   La réception est jugée au bon moment, manual et grind prolongent le combo. */
+import { TALENTS_NEUTRES, type Talents } from '../progression';
 import { TRICKS as R } from '../reglages';
 import {
   type Cap,
@@ -15,13 +17,22 @@ import { type Combo, ajoute, comboVide, libelle, multiplicateur, prolonge, total
 export type Phase = 'sol' | 'air' | 'manual' | 'grind' | 'chute';
 
 export interface EntreeTricks {
-  appui: boolean;
-  tenu: boolean;
-  relache: boolean;
-  /** bouton Saut tenu : variante du trick */
-  variante: boolean;
+  flip: boolean;
+  grabAppui: boolean;
+  grabTenu: boolean;
+  slideAppui: boolean;
+  slideTenu: boolean;
   cap: Cap;
 }
+
+export const ENTREE_TRICKS_VIDE: EntreeTricks = {
+  flip: false,
+  grabAppui: false,
+  grabTenu: false,
+  slideAppui: false,
+  slideTenu: false,
+  cap: 'neutre',
+};
 
 export type Evenement =
   | { type: 'trick'; nom: string }
@@ -42,8 +53,8 @@ export interface EtatTricks {
   phase: Phase;
   combo: Combo;
   figure: Figure | null;
-  /** appui sur Trick en l'air, pas encore décidé (flip ou grab) */
-  appui: { temps: number; cap: Cap; variante: boolean } | null;
+  /** Slide appuyé pendant ce saut : on accrochera un rail */
+  arme: boolean;
   depuisFin: number;
   tempsAir: number;
   /** points des figures de ce saut (pour le bonus de réception parfaite) */
@@ -52,14 +63,15 @@ export interface EtatTricks {
   equilibre: number;
   tempsManual: number;
   grind: DefTrick | null;
+  talents: Talents;
   evenements: Evenement[];
 }
 
-export const etatTricks = (): EtatTricks => ({
+export const etatTricks = (talents: Talents = TALENTS_NEUTRES): EtatTricks => ({
   phase: 'sol',
   combo: comboVide(),
   figure: null,
-  appui: null,
+  arme: false,
   depuisFin: 99,
   tempsAir: 0,
   pointsSaut: 0,
@@ -67,15 +79,18 @@ export const etatTricks = (): EtatTricks => ({
   equilibre: 0,
   tempsManual: 0,
   grind: null,
+  talents,
   evenements: [],
 });
+
+export const dureeFlip = (e: EtatTricks): number => R.dureeFlip * e.talents.dureeFlip;
 
 export function banque(e: EtatTricks): void {
   e.attenteBanque = null;
   if (!e.combo.elements.length) return;
   e.evenements.push({
     type: 'banque',
-    points: total(e.combo),
+    points: Math.round(total(e.combo)),
     libelle: libelle(e.combo),
     multiplicateur: multiplicateur(e.combo),
   });
@@ -85,7 +100,7 @@ export function banque(e: EtatTricks): void {
 export function chute(e: EtatTricks): void {
   e.combo = comboVide();
   e.figure = null;
-  e.appui = null;
+  e.arme = false;
   e.grind = null;
   e.attenteBanque = null;
   e.phase = 'chute';
@@ -97,13 +112,14 @@ export function decolle(e: EtatTricks): void {
   if (e.phase === 'sol' && e.attenteBanque !== null) banque(e);
   e.phase = 'air';
   e.grind = null;
+  e.arme = false;
   e.tempsAir = 0;
   e.pointsSaut = 0;
   e.depuisFin = 99;
 }
 
 function commence(e: EtatTricks, def: DefTrick, tenu: boolean): void {
-  const el = ajoute(e.combo, def.id, def.nom, def.points);
+  const el = ajoute(e.combo, def.id, def.nom, def.points * e.talents.points);
   e.pointsSaut += el.points;
   e.figure = { def, temps: 0, tenu, lache: 0 };
   e.evenements.push({ type: 'trick', nom: def.nom });
@@ -112,13 +128,14 @@ function commence(e: EtatTricks, def: DefTrick, tenu: boolean): void {
 function avanceFigure(e: EtatTricks, f: Figure, entree: EntreeTricks, dt: number): void {
   f.temps += dt;
   if (f.def.famille === 'flip') {
-    if (f.temps >= R.dureeFlip) termineFigure(e);
+    if (f.temps >= dureeFlip(e)) termineFigure(e);
     return;
   }
-  if (f.tenu && !entree.tenu) f.tenu = false;
+  if (f.tenu && !entree.grabTenu) f.tenu = false;
   if (f.tenu) {
-    prolonge(e.combo, R.pointsGrabParSeconde * dt);
-    e.pointsSaut += R.pointsGrabParSeconde * dt;
+    const pts = R.pointsGrabParSeconde * e.talents.points * dt;
+    prolonge(e.combo, pts);
+    e.pointsSaut += pts;
     return;
   }
   f.lache += dt;
@@ -132,34 +149,26 @@ function termineFigure(e: EtatTricks): void {
 
 export function majAir(e: EtatTricks, entree: EntreeTricks, dt: number): void {
   e.tempsAir += dt;
+  if (entree.slideAppui || entree.slideTenu) e.arme = true;
   if (e.figure) avanceFigure(e, e.figure, entree, dt);
   else e.depuisFin += dt;
-  if (entree.appui && !e.figure && !e.appui)
-    e.appui = { temps: 0, cap: entree.cap, variante: entree.variante };
-  const a = e.appui;
-  if (!a) return;
-  a.temps += dt;
-  if (!entree.tenu) {
-    e.appui = null;
-    commence(e, choisitFlip(a.cap, a.variante), false);
-  } else if (a.temps >= R.seuilGrab) {
-    e.appui = null;
-    commence(e, choisitGrab(a.cap, a.variante), true);
-  }
+  if (e.figure) return;
+  if (entree.flip) commence(e, choisitFlip(entree.cap), false);
+  else if (entree.grabAppui || entree.grabTenu) commence(e, choisitGrab(entree.cap), true);
 }
 
 /** La figure en cours empêche-t-elle de se réceptionner ? */
-function figureInachevee(f: Figure | null): boolean {
+function figureInachevee(e: EtatTricks): boolean {
+  const f = e.figure;
   if (!f) return false;
-  if (f.def.famille === 'flip') return f.temps < R.dureeFlip - R.grace;
+  if (f.def.famille === 'flip') return f.temps < dureeFlip(e) - R.grace;
   return f.tenu;
 }
 
 export type Reception = 'chute' | 'ok' | 'parfait';
 
 export function reception(e: EtatTricks, entree: EntreeTricks, surRail: boolean): Reception {
-  e.appui = null;
-  if (figureInachevee(e.figure)) {
+  if (figureInachevee(e)) {
     chute(e);
     return 'chute';
   }
@@ -172,8 +181,9 @@ export function reception(e: EtatTricks, entree: EntreeTricks, surRail: boolean)
   } else if (e.pointsSaut === 0 && e.tempsAir >= R.airMinPoints) {
     ajoute(e.combo, GROS_AIR.id, GROS_AIR.nom, e.tempsAir * R.pointsAirParSeconde);
   }
+  e.arme = false;
   if (surRail) commenceGrind(e, entree);
-  else if (entree.tenu) commenceManual(e);
+  else if (entree.slideTenu) commenceManual(e);
   else {
     e.phase = 'sol';
     e.attenteBanque = e.combo.elements.length ? R.fenetreManual : null;
@@ -182,10 +192,10 @@ export function reception(e: EtatTricks, entree: EntreeTricks, surRail: boolean)
 }
 
 function commenceGrind(e: EtatTricks, entree: EntreeTricks): void {
-  const def = choisitGrind(entree.cap, entree.variante);
+  const def = choisitGrind(entree.cap);
   e.phase = 'grind';
   e.grind = def;
-  ajoute(e.combo, def.id, def.nom, def.points);
+  ajoute(e.combo, def.id, def.nom, def.points * e.talents.points);
   e.evenements.push({ type: 'trick', nom: def.nom });
 }
 
@@ -194,21 +204,21 @@ function commenceManual(e: EtatTricks): void {
   e.attenteBanque = null;
   e.tempsManual = 0;
   e.equilibre = e.combo.elements.length % 2 ? 0.08 : -0.08;
-  ajoute(e.combo, MANUAL.id, MANUAL.nom, MANUAL.points);
+  ajoute(e.combo, MANUAL.id, MANUAL.nom, MANUAL.points * e.talents.points);
   e.evenements.push({ type: 'trick', nom: MANUAL.nom });
 }
 
 function majManual(e: EtatTricks, entree: EntreeTricks, dt: number): void {
   e.tempsManual += dt;
-  prolonge(e.combo, R.pointsManualParSeconde * dt);
-  const derive = R.deriveManual + R.deriveManualCroissance * e.tempsManual;
+  prolonge(e.combo, R.pointsManualParSeconde * e.talents.points * dt);
+  const derive = (R.deriveManual + R.deriveManualCroissance * e.tempsManual) * e.talents.derive;
   e.equilibre += Math.sign(e.equilibre || 1) * derive * dt * (0.5 + Math.abs(e.equilibre));
   if (entree.cap === 'avant') e.equilibre -= R.correctionManual * dt;
   if (entree.cap === 'arriere') e.equilibre += R.correctionManual * dt;
   if (Math.abs(e.equilibre) >= 1) chute(e);
-  else if (!entree.tenu) {
+  else if (!entree.slideTenu) {
     e.phase = 'sol';
-    // un manual trop court ne compte pas (sinon taper sur Trick au sol rapporterait des points)
+    // un manual trop court ne compte pas (sinon taper sur Slide au sol rapporterait des points)
     if (e.tempsManual < R.manualMin) e.combo.elements.pop();
     banque(e);
   }
@@ -217,11 +227,11 @@ function majManual(e: EtatTricks, entree: EntreeTricks, dt: number): void {
 export function majSol(e: EtatTricks, entree: EntreeTricks, dt: number): void {
   if (e.phase === 'manual') return majManual(e, entree, dt);
   if (e.phase === 'grind') {
-    prolonge(e.combo, R.pointsGrindParSeconde * dt);
+    prolonge(e.combo, R.pointsGrindParSeconde * e.talents.points * dt);
     return;
   }
   if (e.phase !== 'sol') return;
-  if (entree.appui) return commenceManual(e);
+  if (entree.slideAppui) return commenceManual(e);
   if (e.attenteBanque === null) return;
   e.attenteBanque -= dt;
   if (e.attenteBanque <= 0) banque(e);

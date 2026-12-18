@@ -56,3 +56,34 @@ export function teinte(img: HTMLImageElement, couleur: string): HTMLCanvasElemen
   ctx.fillRect(0, 0, c.width, c.height);
   return c;
 }
+
+/**
+ * Version « gros pixels » d'une image : réduite à `hauteur` pixels de haut (contours nets), puis
+ * voilée de `voile` (couleur et opacité) pour la fondre dans le décor.
+ */
+export function pixelise(
+  img: ImageRognee,
+  hauteur: number,
+  voile?: { couleur: string; force: number },
+): HTMLCanvasElement {
+  const h = Math.max(2, Math.round(hauteur));
+  const l = Math.max(2, Math.round((img.largeur / img.hauteur) * h));
+  const c = document.createElement('canvas');
+  c.width = l;
+  c.height = h;
+  const ctx = c.getContext('2d', { willReadFrequently: true });
+  if (!ctx) return c;
+  ctx.imageSmoothingEnabled = true;
+  ctx.drawImage(img.source, img.sx, img.sy, img.largeur, img.hauteur, 0, 0, l, h);
+  const donnees = ctx.getImageData(0, 0, l, h);
+  const d = donnees.data;
+  for (let i = 3; i < d.length; i += 4) d[i] = d[i]! < 110 ? 0 : 255;
+  ctx.putImageData(donnees, 0, 0);
+  if (voile) {
+    ctx.globalCompositeOperation = 'source-atop';
+    ctx.globalAlpha = voile.force;
+    ctx.fillStyle = voile.couleur;
+    ctx.fillRect(0, 0, l, h);
+  }
+  return c;
+}

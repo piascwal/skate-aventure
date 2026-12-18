@@ -1,0 +1,59 @@
+/* Progression du skateur au fil de l'histoire : des points de stats gagnés à chaque niveau, répartis
+   par le joueur entre quatre talents qui changent vraiment la façon de rouler. Logique pure. */
+
+export type Stat = 'vitesse' | 'pop' | 'equilibre' | 'style';
+
+export type Stats = Record<Stat, number>;
+
+export const STATS: readonly { id: Stat; nom: string }[] = [
+  { id: 'vitesse', nom: 'Vitesse' },
+  { id: 'pop', nom: 'Pop' },
+  { id: 'equilibre', nom: 'Équilibre' },
+  { id: 'style', nom: 'Style' },
+];
+
+export const STAT_MAX = 6;
+export const STATS_DEPART: Stats = { vitesse: 1, pop: 1, equilibre: 1, style: 1 };
+
+/** Multiplicateurs appliqués aux réglages de base, selon les stats. */
+export interface Talents {
+  pousse: number;
+  ollie: number;
+  /** dérive de l'équilibre en manual (plus petit = plus stable) */
+  derive: number;
+  points: number;
+  dureeFlip: number;
+}
+
+export const TALENTS_NEUTRES: Talents = { pousse: 1, ollie: 1, derive: 1, points: 1, dureeFlip: 1 };
+
+/** Chaque point au-dessus de 1 améliore le talent d'un cran. */
+export function talentsDe(s: Stats): Talents {
+  const cran = (n: number) => Math.max(0, Math.min(STAT_MAX, n) - 1);
+  return {
+    pousse: 1 + 0.07 * cran(s.vitesse),
+    ollie: 1 + 0.06 * cran(s.pop),
+    derive: 1 - 0.12 * cran(s.equilibre),
+    points: 1 + 0.1 * cran(s.style),
+    dureeFlip: 1 - 0.06 * cran(s.style),
+  };
+}
+
+type Rang = 'C' | 'B' | 'A' | 'S';
+
+/** Points de stats d'un rang : un par rang atteint (C = 1 … S = 4). */
+export const pointsDuRang = (rang: Rang): number => ({ C: 1, B: 2, A: 3, S: 4 })[rang];
+
+/** Points gagnés en finissant un niveau : seulement ce qui dépasse le meilleur rang déjà obtenu. */
+export function pointsGagnes(ancien: Rang | null, nouveau: Rang): number {
+  return Math.max(0, pointsDuRang(nouveau) - (ancien ? pointsDuRang(ancien) : 0));
+}
+
+export const totalStats = (s: Stats): number => s.vitesse + s.pop + s.equilibre + s.style;
+
+/** Ajoute un point à une stat si c'est possible ; renvoie vrai si le point a été dépensé. */
+export function depense(s: Stats, libres: number, stat: Stat): boolean {
+  if (libres <= 0 || s[stat] >= STAT_MAX) return false;
+  s[stat]++;
+  return true;
+}

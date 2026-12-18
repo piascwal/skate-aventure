@@ -51,16 +51,27 @@ describe('physique au sol', () => {
     expect(c.x).toBeGreaterThan(400);
   });
 
-  it('sans élan, on décroche de la boucle et on retombe', () => {
+  it('sans élan, on ne passe pas la boucle et on repart en arrière', () => {
     const t = new Tortue(0, 0).droit(200).boucle(110).droit(600).fin(0, 'sol');
-    const c = auSol(0, 10, 420);
-    let decroche = false;
-    let reposeEnArriere = false;
-    simule(c, terrainDe([t]), 2, rien, (x) => {
-      decroche ||= x.sol === null;
-      if (decroche && x.sol && x.sol.vitesse < 0) reposeEnArriere = true;
-    });
-    expect(reposeEnArriere).toBe(true);
+    for (const v of [420, 500]) {
+      const c = auSol(0, 10, v);
+      let repartEnArriere = false;
+      simule(c, terrainDe([t]), 3, rien, (x) => {
+        if (x.sol && x.sol.vitesse < 0) repartEnArriere = true;
+      });
+      expect(repartEnArriere).toBe(true);
+    }
+  });
+});
+
+describe('rampes', () => {
+  it('en remontant lentement un mur de rampe, on redescend sans tomber sur le côté', () => {
+    const t = new Tortue(0, 0).droit(300).courbeVers(120, -90).droit(200).fin(0, 'sol');
+    const c = auSol(0, 10, 470);
+    let quitte = false;
+    simule(c, terrainDe([t]), 3, rien, (x) => (quitte ||= x.sol === null));
+    expect(quitte).toBe(false);
+    expect(c.sol!.vitesse).toBeLessThan(0);
   });
 });
 

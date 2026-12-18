@@ -6,6 +6,8 @@ import { App } from './ui/app';
 import './ui/style.css';
 
 const PERSONNAGE = 'mat';
+/** les amis de MAT dans l'histoire */
+const AMIS = ['clem', 'roro'] as const;
 
 function banniereMiseAJour(): void {
   const maj = document.getElementById('maj');
@@ -19,7 +21,7 @@ async function demarre(): Promise<void> {
   const canvas = document.getElementById('ecran') as HTMLCanvasElement;
   const ecran = creeEcran(canvas);
   banniereMiseAJour();
-  const res = await chargeRessources(PERSONNAGE);
+  const res = await chargeRessources(PERSONNAGE, AMIS);
   const app = new App(ecran, res);
   (window as unknown as { app: App }).app = app;
   document.addEventListener('contextmenu', (e) => e.preventDefault());

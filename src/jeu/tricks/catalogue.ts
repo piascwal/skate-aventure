@@ -1,6 +1,5 @@
 /* Les tricks du jeu : nom affiché, points, et animation de la banque (planches p8_skate_*).
-   Le trick dépend de la direction tenue (vers l'avant, vers l'arrière, aucune) et du bouton Saut
-   tenu en même temps (« variante »). */
+   Le bouton choisit la famille (flip, grab, slide) et la direction du joystick choisit la figure. */
 
 export type Famille = 'flip' | 'grab' | 'grind' | 'manual' | 'air';
 
@@ -15,8 +14,8 @@ export interface DefTrick {
   images: readonly number[];
 }
 
-/** Direction tenue par rapport au sens du skateur. */
-export type Cap = 'neutre' | 'avant' | 'arriere';
+/** Direction du joystick par rapport au sens du skateur (la verticale l'emporte en diagonale). */
+export type Cap = 'neutre' | 'avant' | 'arriere' | 'haut' | 'bas';
 
 type Table = Record<Cap, DefTrick>;
 
@@ -29,12 +28,12 @@ const flip = (id: string, nom: string, points: number): DefTrick => ({
   images: [1, 2, 3],
 });
 
-const grab = (id: string, nom: string, points: number, anim = `p8_sk_${id}`): DefTrick => ({
+const grab = (id: string, nom: string, points: number): DefTrick => ({
   id,
   nom,
   famille: 'grab',
   points,
-  anim,
+  anim: `p8_sk_${id}`,
   images: [1],
 });
 
@@ -51,33 +50,25 @@ export const FLIPS: Table = {
   neutre: flip('kickflip', 'KICKFLIP', 100),
   avant: flip('treflip', '360 FLIP', 250),
   arriere: flip('heelflip', 'HEELFLIP', 120),
-};
-
-export const FLIPS_VARIANTE: Table = {
-  neutre: flip('shoveit', 'POP SHOVE-IT', 80),
-  avant: flip('impossible', 'IMPOSSIBLE', 300),
-  arriere: flip('hardflip', 'HARDFLIP', 220),
+  haut: flip('impossible', 'IMPOSSIBLE', 300),
+  bas: flip('shoveit', 'POP SHOVE-IT', 80),
 };
 
 export const GRABS: Table = {
   neutre: grab('indy', 'INDY', 80),
   avant: grab('melon', 'MELON', 90),
   arriere: grab('method', 'METHOD', 110),
-};
-
-export const GRABS_VARIANTE: Table = {
-  neutre: grab('tailgrab', 'TAIL GRAB', 90),
-  avant: grab('stalefish', 'STALEFISH', 120),
-  arriere: grab('boneless', 'BONELESS', 130, 'p8_sk_boneless'),
+  haut: grab('stalefish', 'STALEFISH', 120),
+  bas: grab('tailgrab', 'TAIL GRAB', 90),
 };
 
 export const GRINDS: Table = {
   neutre: grind('5050', '50-50', 'p8_sk_5050'),
   avant: grind('noseslide', 'NOSESLIDE', 'p8_sk_noseslide'),
   arriere: grind('boardslide', 'BOARDSLIDE', 'p8_sk_boardslide'),
+  haut: grind('crooked', 'CROOKED', 'p8_sk_crooked'),
+  bas: grind('5050', '50-50', 'p8_sk_5050'),
 };
-
-export const GRIND_VARIANTE: DefTrick = grind('crooked', 'CROOKED', 'p8_sk_crooked');
 
 export const MANUAL: DefTrick = {
   id: 'manual',
@@ -97,23 +88,17 @@ export const GROS_AIR: DefTrick = {
   images: [3],
 };
 
-export const choisitFlip = (cap: Cap, variante: boolean): DefTrick =>
-  (variante ? FLIPS_VARIANTE : FLIPS)[cap];
-export const choisitGrab = (cap: Cap, variante: boolean): DefTrick =>
-  (variante ? GRABS_VARIANTE : GRABS)[cap];
-export const choisitGrind = (cap: Cap, variante: boolean): DefTrick =>
-  variante ? GRIND_VARIANTE : GRINDS[cap];
+export const choisitFlip = (cap: Cap): DefTrick => FLIPS[cap];
+export const choisitGrab = (cap: Cap): DefTrick => GRABS[cap];
+export const choisitGrind = (cap: Cap): DefTrick => GRINDS[cap];
 
 /** Toutes les animations de tricks (pour vérifier que la banque les fournit). */
 export const ANIMS_TRICKS: readonly string[] = [
-  ...[FLIPS, FLIPS_VARIANTE, GRABS, GRABS_VARIANTE, GRINDS].flatMap((t) =>
-    Object.values(t).map((d) => d.anim),
-  ),
-  GRIND_VARIANTE.anim,
-  MANUAL.anim,
+  ...new Set([...[FLIPS, GRABS, GRINDS].flatMap((t) => Object.values(t)), MANUAL].map((d) => d.anim)),
 ];
 
-export function capDe(dir: -1 | 0 | 1, sens: 1 | -1): Cap {
-  if (dir === 0) return 'neutre';
-  return dir === sens ? 'avant' : 'arriere';
+export function capDe(dirX: -1 | 0 | 1, dirY: -1 | 0 | 1, sens: 1 | -1): Cap {
+  if (dirY !== 0) return dirY < 0 ? 'haut' : 'bas';
+  if (dirX === 0) return 'neutre';
+  return dirX === sens ? 'avant' : 'arriere';
 }

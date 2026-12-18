@@ -39,6 +39,8 @@ export interface Prop {
 
 export interface Ressources {
   anims: Map<string, Anim>;
+  /** animations des autres personnages (amis de l'histoire), par personnage */
+  amis: Map<string, Map<string, Anim>>;
   props: Map<string, Prop>;
   pnjs: Map<string, { hauteur: number; images: ImageRognee[] }>;
   icones: Map<string, HTMLImageElement>;
@@ -52,8 +54,8 @@ const json = async <T>(chemin: string): Promise<T> => {
 };
 
 async function chargeAnims(perso: string): Promise<Map<string, Anim>> {
-  const fiche = await json<{ sheets: Record<string, FichePlanche> }>(`animations/${perso}/animations.json`);
   const anims = new Map<string, Anim>();
+  const fiche = await json<{ sheets: Record<string, FichePlanche> }>(`animations/${perso}/animations.json`);
   await Promise.all(
     Object.values(fiche.sheets).map(async (p) => {
       const image = await chargeImage(`${RACINE}animations/${perso}/${p.file}`);
@@ -114,13 +116,28 @@ async function chargePortrait(perso: string): Promise<HTMLImageElement | null> {
   }
 }
 
-export async function chargeRessources(perso: string): Promise<Ressources> {
-  const [anims, props, pnjs, icones, portrait] = await Promise.all([
+async function chargeAmis(ids: readonly string[]): Promise<Ressources['amis']> {
+  const amis: Ressources['amis'] = new Map();
+  await Promise.all(
+    ids.map(async (id) => {
+      try {
+        amis.set(id, await chargeAnims(id));
+      } catch {
+        /* personnage absent de la banque : il ne viendra pas sur scène */
+      }
+    }),
+  );
+  return amis;
+}
+
+export async function chargeRessources(perso: string, amis: readonly string[] = []): Promise<Ressources> {
+  const [anims, autres, props, pnjs, icones, portrait] = await Promise.all([
     chargeAnims(perso),
+    chargeAmis(amis),
     chargeProps(),
     chargePnjs(),
     chargeIcones(),
     chargePortrait(perso),
   ]);
-  return { anims, props, pnjs, icones, portrait };
+  return { anims, amis: autres, props, pnjs, icones, portrait };
 }

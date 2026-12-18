@@ -4,7 +4,7 @@ import { type AppLan, TEXTE_SUR } from '@piascwal/lan-kit';
 import { NOMS_ANIMS } from '../jeu/noms-anims';
 
 /** Changer `version` quand le protocole change : deux versions incompatibles ne se voient pas. */
-export const APP: AppLan = { id: 'skate-aventure', version: 1 };
+export const APP: AppLan = { id: 'skate-aventure', version: 2 };
 
 export const JOUEURS_MAX = 6;
 export const NIVEAU_MAX = 9;

@@ -5,6 +5,7 @@ import { interagit } from './interactions';
 import { type Niveau } from './niveaux/types';
 import { type Objets, creeObjets, majPerdue, majPigeon, majPnj } from './objets';
 import { type Terrain } from './physique/corps';
+import { TALENTS_NEUTRES, type Talents } from './progression';
 import { JEU, TRICKS } from './reglages';
 import { type Skateur, creeSkateur, majSkateur } from './skateur';
 import { type Combo } from './tricks/combo';
@@ -22,7 +23,8 @@ export type Son =
   | 'balise'
   | 'paf'
   | 'perte'
-  | 'arrivee';
+  | 'arrivee'
+  | 'acclamation';
 
 export interface Message {
   texte: string;
@@ -48,14 +50,16 @@ export interface Partie {
   sons: Son[];
   /** dernier combo en cours (pour l'affichage) */
   comboAffiche: Combo | null;
+  /** excitation du public, de 0 à 1 : monte avec les beaux combos, retombe peu à peu */
+  ferveur: number;
 }
 
-export function creePartie(niveau: Niveau): Partie {
+export function creePartie(niveau: Niveau, talents: Talents = TALENTS_NEUTRES): Partie {
   const terrain = { traces: niveau.traces, grille: new Grille(niveau.traces) };
   return {
     niveau,
     terrain,
-    skateur: creeSkateur(terrain, niveau.depart.trace, niveau.depart.s),
+    skateur: creeSkateur(terrain, niveau.depart.trace, niveau.depart.s, talents),
     objets: creeObjets(niveau),
     temps: 0,
     score: 0,
@@ -66,6 +70,7 @@ export function creePartie(niveau: Niveau): Partie {
     messages: [],
     sons: [],
     comboAffiche: null,
+    ferveur: 0,
   };
 }
 
@@ -79,6 +84,7 @@ function traiteTricks(p: Partie): void {
   for (const ev of sk.tricks.evenements) {
     if (ev.type === 'trick') p.sons.push('trick');
     if (ev.type === 'parfait') {
+      p.ferveur = Math.min(1, p.ferveur + 0.2);
       p.sons.push('parfait');
       message(p, 'PARFAIT !', 'parfait');
     }
@@ -86,6 +92,8 @@ function traiteTricks(p: Partie): void {
       p.score += ev.points;
       p.meilleurCombo = Math.max(p.meilleurCombo, ev.points);
       p.sons.push('banque');
+      p.ferveur = Math.min(1, p.ferveur + ev.points / JEU.pointsFerveur);
+      if (ev.points >= JEU.pointsAcclamation) p.sons.push('acclamation');
       message(p, `+${ev.points}`, 'points');
       if (ev.points >= TRICKS.grosCombo && sk.corps.sol) sk.fete = 1.2;
     }
@@ -117,7 +125,7 @@ function majObjets(p: Partie, dt: number): void {
 
 /** Tombé dans un trou : on repart de la dernière balise. */
 function repart(p: Partie): void {
-  const sk = creeSkateur(p.terrain, p.respawn.trace, p.respawn.s);
+  const sk = creeSkateur(p.terrain, p.respawn.trace, p.respawn.s, p.skateur.talents);
   sk.invincible = JEU.invincibilite;
   p.skateur = sk;
   p.sons.push('perte');
@@ -132,6 +140,7 @@ export function majPartie(p: Partie, entree: EntreeJeu, dt: number): void {
   interagit(p);
   traiteTricks(p);
   majObjets(p, dt);
+  p.ferveur = Math.max(0, p.ferveur - JEU.baisseFerveur * dt);
   if (p.skateur.corps.y > p.niveau.yChute) repart(p);
 }
 

@@ -1,9 +1,15 @@
-/* Caméra qui suit le skateur en regardant devant lui (plus loin quand il va vite). */
+/* Caméra qui suit le skateur en regardant devant lui (plus loin quand il va vite).
+   Douce dans les boucles : l'avance se calcule sur la vitesse le long de la piste (qui ne change pas de
+   signe en haut d'un looping), et la hauteur suit avec une zone morte, sans à-coups. */
 import { borne } from './geometrie/vecteur';
 
 export interface Camera {
   x: number;
   y: number;
+  /** décalage vers l'avant, lissé */
+  regard: number;
+  /** tremblement de l'image (choc, réception lourde), en unités ; décroît tout seul */
+  secousse: number;
 }
 
 export interface Vue {
@@ -12,29 +18,57 @@ export interface Vue {
   hauteur: number;
 }
 
-const REGARD_DEVANT = 0.32;
-const DOUCEUR_X = 7;
-const DOUCEUR_Y = 4.5;
+export interface Cible {
+  x: number;
+  y: number;
+  /** vitesse vers l'avant, signée (positive vers la droite du parcours) */
+  avance: number;
+  /** vitesse de chute (en l'air), 0 au sol */
+  chute: number;
+}
+
+const REGARD_DEVANT = 0.3;
+const DOUCEUR_REGARD = 1.6;
+const DOUCEUR_X = 9;
+const DOUCEUR_Y = 3.2;
 /** le skateur est un peu sous le centre de l'écran */
-const DECALAGE_BAS = 0.12;
+const DECALAGE_BAS = 0.1;
+/** hauteur (fraction de la vue) où le skateur peut bouger sans que la caméra suive */
+const ZONE_MORTE = 0.12;
+const AMORTI_SECOUSSE = 7;
+
+export const creeCamera = (x: number, y: number): Camera => ({ x, y, regard: 0, secousse: 0 });
+
+const lisse = (de: number, vers: number, douceur: number, dt: number): number =>
+  de + (vers - de) * (1 - Math.exp(-douceur * dt));
 
 export function majCamera(
   cam: Camera,
-  cible: { x: number; y: number; vx: number; vy: number },
+  cible: Cible,
   vue: Vue,
   limites: { xMin: number; xMax: number },
   dt: number,
 ): void {
-  const devant = borne(cible.vx * REGARD_DEVANT, -vue.largeur * 0.25, vue.largeur * 0.25);
-  const tx = cible.x + devant;
-  const ty = cible.y - vue.hauteur * DECALAGE_BAS + borne(cible.vy * 0.15, -60, 90);
-  cam.x += (tx - cam.x) * (1 - Math.exp(-DOUCEUR_X * dt));
-  cam.y += (ty - cam.y) * (1 - Math.exp(-DOUCEUR_Y * dt));
+  const devant = borne(cible.avance * REGARD_DEVANT, -vue.largeur * 0.22, vue.largeur * 0.22);
+  cam.regard = lisse(cam.regard, devant, DOUCEUR_REGARD, dt);
+  cam.x = lisse(cam.x, cible.x + cam.regard, DOUCEUR_X, dt);
+  const centre = cible.y - vue.hauteur * DECALAGE_BAS + borne(cible.chute * 0.12, 0, 80);
+  const zone = vue.hauteur * ZONE_MORTE;
+  const ecart = centre - cam.y;
+  const hors = Math.abs(ecart) > zone ? ecart - Math.sign(ecart) * zone : 0;
+  cam.y = lisse(cam.y, cam.y + hors, DOUCEUR_Y + Math.abs(hors) / (vue.hauteur * 0.1), dt);
   const demi = vue.largeur / 2;
   cam.x = borne(cam.x, limites.xMin + demi - 200, Math.max(limites.xMin + demi, limites.xMax - demi + 200));
+  cam.secousse = Math.max(0, cam.secousse - cam.secousse * AMORTI_SECOUSSE * dt - dt);
 }
 
-/** Taille visible du monde pour un écran donné : environ 320 unités dans la plus petite dimension. */
+/** Décalage de tremblement à appliquer à l'affichage (pur : dépend du temps). */
+export function decalageSecousse(cam: Camera, temps: number): { x: number; y: number } {
+  if (cam.secousse <= 0) return { x: 0, y: 0 };
+  return { x: Math.sin(temps * 91) * cam.secousse, y: Math.cos(temps * 77) * cam.secousse };
+}
+
+/** Taille visible du monde pour un écran donné : environ 330 unités dans la plus petite dimension. */
 export function vuePour(largeurPx: number, hauteurPx: number): { vue: Vue; zoom: number } {
   const zoom = Math.min(largeurPx, hauteurPx) / 330;
   return { vue: { largeur: largeurPx / zoom, hauteur: hauteurPx / zoom }, zoom };

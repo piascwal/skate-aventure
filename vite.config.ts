@@ -1,6 +1,7 @@
 import { execSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
-import { defineConfig, type Plugin } from 'vite';
+import type { Plugin } from 'vite';
+import { configDefaults, defineConfig } from 'vitest/config';
 
 const version: string = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')).version;
 
@@ -27,4 +28,6 @@ export default defineConfig({
   define: { __VERSION__: JSON.stringify(version), __COMMIT__: JSON.stringify(commit) },
   plugins: [fichierVersion()],
   server: { host: true },
+  // La banque clonée dans .cache a ses propres tests : ils ne concernent pas le jeu.
+  test: { exclude: [...configDefaults.exclude, '.cache/**'] },
 });

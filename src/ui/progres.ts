@@ -13,7 +13,7 @@ function crans(n: number): HTMLElement {
 }
 
 export function menuProgres(p: Progression, gagnes: number, continuer: () => void): HTMLElement {
-  const panneau = el('div', { class: 'panneau' });
+  const panneau = el('div', { class: 'panneau large' });
   const dessine = () => {
     const titre = el('h2', { class: 'sous-titre' }, 'Progression');
     const points = el('div', { class: 'points-libres' }, p.libres ? `+${p.libres}` : '');
@@ -28,11 +28,15 @@ export function menuProgres(p: Progression, gagnes: number, continuer: () => voi
     });
     const suite = bouton('Continuer', continuer, 'bouton principal');
     panneau.replaceChildren(
-      titre,
-      el('div', { class: 'gain' }, gagnes > 0 ? `+${gagnes} points` : ''),
-      points,
-      el('div', { class: 'stats' }, ...lignes),
-      suite,
+      el(
+        'div',
+        { class: 'colonne' },
+        titre,
+        el('div', { class: 'gain' }, gagnes > 0 ? `+${gagnes} points` : ''),
+        points,
+        suite,
+      ),
+      el('div', { class: 'colonne' }, el('div', { class: 'stats' }, ...lignes)),
     );
   };
   dessine();

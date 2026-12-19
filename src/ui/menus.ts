@@ -79,24 +79,39 @@ export function menuFin(
     { class: 'ecran-menu voile' },
     el(
       'div',
-      { class: 'panneau' },
-      el('h2', { class: 'sous-titre' }, r.niveau),
-      el('div', { class: 'rang' }, r.rang),
-      classement ??
-        el(
-          'div',
-          { class: 'tableau' },
-          ...lignes.flatMap(([a, b]) => [el('span', {}, a), el('span', {}, b)]),
-        ),
-      principal(suivant, rejouer, quitter),
+      { class: 'panneau large' },
       el(
         'div',
-        { class: 'rangee' },
-        suivant && rejouer && bouton('Rejouer', rejouer),
-        (suivant || rejouer) && bouton('Menu', quitter),
+        { class: 'colonne' },
+        el('h2', { class: 'sous-titre' }, r.niveau),
+        el('div', { class: 'rang' }, r.rang),
       ),
+      actions(lignes, classement, suivant, rejouer, quitter),
     ),
     el('div', { class: 'version' }, `v${__VERSION__}`),
+  );
+}
+
+/** Colonne de droite du bilan : tableau (ou classement), puis les boutons. */
+function actions(
+  lignes: [string, string][],
+  classement: HTMLElement | null,
+  suivant: (() => void) | null,
+  rejouer: (() => void) | null,
+  quitter: () => void,
+): HTMLElement {
+  return el(
+    'div',
+    { class: 'colonne' },
+    classement ??
+      el('div', { class: 'tableau' }, ...lignes.flatMap(([a, b]) => [el('span', {}, a), el('span', {}, b)])),
+    principal(suivant, rejouer, quitter),
+    el(
+      'div',
+      { class: 'rangee' },
+      suivant && rejouer && bouton('Rejouer', rejouer),
+      (suivant || rejouer) && bouton('Menu', quitter),
+    ),
   );
 }
 

@@ -43,3 +43,27 @@ describe('niveau 1 joué au hasard', () => {
     });
   });
 });
+
+describe('après la ligne d’arrivée', () => {
+  it('on roule jusqu’à l’arrêt sans tomber, même lancé à pleine vitesse', { timeout: 60000 }, () => {
+    const p = creePartie(NIVEAUX[0]!());
+    for (let t = 0; t < 400 && p.arrivee === null; t += DT) majPartie(p, { ...entreeVide(), dirX: 1 }, DT);
+    expect(p.arrivee).not.toBeNull();
+    const sol = p.skateur.corps.sol;
+    if (sol) sol.vitesse = 2400;
+    const sauts: number[] = [];
+    for (let t = 0; t < 8; t += DT) {
+      const x = p.skateur.corps.x;
+      majPartie(p, entreeVide(), DT);
+      if (Math.abs(p.skateur.corps.x - x) > 300) sauts.push(t);
+    }
+    expect(sauts).toEqual([]);
+    expect(p.skateur.corps.sol).not.toBeNull();
+  });
+
+  it('le sol continue loin après l’arche, même si on la passe en l’air', () => {
+    const p = creePartie(NIVEAUX[0]!());
+    const xMax = Math.max(...p.niveau.traces.flatMap((t) => t.points.map((pt) => pt.x)));
+    expect(xMax - p.objets.arrivee.x).toBeGreaterThan(3000);
+  });
+});

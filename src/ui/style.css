@@ -418,6 +418,38 @@ button {
   display: none !important;
 }
 
+/* panneau en deux colonnes (bilan, progression) : côte à côte à l'horizontale, sans défilement */
+.colonne {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: inherit;
+}
+
+@media (orientation: landscape) {
+  .panneau.large {
+    flex-direction: row;
+    align-items: center;
+    max-width: 96vw;
+    gap: clamp(12px, 4vmin, 40px);
+  }
+}
+
+@media (orientation: portrait) {
+  /* une seule colonne : les actions toujours en bas */
+  .panneau.large .colonne {
+    display: contents;
+  }
+
+  .panneau.large > .colonne > .principal {
+    order: 9;
+  }
+
+  .panneau.large > .colonne > .rangee {
+    order: 10;
+  }
+}
+
 /* --- Progression --- */
 .stats {
   display: grid;

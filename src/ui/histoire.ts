@@ -1,8 +1,10 @@
-/* Un chapitre de l'histoire à l'écran : avance la cinématique, passe à la réplique suivante au toucher
-   ou à l'appui sur un bouton, et rend la main quand c'est fini (ou si l'on passe). */
+/* Entre deux niveaux : d'abord le film (motion design), puis le chapitre de l'histoire. Un toucher
+   passe le film, puis fait avancer les répliques ; on rend la main quand c'est fini (ou si l'on passe). */
 import { Tortue } from '../jeu/geometrie/tortue';
 import { type Cinematique, avanceCinematique, creeCinematique, suivante } from '../jeu/histoire/cinematique';
+import { type Clip, imageClip } from '../jeu/histoire/clip';
 import { type Chapitre } from '../jeu/histoire/scenario';
+import { dessineClip } from '../rendu/clip';
 import { type Ambiance } from '../jeu/niveaux/types';
 import { type Plateau, dessineCinematique } from '../rendu/cinematique';
 import { type Visuels } from '../rendu/scene';
@@ -14,12 +16,16 @@ export class Histoire {
   private readonly plateau: Plateau;
   readonly ecran: HTMLElement;
   private termine = false;
+  /** temps écoulé dans le film, tant qu'il en reste un */
+  private film: { clip: Clip; temps: number } | null;
 
   constructor(
     chapitre: Chapitre,
     ambiance: Ambiance,
     private readonly fin: () => void,
+    clip: Clip | null = null,
   ) {
+    this.film = clip ? { clip, temps: 0 } : null;
     this.cin = creeCinematique(chapitre);
     this.plateau = { sol: new Tortue(-400, 0).droit(3200).fin(0, 'sol'), ambiance };
     const zone = el('div', { class: 'ecran-histoire' });
@@ -37,10 +43,16 @@ export class Histoire {
   }
 
   suivante(): void {
-    suivante(this.cin);
+    if (this.film) this.film = null;
+    else suivante(this.cin);
   }
 
   maj(dt: number): void {
+    if (this.film) {
+      this.film.temps += dt;
+      if (!imageClip(this.film.clip, this.film.temps)) this.film = null;
+      return;
+    }
     avanceCinematique(this.cin, dt);
     if (this.cin.fini) this.finit();
   }
@@ -52,6 +64,8 @@ export class Histoire {
   }
 
   dessine(cadre: Omit<Cadre, 'cam' | 'vue' | 'zoom'>, v: Visuels): void {
+    const image = this.film && imageClip(this.film.clip, this.film.temps);
+    if (image) return dessineClip(cadre, image, v.res);
     dessineCinematique(cadre, this.cin, v, this.plateau);
   }
 }

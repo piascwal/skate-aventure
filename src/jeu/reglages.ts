@@ -76,6 +76,8 @@ export const TRICKS = {
 } as const;
 
 export const JEU = {
+  /** freinage après la ligne d'arrivée (part de la vitesse perdue par seconde) */
+  freinArrivee: 2.2,
   pointsEtoile: 10,
   invincibilite: 2,
   etoilesPerduesMax: 20,

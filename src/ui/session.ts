@@ -75,7 +75,6 @@ export class Session {
     const intro = poseIntro(this.temps);
     if (!intro) majPartie(p, this.vitrine ? entreeVide() : entree, dt);
     const sol = p.skateur.corps.sol;
-    if (p.arrivee !== null && sol) sol.vitesse *= 1 - Math.min(1, 1.6 * dt);
     this.pose =
       intro?.pose ??
       (p.arrivee !== null ? poseArrivee(p.arrivee, this.rang) : null) ??

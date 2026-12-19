@@ -60,6 +60,9 @@ export interface Skateur {
   boule: boolean;
   /** élan préparé sur place (accroupi + Saut martelé), ou null */
   elan: number | null;
+  /** temps depuis le début de l'élan, puis temps restant de l'animation de départ */
+  depuisElan: number;
+  depart: number;
   /** temps restant du handplant sur le coping (0 : aucun) */
   handplant: number;
   /** bouton Trick : appui en cours, et ce qu'il veut dire à cette image */
@@ -96,6 +99,8 @@ export function creeSkateur(
     pousse: false,
     boule: false,
     elan: null,
+    depuisElan: 0,
+    depart: 0,
     handplant: 0,
     boutonTrick: boutonTrickLibre(),
     intention: { tape: false, long: false, tenuLong: false, appui: false },
@@ -235,6 +240,7 @@ export function majSkateur(sk: Skateur, terrain: Terrain, e: EntreeJeu, dt: numb
   sk.invincible = Math.max(0, sk.invincible - dt);
   sk.fete = Math.max(0, sk.fete - dt);
   sk.reprise = Math.max(0, sk.reprise - dt);
+  sk.depart = Math.max(0, sk.depart - dt);
   sk.depuisReception += dt;
   if (sk.chute > 0) {
     sk.chute -= dt;

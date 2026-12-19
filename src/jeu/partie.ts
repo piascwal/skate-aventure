@@ -131,11 +131,18 @@ function repart(p: Partie): void {
   p.sons.push('perte');
 }
 
+/** Après la ligne d'arrivée, il se laisse rouler jusqu'à l'arrêt (le décor continue loin derrière). */
+function freine(p: Partie, dt: number): void {
+  const sol = p.skateur.corps.sol;
+  if (sol) sol.vitesse *= 1 - Math.min(1, JEU.freinArrivee * dt);
+}
+
 export function majPartie(p: Partie, entree: EntreeJeu, dt: number): void {
   const finie = p.arrivee !== null;
   if (finie) p.arrivee! += dt;
   else p.temps += dt;
   majSkateur(p.skateur, p.terrain, finie ? entreeVide() : entree, dt);
+  if (finie) freine(p, dt);
   traiteSignaux(p);
   interagit(p);
   traiteTricks(p);

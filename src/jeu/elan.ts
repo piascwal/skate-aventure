@@ -5,6 +5,8 @@ import { type Skateur } from './skateur';
 import { type EntreeJeu } from './entree';
 
 const FREIN_SUR_PLACE = 6;
+/** durée de l'animation de départ (4 images à 12 par seconde) */
+const DUREE_DEPART = 4 / 12;
 
 /** Gère l'élan ; vrai tant qu'on le prépare (le reste de la conduite au sol est alors ignoré). */
 export function majElan(sk: Skateur, e: EntreeJeu, dt: number): boolean {
@@ -17,9 +19,11 @@ export function majElan(sk: Skateur, e: EntreeJeu, dt: number): boolean {
     const lent = Math.abs(sol.vitesse) < JEU.vitesseBoule;
     if (!(lent && e.dirY === 1 && e.saut.appui)) return false;
     sk.elan = 0;
+    sk.depuisElan = 0;
     sk.charge = null;
   }
   if (e.dirY !== 1) return lance(sk);
+  sk.depuisElan += dt;
   if (e.saut.appui) sk.elan = Math.min(JEU.elanMax, sk.elan + JEU.elanParAppui);
   sk.elan = Math.max(0, sk.elan - JEU.perteElan * dt);
   sol.vitesse *= 1 - Math.min(1, FREIN_SUR_PLACE * dt);
@@ -30,7 +34,10 @@ export function majElan(sk: Skateur, e: EntreeJeu, dt: number): boolean {
 function lance(sk: Skateur): false {
   const sol = sk.corps.sol;
   if (sol && sk.elan) sol.vitesse = sk.corps.sens * Math.max(Math.abs(sol.vitesse), JEU.elanMin + sk.elan);
-  if (sk.elan) sk.signaux.push('elan');
+  if (sk.elan) {
+    sk.signaux.push('elan');
+    sk.depart = DUREE_DEPART;
+  }
   sk.elan = null;
   return false;
 }

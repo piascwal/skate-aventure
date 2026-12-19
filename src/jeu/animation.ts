@@ -19,6 +19,9 @@ export interface Pose {
   horsPlanche: boolean;
 }
 
+/** durée du début de l'élan (3 images à 14 par seconde) */
+const DUREE_DEBUT_ELAN = 3 / 14;
+
 const pose = (anim: string, boucle: boolean, extra: Partial<Pose> = {}): Pose => ({
   anim,
   cle: anim,
@@ -48,11 +51,19 @@ function poseEnLAir(sk: Skateur): Pose {
   return pose('p8_sk_ollie', false, { images: [3], cle: 'en-l-air' });
 }
 
+/** Élan sur place : le pied court au sol, la fumée grossit, puis tourne en boucle. */
+function poseElan(sk: Skateur): Pose {
+  if (sk.depuisElan < DUREE_DEBUT_ELAN) return pose('p8_sk_elan_debut', false);
+  return pose('p8_sk_elan', true);
+}
+
 function poseAuSol(sk: Skateur, ambiance: Ambiance): Pose {
   const t = sk.tricks;
   if (t.phase === 'grind' && t.grind) return pose(t.grind.anim, true);
   if (t.phase === 'manual') return pose('p8_sk_manual', true);
   if (sk.reprise > 0) return pose('p8_sk_kickup', false, { images: [2, 1, 0], fps: 8, cle: 'reprise' });
+  if (sk.elan !== null) return poseElan(sk);
+  if (sk.depart > 0) return pose('p8_sk_depart', false);
   if (sk.charge !== null || sk.boule) return pose('p8_sk_ollie', false, { images: [0], cle: 'charge' });
   if (sk.depuisReception < 0.2) return pose('p8_sk_reception', false);
   if (sk.fete > 0) return pose('p8_sk_fete', true);
@@ -83,4 +94,7 @@ export const ANIMS_SKATEUR: readonly string[] = [
   'p8_sk_drop',
   'p8_sk_porte',
   'p8_sk_handplant',
+  'p8_sk_elan_debut',
+  'p8_sk_elan',
+  'p8_sk_depart',
 ];

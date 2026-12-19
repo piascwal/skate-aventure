@@ -122,6 +122,9 @@ function docksDuFond(k: Constructeur, sol: Trace): void {
   k.etoilesSol(sol, 8100, 6);
 }
 
+/** longueur roulable après la bosse finale (l'arche est 500 plus loin que son début) */
+const FIN_DE_COURSE = 4000;
+
 function arrivee(k: Constructeur, sol: Trace): void {
   const fin = sol.points[sol.points.length - 1]!;
   const t = new Tortue(fin.x, fin.y).droit(200).demiLune(150, 280);
@@ -129,7 +132,13 @@ function arrivee(k: Constructeur, sol: Trace): void {
   k.relie(sol, u);
   const lip = t.position;
   k.etoilesLigne(lip.x + 40, lip.y - 150, 4, 34);
-  const final = new Tortue(lip.x, lip.y).droit(600).bosse(400, 70).droit(1100);
+  // après l'arche, une longue ligne droite qui finit en remontée : on ne peut plus tomber
+  const final = new Tortue(lip.x, lip.y)
+    .droit(600)
+    .bosse(400, 70)
+    .droit(FIN_DE_COURSE)
+    .courbeVers(260, -90)
+    .droit(500);
   const f = k.ajoute(final, 'sol');
   k.balise(sol, fin.x - 400);
   k.public(sol, fin.x - 800, fin.x - 20);

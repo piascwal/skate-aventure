@@ -1,5 +1,7 @@
 /* L'application : écrans (titre, histoire, jeu, pause, fin, progression), boucle, entrées, son, mise à jour. */
 import { type Action } from '../jeu/commandes';
+import { type Clip } from '../jeu/histoire/clip';
+import { clipAvant, clipFinal } from '../jeu/histoire/clips';
 import { chapitreAvant, chapitreFinal } from '../jeu/histoire/scenario';
 import { NIVEAUX } from '../jeu/niveaux';
 import { type Ambiance } from '../jeu/niveaux/types';
@@ -126,20 +128,28 @@ export class App {
   private raconte(n: number): void {
     if (!this.prefs.histoire) return this.lance(n);
     const rang = (this.progres.rangs[n - 1] as Rang | undefined) ?? null;
-    this.joueChapitre(chapitreAvant(n, rang), NIVEAUX[n - 1]!().ambiance, () => this.lance(n));
+    const niveau = NIVEAUX[n - 1]!();
+    const film = clipAvant(n, niveau.nom, rang);
+    this.joueChapitre(chapitreAvant(n, rang), niveau.ambiance, () => this.lance(n), film);
   }
 
   private joueChapitre(
     chapitre: ReturnType<typeof chapitreAvant>,
     ambiance: Ambiance,
     fin: () => void,
+    film: Clip,
   ): void {
     this.interface('histoire', false, false);
     this.musique.lance(ambiance);
-    this.histoire = new Histoire(chapitre, ambiance, () => {
-      this.histoire = null;
-      fin();
-    });
+    this.histoire = new Histoire(
+      chapitre,
+      ambiance,
+      () => {
+        this.histoire = null;
+        fin();
+      },
+      film,
+    );
     this.montre(this.histoire.ecran);
   }
 
@@ -221,7 +231,8 @@ export class App {
     const apres = () => {
       if (this.numero < NIVEAUX.length) return this.raconte(this.numero + 1);
       if (!this.prefs.histoire) return this.afficheTitre();
-      this.joueChapitre(chapitreFinal(this.resultat?.rang ?? null), 'neige', () => this.afficheTitre());
+      const rang = this.resultat?.rang ?? null;
+      this.joueChapitre(chapitreFinal(rang), 'neige', () => this.afficheTitre(), clipFinal(rang));
     };
     const points = this.resultat?.points ?? 0;
     if (points > 0 || this.progres.libres > 0) this.montre(menuProgres(this.progres, points, apres));

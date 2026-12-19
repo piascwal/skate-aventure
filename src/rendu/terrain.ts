@@ -6,6 +6,7 @@ import { type Vec } from '../jeu/geometrie/vecteur';
 import { type ImageRognee } from '../moteur/images';
 import { hasard, tag } from './fond-outils';
 import { type Palette } from './palette';
+import { looping, passerelle } from './ouvrages';
 import { motifIllustre, solIllustre } from './sol-illustre';
 import { Motifs, nuance, tuileBeton, tuileBois, tuileNeige } from './textures';
 import { type Cadre, visibleX } from './vue';
@@ -15,8 +16,6 @@ const EPAISSEUR_PLATEFORME = 16;
 const ECART_TAGS = 900;
 
 const motifs = new WeakMap<CanvasRenderingContext2D, Motifs>();
-/** les piliers de la passerelle descendent jusqu'au quai */
-const HAUTEUR_PILIER = 300;
 
 function matiere(c: Cadre, p: Palette, genre: 'sol' | 'module', img?: ImageRognee): CanvasPattern | string {
   if (img && genre === 'sol') return motifIllustre(c, img) ?? p.sol;
@@ -127,6 +126,10 @@ function bord(ctx: CanvasRenderingContext2D, pts: readonly Vec[], p: Palette, co
 function boucles(c: Cadre, t: Trace, p: Palette, img?: ImageRognee): void {
   for (const [a, b] of t.boucles) {
     const pts = t.points.slice(a, b + 1);
+    if (img) {
+      looping(c, pts);
+      continue;
+    }
     c.ctx.lineJoin = 'round';
     chemin(c.ctx, pts);
     c.ctx.strokeStyle = p.trait;
@@ -165,35 +168,6 @@ function module(c: Cadre, t: Trace, p: Palette): void {
   ctx.fillRect(fin.x - 3, fin.y - 3, 6, 6);
   ctx.fillStyle = '#f4f6ff';
   ctx.fillRect(fin.x - 2, fin.y - 2, 2, 2);
-}
-
-/** Passerelle des docks (lieu illustré) : poutre d'acier rivetée sur des piliers qui plongent au sol. */
-function passerelle(c: Cadre, t: Trace, p: Palette): void {
-  const pts = t.points;
-  const ctx = c.ctx;
-  ctx.fillStyle = '#2a1a36';
-  for (let i = 0; i < pts.length; i += Math.max(1, Math.round(pts.length / Math.max(1, t.longueur / 170)))) {
-    const q = pts[i]!;
-    ctx.fillRect(q.x - 3, q.y + 10, 6, HAUTEUR_PILIER);
-    ctx.fillRect(q.x - 12, q.y + 14, 24, 3);
-    ctx.fillStyle = '#e0656a';
-    ctx.fillRect(q.x + 2, q.y + 10, 1, HAUTEUR_PILIER);
-    ctx.fillStyle = '#2a1a36';
-  }
-  chemin(ctx, pts);
-  for (let i = pts.length - 1; i >= 0; i--) ctx.lineTo(pts[i]!.x, pts[i]!.y + EPAISSEUR_PLATEFORME);
-  ctx.closePath();
-  ctx.fillStyle = '#3d2650';
-  ctx.fill();
-  ctx.strokeStyle = p.trait;
-  ctx.lineWidth = 2;
-  ctx.stroke();
-  for (let s = 8; s < t.longueur; s += 22) {
-    const q = pts[Math.min(pts.length - 1, Math.round((s / t.longueur) * (pts.length - 1)))]!;
-    ctx.fillStyle = '#8a5a78';
-    ctx.fillRect(q.x, q.y + 9, 2, 2);
-  }
-  bord(ctx, pts, p);
 }
 
 function plateforme(c: Cadre, t: Trace, p: Palette): void {
@@ -267,7 +241,7 @@ function rail(c: Cadre, t: Trace, p: Palette): void {
 /** `sol` : illustration du sol du lieu (banque), sinon matière générée. */
 export function dessineTerrain(c: Cadre, traces: readonly Trace[], p: Palette, img?: ImageRognee): void {
   // les passerelles d'abord : le quai cache le pied de leurs piliers
-  if (img) for (const t of traces) if (t.genre === 'plateforme') passerelle(c, t, p);
+  if (img) for (const t of traces) if (t.genre === 'plateforme') passerelle(c, t);
   for (const t of traces) if (t.genre === 'rail') poteaux(c.ctx, t, p);
   for (const t of traces) if (t.genre === 'sol') boucles(c, t, p, img);
   for (const t of traces) if (t.genre === 'sol') sol(c, t, p, img);

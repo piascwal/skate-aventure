@@ -12,6 +12,7 @@ import { lanceBoucle } from '../moteur/boucle';
 import { type Ecran } from '../moteur/ecran';
 import { teinte } from '../moteur/images';
 import { vuePour } from '../jeu/camera';
+import { TamponPixels } from '../rendu/pixels';
 import { type Visuels } from '../rendu/scene';
 import { Hote } from '../reseau/hote';
 import { type Multi } from '../reseau/multi';
@@ -47,6 +48,7 @@ export class App {
   private horloge = 0;
   private resultat: { record: boolean; points: number; rang: Rang } | null = null;
   private multi: Multi | null = null;
+  private readonly tampon = new TamponPixels();
 
   constructor(
     private readonly ecran: Ecran,
@@ -275,9 +277,11 @@ export class App {
     if (maj) maj.hidden = !maj.dataset.disponible || this.etat === 'jeu' || this.etat === 'histoire';
     const { ctx, largeur, hauteur } = this.ecran;
     ctx.imageSmoothingEnabled = false;
-    const cadre = { ctx, largeur, hauteur, temps: this.horloge };
-    if (this.histoire) return this.histoire.dessine(cadre, this.visuels);
-    this.session.dessine(cadre, this.visuels, this.multi?.visibles() ?? []);
+    if (this.histoire)
+      return this.histoire.dessine({ ctx, largeur, hauteur, temps: this.horloge }, this.visuels);
+    const t = this.tampon.prepare(largeur, hauteur);
+    this.session.dessine({ ...t, temps: this.horloge }, this.visuels, this.multi?.visibles() ?? []);
+    this.tampon.affiche(ctx, largeur, hauteur);
   }
 
   private surveilleArrierePlan(): void {

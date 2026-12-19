@@ -46,6 +46,8 @@ export interface Skateur {
   fete: number;
   /** pousse sur le sol (animation) */
   pousse: boolean;
+  /** roulé en boule (accroupi, lancé) : il prend la pente mieux et renverse ce qu'il touche */
+  boule: boolean;
   talents: Talents;
   signaux: Signal[];
 }
@@ -75,6 +77,7 @@ export function creeSkateur(
     reprise: 0,
     fete: 0,
     pousse: false,
+    boule: false,
     talents,
     signaux: [],
   };
@@ -142,7 +145,10 @@ function majSurSol(sk: Skateur, terrain: Terrain, e: EntreeJeu, dt: number): voi
     cmd.dir === Math.sign(sol.vitesse || cmd.dir) &&
     Math.abs(sol.vitesse) < P.vitessePousseeMax * sk.talents.pousse &&
     !cmd.accroupi;
+  sk.boule =
+    sol !== null && libre && sk.charge === null && e.dirY === 1 && Math.abs(sol.vitesse) >= JEU.vitesseBoule;
   if (issue !== 'roule') {
+    sk.boule = false;
     sk.depuisDecollage = 0;
     sk.charge = null;
     if (sk.chute <= 0) decolle(sk.tricks);

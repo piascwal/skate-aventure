@@ -1,0 +1,108 @@
+/* Interface dessinée pour le skate, avec le kit de la banque (« hud-skate ») : le score sur un bout de
+   grip tape scotché, la figure en cours sur un autocollant corné, l'excitation du public dans une
+   petite planche qui se remplit. Le jeu écrit les textes avec sa police pixel. Les images sont posées
+   à leur taille (ou au double), jamais étirées : pas de pixels cassés. */
+import { type Partie } from '../jeu/partie';
+import { base, libelle, multiplicateur } from '../jeu/tricks/combo';
+import { type Prop } from '../moteur/banque';
+import { type ImageRognee } from '../moteur/images';
+import { chrono } from './hud';
+import { echelleInterface } from './pixels';
+import { ecrisTexte, HAUTEUR_GLYPHE, LARGEUR_GLYPHE } from './police';
+import { type Cadre } from './vue';
+
+const CREME = '#ffecb2';
+const ENCRE = '#1a1020';
+const ROUGE = '#c4343c';
+/** ordre des images dans la fiche du kit */
+const GRIP = 0;
+const AUTOCOLLANT = 1;
+const JAUGE_VIDE = 2;
+const JAUGE_PLEINE = 3;
+/** la jauge (planche couchée) mesure cette fraction de sa taille dans la banque */
+const REDUCTION_JAUGE = 2;
+/** largeur du score par rapport au grip */
+const PART_SCORE = 0.78;
+
+/** Pose une image du kit, à l'échelle entière `k` ; renvoie sa taille à l'écran. */
+function pose(
+  c: Cadre,
+  img: ImageRognee | undefined,
+  x: number,
+  y: number,
+  k: number,
+): { l: number; h: number } {
+  if (!img) return { l: 0, h: 0 };
+  const l = img.largeur * k;
+  const h = img.hauteur * k;
+  c.ctx.drawImage(img.source, img.sx, img.sy, img.largeur, img.hauteur, x, y, l, h);
+  return { l, h };
+}
+
+/** Planche verticale de la banque couchée à l'horizontale ; `part` : portion visible (0 à 1). */
+function couchee(c: Cadre, img: ImageRognee | undefined, x: number, y: number, part = 1): void {
+  if (!img || part <= 0) return;
+  const l = Math.round(img.hauteur / REDUCTION_JAUGE);
+  const h = Math.round(img.largeur / REDUCTION_JAUGE);
+  const ctx = c.ctx;
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(x, y, Math.round(l * part), h);
+  ctx.clip();
+  ctx.translate(x, y + h);
+  ctx.rotate(-Math.PI / 2);
+  ctx.drawImage(img.source, img.sx, img.sy, img.largeur, img.hauteur, 0, 0, h, l);
+  ctx.restore();
+}
+
+function score(c: Cadre, kit: Prop, p: Partie, k: number): void {
+  const m = 4 * k;
+  const t = pose(c, kit.images[GRIP], m, m, 1);
+  const texte = String(p.score).padStart(6, '0');
+  const taille = Math.max(1, Math.floor((t.l * PART_SCORE) / (texte.length * LARGEUR_GLYPHE)));
+  const y = Math.round(m + t.h / 2 - (taille * HAUTEUR_GLYPHE) / 2);
+  ecrisTexte(c.ctx, texte, m + t.l / 2, y, taille, CREME, 'centre', ENCRE);
+  const infos = `${p.etoiles}*  ${chrono(p.temps)}`;
+  ecrisTexte(c.ctx, infos, m + 3 * k, m + t.h + 3 * k, k, p.etoiles ? CREME : '#ff8a7a', 'gauche', ENCRE);
+}
+
+function figure(c: Cadre, kit: Prop, p: Partie, k: number): void {
+  const cb = p.comboAffiche;
+  const img = kit.images[AUTOCOLLANT];
+  if (!cb || !img) return;
+  const x = Math.round(c.largeur / 2 - img.largeur / 2);
+  const y = 4 * k;
+  pose(c, img, x, y, 1);
+  const centre = c.largeur / 2;
+  ecrisTexte(c.ctx, libelle(cb), centre, y + img.hauteur * 0.22, k, ENCRE, 'centre', null);
+  ecrisTexte(
+    c.ctx,
+    `${base(cb)} X${multiplicateur(cb)}`,
+    centre,
+    y + img.hauteur * 0.5,
+    k * 2,
+    ROUGE,
+    'centre',
+    null,
+  );
+}
+
+function public_(c: Cadre, kit: Prop, p: Partie, k: number): void {
+  const vide = kit.images[JAUGE_VIDE];
+  if (!vide) return;
+  const l = Math.round(vide.hauteur / REDUCTION_JAUGE);
+  const x = c.largeur - l - 4 * k;
+  couchee(c, vide, x, 4 * k);
+  couchee(c, kit.images[JAUGE_PLEINE], x, 4 * k, p.ferveur);
+}
+
+/** Vrai si le kit de la banque est là (sinon, l'interface simple prend le relais). */
+export function dessineHudKit(c: Cadre, p: Partie, kit: Prop | undefined): boolean {
+  if (!kit || kit.images.length <= JAUGE_PLEINE) return false;
+  c.ctx.setTransform(1, 0, 0, 1, 0, 0);
+  const k = echelleInterface(c.largeur, c.hauteur);
+  score(c, kit, p, k);
+  figure(c, kit, p, k);
+  public_(c, kit, p, k);
+  return true;
+}

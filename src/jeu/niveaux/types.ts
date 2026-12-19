@@ -39,6 +39,8 @@ export interface Niveau {
   numero: number;
   nom: string;
   ambiance: Ambiance;
+  /** lieu illustré dans la banque (props « <lieu>-ciel », « -sol »…) ; sinon, fond dessiné en code */
+  lieu?: string;
   traces: Trace[];
   objets: ObjetNiveau[];
   decors: Decor[];

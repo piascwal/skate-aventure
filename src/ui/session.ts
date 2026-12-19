@@ -17,6 +17,8 @@ import { joueSon } from './sons';
 
 /** Le résultat est affiché un peu après l'arrivée. */
 export const DELAI_RESULTAT = 2;
+/** vitesse à laquelle le fond rattrape la hauteur du sol (par seconde) */
+const SUIVI_SOL = 3;
 
 export interface EtatVisible {
   x: number;
@@ -83,7 +85,9 @@ export class Session {
     this.sons(sol?.vitesse ?? 0);
     this.effets.maj(dt);
     const c = p.skateur.corps;
-    if (sol) this.sol += (c.y - this.sol) * Math.min(1, 0.6 * dt);
+    // le fond suit le quai (pas une passerelle, un module ou un rail au-dessus)
+    if (sol && p.niveau.traces[sol.trace]?.genre === 'sol')
+      this.sol += (c.y - this.sol) * Math.min(1, SUIVI_SOL * dt);
     // au sol, la vitesse le long de la piste : elle ne s'inverse pas en haut d'une boucle
     const avance = sol ? Math.abs(sol.vitesse) * c.sens : c.vx;
     const limites = { xMin: p.niveau.xMin, xMax: p.niveau.xMax };

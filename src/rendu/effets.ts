@@ -178,7 +178,7 @@ function vignette(c: Cadre, nuit: boolean): CanvasGradient {
 }
 
 /** Étalonnage de l'image : voile de couleur, vignette sombre sur les bords, grain de film qui bouge. */
-export function etalonnage(c: Cadre, p: Palette, eclair = 0): void {
+export function etalonnage(c: Cadre, p: Palette, eclair = 0, avecGrain = true): void {
   repereEcran(c);
   const ctx = c.ctx;
   ctx.fillStyle = p.voile;
@@ -187,7 +187,7 @@ export function etalonnage(c: Cadre, p: Palette, eclair = 0): void {
   ctx.fillRect(0, 0, c.largeur, c.hauteur);
   let m = grains.get(ctx);
   if (!m) grains.set(ctx, (m = new Motifs(ctx)));
-  const grain = m.motif('grain', () => tuileGrain());
+  const grain = avecGrain ? m.motif('grain', () => tuileGrain()) : null;
   if (grain) {
     const k = Math.max(1, Math.round(c.zoom));
     const dx = Math.floor(Math.random() * 128) * k;

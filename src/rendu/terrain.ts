@@ -3,8 +3,10 @@
    en béton peintes ; rails métalliques sur poteaux, avec un reflet qui file. */
 import { type Trace } from '../jeu/geometrie/trace';
 import { type Vec } from '../jeu/geometrie/vecteur';
+import { type ImageRognee } from '../moteur/images';
 import { hasard, tag } from './fond-outils';
 import { type Palette } from './palette';
+import { motifIllustre, solIllustre } from './sol-illustre';
 import { Motifs, nuance, tuileBeton, tuileBois, tuileNeige } from './textures';
 import { type Cadre, visibleX } from './vue';
 
@@ -13,8 +15,11 @@ const EPAISSEUR_PLATEFORME = 16;
 const ECART_TAGS = 900;
 
 const motifs = new WeakMap<CanvasRenderingContext2D, Motifs>();
+/** les piliers de la passerelle descendent jusqu'au quai */
+const HAUTEUR_PILIER = 300;
 
-function matiere(c: Cadre, p: Palette, genre: 'sol' | 'module'): CanvasPattern | string {
+function matiere(c: Cadre, p: Palette, genre: 'sol' | 'module', img?: ImageRognee): CanvasPattern | string {
+  if (img && genre === 'sol') return motifIllustre(c, img) ?? p.sol;
   let m = motifs.get(c.ctx);
   if (!m) motifs.set(c.ctx, (m = new Motifs(c.ctx)));
   const motif =
@@ -78,11 +83,15 @@ function tags(c: Cadre, pts: readonly Vec[], p: Palette): void {
   }
 }
 
-function sol(c: Cadre, t: Trace, p: Palette): void {
+function sol(c: Cadre, t: Trace, p: Palette, img?: ImageRognee): void {
   const plage = plageVisible(t, c);
   if (!plage) return;
   const pts = t.points.slice(plage[0], plage[1] + 1).filter((_, i) => !dansBoucle(t, i + plage[0]));
   if (pts.length < 2) return;
+  if (img) {
+    solIllustre(c, pts, img);
+    return;
+  }
   const bas = c.cam.y + c.vue.hauteur;
   const ctx = c.ctx;
   chemin(ctx, pts);
@@ -115,7 +124,7 @@ function bord(ctx: CanvasRenderingContext2D, pts: readonly Vec[], p: Palette, co
   ctx.stroke();
 }
 
-function boucles(c: Cadre, t: Trace, p: Palette): void {
+function boucles(c: Cadre, t: Trace, p: Palette, img?: ImageRognee): void {
   for (const [a, b] of t.boucles) {
     const pts = t.points.slice(a, b + 1);
     c.ctx.lineJoin = 'round';
@@ -123,7 +132,7 @@ function boucles(c: Cadre, t: Trace, p: Palette): void {
     c.ctx.strokeStyle = p.trait;
     c.ctx.lineWidth = 32;
     c.ctx.stroke();
-    c.ctx.strokeStyle = matiere(c, p, 'sol');
+    c.ctx.strokeStyle = matiere(c, p, 'sol', img);
     c.ctx.lineWidth = 28;
     c.ctx.stroke();
     c.ctx.strokeStyle = 'rgba(0,0,0,0.2)';
@@ -158,6 +167,35 @@ function module(c: Cadre, t: Trace, p: Palette): void {
   ctx.fillRect(fin.x - 2, fin.y - 2, 2, 2);
 }
 
+/** Passerelle des docks (lieu illustré) : poutre d'acier rivetée sur des piliers qui plongent au sol. */
+function passerelle(c: Cadre, t: Trace, p: Palette): void {
+  const pts = t.points;
+  const ctx = c.ctx;
+  ctx.fillStyle = '#2a1a36';
+  for (let i = 0; i < pts.length; i += Math.max(1, Math.round(pts.length / Math.max(1, t.longueur / 170)))) {
+    const q = pts[i]!;
+    ctx.fillRect(q.x - 3, q.y + 10, 6, HAUTEUR_PILIER);
+    ctx.fillRect(q.x - 12, q.y + 14, 24, 3);
+    ctx.fillStyle = '#e0656a';
+    ctx.fillRect(q.x + 2, q.y + 10, 1, HAUTEUR_PILIER);
+    ctx.fillStyle = '#2a1a36';
+  }
+  chemin(ctx, pts);
+  for (let i = pts.length - 1; i >= 0; i--) ctx.lineTo(pts[i]!.x, pts[i]!.y + EPAISSEUR_PLATEFORME);
+  ctx.closePath();
+  ctx.fillStyle = '#3d2650';
+  ctx.fill();
+  ctx.strokeStyle = p.trait;
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  for (let s = 8; s < t.longueur; s += 22) {
+    const q = pts[Math.min(pts.length - 1, Math.round((s / t.longueur) * (pts.length - 1)))]!;
+    ctx.fillStyle = '#8a5a78';
+    ctx.fillRect(q.x, q.y + 9, 2, 2);
+  }
+  bord(ctx, pts, p);
+}
+
 function plateforme(c: Cadre, t: Trace, p: Palette): void {
   const pts = t.points;
   const ctx = c.ctx;
@@ -182,8 +220,8 @@ function plateforme(c: Cadre, t: Trace, p: Palette): void {
   bord(ctx, pts, p);
 }
 
-function rail(c: Cadre, t: Trace, p: Palette): void {
-  const ctx = c.ctx;
+/** Poteaux des rails, dessinés avant le sol : leur pied disparaît derrière le bord du quai. */
+function poteaux(ctx: CanvasRenderingContext2D, t: Trace, p: Palette): void {
   for (let s = 10; s < t.longueur; s += 110) {
     const q = t.points[Math.min(t.points.length - 1, Math.round((s / t.longueur) * (t.points.length - 1)))]!;
     ctx.fillStyle = p.trait;
@@ -191,6 +229,19 @@ function rail(c: Cadre, t: Trace, p: Palette): void {
     ctx.fillStyle = '#9aa2b4';
     ctx.fillRect(q.x - 1, q.y + 2, 2, 58);
   }
+}
+
+/** Flèche qui clignote au-dessus du début d'un rail : on le repère de loin. */
+function signaleRail(ctx: CanvasRenderingContext2D, a: Vec, temps: number): void {
+  const y = a.y - 64 + Math.round(Math.sin(temps * 6) * 4);
+  ctx.fillStyle = Math.sin(temps * 6) > 0 ? '#fcc66c' : '#f69454';
+  for (let r = 0; r < 4; r++) ctx.fillRect(a.x - 9 + r * 3, y + r * 3, 18 - r * 6, 3);
+  ctx.fillStyle = '#1a1020';
+  ctx.fillRect(a.x - 1, y - 10, 3, 9);
+}
+
+function rail(c: Cadre, t: Trace, p: Palette): void {
+  const ctx = c.ctx;
   chemin(ctx, t.points);
   ctx.lineCap = 'round';
   ctx.strokeStyle = p.trait;
@@ -205,6 +256,7 @@ function rail(c: Cadre, t: Trace, p: Palette): void {
   ctx.stroke();
   const a = t.points[0]!;
   const b = t.points[t.points.length - 1]!;
+  signaleRail(ctx, a, c.temps);
   const k = (c.temps * 0.6) % 1.4;
   if (k <= 1) {
     ctx.fillStyle = '#ffffff';
@@ -212,12 +264,16 @@ function rail(c: Cadre, t: Trace, p: Palette): void {
   }
 }
 
-export function dessineTerrain(c: Cadre, traces: readonly Trace[], p: Palette): void {
-  for (const t of traces) if (t.genre === 'sol') boucles(c, t, p);
-  for (const t of traces) if (t.genre === 'sol') sol(c, t, p);
+/** `sol` : illustration du sol du lieu (banque), sinon matière générée. */
+export function dessineTerrain(c: Cadre, traces: readonly Trace[], p: Palette, img?: ImageRognee): void {
+  // les passerelles d'abord : le quai cache le pied de leurs piliers
+  if (img) for (const t of traces) if (t.genre === 'plateforme') passerelle(c, t, p);
+  for (const t of traces) if (t.genre === 'rail') poteaux(c.ctx, t, p);
+  for (const t of traces) if (t.genre === 'sol') boucles(c, t, p, img);
+  for (const t of traces) if (t.genre === 'sol') sol(c, t, p, img);
   for (const t of traces) {
     if (t.genre === 'module') module(c, t, p);
-    else if (t.genre === 'plateforme') plateforme(c, t, p);
+    else if (t.genre === 'plateforme' && !img) plateforme(c, t, p);
     else if (t.genre === 'rail') rail(c, t, p);
   }
 }

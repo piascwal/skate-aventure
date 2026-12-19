@@ -48,7 +48,7 @@ function poseAuSol(sk: Skateur, ambiance: Ambiance): Pose {
   if (t.phase === 'grind' && t.grind) return pose(t.grind.anim, true);
   if (t.phase === 'manual') return pose('p8_sk_manual', true);
   if (sk.reprise > 0) return pose('p8_sk_kickup', false, { images: [2, 1, 0], fps: 8, cle: 'reprise' });
-  if (sk.charge !== null) return pose('p8_sk_ollie', false, { images: [0], cle: 'charge' });
+  if (sk.charge !== null || sk.boule) return pose('p8_sk_ollie', false, { images: [0], cle: 'charge' });
   if (sk.depuisReception < 0.2) return pose('p8_sk_reception', false);
   if (sk.fete > 0) return pose('p8_sk_fete', true);
   if (sk.pousse) return pose('p8_sk_pousse', true);

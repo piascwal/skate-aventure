@@ -3,10 +3,12 @@
    ils s'agitent, et sautent de joie quand le skateur réussit un combo (ferveur). */
 import { type Public } from '../jeu/niveaux/types';
 import { type Ressources } from '../moteur/banque';
-import { pixelise } from '../moteur/images';
+import { type ImageRognee, pixelise } from '../moteur/images';
 import { hasard } from './fond-outils';
 import { type Palette } from './palette';
+import { UNITE_PAR_PIXEL } from './pixels';
 import { nuance } from './textures';
+import { PROFONDEUR_SOL } from './sol-illustre';
 import { type Cadre, repereMonde, visibleX } from './vue';
 
 /** passants de la banque qui peuvent venir regarder */
@@ -41,17 +43,24 @@ function silhouettes(res: Ressources, p: Palette): HTMLCanvasElement[] {
   return liste;
 }
 
-function barriere(c: Cadre, zone: Public, p: Palette): void {
+function barriere(c: Cadre, zone: Public, p: Palette, sobre = false): void {
   const ctx = c.ctx;
-  zone.ys.forEach((y, i) => {
+  zone.ys.forEach((y1, i) => {
+    const y = sobre ? y1 - PROFONDEUR_SOL : y1;
     const x = zone.x0 + i * zone.pas - zone.pas / 2;
-    ctx.fillStyle = '#c8ccd8';
+    ctx.fillStyle = sobre ? p.trait : '#c8ccd8';
     ctx.fillRect(x, y - 22, zone.pas + 1, 3);
     ctx.fillRect(x, y - 8, zone.pas + 1, 2);
+    if (sobre) {
+      ctx.fillStyle = '#e0656a';
+      ctx.fillRect(x, y - 23, zone.pas + 1, 1);
+      for (let b = 0; b < zone.pas; b += 4) ctx.fillRect(x + b, y - 19, 1, 11);
+    }
     if (i % 3 === 0) {
       ctx.fillStyle = nuance(p.trait, 0.2);
       ctx.fillRect(x, y - 22, 3, 22);
     }
+    if (sobre) return;
     const bandeau = Math.floor(i / 10);
     if (i % 10 === 9) return;
     ctx.fillStyle = p.tags[Math.floor(hasard(bandeau + zone.x0) * p.tags.length)]!;
@@ -99,6 +108,38 @@ function rangee(
   });
 }
 
+/** Spectateurs illustrés du lieu (banque : « public-* », variantes regarde et crie). */
+const PUBLIC_ILLUSTRE = ['public-ado', 'public-filmeuse', 'public-pecheur', 'public-tatoue'];
+
+type Spectateur = { regarde: ImageRognee; crie: ImageRognee };
+/** un spectateur illustré tous les ECART_ILLUSTRE emplacements (ils sont plus larges que les silhouettes) */
+const ECART_ILLUSTRE = 4;
+
+function illustres(res: Ressources): Spectateur[] {
+  return PUBLIC_ILLUSTRE.flatMap((id) => {
+    const [regarde, crie] = res.pnjs.get(id)?.images ?? [];
+    return regarde && crie ? [{ regarde, crie }] : [];
+  });
+}
+
+/** Un spectateur illustré, au pixel près ; il crie et saute quand le public s'enflamme. */
+function rangeeIllustree(c: Cadre, zone: Public, gens: Spectateur[], ferveur: number, rang: number): void {
+  zone.ys.forEach((y0, i) => {
+    if ((i + rang * 2) % ECART_ILLUSTRE) return;
+    const x = zone.x0 + i * zone.pas + rang * 9;
+    const n = Math.floor(hasard(x * 0.37 + rang) * 1000);
+    const g = gens[n % gens.length]!;
+    const envie = ferveur * (0.5 + hasard(n + 3) * 0.8);
+    const crie = envie > 0.35 || Math.sin(c.temps * 0.7 + n) > 0.93;
+    const img = crie ? g.crie : g.regarde;
+    const saut = crie ? Math.max(0, Math.sin(c.temps * (8 + hasard(n) * 3) + n)) * (2 + envie * 8) : 0;
+    const l = img.largeur * UNITE_PAR_PIXEL;
+    const h = img.hauteur * UNITE_PAR_PIXEL;
+    const y = y0 - PROFONDEUR_SOL - rang * 8 - saut;
+    c.ctx.drawImage(img.source, img.sx, img.sy, img.largeur, img.hauteur, x - l / 2, y - h, l, h);
+  });
+}
+
 /** Le public des zones visibles, au plan de la piste (derrière elle). */
 export function dessinePublic(
   c: Cadre,
@@ -107,13 +148,16 @@ export function dessinePublic(
   p: Palette,
   ferveur: number,
 ): void {
-  const gens = silhouettes(res, p);
-  if (!gens.length || !publics.length) return;
+  const vrais = illustres(res);
+  const gens = vrais.length ? [] : silhouettes(res, p);
+  if ((!gens.length && !vrais.length) || !publics.length) return;
   repereMonde(c);
   const [x0, x1] = visibleX(c, 60);
   for (const zone of publics) {
     if (zone.x0 + zone.ys.length * zone.pas < x0 || zone.x0 > x1) continue;
-    for (let rang = 1; rang >= 0; rang--) rangee(c, zone, gens, p, ferveur, rang);
-    barriere(c, zone, p);
+    for (let rang = 1; rang >= 0; rang--)
+      if (vrais.length) rangeeIllustree(c, zone, vrais, ferveur, rang);
+      else rangee(c, zone, gens, p, ferveur, rang);
+    barriere(c, zone, p, vrais.length > 0);
   }
 }

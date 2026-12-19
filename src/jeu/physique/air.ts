@@ -73,8 +73,32 @@ function rentre(c: Corps, terrain: Terrain, b: Vec): Impact | null {
   return { trace: r.trace, s: bout, k: 1, x: r.x, y: r.y };
 }
 
+/** Hauteur du rail sous le skateur (dans la zone d'aimant), ou null. */
+function railSous(c: Corps, terrain: Terrain): number | null {
+  for (const t of terrain.traces) {
+    if (t.genre !== 'rail') continue;
+    const a = t.points[0]!;
+    const z = t.points[t.points.length - 1]!;
+    const x0 = Math.min(a.x, z.x) - P.aimantAvant;
+    const x1 = Math.max(a.x, z.x);
+    if (c.x < x0 || c.x > x1) continue;
+    const f = Math.max(0, Math.min(1, (c.x - a.x) / (z.x - a.x || 1)));
+    const y = a.y + (z.y - a.y) * f;
+    if (y > c.y && y - c.y < P.aimantHauteur) return y;
+  }
+  return null;
+}
+
+/** Slide armé au-dessus d'un rail : on est attiré dessus (sinon, à pleine vitesse, on le survole). */
+function aimant(c: Corps, terrain: Terrain, cmd: Commande, dt: number): void {
+  if (!cmd.rails || railSous(c, terrain) === null) return;
+  if (c.vy < 0) c.vy *= 1 - Math.min(1, P.aimantFrein * dt);
+  c.vy += P.gravite * P.aimantGravite * dt;
+}
+
 export function avanceAir(c: Corps, terrain: Terrain, cmd: Commande, dt: number): Impact | null {
   controleAir(c, cmd, dt);
+  aimant(c, terrain, cmd, dt);
   if (c.ignore) {
     c.ignore.temps -= dt;
     if (c.ignore.temps <= 0) c.ignore = null;

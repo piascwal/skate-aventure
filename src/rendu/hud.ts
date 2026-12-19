@@ -66,10 +66,17 @@ function messages(c: Cadre, p: Partie): void {
   c.ctx.globalAlpha = 1;
 }
 
-export function dessineHud(c: Cadre, p: Partie, icones: Map<string, CanvasImageSource>): void {
+export function dessineHud(
+  c: Cadre,
+  p: Partie,
+  icones: Map<string, CanvasImageSource>,
+  kit?: (c: Cadre, p: Partie) => boolean,
+): void {
   messages(c, p);
   repereEcran(c);
-  compteurs(c, p, icones);
-  combo(c, p);
+  if (!kit?.(c, p)) {
+    compteurs(c, p, icones);
+    combo(c, p);
+  }
   equilibre(c, p);
 }

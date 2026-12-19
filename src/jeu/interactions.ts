@@ -97,7 +97,12 @@ function passants(p: Partie): void {
   const m = centre(p);
   for (const pnj of p.objets.pnjs) {
     if (pnj.ko > 0 || !proche(m, { x: pnj.x, y: pnj.y - RAYON_PNJ }, RAYON_SKATEUR + RAYON_PNJ)) continue;
-    if (!sk.corps.sol && sk.corps.vy > 0 && sk.corps.y < pnj.y - RAYON_PNJ) {
+    if (sk.boule) {
+      pnj.ko = 4;
+      p.score += JEU.pointsBoule;
+      p.sons.push('paf');
+      message(p, `+${JEU.pointsBoule}`, 'points');
+    } else if (!sk.corps.sol && sk.corps.vy > 0 && sk.corps.y < pnj.y - RAYON_PNJ) {
       pnj.ko = 4;
       sk.corps.vy = -480;
       p.score += 200;

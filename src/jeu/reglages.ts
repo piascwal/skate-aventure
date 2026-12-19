@@ -32,11 +32,16 @@ export const PHYSIQUE = {
   sinusVert: 0.9,
   /** vitesse de redressement du skateur en l'air (radians par seconde) */
   redressement: 5,
+  /** aimant à rail (slide armé) : portée devant le rail, hauteur, freinage de la montée, gravité en plus */
+  aimantAvant: 260,
+  aimantHauteur: 320,
+  aimantFrein: 6,
+  aimantGravite: 1.6,
 } as const;
 
 export const TRICKS = {
-  dureeFlip: 0.42,
-  recuperationGrab: 0.12,
+  dureeFlip: 0.32,
+  recuperationGrab: 0.05,
   pointsGrabParSeconde: 240,
   /** réception dans ce délai après la fin du dernier trick : réception parfaite */
   fenetreParfaite: 0.22,
@@ -68,6 +73,9 @@ export const JEU = {
   rayonEtoile: 9,
   rayonRessort: 18,
   vitesseRessort: 820,
+  /** vitesse minimale pour se mettre en boule (accroupi) */
+  vitesseBoule: 280,
+  pointsBoule: 300,
   vitesseBoost: 950,
   /** temps de référence par niveau pour le bonus de temps (secondes) */
   bonusTempsParSeconde: 50,

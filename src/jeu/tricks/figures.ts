@@ -55,6 +55,8 @@ export interface EtatTricks {
   figure: Figure | null;
   /** Slide appuyé pendant ce saut : on accrochera un rail */
   arme: boolean;
+  /** figure demandée pendant la précédente : elle s'enchaîne dès que celle-ci finit */
+  suivante: { grab: boolean; cap: Cap } | null;
   depuisFin: number;
   tempsAir: number;
   /** points des figures de ce saut (pour le bonus de réception parfaite) */
@@ -72,6 +74,7 @@ export const etatTricks = (talents: Talents = TALENTS_NEUTRES): EtatTricks => ({
   combo: comboVide(),
   figure: null,
   arme: false,
+  suivante: null,
   depuisFin: 99,
   tempsAir: 0,
   pointsSaut: 0,
@@ -100,6 +103,7 @@ export function banque(e: EtatTricks): void {
 export function chute(e: EtatTricks): void {
   e.combo = comboVide();
   e.figure = null;
+  e.suivante = null;
   e.arme = false;
   e.grind = null;
   e.attenteBanque = null;
@@ -113,6 +117,7 @@ export function decolle(e: EtatTricks): void {
   e.phase = 'air';
   e.grind = null;
   e.arme = false;
+  e.suivante = null;
   e.tempsAir = 0;
   e.pointsSaut = 0;
   e.depuisFin = 99;
@@ -147,13 +152,24 @@ function termineFigure(e: EtatTricks): void {
   e.depuisFin = 0;
 }
 
+/** Une figure demandée pendant une autre est gardée ; un flip pendant un grab le coupe aussitôt. */
+function retiens(e: EtatTricks, f: Figure, entree: EntreeTricks): void {
+  if (entree.flip && f.def.famille !== 'flip') termineFigure(e);
+  if (entree.flip) e.suivante = { grab: false, cap: entree.cap };
+  else if (entree.grabAppui && f.def.famille === 'flip') e.suivante = { grab: true, cap: entree.cap };
+}
+
 export function majAir(e: EtatTricks, entree: EntreeTricks, dt: number): void {
   e.tempsAir += dt;
   if (entree.slideAppui || entree.slideTenu) e.arme = true;
+  if (e.figure) retiens(e, e.figure, entree);
   if (e.figure) avanceFigure(e, e.figure, entree, dt);
   else e.depuisFin += dt;
   if (e.figure) return;
-  if (entree.flip) commence(e, choisitFlip(entree.cap), false);
+  const s = e.suivante;
+  e.suivante = null;
+  if (s) commence(e, s.grab ? choisitGrab(s.cap) : choisitFlip(s.cap), s.grab);
+  else if (entree.flip) commence(e, choisitFlip(entree.cap), false);
   else if (entree.grabAppui || entree.grabTenu) commence(e, choisitGrab(entree.cap), true);
 }
 
@@ -173,6 +189,7 @@ export function reception(e: EtatTricks, entree: EntreeTricks, surRail: boolean)
     return 'chute';
   }
   e.figure = null;
+  e.suivante = null;
   let resultat: Reception = 'ok';
   if (e.pointsSaut > 0 && e.depuisFin <= R.fenetreParfaite) {
     e.combo.bonus += e.pointsSaut * R.bonusParfait;

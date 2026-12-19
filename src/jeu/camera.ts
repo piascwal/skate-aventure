@@ -32,7 +32,7 @@ const DOUCEUR_REGARD = 1.6;
 const DOUCEUR_X = 9;
 const DOUCEUR_Y = 3.2;
 /** le skateur est un peu sous le centre de l'écran */
-const DECALAGE_BAS = 0.1;
+const DECALAGE_BAS = 0.26;
 /** hauteur (fraction de la vue) où le skateur peut bouger sans que la caméra suive */
 const ZONE_MORTE = 0.12;
 const AMORTI_SECOUSSE = 7;

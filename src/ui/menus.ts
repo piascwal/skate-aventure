@@ -81,7 +81,7 @@ export function menuFin(
 ) {
   const lignes: [string, string][] = [
     ['Tricks', String(r.score)],
-    ['Étoiles', String(r.etoiles)],
+    ['* Étoiles', String(r.etoiles)],
     [`Temps ${chrono(r.temps)}`, String(r.bonusTemps)],
     ['Meilleur combo', String(r.meilleurCombo)],
     [r.record ? 'Total · record !' : 'Total', String(r.total)],

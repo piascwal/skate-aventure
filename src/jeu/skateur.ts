@@ -27,6 +27,7 @@ import {
   majSol,
   reception,
   releve,
+  suitRail,
 } from './tricks/figures';
 
 export type Signal = 'ollie' | 'reception' | 'chute' | 'decolle' | 'ressort';
@@ -148,6 +149,7 @@ function majSurSol(sk: Skateur, terrain: Terrain, e: EntreeJeu, dt: number): voi
     dir: libre ? e.dirX : 0,
     accroupi: sk.charge !== null || (libre && e.dirY === 1),
     pousseAutorisee: phase !== 'manual' && phase !== 'grind',
+    resteEnBas: e.dirY === 1,
     pousse: sk.talents.pousse,
   };
   const avant = sk.corps.sol?.trace;
@@ -171,6 +173,8 @@ function majSurSol(sk: Skateur, terrain: Terrain, e: EntreeJeu, dt: number): voi
     if (avant !== undefined && traceDe(terrain, avant).genre === 'rail') sk.signaux.push('decolle');
     return;
   }
+  if (sol && sk.chute <= 0)
+    suitRail(sk.tricks, traceDe(terrain, sol.trace).genre === 'rail', entreeTricks(sk, e));
   if (libre) majSol(sk.tricks, entreeTricks(sk, e), dt);
   if (sk.tricks.phase === 'chute' && sk.chute <= 0) faitChuter(sk);
 }
@@ -181,7 +185,12 @@ function majEnLAir(sk: Skateur, terrain: Terrain, e: EntreeJeu, dt: number): voi
   const et = entreeTricks(sk, e);
   if (sk.chute <= 0) majAir(sk.tricks, et, dt);
   sk.depuisDecollage += dt;
-  const cmd: Commande = { dir: e.dirX, accroupi: false, pousseAutorisee: true, rails: sk.tricks.arme };
+  const cmd: Commande = {
+    dir: sk.propulse ? 0 : e.dirX,
+    accroupi: false,
+    pousseAutorisee: true,
+    rails: sk.tricks.arme && e.dirY !== 1,
+  };
   const impact = avanceAir(sk.corps, terrain, cmd, dt);
   if (!impact) return;
   sk.depuisReception = 0;

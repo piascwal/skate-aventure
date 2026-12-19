@@ -1,7 +1,7 @@
 /* Menu Réglages : son, volume, plein écran, version, et les commandes (clavier et tactile). */
 import { ASTUCES, COMMANDES } from '../jeu/commandes';
 import { type Audio } from '../moteur/audio';
-import { bouton, el } from './dom';
+import { bouton, boutonIcone, el, urlIcone } from './dom';
 import { type Preferences, enregistrePreferences } from './preferences';
 
 export function basculePleinEcran(): void {
@@ -29,7 +29,12 @@ function lignesSon(prefs: Preferences, audio: Audio): HTMLElement[] {
   return [
     el('label', { class: 'ligne' }, 'Son', son),
     el('label', { class: 'ligne' }, 'Volume', volume),
-    el('div', { class: 'ligne' }, 'Plein écran', bouton('⛶', basculePleinEcran)),
+    el(
+      'div',
+      { class: 'ligne' },
+      'Plein écran',
+      boutonIcone(urlIcone('plein-ecran'), 'Plein écran', basculePleinEcran),
+    ),
   ];
 }
 

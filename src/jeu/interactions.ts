@@ -40,9 +40,13 @@ function rebondit(p: Partie): void {
   const c = sk.corps;
   for (const r of p.objets.ressorts) {
     if (r.depuis < 0.3 || !proche(c, r, JEU.rayonRessort + 6) || c.vy < -50) continue;
+    // trajectoire exacte depuis le ressort (sans contrôle en l'air) : les chaînes de ressorts tombent juste
     const d = direction(r.angle - Math.PI / 2);
-    c.vx = d.x * JEU.vitesseRessort + (c.sol ? 0 : c.vx * 0.3);
-    c.vy = d.y * JEU.vitesseRessort;
+    const garde = c.sol || sk.propulse ? 0 : c.vx * 0.3;
+    c.x = r.x;
+    c.y = r.y;
+    c.vx = d.x * (r.force ?? JEU.vitesseRessort) + garde;
+    c.vy = d.y * (r.force ?? JEU.vitesseRessort);
     if (c.sol) c.ignore = { trace: c.sol.trace, temps: 0.15 };
     c.sol = null;
     c.rentree = null;

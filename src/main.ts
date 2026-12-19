@@ -3,6 +3,8 @@ import { chargeRessources } from './moteur/banque';
 import { creeEcran } from './moteur/ecran';
 import { surveilleVersion } from './moteur/mise-a-jour';
 import { App } from './ui/app';
+import { installeHabillage } from './ui/habillage';
+import { textePixel } from './ui/texte-pixel';
 import './ui/style.css';
 
 const PERSONNAGE = 'mat';
@@ -11,6 +13,8 @@ const AMIS = ['clem', 'roro'] as const;
 
 function banniereMiseAJour(): void {
   const maj = document.getElementById('maj');
+  maj?.querySelector('span')?.replaceChildren(textePixel('Nouvelle version'));
+  maj?.querySelector('button')?.replaceChildren(textePixel('Mettre à jour'));
   maj?.querySelector('button')?.addEventListener('click', () => location.reload());
   surveilleVersion(__VERSION__, () => {
     if (maj) maj.dataset.disponible = '1';
@@ -19,6 +23,7 @@ function banniereMiseAJour(): void {
 
 async function demarre(): Promise<void> {
   const canvas = document.getElementById('ecran') as HTMLCanvasElement;
+  installeHabillage();
   const ecran = creeEcran(canvas);
   banniereMiseAJour();
   const res = await chargeRessources(PERSONNAGE, AMIS);

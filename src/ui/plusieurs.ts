@@ -6,6 +6,7 @@ import { Multi } from '../reseau/multi';
 import { type AnnoncePartie, type Ligne } from '../reseau/protocole';
 import { chrono } from '../rendu/hud';
 import { bouton, el } from './dom';
+import { textePixel } from './texte-pixel';
 import { type Preferences, enregistrePreferences } from './preferences';
 
 export interface ActionsPlusieurs {
@@ -43,7 +44,7 @@ export function menuPlusieurs(prefs: Preferences, a: ActionsPlusieurs): HTMLElem
     'bouton principal',
   );
   invite.surParties = () => afficheParties(invite, liste, etat, a);
-  invite.cherche().catch(() => (etat.textContent = 'Pas de Wi-Fi'));
+  invite.cherche().catch(() => etat.replaceChildren(textePixel('Pas de Wi-Fi')));
   return ecran(
     el('h2', { class: 'sous-titre' }, 'À plusieurs'),
     pseudo,
@@ -56,7 +57,7 @@ export function menuPlusieurs(prefs: Preferences, a: ActionsPlusieurs): HTMLElem
 
 function afficheParties(invite: Invite, liste: HTMLElement, etat: HTMLElement, a: ActionsPlusieurs): void {
   const parties = [...invite.parties.values()];
-  etat.textContent = parties.length ? '' : 'Recherche…';
+  etat.replaceChildren(textePixel(parties.length ? '' : 'Recherche…'));
   liste.replaceChildren(
     ...parties.map((p: Annonce<AnnoncePartie>) =>
       el(
@@ -64,12 +65,12 @@ function afficheParties(invite: Invite, liste: HTMLElement, etat: HTMLElement, a
         { class: 'salon' },
         `${p.nom} · ${p.joueurs}`,
         bouton('Rejoindre', () => {
-          etat.textContent = 'Connexion…';
+          etat.replaceChildren(textePixel('Connexion…'));
           const multi = new Multi(invite);
           invite
             .rejoint(p)
             .then(() => a.salon(multi))
-            .catch(() => (etat.textContent = 'Connexion impossible'));
+            .catch(() => etat.replaceChildren(textePixel('Connexion impossible')));
         }),
       ),
     ),

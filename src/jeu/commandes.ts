@@ -85,7 +85,10 @@ export const BOUTONS: Readonly<Record<ActionBouton, string>> = {
 
 /** Astuces de jeu montrées sous les touches dans le menu Commandes. */
 export const ASTUCES: readonly { titre: string; texte: string }[] = [
-  { titre: 'Figures', texte: 'Trick + une direction : taper = flip, tenir = grab' },
+  {
+    titre: 'Figures',
+    texte: 'Trick : taper = flip, tenir = grab ; au hasard, ou au choix avec haut, bas ou arrière',
+  },
   {
     titre: 'Réception',
     texte: 'Finir la figure avant de toucher le sol ; lâcher le grab au dernier moment = parfait',
@@ -93,6 +96,7 @@ export const ASTUCES: readonly { titre: string; texte: string }[] = [
   { titre: 'Slide', texte: 'Tomber sur une barre = slide ; la direction change de slide' },
   { titre: 'Manual', texte: 'Tenir Trick en touchant le sol (ou en roulant), équilibre avec ← →' },
   { titre: 'Handplant', texte: 'Trick en sortant tout droit d’une rampe' },
+  { titre: 'Chemin', texte: 'Bas à un embranchement : on reste en bas (sous la barre ou la rampe)' },
 ];
 
 const PAR_TOUCHE = new Map<string, Action>(

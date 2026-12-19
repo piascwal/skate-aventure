@@ -26,8 +26,9 @@ function accelere(sol: AuSol, angle: number, cmd: Commande, dt: number): void {
 }
 
 /** Suit un lien franchi entre l'ancienne et la nouvelle abscisse ; renvoie true si l'on a changé de tracé. */
-function suitLien(sol: AuSol, t: Trace, ancien: number): boolean {
+function suitLien(sol: AuSol, t: Trace, ancien: number, cmd: Commande): boolean {
   for (const l of t.liens) {
+    if (l.aiguillage && cmd.resteEnBas) continue;
     const franchi = l.sens === 1 ? ancien < l.s && sol.s >= l.s : ancien > l.s && sol.s <= l.s;
     if (!franchi) continue;
     sol.s = l.sVers + (sol.s - l.s);
@@ -71,9 +72,13 @@ export function avanceSol(c: Corps, terrain: Terrain, cmd: Commande, dt: number)
   let t = traceDe(terrain, sol.trace);
   accelere(sol, pointA(t, sol.s).angle, cmd, dt);
   sol.vitesse = Math.max(-P.vitesseMax, Math.min(P.vitesseMax, sol.vitesse));
+  // sur une barre, on glisse toujours jusqu'au bout (jamais bloqué au milieu)
+  if (t.genre === 'rail' && Math.abs(sol.vitesse) < P.vitesseGrindMin) {
+    sol.vitesse = (sol.vitesse < 0 ? -1 : 1) * P.vitesseGrindMin;
+  }
   const ancien = sol.s;
   sol.s += sol.vitesse * dt;
-  if (suitLien(sol, t, ancien)) t = traceDe(terrain, sol.trace);
+  if (suitLien(sol, t, ancien, cmd)) t = traceDe(terrain, sol.trace);
   if (sol.s > t.longueur || sol.s < 0) {
     decolleDuBout(c, t, sol);
     return 'decolle';

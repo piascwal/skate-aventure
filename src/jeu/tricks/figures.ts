@@ -13,6 +13,7 @@ import {
   choisitGrab,
   choisitGrind,
 } from './catalogue';
+import { type Hasard, estVariable, hasardDuJeu, varie } from './hasard';
 import { type Combo, ajoute, comboVide, libelle, multiplicateur, prolonge, total } from './combo';
 
 export type Phase = 'sol' | 'air' | 'manual' | 'grind' | 'chute';
@@ -69,6 +70,7 @@ export interface EtatTricks {
   tempsManual: number;
   grind: DefTrick | null;
   talents: Talents;
+  hasard: Hasard;
   evenements: Evenement[];
 }
 
@@ -87,6 +89,7 @@ export const etatTricks = (talents: Talents = TALENTS_NEUTRES): EtatTricks => ({
   tempsManual: 0,
   grind: null,
   talents,
+  hasard: hasardDuJeu(),
   evenements: [],
 });
 
@@ -171,9 +174,10 @@ export function majAir(e: EtatTricks, entree: EntreeTricks, dt: number): void {
   if (e.figure) return;
   const s = e.suivante;
   e.suivante = null;
-  if (s) commence(e, s.grab ? choisitGrab(s.cap) : choisitFlip(s.cap), s.grab);
-  else if (entree.flip) commence(e, choisitFlip(entree.cap), false);
-  else if (entree.grabAppui || entree.grabTenu) commence(e, choisitGrab(entree.cap), true);
+  if (s)
+    commence(e, s.grab ? choisitGrab(varie(e.hasard, s.cap)) : choisitFlip(varie(e.hasard, s.cap)), s.grab);
+  else if (entree.flip) commence(e, choisitFlip(varie(e.hasard, entree.cap)), false);
+  else if (entree.grabAppui || entree.grabTenu) commence(e, choisitGrab(varie(e.hasard, entree.cap)), true);
 }
 
 /** La figure en cours empêche-t-elle de se réceptionner ? */
@@ -211,12 +215,6 @@ export function reception(e: EtatTricks, entree: EntreeTricks, surRail: boolean)
   return resultat;
 }
 
-/** Slide au hasard (sans direction) : varie la façon d'attraper la barre. */
-function grindAuHasard(e: EtatTricks): DefTrick {
-  const caps: readonly Cap[] = ['neutre', 'avant', 'arriere', 'haut'];
-  return choisitGrind(caps[Math.floor(e.tempsAir * 997) % caps.length]!);
-}
-
 function poseGrind(e: EtatTricks, def: DefTrick): void {
   e.grind = def;
   ajoute(e.combo, def.id, def.nom, def.points * e.talents.points);
@@ -226,7 +224,19 @@ function poseGrind(e: EtatTricks, def: DefTrick): void {
 function commenceGrind(e: EtatTricks, entree: EntreeTricks): void {
   e.phase = 'grind';
   e.capGrind = entree.cap;
-  poseGrind(e, entree.cap === 'neutre' ? grindAuHasard(e) : choisitGrind(entree.cap));
+  poseGrind(e, choisitGrind(varie(e.hasard, entree.cap, true)));
+}
+
+/** En roulant, on est passé sur une barre par un embranchement (ou on l'a quittée par son début). */
+export function suitRail(e: EtatTricks, surRail: boolean, entree: EntreeTricks): void {
+  if (surRail && (e.phase === 'sol' || e.phase === 'manual')) {
+    e.attenteBanque = null;
+    commenceGrind(e, entree);
+  } else if (!surRail && e.phase === 'grind') {
+    e.phase = 'sol';
+    e.grind = null;
+    banque(e);
+  }
 }
 
 /** Sur la barre, une nouvelle direction du joystick change de slide (et allonge le combo). */
@@ -234,7 +244,7 @@ function majGrind(e: EtatTricks, entree: EntreeTricks, dt: number): void {
   if (entree.cap !== e.capGrind) {
     e.capGrind = entree.cap;
     const def = choisitGrind(entree.cap);
-    if (entree.cap !== 'neutre' && def.id !== e.grind?.id) poseGrind(e, def);
+    if (!estVariable(entree.cap) && def.id !== e.grind?.id) poseGrind(e, def);
   }
   prolonge(e.combo, R.pointsGrindParSeconde * e.talents.points * dt);
 }

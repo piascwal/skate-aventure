@@ -39,6 +39,8 @@ export const PHYSIQUE = {
   aimantGravite: 1.6,
   /** Slide armé : on rattrape un rail même si les pieds sont passés jusqu'à cette distance dessous */
   rattrapageRail: 26,
+  /** vitesse minimale sur une barre : on va toujours jusqu'au bout */
+  vitesseGrindMin: 260,
 } as const;
 
 export const TRICKS = {

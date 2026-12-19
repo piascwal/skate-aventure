@@ -1,14 +1,19 @@
 /* Niveau 1 : le quai du port au coucher du soleil, sur deux étages façon jeu de vitesse.
    En bas, le quai : descente, looping, passants à renverser en boule, rails. En haut, la passerelle
    des docks : on y saute (rampe ou ressort), plus rapide et plus riche, mais un trou peut faire
-   retomber sur le quai. Les deux chemins se rejoignent avant la demi-lune et l'arrivée devant le public. */
+   retomber sur le quai. Puis la tour de ressorts et les toits, le chantier naval (niveau1-hauteurs.ts),
+   la demi-lune et l'arrivée devant le public. Joystick vers le bas aux embranchements : on reste en bas. */
 import { Tortue } from '../geometrie/tortue';
 import { type Trace } from '../geometrie/trace';
 import { Constructeur } from './constructeur';
+import { barreMontante, chantier, tourDesGrues } from './niveau1-hauteurs';
 import { type Niveau } from './types';
 
 /** hauteur de la passerelle au-dessus du quai */
 const ETAGE = 230;
+/** pied de la tour de ressorts, puis début du chantier naval */
+const X_TOUR = 9600;
+const X_CHANTIER = 19900;
 
 /** Le quai, d'un bout à l'autre du niveau. */
 function quai(k: Constructeur): Trace {
@@ -17,6 +22,10 @@ function quai(k: Constructeur): Trace {
   // les docks du fond : deuxième looping, cuvette, barres en série, passerelle des grues
   t.boucle(120).droit(300).pente(280, -90, 90).droit(250).pente(280, 90, 90).droit(1300).bosse(320, 55);
   t.droit(1100);
+  // sous la tour des grues et les toits : le quai continue (on retombe ici si l'on rate un ressort)
+  t.droit(600).bosse(500, 60).droit(900).pente(400, -60, 90).droit(1400).bosse(400, 50).droit(4200);
+  // le chantier naval
+  t.boucle(125).droit(600).pente(500, -120, 100).droit(400).pente(500, 120, 100).droit(10000);
   return k.ajoute(t, 'sol');
 }
 
@@ -51,6 +60,7 @@ function passerelle(k: Constructeur, sol: Trace): void {
   const y0 = k.yA(sol, x0);
   const montee = new Tortue(x0, y0).pente(380, ETAGE, 120).droit(520).bosse(300, 50).droit(380);
   const haut = k.ajoute(montee, 'plateforme');
+  k.embranche(sol, haut, x0);
   const fin1 = montee.position;
   k.etoilesLigne(x0 + 120, y0 - 70, 4, 34, 40);
   k.etoilesAuDessus(haut, fin1.x - 900, 40, 8, 40);
@@ -89,9 +99,11 @@ function docksDuFond(k: Constructeur, sol: Trace): void {
     .droit(260);
   grues.pente(360, -ETAGE * 0.8, 110).droit(60);
   const haut = k.ajoute(grues, 'plateforme');
+  k.embranche(sol, haut, x0);
   k.rail(x0 + 420, y0 - ETAGE * 0.8 - 46, 380, 0);
   k.etoilesAuDessus(haut, x0 + 900, 40, 6, 40);
   k.pnj('skateur', haut, x0 + 360, x0 + 900);
+  barreMontante(k, sol, 5600, 380, 110);
   k.boost(sol, 7900);
   k.etoilesSol(sol, 8100, 6);
 }
@@ -120,6 +132,8 @@ export function niveau1(): Niveau {
   basDuQuai(k, sol);
   passerelle(k, sol);
   docksDuFond(k, sol);
+  tourDesGrues(k, sol, X_TOUR, X_TOUR + 7600);
+  chantier(k, sol, X_CHANTIER, X_CHANTIER + 6200);
   arrivee(k, sol);
   return k.niveau({
     numero: 1,
@@ -127,7 +141,7 @@ export function niveau1(): Niveau {
     ambiance: 'couchant',
     lieu: 'port',
     depart: sol,
-    tempsReference: 120,
-    paliers: [8000, 17000, 29000],
+    tempsReference: 260,
+    paliers: [15000, 32000, 55000],
   });
 }

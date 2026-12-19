@@ -27,8 +27,8 @@ describe('figures en l’air', () => {
   it('Flip + direction choisit le flip', () => {
     const e = etatTricks();
     decolle(e);
-    flip(e, 'avant');
-    expect(e.figure?.def.nom).toBe('360 FLIP');
+    flip(e, 'haut');
+    expect(e.figure?.def.nom).toBe('IMPOSSIBLE');
     const f = etatTricks();
     decolle(f);
     flip(f, 'bas');
@@ -68,30 +68,30 @@ describe('figures en l’air', () => {
   it('deux flips enchaînés puis réception : combo ×2 encaissé après la fenêtre du manual', () => {
     const e = etatTricks();
     decolle(e);
-    flip(e);
+    flip(e, 'bas');
     attends(e, TRICKS.dureeFlip);
     flip(e, 'arriere');
     attends(e, TRICKS.dureeFlip + 0.5);
     reception(e, repos, false);
     for (let t = 0; t < TRICKS.fenetreManual + 0.05; t += DT) majSol(e, repos, DT);
     const banque = e.evenements.find((ev) => ev.type === 'banque');
-    expect(banque).toMatchObject({ multiplicateur: 2, points: (100 + 120) * 2 });
+    expect(banque).toMatchObject({ multiplicateur: 2, points: (80 + 120) * 2 });
   });
 
   it('le même trick répété rapporte moins', () => {
     const e = etatTricks();
     decolle(e);
-    flip(e);
+    flip(e, 'bas');
     attends(e, TRICKS.dureeFlip);
-    flip(e);
+    flip(e, 'bas');
     expect(e.combo.elements[1]!.points).toBeLessThan(e.combo.elements[0]!.points);
   });
 
   it('la stat Style rapporte plus de points et accélère les flips', () => {
     const e = etatTricks(talentsDe({ vitesse: 1, pop: 1, equilibre: 1, style: 4 }));
     decolle(e);
-    flip(e);
-    expect(e.combo.elements[0]!.points).toBeGreaterThan(100);
+    flip(e, 'bas');
+    expect(e.combo.elements[0]!.points).toBeGreaterThan(80);
     attends(e, TRICKS.dureeFlip * 0.9);
     expect(e.figure).toBeNull();
   });
@@ -133,6 +133,30 @@ describe('manual et slide', () => {
     expect(e.phase).toBe('grind');
     expect(e.combo.elements[0]!.nom).toBe('BOARDSLIDE');
     majSol(e, { ...repos, cap: 'avant' }, DT);
-    expect(e.combo.elements.map((el) => el.nom)).toEqual(['BOARDSLIDE', 'NOSESLIDE']);
+    majSol(e, { ...repos, cap: 'haut' }, DT);
+    expect(e.combo.elements.map((el) => el.nom)).toEqual(['BOARDSLIDE', 'CROOKED']);
+  });
+});
+
+describe('figures au hasard', () => {
+  it('joystick vers l’avant ou neutre : une figure au hasard, jamais deux fois la même de suite', () => {
+    const e = etatTricks();
+    const noms: string[] = [];
+    decolle(e);
+    for (let i = 0; i < 30; i++) {
+      flip(e, i % 2 ? 'avant' : 'neutre');
+      noms.push(e.figure!.def.nom);
+      attends(e, TRICKS.dureeFlip + DT);
+    }
+    expect(new Set(noms).size).toBeGreaterThan(3);
+    expect(noms.every((n, i) => i === 0 || n !== noms[i - 1])).toBe(true);
+  });
+
+  it('un tirage fixé donne la figure attendue', () => {
+    const e = etatTricks();
+    e.hasard.tire = () => 0.99;
+    decolle(e);
+    flip(e, 'avant');
+    expect(e.figure?.def.nom).toBe('POP SHOVE-IT');
   });
 });

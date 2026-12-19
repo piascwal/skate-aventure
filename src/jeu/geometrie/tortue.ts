@@ -73,6 +73,28 @@ export class Tortue {
     return this.courbeVers(rayon, 0);
   }
 
+  /** Pente exacte depuis un cap horizontal : arrive pile en (x, y), à l'horizontale (raccords arrondis). */
+  rejoint(x: number, y: number, rayon = 80): this {
+    const p = this.position;
+    const dx = x - p.x;
+    const haut = p.y - y;
+    const dy = Math.abs(haut);
+    const ecartY = (a: number) =>
+      2 * rayon * (1 - Math.cos(a)) + (dx - 2 * rayon * Math.sin(a)) * Math.tan(a) - dy;
+    let bas = 0;
+    let fin = Math.PI / 2 - 0.01;
+    for (let i = 0; i < 60; i++) {
+      const m = (bas + fin) / 2;
+      if (ecartY(m) < 0) bas = m;
+      else fin = m;
+    }
+    const angle = (bas + fin) / 2;
+    const signe = Math.sign(haut);
+    this.courbe(rayon, (signe * angle) / DEGRE);
+    this.droit((dx - 2 * rayon * Math.sin(angle)) / Math.cos(angle));
+    return this.courbe(rayon, (-signe * angle) / DEGRE);
+  }
+
   /** Bosse : monte de `hauteur` puis redescend, sur `longueur`. */
   bosse(longueur: number, hauteur: number, rayon = 120): this {
     return this.pente(longueur / 2, hauteur, rayon).pente(longueur / 2, -hauteur, rayon);

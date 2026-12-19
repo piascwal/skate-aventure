@@ -6,7 +6,10 @@
   --accent: #ff4a4a;
   --bouton: #2c2c48;
   --bord: #000000;
-  --pixel: clamp(2px, 0.55vmin, 6px);
+  --pixel: var(--px, 3px);
+  --creme: #ffecb2;
+  --encre: #1a1020;
+  --orange: #ffb020;
   --police: ui-monospace, 'Courier New', monospace;
 }
 
@@ -107,10 +110,11 @@ button {
   position: absolute;
   width: var(--t);
   height: var(--t);
-  border: var(--pixel) solid #ffffff60;
+  border: 0;
   border-radius: 50%;
-  font-size: clamp(10px, 2.4vmin, 17px);
-  text-shadow: 2px 2px 0 #000;
+  background: center / contain no-repeat;
+  image-rendering: pixelated;
+  opacity: 0.88;
 }
 
 .touche.trick {
@@ -118,7 +122,7 @@ button {
   top: calc(var(--t) * 0.35);
   width: calc(var(--t) * 1.35);
   height: calc(var(--t) * 1.35);
-  background: #e85bd060;
+  background-image: var(--img-bouton-flip);
 }
 
 .touche.saut {
@@ -126,20 +130,25 @@ button {
   top: calc(var(--t) * 1.6);
   width: calc(var(--t) * 1.35);
   height: calc(var(--t) * 1.35);
-  background: #3a8cff70;
+  background-image: var(--img-bouton-saut);
 }
 
 .touche.appuye {
-  background: #ffffff80;
-  transform: scale(0.92);
+  opacity: 1;
+  filter: brightness(1.25);
+  transform: scale(0.9) rotate(-6deg);
 }
 
 /* --- Icônes (images de la banque) --- */
 .icone {
-  width: clamp(44px, 9vmin, 64px);
-  height: clamp(44px, 9vmin, 64px);
-  border: var(--pixel) solid var(--bord);
-  background: var(--bouton) center / 64% no-repeat;
+  position: relative;
+  width: clamp(52px, 11vmin, 76px);
+  height: clamp(52px, 11vmin, 76px);
+  border: var(--pixel) solid var(--encre);
+  background:
+    var(--icone) center / 56% no-repeat,
+    var(--img-grip) center / calc(var(--pixel) * 92) auto;
+  box-shadow: var(--pixel) var(--pixel) 0 var(--encre);
   image-rendering: pixelated;
 }
 
@@ -180,22 +189,27 @@ button {
 }
 
 .titre {
+  --n: 4;
   margin: 0;
-  font-size: clamp(30px, 9vmin, 92px);
-  line-height: 0.95;
-  text-align: center;
+  display: grid;
+  justify-items: center;
+  gap: calc(var(--pixel) * 4);
   color: var(--or);
-  letter-spacing: 0.04em;
-  text-shadow:
-    var(--pixel) var(--pixel) 0 var(--accent),
-    calc(var(--pixel) * 2) calc(var(--pixel) * 2) 0 var(--bord);
+}
+
+.titre .px {
+  filter: drop-shadow(var(--pixel) var(--pixel) 0 var(--accent))
+    drop-shadow(var(--pixel) var(--pixel) 0 var(--encre));
+}
+
+.titre br {
+  display: none;
 }
 
 .sous-titre {
+  --n: 2;
   margin: 0;
-  font-size: clamp(16px, 4vmin, 34px);
-  color: var(--texte);
-  text-shadow: var(--pixel) var(--pixel) 0 var(--bord);
+  color: var(--creme);
 }
 
 .rangee {
@@ -205,25 +219,60 @@ button {
   justify-content: center;
 }
 
+/* bouton : un bout de grip tape scotché ; bouton principal : l'autocollant jaune corné */
 .bouton {
+  --n: 1;
+  position: relative;
   min-height: 56px;
   min-width: 56px;
-  padding: 0 clamp(16px, 4vmin, 32px);
-  border: var(--pixel) solid var(--bord);
-  background: var(--bouton);
-  font-size: clamp(16px, 3.6vmin, 28px);
-  box-shadow: inset 0 calc(var(--pixel) * -2) 0 #00000060;
+  padding: calc(var(--pixel) * 4) calc(var(--pixel) * 7);
+  border: var(--pixel) solid var(--encre);
+  background: var(--img-grip) center / calc(var(--pixel) * 92) auto;
+  box-shadow: var(--pixel) var(--pixel) 0 var(--encre);
+  color: var(--creme);
+  image-rendering: pixelated;
+}
+
+/* bout de scotch sur le coin */
+.bouton::before,
+.icone::before {
+  content: '';
+  position: absolute;
+  left: calc(var(--pixel) * -3);
+  top: calc(var(--pixel) * -1);
+  width: calc(var(--pixel) * 9);
+  height: calc(var(--pixel) * 3);
+  background: #e8d9b0d0;
+  transform: rotate(-38deg);
 }
 
 .bouton.principal {
-  background: var(--accent);
-  font-size: clamp(20px, 5vmin, 40px);
-  min-height: clamp(56px, 11vmin, 88px);
+  --n: 2;
+  --ombre: #ffffff80;
+  padding: calc(var(--pixel) * 6) calc(var(--pixel) * 12) calc(var(--pixel) * 7);
+  border: 0;
+  box-shadow: none;
+  background: var(--img-autocollant) center / 100% 100% no-repeat;
+  filter: drop-shadow(var(--pixel) var(--pixel) 0 var(--encre));
+  color: var(--encre);
+}
+
+.bouton.principal::before {
+  display: none;
+}
+
+.bouton:nth-of-type(odd):not(.principal) {
+  transform: rotate(-1.5deg);
+}
+
+.bouton:nth-of-type(even):not(.principal) {
+  transform: rotate(1.2deg);
 }
 
 .bouton:active,
 .icone:active {
-  transform: translateY(2px);
+  transform: translateY(var(--pixel)) scale(0.96);
+  filter: brightness(1.15);
 }
 
 .bouton:disabled {
@@ -231,39 +280,72 @@ button {
 }
 
 .version {
+  --n: 1;
   position: absolute;
   right: max(8px, env(safe-area-inset-right));
   bottom: max(6px, env(safe-area-inset-bottom));
-  font-size: 12px;
-  opacity: 0.7;
+  color: var(--creme);
+  opacity: 0.8;
   pointer-events: none;
 }
 
 .tableau {
+  --n: 1;
   display: grid;
   grid-template-columns: auto auto;
-  gap: 6px clamp(12px, 4vmin, 36px);
-  font-size: clamp(14px, 3.2vmin, 24px);
-  text-shadow: 2px 2px 0 var(--bord);
+  align-items: center;
+  gap: calc(var(--pixel) * 4) calc(var(--pixel) * 10);
+  color: var(--creme);
 }
 
 .tableau > :nth-child(even) {
-  text-align: right;
-  color: var(--or);
+  justify-self: end;
+  color: var(--orange);
 }
 
+/* le rang, posé sur la roue du macaron */
 .rang {
-  font-size: clamp(48px, 14vmin, 120px);
-  color: var(--or);
-  text-shadow: calc(var(--pixel) * 2) calc(var(--pixel) * 2) 0 var(--accent);
+  --n: 3;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: calc(var(--pixel) * 61);
+  height: calc(var(--pixel) * 50);
+  background: var(--img-macaron-rang) center / contain no-repeat;
+  image-rendering: pixelated;
+  color: var(--accent);
+  --ombre: var(--encre);
 }
 
 .reglages {
+  --n: 1;
   display: grid;
-  gap: 10px;
-  width: min(92vw, 560px);
-  font-size: clamp(13px, 2.8vmin, 20px);
-  text-shadow: 2px 2px 0 var(--bord);
+  gap: calc(var(--pixel) * 4);
+  width: min(92vw, 640px);
+  color: var(--creme);
+}
+
+.reglages h3 {
+  --n: 1;
+  margin: calc(var(--pixel) * 3) 0 0;
+  color: var(--orange);
+}
+
+.reglages input[type='checkbox'] {
+  appearance: none;
+  width: calc(var(--pixel) * 8);
+  height: calc(var(--pixel) * 8);
+  margin: 0;
+  border: var(--pixel) solid var(--creme);
+  background: var(--encre);
+  box-shadow: var(--pixel) var(--pixel) 0 var(--encre);
+}
+
+.reglages input[type='checkbox']:checked {
+  background: var(--orange);
+  box-shadow:
+    inset 0 calc(var(--pixel) * -2) 0 #c06a10,
+    var(--pixel) var(--pixel) 0 var(--encre);
 }
 
 .reglages .ligne {
@@ -275,16 +357,15 @@ button {
 
 .reglages input[type='range'] {
   width: 50%;
-  accent-color: var(--or);
+  accent-color: var(--orange);
 }
 
 .reglages .touches {
-  color: var(--or);
-  text-align: right;
+  color: var(--orange);
+  justify-content: flex-end;
 }
 
 .reglages .astuce {
-  font-weight: 400;
   opacity: 0.85;
 }
 
@@ -317,23 +398,18 @@ button {
 }
 
 .salon {
+  --n: 1;
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 10px;
-  font-size: clamp(14px, 3vmin, 22px);
+  color: var(--creme);
 }
 
 .discret {
-  font-weight: 400;
-  opacity: 0.8;
-  font-size: clamp(12px, 2.6vmin, 18px);
-}
-
-@media (max-height: 420px) {
-  .titre {
-    font-size: clamp(26px, 12vmin, 60px);
-  }
+  --n: 1;
+  opacity: 0.85;
+  color: var(--creme);
 }
 
 [hidden] {
@@ -347,42 +423,47 @@ button {
 }
 
 .ligne-stat {
+  --n: 1;
   display: grid;
-  grid-template-columns: minmax(7em, auto) auto 56px;
+  grid-template-columns: minmax(calc(var(--pixel) * 60), auto) auto 56px;
   align-items: center;
-  gap: clamp(8px, 2vmin, 18px);
-  font-size: clamp(15px, 3.4vmin, 26px);
-  text-transform: uppercase;
+  gap: calc(var(--pixel) * 5);
+  color: var(--creme);
 }
 
+/* crans : de petites planches, vides (grises) ou pleines (orange) */
 .crans {
   display: flex;
-  gap: 4px;
+  gap: var(--pixel);
 }
 
 .crans i {
-  width: clamp(14px, 3.2vmin, 26px);
-  height: clamp(14px, 3.2vmin, 26px);
-  border: var(--pixel) solid var(--bord);
-  background: #ffffff22;
+  width: calc(var(--pixel) * 5);
+  height: calc(var(--pixel) * 12);
+  border: var(--pixel) solid var(--encre);
+  border-radius: calc(var(--pixel) * 2);
+  background: #5a4a5e;
+  box-shadow: inset var(--pixel) 0 0 #ffffff20;
 }
 
 .crans i.plein {
-  background: var(--or);
-  box-shadow: inset 0 calc(var(--pixel) * -1.5) 0 #c08a10;
+  background: var(--orange);
+  box-shadow:
+    inset var(--pixel) 0 0 #fff2a0,
+    inset calc(var(--pixel) * -1) 0 0 #c06a10;
 }
 
 .gain {
+  --n: 2;
   color: var(--or);
-  font-size: clamp(20px, 5vmin, 40px);
   animation: gonfle 0.6s ease-out;
-  text-shadow: var(--pixel) var(--pixel) 0 var(--accent);
+  --ombre: var(--accent);
 }
 
 .points-libres {
-  min-height: 1em;
-  color: #9ff0ff;
-  font-size: clamp(14px, 3vmin, 22px);
+  --n: 1;
+  min-height: calc(var(--pixel) * 14);
+  color: var(--orange);
 }
 
 @keyframes gonfle {
@@ -439,4 +520,46 @@ button {
 
 .rang {
   animation: gonfle 0.7s ease-out;
+}
+
+/* --- Police pixel (texte-pixel.ts) : un masque SVG par mot, coloré par currentColor --- */
+.px {
+  --p: calc(var(--px, 3px) * var(--n, 1));
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: inherit;
+  align-items: center;
+  gap: calc(var(--p) * 3) calc(var(--p) * 4);
+  vertical-align: middle;
+  filter: drop-shadow(var(--p) var(--p) 0 var(--ombre, var(--encre)));
+}
+
+.px-mot {
+  --p: calc(var(--px, 3px) * var(--n, 1));
+  display: block;
+  width: calc(var(--l) * var(--p));
+  height: calc(7 * var(--p));
+  background: currentColor;
+  -webkit-mask: var(--masque) 0 0 / 100% 100% no-repeat;
+  mask: var(--masque) 0 0 / 100% 100% no-repeat;
+}
+
+.lecteur {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+/* menus sur voile : le panneau est un grand morceau de grip tape */
+.voile .panneau {
+  padding: calc(var(--pixel) * 4) calc(var(--pixel) * 8);
+  border: calc(var(--pixel) * 10) solid transparent;
+  border-image: var(--img-grip) 60 fill / calc(var(--pixel) * 10) round;
+}
+
+#maj {
+  --n: 1;
+  color: var(--creme);
 }

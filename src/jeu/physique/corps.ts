@@ -42,6 +42,8 @@ export interface Commande {
   pousseAutorisee: boolean;
   /** en l'air : Slide appuyé, on peut se poser sur un rail (sinon on passe à travers) */
   rails?: boolean;
+  /** joystick vers le bas : on ne prend pas les embranchements qui montent (on reste en bas) */
+  resteEnBas?: boolean;
   /** multiplicateur de la poussée (stat Vitesse) */
   pousse?: number;
 }

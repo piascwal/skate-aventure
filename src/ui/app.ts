@@ -62,7 +62,10 @@ export class App {
     this.commandes.ollieJoystick = this.prefs.ollieJoystick;
     this.commandes.entrees.surAppui = (a) => this.surAppui(a);
     this.tactile = brancheTactile(this.commandes.entrees);
-    this.boutonPause.style.backgroundImage = `url("${import.meta.env.BASE_URL}sprites/icones/pause.png")`;
+    this.boutonPause.style.setProperty(
+      '--icone',
+      `url("${import.meta.env.BASE_URL}sprites/icones/pause.png")`,
+    );
     this.boutonPause.addEventListener('click', () => this.pause());
     window.addEventListener('pointerdown', () => this.audio.reveille());
     this.session = this.vitrine();

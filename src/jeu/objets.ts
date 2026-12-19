@@ -21,6 +21,8 @@ export interface Ressort {
   x: number;
   y: number;
   angle: number;
+  /** vitesse donnée (par défaut JEU.vitesseRessort) */
+  force?: number;
   /** temps depuis le dernier rebond (animation) */
   depuis: number;
 }

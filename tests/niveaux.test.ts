@@ -6,7 +6,7 @@ import { type Partie, creePartie, majPartie } from '../src/jeu/partie';
 const DT = 1 / 120;
 
 /** Joueur automatique très simple : tient la droite, saute s'il est bloqué. */
-function joueSeul(p: Partie, secondes: number): { bloque: number[] } {
+function joueSeul(p: Partie, secondes: number, suivi?: (p: Partie) => void): { bloque: number[] } {
   let lent = 0;
   let charge = 0;
   const bloque: number[] = [];
@@ -23,6 +23,7 @@ function joueSeul(p: Partie, secondes: number): { bloque: number[] } {
       e.saut = { tenu: charge > 0, appui: Math.abs(charge - 0.45 + DT) < DT / 2, relache: false };
     }
     majPartie(p, e, DT);
+    suivi?.(p);
   }
   return { bloque };
 }
@@ -42,5 +43,16 @@ describe('niveaux', () => {
       const n = creer();
       for (const t of n.traces) for (const l of t.liens) expect(n.traces[l.vers]).toBeDefined();
     });
+  });
+
+  it('niveau 1 : la tour de ressorts mène jusqu’aux toits, puis on redescend sur le quai', () => {
+    const p = creePartie(NIVEAUX[0]!());
+    let surLesToits = false;
+    joueSeul(p, 240, (q) => {
+      const c = q.skateur.corps;
+      if (c.sol && c.y < -1900 && c.x > 10000 && c.x < 12000) surLesToits = true;
+    });
+    expect(surLesToits).toBe(true);
+    expect(p.arrivee).not.toBeNull();
   });
 });

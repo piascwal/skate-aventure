@@ -10,6 +10,8 @@ export interface Lien {
   sens: 1 | -1;
   vers: number;
   sVers: number;
+  /** embranchement : on le prend sauf si le joueur tient le joystick vers le bas */
+  aiguillage?: boolean;
 }
 
 export interface Trace {

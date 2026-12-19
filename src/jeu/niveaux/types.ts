@@ -7,7 +7,7 @@ export type GenrePnj = 'trottinette' | 'roller' | 'skateur';
 
 export type ObjetNiveau =
   | { genre: 'etoile'; x: number; y: number }
-  | { genre: 'ressort'; x: number; y: number; angle: number }
+  | { genre: 'ressort'; x: number; y: number; angle: number; force?: number }
   | { genre: 'boost'; trace: number; s: number; sens: 1 | -1 }
   | { genre: 'balise'; trace: number; s: number }
   | { genre: 'arrivee'; trace: number; s: number }

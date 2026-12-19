@@ -36,6 +36,9 @@ const DECALAGE_BAS = 0.26;
 /** hauteur (fraction de la vue) où le skateur peut bouger sans que la caméra suive */
 const ZONE_MORTE = 0.12;
 const AMORTI_SECOUSSE = 7;
+/** écart maximal entre le skateur et le centre de l'écran (fraction de la vue), vers le bas puis le haut */
+const BORD_BAS = 0.34;
+const BORD_HAUT = 0.3;
 
 export const creeCamera = (x: number, y: number): Camera => ({ x, y, regard: 0, secousse: 0 });
 
@@ -57,6 +60,8 @@ export function majCamera(
   const ecart = centre - cam.y;
   const hors = Math.abs(ecart) > zone ? ecart - Math.sign(ecart) * zone : 0;
   cam.y = lisse(cam.y, cam.y + hors, DOUCEUR_Y + Math.abs(hors) / (vue.hauteur * 0.1), dt);
+  // longue descente ou ressort : le skateur ne sort jamais de l'écran
+  cam.y = borne(cam.y, cible.y - vue.hauteur * BORD_BAS, cible.y + vue.hauteur * BORD_HAUT);
   const demi = vue.largeur / 2;
   cam.x = borne(cam.x, limites.xMin + demi - 200, Math.max(limites.xMin + demi, limites.xMax - demi + 200));
   cam.secousse = Math.max(0, cam.secousse - cam.secousse * AMORTI_SECOUSSE * dt - dt);

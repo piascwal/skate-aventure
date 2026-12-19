@@ -35,6 +35,14 @@ export class Constructeur {
     b.liens.push({ s: sB, sens: -1, vers: a.id, sVers: sA });
   }
 
+  /** Embranchement : en roulant sur `sol` en x, on prend `branche` (une montée, une barre), sauf
+      joystick vers le bas. La branche doit commencer au niveau du sol en x. */
+  embranche(sol: Trace, branche: Trace, x: number): void {
+    const s = this.sA(sol, x);
+    sol.liens.push({ s, sens: 1, vers: branche.id, sVers: 0, aiguillage: true });
+    branche.liens.push({ s: 0, sens: -1, vers: sol.id, sVers: s });
+  }
+
   /** Abscisse du premier point du tracé à l'abscisse horizontale x. */
   sA(t: Trace, x: number): number {
     for (let i = 0; i < t.points.length - 1; i++) {
@@ -140,6 +148,11 @@ export class Constructeur {
   ressort(t: Trace, x: number, angleDegres = 0): void {
     const p = pointA(t, this.sA(t, x));
     this.objets.push({ genre: 'ressort', x: p.x, y: p.y, angle: angleDegres * DEGRE });
+  }
+
+  /** Ressort posé n'importe où (sur une corniche) ; `force` remplace la vitesse par défaut. */
+  ressortEn(x: number, y: number, angleDegres: number, force?: number): void {
+    this.objets.push({ genre: 'ressort', x, y, angle: angleDegres * DEGRE, ...(force ? { force } : {}) });
   }
 
   boost(t: Trace, x: number, sens: 1 | -1 = 1): void {

@@ -51,6 +51,13 @@ const GLYPHES: Record<string, string> = {
   '(': '00010001000100001000010000010000010',
   ')': '01000001000001000010000100010001000',
   '…': '00000000000000000000000001010110101',
+  '=': '00000000001111100000111110000000000',
+  ';': '00000011000110000000011000010001000',
+  '·': '00000000000000000100000000000000000',
+  '↓': '00100001000010000100101010111000100',
+  '↑': '00100011101010100100001000010000100',
+  '←': '00000001000100011111010000010000000',
+  '→': '00000001000001011111000100010000000',
 };
 
 const ACCENTS: Record<string, string> = {
@@ -63,12 +70,19 @@ const ACCENTS: Record<string, string> = {
   Î: 'I',
   Û: 'U',
   Ù: 'U',
+  Â: 'A',
+  Ë: 'E',
+  Ï: 'I',
+  Ö: 'O',
+  Ü: 'U',
+  Œ: 'O',
+  '’': "'",
 };
 
 export const LARGEUR_GLYPHE = 6;
 export const HAUTEUR_GLYPHE = 7;
 
-const glypheDe = (c: string): string | undefined => GLYPHES[ACCENTS[c] ?? c];
+export const glypheDe = (c: string): string | undefined => GLYPHES[ACCENTS[c] ?? c];
 
 export const largeurTexte = (texte: string, taille: number): number =>
   Math.max(0, texte.length * LARGEUR_GLYPHE - 1) * taille;

@@ -28,4 +28,6 @@ export function boutonIcone(url: string, libelle: string, action: () => void): H
   return b;
 }
 
-export const urlIcone = (cle: string): string => `${import.meta.env.BASE_URL}sprites/icones/${cle}.png`;
+/** Adresse absolue d'une icône (elle passe par une variable CSS : une adresse relative y casserait sur Safari). */
+export const urlIcone = (cle: string): string =>
+  new URL(`${import.meta.env.BASE_URL}sprites/icones/${cle}.png`, document.baseURI).href;

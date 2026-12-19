@@ -93,9 +93,10 @@ export const ASTUCES: readonly { titre: string; texte: string }[] = [
     titre: 'Réception',
     texte: 'Finir la figure avant de toucher le sol ; lâcher le grab au dernier moment = parfait',
   },
-  { titre: 'Slide', texte: 'Tomber sur une barre = slide ; la direction change de slide' },
+  { titre: 'Slide', texte: 'Tomber sur une barre = slide ; sauter et retomber dessus = autre slide' },
   { titre: 'Manual', texte: 'Tenir Trick en touchant le sol (ou en roulant), équilibre avec ← →' },
   { titre: 'Handplant', texte: 'Trick en sortant tout droit d’une rampe' },
+  { titre: 'Élan', texte: 'Presque à l’arrêt : bas + Saut plusieurs fois, puis lâcher le bas' },
   { titre: 'Chemin', texte: 'Bas à un embranchement : on reste en bas (sous la barre ou la rampe)' },
 ];
 

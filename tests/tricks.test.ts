@@ -124,7 +124,7 @@ describe('manual et slide', () => {
     expect(e.phase).toBe('chute');
   });
 
-  it('tomber sur une barre fait toujours un slide ; la direction le choisit, puis le change', () => {
+  it('tomber sur une barre fait toujours un slide ; la direction le choisit, le joystick ne le change plus', () => {
     const e = etatTricks();
     decolle(e);
     attends(e, 0.3);
@@ -132,8 +132,17 @@ describe('manual et slide', () => {
     reception(e, { ...repos, cap: 'arriere' }, true);
     expect(e.phase).toBe('grind');
     expect(e.combo.elements[0]!.nom).toBe('BOARDSLIDE');
-    majSol(e, { ...repos, cap: 'avant' }, DT);
     majSol(e, { ...repos, cap: 'haut' }, DT);
+    expect(e.combo.elements.map((el) => el.nom)).toEqual(['BOARDSLIDE']);
+  });
+
+  it('sauter de la barre et y retomber change de slide, le combo continue', () => {
+    const e = etatTricks();
+    decolle(e);
+    reception(e, { ...repos, cap: 'arriere' }, true);
+    decolle(e);
+    attends(e, 0.3);
+    reception(e, { ...repos, cap: 'haut' }, true);
     expect(e.combo.elements.map((el) => el.nom)).toEqual(['BOARDSLIDE', 'CROOKED']);
   });
 });

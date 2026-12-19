@@ -198,8 +198,10 @@ button {
 }
 
 .titre .px {
-  filter: drop-shadow(var(--pixel) var(--pixel) 0 var(--accent))
-    drop-shadow(var(--pixel) var(--pixel) 0 var(--encre));
+  /* contour d'encre (lisible sur le décor), puis relief rouge */
+  filter: drop-shadow(var(--pixel) 0 0 var(--encre)) drop-shadow(calc(var(--pixel) * -1) 0 0 var(--encre))
+    drop-shadow(0 var(--pixel) 0 var(--encre)) drop-shadow(0 calc(var(--pixel) * -1) 0 var(--encre))
+    drop-shadow(var(--pixel) var(--pixel) 0 var(--accent));
 }
 
 .titre br {

@@ -14,6 +14,8 @@ const ETAGE = 230;
 /** pied de la tour de ressorts, puis début du chantier naval */
 const X_TOUR = 9600;
 const X_CHANTIER = 19900;
+/** fin de la redescente de la passerelle, sur le quai plat avant le deuxième looping */
+const X_REDESCENTE = 5150;
 
 /** Le quai, d'un bout à l'autre du niveau. */
 function quai(k: Constructeur): Trace {
@@ -68,8 +70,14 @@ function passerelle(k: Constructeur, sol: Trace): void {
   k.etoilesLigne(fin1.x - 400, fin1.y - 90, 7, 40);
   // le trou : on saute (ou on tombe sur le quai)
   const x2 = fin1.x + 180;
-  const suite = new Tortue(x2, fin1.y).droit(700).bosse(260, 40).droit(300).pente(420, -ETAGE, 120).droit(80);
+  // redescente raccordée au quai (avant le looping) : jamais de bout de passerelle sous le sol
+  const suite = new Tortue(x2, fin1.y)
+    .droit(700)
+    .bosse(260, 40)
+    .droit(300)
+    .rejoint(X_REDESCENTE, k.yA(sol, X_REDESCENTE), 120);
   const haut2 = k.ajoute(suite, 'plateforme');
+  k.relie(haut2, sol, haut2.longueur, k.sA(sol, X_REDESCENTE));
   k.etoilesArc(fin1.x - 20, fin1.y - 30, 6, 220, 90);
   k.rail(x2 + 180, fin1.y - 50, 360, 30);
   k.etoilesAuDessus(haut2, x2 + 760, 40, 6, 40);
@@ -97,8 +105,10 @@ function docksDuFond(k: Constructeur, sol: Trace): void {
     .droit(500)
     .bosse(260, 40)
     .droit(260);
-  grues.pente(360, -ETAGE * 0.8, 110).droit(60);
+  const xBas = grues.position.x + 420;
+  grues.rejoint(xBas, k.yA(sol, xBas), 110);
   const haut = k.ajoute(grues, 'plateforme');
+  k.relie(haut, sol, haut.longueur, k.sA(sol, xBas));
   k.embranche(sol, haut, x0);
   k.rail(x0 + 420, y0 - ETAGE * 0.8 - 46, 380, 0);
   k.etoilesAuDessus(haut, x0 + 900, 40, 6, 40);

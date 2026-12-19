@@ -24,10 +24,12 @@ un joystick (flèches, stick ou joystick tactile) et deux boutons seulement.
   et en boule si l'on va vite.
 - **Saut** : tenir = se préparer, lâcher = ollie, plus haut si l'on a tenu longtemps. Option dans Réglages :
   préparer l'ollie avec le joystick vers le bas.
-- **Trick** (`src/jeu/bouton-trick.ts`) : taper = flip, tenir = grab ; la direction du joystick choisit la
-  figure (5 flips, 5 grabs). Au sol, tenir = manual. En sortant tout droit d'une rampe : handplant.
-- Tomber sur une barre fait toujours un slide (choisi au hasard sans direction) ; sur la barre, changer de
-  direction change de slide et allonge le combo.
+- **Trick** (`src/jeu/bouton-trick.ts`) : taper = flip, tenir = grab ; joystick neutre ou vers l'avant :
+  figure au hasard (`tricks/hasard.ts`), haut, bas ou arrière : figure choisie. Au sol, tenir = manual. En
+  sortant tout droit d'une rampe : handplant.
+- Tomber sur une barre fait toujours un slide ; pour en changer, sauter et retomber dessus (le combo continue).
+- Joystick vers le bas à un embranchement : on reste en bas (sous la barre ou la rampe qui monte).
+- **Élan** (`src/jeu/elan.ts`) : presque à l'arrêt, bas + Saut martelé, puis lâcher le bas : départ en boule.
 - Il faut avoir fini sa figure (ou lâché son grab) avant de toucher le sol, sinon c'est la chute ; lâcher juste
   avant = réception parfaite (+50 %). Le combo vaut la somme des points × le nombre de figures enchaînées.
 
@@ -85,3 +87,14 @@ côté où l'on roule : c'est ce qui permet les boucles et les plateformes trave
 
 Les tests `tests/niveaux.test.ts` font jouer un joueur automatique qui tient la droite : chaque niveau doit
 pouvoir se finir.
+
+## Feuille de route
+
+Idées validées pour plus tard (pas encore codées) :
+
+- **Personnages et planches** : un écran de choix du skateur et de la planche, chacun avec ses stats ; les
+  enchaînements les plus longs (figures, slide, manual, de nouveau en l'air) se débloquent avec les stats.
+- **Missions** dans chaque niveau, par exemple récolter les lettres S-K-A-T-E cachées sur le parcours.
+- **Mode contre-la-montre** : seul le temps à l'arrivée compte, pas les combos.
+- Niveaux 2 à 4 dans la direction artistique du port ; passants et ennemis dans le même style ;
+  loopings plus travaillés (structure, matière).

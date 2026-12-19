@@ -4,12 +4,17 @@ import { TRICKS as R } from './reglages';
 import { type Skateur } from './skateur';
 import { ajoute } from './tricks/combo';
 
+/** distance maximale au coping pour poser la main */
+const PORTEE_HANDPLANT = 120;
+
 export const HANDPLANT = { id: 'handplant', nom: 'Handplant', anim: 'p8_sk_handplant' } as const;
 
 /** Commence un handplant si l'on vient de sortir d'une rampe à la verticale ; vrai s'il commence. */
 export function tenteHandplant(sk: Skateur, slideAppui: boolean): boolean {
   const c = sk.corps;
   if (!slideAppui || !c.rentree || sk.handplant > 0 || sk.chute > 0) return false;
+  // seulement près du coping : pas de retour en arrière si l'on a filé loin de la rampe
+  if (Math.hypot(c.x - c.rentree.x, c.y - c.rentree.y) > PORTEE_HANDPLANT) return false;
   sk.handplant = R.dureeHandplant;
   c.x = c.rentree.x;
   c.y = c.rentree.y;

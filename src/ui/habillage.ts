@@ -1,6 +1,8 @@
 /* Habillage des menus avec le kit d'interface de la banque (grip tape, autocollant, boutons ronds,
    macaron) et taille entière du pixel de l'interface (--px), recalculée quand l'écran change. */
-const KIT = `${import.meta.env.BASE_URL}sprites/props/hud-skate/`;
+/* adresses absolues : une url() relative dans une variable CSS se résout, selon le navigateur
+   (Safari, Firefox), depuis la feuille de style (assets/) et non depuis la page */
+const KIT = new URL(`${import.meta.env.BASE_URL}sprites/props/hud-skate/`, document.baseURI).href;
 const IMAGES = [
   'grip',
   'autocollant',

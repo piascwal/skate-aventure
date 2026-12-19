@@ -11,6 +11,8 @@ export interface Preferences {
   ollieJoystick: boolean;
   /** l'histoire entre les niveaux */
   histoire: boolean;
+  /** plein écran et écran à l'horizontale en lançant une partie (désactivable pour jouer en portrait) */
+  paysage: boolean;
 }
 
 export interface Progression {
@@ -33,6 +35,7 @@ export const chargePreferences = (): Preferences => ({
   pseudo: '',
   ollieJoystick: false,
   histoire: true,
+  paysage: true,
   ...lis<Partial<Preferences>>(CLE_PREFS, {}),
 });
 export const enregistrePreferences = (p: Preferences): void => ecris(CLE_PREFS, p);

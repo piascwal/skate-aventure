@@ -13,6 +13,20 @@ export function basculePleinEcran(): void {
   }
 }
 
+/** Plein écran et paysage forcé (si le réglage le veut et si le navigateur le permet ; sinon rien). */
+export function pleinEcranPaysage(prefs: Preferences): void {
+  if (!prefs.paysage || document.fullscreenElement) return;
+  const orientation = screen.orientation as ScreenOrientation & { lock?: (o: string) => Promise<void> };
+  try {
+    void document.documentElement
+      .requestFullscreen?.({ navigationUI: 'hide' })
+      .then(() => orientation.lock?.('landscape'))
+      .catch(() => {});
+  } catch {
+    /* pas de plein écran sur ce navigateur (iPhone) : on joue tel quel */
+  }
+}
+
 function lignesSon(prefs: Preferences, audio: Audio): HTMLElement[] {
   const son = el('input', { type: 'checkbox', 'aria-label': 'Son' });
   son.checked = prefs.son;
@@ -38,7 +52,11 @@ function lignesSon(prefs: Preferences, audio: Audio): HTMLElement[] {
   ];
 }
 
-function caseACocher(prefs: Preferences, cle: 'ollieJoystick' | 'histoire', libelle: string): HTMLElement {
+function caseACocher(
+  prefs: Preferences,
+  cle: 'ollieJoystick' | 'histoire' | 'paysage',
+  libelle: string,
+): HTMLElement {
   const c = el('input', { type: 'checkbox', 'aria-label': libelle });
   c.checked = prefs[cle];
   c.addEventListener('change', () => {
@@ -76,6 +94,7 @@ export function menuReglages(prefs: Preferences, audio: Audio, retour: () => voi
         'div',
         { class: 'reglages' },
         ...lignesSon(prefs, audio),
+        caseACocher(prefs, 'paysage', 'Plein écran à l’horizontale'),
         caseACocher(prefs, 'histoire', 'Histoire'),
         caseACocher(prefs, 'ollieJoystick', 'Ollie au joystick (↓ puis lâcher)'),
         ...lignesCommandes(),

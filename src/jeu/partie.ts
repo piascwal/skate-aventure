@@ -102,7 +102,7 @@ function traiteTricks(p: Partie): void {
   p.comboAffiche = sk.tricks.combo.elements.length ? sk.tricks.combo : null;
 }
 
-const SONS_SKATEUR = { ollie: 'ollie', reception: 'reception', chute: 'chute' } as const;
+const SONS_SKATEUR = { ollie: 'ollie', reception: 'reception', chute: 'chute', elan: 'boost' } as const;
 
 function traiteSignaux(p: Partie): void {
   for (const s of p.skateur.signaux)

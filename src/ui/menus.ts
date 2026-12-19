@@ -10,18 +10,8 @@ export interface ActionsTitre {
   reglages: () => void;
 }
 
-export function menuTitre(
-  debloque: number,
-  nbNiveaux: number,
-  records: Record<string, number>,
-  a: ActionsTitre,
-) {
-  const niveaux = Array.from({ length: nbNiveaux }, (_, i) => {
-    const b = bouton(String(i + 1), () => a.jouer(i + 1));
-    b.disabled = i + 1 > debloque;
-    if (records[i + 1]) b.title = `Record : ${records[i + 1]}`;
-    return b;
-  });
+/** Écran titre. Seul le port a sa direction artistique finale : Jouer y mène (pas de choix de niveau). */
+export function menuTitre(a: ActionsTitre) {
   return el(
     'div',
     { class: 'ecran-menu' },
@@ -29,9 +19,7 @@ export function menuTitre(
       'div',
       { class: 'panneau' },
       el('h1', { class: 'titre' }, 'SKATE', el('br'), 'AVENTURE'),
-      // tranche verticale : seul le port (niveau 1) a sa direction artistique finale, Jouer y mène toujours
       bouton('Jouer', () => a.jouer(1), 'bouton principal'),
-      nbNiveaux > 1 && el('div', { class: 'rangee' }, ...niveaux),
       el(
         'div',
         { class: 'rangee' },

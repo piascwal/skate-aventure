@@ -87,6 +87,11 @@ export const JEU = {
   vitesseBoule: 280,
   pointsBoule: 300,
   vitesseBoost: 950,
+  /** élan sur place : vitesse au départ, gain par appui sur Saut, maximum, perte par seconde */
+  elanMin: 300,
+  elanParAppui: 160,
+  elanMax: 700,
+  perteElan: 120,
   /** temps de référence par niveau pour le bonus de temps (secondes) */
   bonusTempsParSeconde: 50,
   respawnHauteur: 2000,

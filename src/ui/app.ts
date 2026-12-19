@@ -16,13 +16,14 @@ import { TamponPixels } from '../rendu/pixels';
 import { type Visuels } from '../rendu/scene';
 import { Hote } from '../reseau/hote';
 import { type Multi } from '../reseau/multi';
+import { urlIcone } from './dom';
 import { Histoire } from './histoire';
 import { Commandes } from './manettes';
 import { menuFin, menuPause, menuTitre } from './menus';
 import { menuPlusieurs, menuSalon, tableauClassement } from './plusieurs';
 import { chargePreferences, chargeProgression, noteResultat } from './preferences';
 import { menuProgres } from './progres';
-import { menuReglages } from './reglages';
+import { menuReglages, pleinEcranPaysage } from './reglages';
 import { Musique } from './sons';
 import { Session } from './session';
 import { type Tactile, brancheTactile } from './tactile';
@@ -62,10 +63,7 @@ export class App {
     this.commandes.ollieJoystick = this.prefs.ollieJoystick;
     this.commandes.entrees.surAppui = (a) => this.surAppui(a);
     this.tactile = brancheTactile(this.commandes.entrees);
-    this.boutonPause.style.setProperty(
-      '--icone',
-      `url("${import.meta.env.BASE_URL}sprites/icones/pause.png")`,
-    );
+    this.boutonPause.style.setProperty('--icone', `url("${urlIcone('pause')}")`);
     this.boutonPause.addEventListener('click', () => this.pause());
     window.addEventListener('pointerdown', () => this.audio.reveille());
     this.session = this.vitrine();
@@ -105,8 +103,11 @@ export class App {
     this.musique.arrete();
     if (!this.session.vitrine) this.session = this.vitrine();
     this.montre(
-      menuTitre(this.progres.debloque, NIVEAUX.length, this.progres.records, {
-        jouer: (n) => this.raconte(n),
+      menuTitre({
+        jouer: (n) => {
+          pleinEcranPaysage(this.prefs);
+          this.raconte(n);
+        },
         plusieurs: () => this.plusieurs(),
         progression: () => this.montre(menuProgres(this.progres, 0, () => this.afficheTitre())),
         reglages: () => this.montre(this.reglages(() => this.afficheTitre())),

@@ -13,7 +13,7 @@ import {
   choisitGrab,
   choisitGrind,
 } from './catalogue';
-import { type Hasard, estVariable, hasardDuJeu, varie } from './hasard';
+import { type Hasard, hasardDuJeu, varie } from './hasard';
 import { type Combo, ajoute, comboVide, libelle, multiplicateur, prolonge, total } from './combo';
 
 export type Phase = 'sol' | 'air' | 'manual' | 'grind' | 'chute';
@@ -57,8 +57,6 @@ export interface EtatTricks {
   figure: Figure | null;
   /** en l'air : on accrochera un rail (toujours, depuis le bouton unique) */
   arme: boolean;
-  /** direction qui a choisi le slide en cours (la changer change de slide) */
-  capGrind: Cap;
   /** figure demandée pendant la précédente : elle s'enchaîne dès que celle-ci finit */
   suivante: { grab: boolean; cap: Cap } | null;
   depuisFin: number;
@@ -79,7 +77,6 @@ export const etatTricks = (talents: Talents = TALENTS_NEUTRES): EtatTricks => ({
   combo: comboVide(),
   figure: null,
   arme: false,
-  capGrind: 'neutre',
   suivante: null,
   depuisFin: 99,
   tempsAir: 0,
@@ -223,7 +220,6 @@ function poseGrind(e: EtatTricks, def: DefTrick): void {
 
 function commenceGrind(e: EtatTricks, entree: EntreeTricks): void {
   e.phase = 'grind';
-  e.capGrind = entree.cap;
   poseGrind(e, choisitGrind(varie(e.hasard, entree.cap, true)));
 }
 
@@ -239,13 +235,8 @@ export function suitRail(e: EtatTricks, surRail: boolean, entree: EntreeTricks):
   }
 }
 
-/** Sur la barre, une nouvelle direction du joystick change de slide (et allonge le combo). */
-function majGrind(e: EtatTricks, entree: EntreeTricks, dt: number): void {
-  if (entree.cap !== e.capGrind) {
-    e.capGrind = entree.cap;
-    const def = choisitGrind(entree.cap);
-    if (!estVariable(entree.cap) && def.id !== e.grind?.id) poseGrind(e, def);
-  }
+/** Sur la barre : le slide ne change pas (pour en changer, on saute et on retombe dessus). */
+function majGrind(e: EtatTricks, dt: number): void {
   prolonge(e.combo, R.pointsGrindParSeconde * e.talents.points * dt);
 }
 
@@ -276,7 +267,7 @@ function majManual(e: EtatTricks, entree: EntreeTricks, dt: number): void {
 
 export function majSol(e: EtatTricks, entree: EntreeTricks, dt: number): void {
   if (e.phase === 'manual') return majManual(e, entree, dt);
-  if (e.phase === 'grind') return majGrind(e, entree, dt);
+  if (e.phase === 'grind') return majGrind(e, dt);
   if (e.phase !== 'sol') return;
   if (entree.manualAppui) return commenceManual(e);
   if (e.attenteBanque === null) return;

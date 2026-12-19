@@ -2,6 +2,7 @@
    à la physique et au système de tricks. */
 import { pointA } from './geometrie/trace';
 import { direction, normaleDe } from './geometrie/vecteur';
+import { majElan } from './elan';
 import { type EntreeJeu, actif } from './entree';
 import {
   type EtatBoutonTrick,
@@ -30,7 +31,7 @@ import {
   suitRail,
 } from './tricks/figures';
 
-export type Signal = 'ollie' | 'reception' | 'chute' | 'decolle' | 'ressort';
+export type Signal = 'ollie' | 'reception' | 'chute' | 'decolle' | 'ressort' | 'elan';
 
 export interface Skateur {
   corps: Corps;
@@ -57,6 +58,8 @@ export interface Skateur {
   pousse: boolean;
   /** roulé en boule (accroupi, lancé) : il prend la pente mieux et renverse ce qu'il touche */
   boule: boolean;
+  /** élan préparé sur place (accroupi + Saut martelé), ou null */
+  elan: number | null;
   /** temps restant du handplant sur le coping (0 : aucun) */
   handplant: number;
   /** bouton Trick : appui en cours, et ce qu'il veut dire à cette image */
@@ -92,6 +95,7 @@ export function creeSkateur(
     fete: 0,
     pousse: false,
     boule: false,
+    elan: null,
     handplant: 0,
     boutonTrick: boutonTrickLibre(),
     intention: { tape: false, long: false, tenuLong: false, appui: false },
@@ -141,6 +145,7 @@ export function faitChuter(sk: Skateur, surRail = false): void {
 
 function majSurSol(sk: Skateur, terrain: Terrain, e: EntreeJeu, dt: number): void {
   const libre = sk.chute <= 0 && sk.reprise <= 0;
+  if (libre && majElan(sk, e, dt)) return;
   if (libre && e.saut.appui) sk.charge = 0;
   if (sk.charge !== null) sk.charge += dt;
   if (libre && sk.charge !== null && !e.saut.tenu) return ollie(sk, terrain);

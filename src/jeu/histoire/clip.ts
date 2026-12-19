@@ -72,6 +72,8 @@ export interface Plan {
   secousses?: readonly number[];
   /** instants d'un éclair blanc */
   flashs?: readonly number[];
+  /** bandes noires de cinéma en haut et en bas (les légendes s'écrivent dans celle du bas) */
+  bandeau?: boolean;
 }
 
 export interface Clip {
@@ -236,6 +238,16 @@ export function imageClip(c: Clip, temps: number): ImageClip | null {
     };
   }
   return null;
+}
+
+/** Début du plan qui suit l'instant t (un toucher passe au plan suivant) ; la durée du film à la fin. */
+export function planSuivant(c: Clip, t: number): number {
+  let debut = 0;
+  for (const p of c.plans) {
+    debut += p.duree;
+    if (debut > t) return debut;
+  }
+  return debut;
 }
 
 /** Toutes les animations qu'un film demande (pour vérifier la banque). */

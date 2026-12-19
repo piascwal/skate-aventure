@@ -18,6 +18,9 @@ const LIGNES_VITESSE = 26;
 const RAYONS = 14;
 const PAS_TRAME = 12;
 const ENTREE_CASE = 0.28;
+/** bords des bandes de cinéma, en unités de scène */
+const BANDE_HAUT = 80;
+const BANDE_BAS = 60;
 
 export interface Toile {
   ctx: CanvasRenderingContext2D;
@@ -139,6 +142,13 @@ function dessineMot(ctx: CanvasRenderingContext2D, m: EtatMot, z: number): void 
   ctx.globalAlpha = 1;
 }
 
+/** Bandes noires de cinéma : la légende s'écrit dans celle du bas. */
+function bandeau(ctx: CanvasRenderingContext2D, l: number, h: number): void {
+  ctx.fillStyle = '#000';
+  ctx.fillRect(-l - 10, -h - 10, 2 * l + 20, h - BANDE_HAUT + 10);
+  ctx.fillRect(-l - 10, BANDE_BAS, 2 * l + 20, h - BANDE_BAS + 10);
+}
+
 function volet(t: Toile, v: number): void {
   if (v <= 0) return;
   const ctx = t.ctx;
@@ -164,6 +174,7 @@ export function dessineClip(t: Toile, img: ImageClip, res: Ressources): void {
   dessineFond(ctx, img.plan.fond, img.t, l + 20, h + 20);
   dessineCases(ctx, img, res);
   for (const a of img.acteurs) if (a.cadre === undefined) dessineActeur(ctx, a, res, 0);
+  if (img.plan.bandeau) bandeau(ctx, l, h);
   for (const m of img.mots) dessineMot(ctx, m, z);
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   if (img.flash > 0) {

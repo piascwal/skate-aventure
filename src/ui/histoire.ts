@@ -2,7 +2,7 @@
    passe le film, puis fait avancer les répliques ; on rend la main quand c'est fini (ou si l'on passe). */
 import { Tortue } from '../jeu/geometrie/tortue';
 import { type Cinematique, avanceCinematique, creeCinematique, suivante } from '../jeu/histoire/cinematique';
-import { type Clip, imageClip } from '../jeu/histoire/clip';
+import { type Clip, imageClip, planSuivant } from '../jeu/histoire/clip';
 import { type Chapitre } from '../jeu/histoire/scenario';
 import { dessineClip } from '../rendu/clip';
 import { type Ambiance } from '../jeu/niveaux/types';
@@ -43,14 +43,15 @@ export class Histoire {
   }
 
   suivante(): void {
-    if (this.film) this.film = null;
+    if (this.film) this.film.temps = planSuivant(this.film.clip, this.film.temps);
     else suivante(this.cin);
   }
 
   maj(dt: number): void {
+    // le film raconte l'histoire : quand il y en a un, il remplace les répliques
     if (this.film) {
       this.film.temps += dt;
-      if (!imageClip(this.film.clip, this.film.temps)) this.film = null;
+      if (!imageClip(this.film.clip, this.film.temps)) this.finit();
       return;
     }
     avanceCinematique(this.cin, dt);

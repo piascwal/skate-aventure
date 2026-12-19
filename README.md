@@ -18,18 +18,23 @@ l'arrivée (sans histoire ni stats : tout le monde a les mêmes talents).
 ## Commandes
 
 Toutes les touches sont dans **Réglages > Commandes** (source unique : `src/jeu/commandes.ts`). Jeu mobile :
-un joystick (flèches, stick ou joystick tactile) et deux boutons seulement.
+un joystick (flèches, stick ou joystick tactile) et trois boutons : Saut, Trick, Manual.
 
 - Joystick gauche / droite : freiner, pousser (et garder l'équilibre en manual) ; bas : s'accroupir (pomper),
   et en boule si l'on va vite.
 - **Saut** : tenir = se préparer, lâcher = ollie, plus haut si l'on a tenu longtemps. Option dans Réglages :
   préparer l'ollie avec le joystick vers le bas.
 - **Trick** (`src/jeu/bouton-trick.ts`) : taper = flip, tenir = grab ; joystick neutre ou vers l'avant :
-  figure au hasard (`tricks/hasard.ts`), haut, bas ou arrière : figure choisie. Au sol, tenir = manual. En
-  sortant tout droit d'une rampe : handplant.
+  figure au hasard (`tricks/hasard.ts`), haut, bas ou arrière : figure choisie.
+- **Manual** : un appui au sol, ou juste avant de toucher le sol (`TRICKS.avanceManual`), pose le manual et
+  garde le combo ; un second appui le termine. Manual, Saut, figure, Manual… : le combo continue.
+- Joystick vers le haut en sortant tout droit d'une rampe : handplant.
+- **Sauts spéciaux** (`src/jeu/gaps.ts`) : passages nommés du niveau (escalier, funbox, transfert depuis le
+  quarter, trou de la passerelle), franchis d'un seul saut : ils comptent comme une figure du combo.
 - Tomber sur une barre fait toujours un slide ; pour en changer, sauter et retomber dessus (le combo continue).
 - Joystick vers le bas à un embranchement : on reste en bas (sous la barre ou la rampe qui monte).
-- **Élan** (`src/jeu/elan.ts`) : presque à l'arrêt, bas + Saut martelé, puis lâcher le bas : départ en boule.
+- **Élan** (`src/jeu/elan.ts`) : presque à l'arrêt, tenir bas (Saut pour charger plus vite), puis lâcher le
+  bas : départ en boule, sans pousser.
 - Il faut avoir fini sa figure (ou lâché son grab) avant de toucher le sol, sinon c'est la chute ; lâcher juste
   avant = réception parfaite (+50 %). Le combo vaut la somme des points × le nombre de figures enchaînées.
 
@@ -66,7 +71,8 @@ src/jeu/        règles pures et testées (sans DOM ni canvas)
   physique/     au sol (pente, poussée, liens entre tracés, décroché) et en l'air (réception à sens unique)
   tricks/       catalogue, combo, figures (flip, grab, réception, manual, grind)
   niveaux/      constructeur et les quatre niveaux (port, centre-ville, skatepark de nuit, station)
-  histoire/     scénario (répliques, émotions) et déroulé d'un chapitre ; progression.ts : stats et talents
+  histoire/     films entre les niveaux (clip : plans, acteurs, mots ; recits + chapitres-films : le récit avec
+                la bande, joué par le personnage choisi), ancien scénario en répliques ; progression.ts : stats
   skateur.ts    entrées → physique → tricks ; animation.ts et attente.ts choisissent l'animation
   partie.ts     une partie : objets, score, chrono ; interactions.ts : étoiles, ressorts, passants…
 src/rendu/      dessin canvas : fond en parallaxe par lieu, public, terrain texturé (tuiles générées),

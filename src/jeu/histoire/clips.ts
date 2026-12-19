@@ -1,8 +1,10 @@
-/* Les films entre les niveaux : titre du niveau qui claque, trois cases de BD où le personnage enchaîne
-   ses figures, puis gros plan sur l'élan avant le départ. Tout est écrit pour « le joueur » : le même
-   film marche avec n'importe quel personnage qui a les planches de skate 8 bits. */
+/* Les films entre les niveaux : le récit avec la bande (recits.ts, chapitres-films.ts), puis le titre du
+   niveau qui claque et un gros plan sur l'élan avant le départ. Tout est écrit pour « le joueur » : le
+   même film marche avec n'importe quel personnage qui a les planches 8 bits. */
 import { type Rang } from '../sequences';
-import { type CaseBd, type Clip, type Fond, type Mot, type Piste, type Plan } from './clip';
+import { type Clip, type Fond, type Mot, type Piste, type Plan } from './clip';
+import { recitAvant, recitFinal } from './chapitres-films';
+import { filmDuRecit } from './recits';
 
 type Couleurs = readonly [string, string, string];
 
@@ -73,57 +75,6 @@ function planTitre(n: number, nom: string, c: Couleurs): Plan {
   };
 }
 
-/** Une case de BD en biais, du haut au bas de l'écran. */
-function caseBd(i: number, debut: number, c: Couleurs): CaseBd {
-  const x0 = -200 + i * 133;
-  const biais = 18;
-  return {
-    points: [
-      [x0 + biais, -110],
-      [x0 + 133 + biais, -110],
-      [x0 + 133 - biais, 110],
-      [x0 - biais, 110],
-    ],
-    debut,
-    fond: fond(i === 1 ? 'rayons' : 'trame', i === 1 ? [c[1], c[2], c[0]] : c),
-  };
-}
-
-const FIGURES: readonly { anim: string; nom: string; saut: number }[] = [
-  { anim: 'p8_sk_kickflip', nom: 'FLIP !', saut: 50 },
-  { anim: 'p8_sk_indy', nom: 'GRAB !', saut: 60 },
-  { anim: 'p8_sk_5050', nom: 'SLIDE !', saut: 0 },
-];
-
-/** Plan 2 : trois cases de BD, une figure par case. */
-function planFigures(c: Couleurs): Plan {
-  const pistes: Piste[] = FIGURES.map((f, i) => {
-    const x = -133 + i * 133;
-    const debut = 0.15 + i * 0.35;
-    return joueur(
-      f.anim,
-      debut,
-      2.4,
-      [
-        { t: debut, x: x - 40, y: 60, e: 1.5 },
-        { t: debut + 0.4, x, y: 60 - f.saut, e: 1.5, f: 'sortie' },
-        { t: 2.4, x: x + 20, y: 50 - f.saut, e: 1.5 },
-      ],
-      { boucle: true, cadre: i },
-    );
-  });
-  return {
-    duree: 2.4,
-    fond: fond('uni', [ENCRE, ENCRE, ENCRE]),
-    cases: [0, 1, 2].map((i) => caseBd(i, i * 0.35, c)),
-    pistes,
-    mots: FIGURES.map((f, i) =>
-      mot(f.nom, 0.4 + i * 0.35, 2.4, { x: -140 + i * 133, y: -78, taille: 2, couleur: c[2] }),
-    ),
-    secousses: [0, 0.35, 0.7].map((t) => t + 0.4),
-  };
-}
-
 /** Plan 3 : gros plan sur l'élan, puis il part en trombe. */
 function planElan(c: Couleurs, revanche: boolean): Plan {
   const pose = { x: 0, y: 75, e: 3 };
@@ -149,42 +100,28 @@ function planElan(c: Couleurs, revanche: boolean): Plan {
 
 const bon = (r: Rang | null): boolean => r === 'S' || r === 'A';
 
-/** Film joué avant le niveau `n` (rang : celui obtenu au niveau précédent, s'il y en a un). */
-export function clipAvant(n: number, nom: string, rangPrecedent: Rang | null): Clip {
+/** Film joué avant le niveau `n` : le récit avec la bande, puis le titre du niveau et le départ. */
+export function clipAvant(n: number, nom: string, rangPrecedent: Rang | null, nomJoueur = 'MAT'): Clip {
   const c = teinte(n);
   const revanche = rangPrecedent !== null && !bon(rangPrecedent);
-  return { plans: [planTitre(n, nom, c), planFigures(c), planElan(c, revanche)] };
+  return filmDuRecit(recitAvant(n, rangPrecedent), c, nomJoueur, [
+    planTitre(n, nom, c),
+    planElan(c, revanche),
+  ]);
 }
 
 /** Film final, après le dernier niveau : la fête si le rang est bon, sinon la promesse de revenir. */
-export function clipFinal(rang: Rang | null): Clip {
-  const gagne = bon(rang);
-  const c = gagne ? OR : teinte(TEINTES.length);
-  const centre = { x: 0, y: 70, e: 2.6 };
-  return {
-    plans: [
-      {
-        duree: 3,
-        fond: fond(gagne ? 'rayons' : 'trame', c),
-        pistes: [
-          joueur(gagne ? 'p8_sk_fete' : 'p8_tristesse', 0, 1.4, [{ t: 0, ...centre }], { boucle: true }),
-          joueur(gagne ? 'p8_victoire' : 'p8_fierte', 1.4, 3, [{ t: 1.4, ...centre }], { boucle: true }),
-        ],
-        mots: [
-          mot(gagne ? 'CHAMPION !' : 'PRESQUE…', 0.3, 3, { y: -62, taille: 4, couleur: c[2] }),
-          mot(gagne ? 'LE GRAND CONTEST' : 'L’AN PROCHAIN', 1.4, 3, { y: -35, taille: 3, entree: 'machine' }),
-        ],
-        secousses: [0.3],
-        flashs: gagne ? [0.3, 1.4] : [],
-      },
-    ],
-  };
+export function clipFinal(rang: Rang | null, nomJoueur = 'MAT'): Clip {
+  return filmDuRecit(recitFinal(rang), bon(rang) ? OR : teinte(TEINTES.length), nomJoueur, []);
 }
 
-/** Animations demandées par tous les films (pour vérifier la banque). */
+/** Tous les films possibles (pour vérifier la banque). */
 export const CLIPS_POUR_TESTS = (): Clip[] => [
-  clipAvant(1, 'LE PORT', null),
-  clipAvant(2, 'LA VILLE', 'C'),
+  ...[1, 2, 3, 4].flatMap((n) => [
+    clipAvant(n, 'NIVEAU', null),
+    clipAvant(n, 'NIVEAU', 'S'),
+    clipAvant(n, 'NIVEAU', 'C'),
+  ]),
   clipFinal('S'),
   clipFinal('C'),
 ];

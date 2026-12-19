@@ -1,16 +1,23 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { DUREE_VOLET, animsDuClip, dureeClip, imageClip, positionA } from '../src/jeu/histoire/clip';
+import { DUREE_VOLET, dureeClip, imageClip, planSuivant, positionA } from '../src/jeu/histoire/clip';
 import { CLIPS_POUR_TESTS, clipAvant } from '../src/jeu/histoire/clips';
 
-const fiche = 'public/sprites/animations/mat/animations.json';
+const fiche = (perso: string) => `public/sprites/animations/${perso}/animations.json`;
+
+function animsDe(perso: string): Set<string> {
+  const f = JSON.parse(readFileSync(fiche(perso), 'utf8')) as {
+    sheets: Record<string, { animations: { name: string }[] }>;
+  };
+  return new Set(Object.values(f.sheets).flatMap((s) => s.animations.map((a) => a.name)));
+}
 
 describe('films entre les niveaux', () => {
   it('un film se joue plan après plan puis s’arrête', () => {
     const c = clipAvant(2, 'LA VILLE', 'S');
     const d = dureeClip(c);
-    expect(d).toBeGreaterThan(5);
-    expect(d).toBeLessThan(9);
+    expect(d).toBeGreaterThan(8);
+    expect(d).toBeLessThan(16);
     expect(imageClip(c, 0)?.plan).toBe(c.plans[0]);
     expect(imageClip(c, c.plans[0]!.duree + 0.5)?.plan).toBe(c.plans[1]);
     expect(imageClip(c, d + 0.01)).toBeNull();
@@ -42,12 +49,27 @@ describe('films entre les niveaux', () => {
     expect(textes('S')).not.toContain('REVANCHE !');
   });
 
-  it.skipIf(!existsSync(fiche))('la banque a toutes les animations des films', () => {
-    const f = JSON.parse(readFileSync(fiche, 'utf8')) as {
-      sheets: Record<string, { animations: { name: string }[] }>;
-    };
-    const presentes = new Set(Object.values(f.sheets).flatMap((s) => s.animations.map((a) => a.name)));
-    const demandees = CLIPS_POUR_TESTS().flatMap(animsDuClip);
-    expect(demandees.filter((n) => !presentes.has(n))).toEqual([]);
+  it.skipIf(!existsSync(fiche('roro')))('la banque a toutes les animations des films, pour chacun', () => {
+    for (const qui of ['joueur', 'clem', 'roro']) {
+      const presentes = animsDe(qui === 'joueur' ? 'mat' : qui);
+      const demandees = CLIPS_POUR_TESTS().flatMap((c) =>
+        c.plans.flatMap((p) => p.pistes.filter((x) => x.qui === qui).map((x) => x.anim)),
+      );
+      expect(
+        demandees.filter((n) => !presentes.has(n)),
+        qui,
+      ).toEqual([]);
+    }
+  });
+
+  it('les légendes tiennent à l’écran', () => {
+    for (const c of CLIPS_POUR_TESTS())
+      for (const p of c.plans)
+        for (const m of p.mots) expect(m.texte.length * 6 * m.taille, m.texte).toBeLessThan(320);
+  });
+
+  it('un toucher passe au plan suivant', () => {
+    const c = clipAvant(1, 'LE PORT', null);
+    expect(planSuivant(c, 0.1)).toBeCloseTo(c.plans[0]!.duree);
   });
 });

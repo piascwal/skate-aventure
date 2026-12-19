@@ -56,7 +56,7 @@ function toits(k: Constructeur, sol: Trace): void {
 
 function demiLuneEtFin(k: Constructeur, avant: Trace): void {
   const p = bout(avant);
-  const t = new Tortue(p.x, p.y).droit(300).demiLune(220, 280);
+  const t = new Tortue(p.x, p.y).droit(300).demiLune(160, 280);
   const u = k.ajoute(t, 'sol');
   k.relie(avant, u);
   const lip = t.position;

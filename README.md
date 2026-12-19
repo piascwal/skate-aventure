@@ -17,16 +17,17 @@ l'arrivée (sans histoire ni stats : tout le monde a les mêmes talents).
 
 ## Commandes
 
-Toutes les touches sont dans **Réglages > Commandes** (source unique : `src/jeu/commandes.ts`). Disposition de
-manette de console : un joystick (flèches, stick ou joystick tactile) et quatre boutons en croix.
+Toutes les touches sont dans **Réglages > Commandes** (source unique : `src/jeu/commandes.ts`). Jeu mobile :
+un joystick (flèches, stick ou joystick tactile) et deux boutons seulement.
 
-- Joystick gauche / droite : freiner, pousser (et garder l'équilibre en manual) ; bas : s'accroupir (pomper).
-- **Saut** (bas) : tenir = se préparer, lâcher = ollie, plus haut si l'on a tenu longtemps. Option dans
-  Réglages : préparer l'ollie avec le joystick vers le bas.
-- **Flip** (gauche) et **Grab** (droite, tenu) en l'air : la direction du joystick choisit la figure (neutre,
-  avant, arrière, haut, bas : 5 flips, 5 grabs).
-- **Slide** (haut) : en l'air, il faut l'appuyer pour se poser sur un rail (sinon on passe à travers) ; la
-  direction choisit le slide. Tenu à la réception ou au sol : manual.
+- Joystick gauche / droite : freiner, pousser (et garder l'équilibre en manual) ; bas : s'accroupir (pomper),
+  et en boule si l'on va vite.
+- **Saut** : tenir = se préparer, lâcher = ollie, plus haut si l'on a tenu longtemps. Option dans Réglages :
+  préparer l'ollie avec le joystick vers le bas.
+- **Trick** (`src/jeu/bouton-trick.ts`) : taper = flip, tenir = grab ; la direction du joystick choisit la
+  figure (5 flips, 5 grabs). Au sol, tenir = manual. En sortant tout droit d'une rampe : handplant.
+- Tomber sur une barre fait toujours un slide (choisi au hasard sans direction) ; sur la barre, changer de
+  direction change de slide et allonge le combo.
 - Il faut avoir fini sa figure (ou lâché son grab) avant de toucher le sol, sinon c'est la chute ; lâcher juste
   avant = réception parfaite (+50 %). Le combo vaut la somme des points × le nombre de figures enchaînées.
 

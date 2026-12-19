@@ -1,10 +1,11 @@
 /* Les commandes du jeu, décrites à un seul endroit : le clavier, la manette, le joystick et les boutons
    tactiles, et le menu Réglages > Commandes lisent tous cette liste.
-   Disposition « manette de console » : un joystick (ou les flèches) choisit la figure, quatre boutons
-   en croix la déclenchent : bas = saut, gauche = flip, droite = grab, haut = slide. */
-export type Action = 'gauche' | 'droite' | 'haut' | 'bas' | 'saut' | 'flip' | 'grab' | 'slide' | 'pause';
+   Jeu mobile : deux boutons seulement. Le joystick (ou les flèches) choisit la figure ; Saut fait
+   l'ollie ; Trick fait la figure (taper = flip, tenir = grab, au sol tenir = manual). Tomber sur une
+   barre fait toujours un slide. */
+export type Action = 'gauche' | 'droite' | 'haut' | 'bas' | 'saut' | 'trick' | 'pause';
 
-export type ActionBouton = 'saut' | 'flip' | 'grab' | 'slide';
+export type ActionBouton = 'saut' | 'trick';
 
 export interface Commande {
   action: Action;
@@ -59,28 +60,12 @@ export const COMMANDES: readonly Commande[] = [
     tactile: 'Bouton du bas',
   },
   {
-    action: 'flip',
-    libelle: 'Flip',
-    touches: ['KeyX', 'KeyJ'],
+    action: 'trick',
+    libelle: 'Taper = flip, tenir = grab (au sol : manual)',
+    touches: ['KeyX', 'KeyJ', 'KeyC', 'KeyL', 'ShiftLeft', 'ShiftRight'],
     touchesAffichees: 'X ou J',
-    manette: [2],
-    tactile: 'Bouton de gauche',
-  },
-  {
-    action: 'grab',
-    libelle: 'Grab (tenir)',
-    touches: ['KeyC', 'KeyL'],
-    touchesAffichees: 'C ou L',
-    manette: [1],
-    tactile: 'Bouton de droite',
-  },
-  {
-    action: 'slide',
-    libelle: 'Slide sur rail, manual au sol',
-    touches: ['KeyV', 'KeyI', 'ShiftLeft', 'ShiftRight'],
-    touchesAffichees: 'V ou I',
-    manette: [3],
-    tactile: 'Bouton du haut',
+    manette: [2, 1, 3],
+    tactile: 'Bouton TRICK',
   },
   {
     action: 'pause',
@@ -95,20 +80,19 @@ export const COMMANDES: readonly Commande[] = [
 /** Libellé court de chaque bouton tactile, dans la croix de droite. */
 export const BOUTONS: Readonly<Record<ActionBouton, string>> = {
   saut: 'SAUT',
-  flip: 'FLIP',
-  grab: 'GRAB',
-  slide: 'SLIDE',
+  trick: 'TRICK',
 };
 
 /** Astuces de jeu montrées sous les touches dans le menu Commandes. */
 export const ASTUCES: readonly { titre: string; texte: string }[] = [
-  { titre: 'Figures', texte: 'Flip ou Grab + une direction (5 figures chacun)' },
+  { titre: 'Figures', texte: 'Trick + une direction : taper = flip, tenir = grab' },
   {
     titre: 'Réception',
     texte: 'Finir la figure avant de toucher le sol ; lâcher le grab au dernier moment = parfait',
   },
-  { titre: 'Slide', texte: 'Appuyer sur Slide en l’air au-dessus d’un rail ; la direction choisit le slide' },
-  { titre: 'Manual', texte: 'Tenir Slide à la réception (ou au sol), garder l’équilibre avec ← →' },
+  { titre: 'Slide', texte: 'Tomber sur une barre = slide ; la direction change de slide' },
+  { titre: 'Manual', texte: 'Tenir Trick en touchant le sol (ou en roulant), équilibre avec ← →' },
+  { titre: 'Handplant', texte: 'Trick en sortant tout droit d’une rampe' },
 ];
 
 const PAR_TOUCHE = new Map<string, Action>(

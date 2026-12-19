@@ -1,5 +1,6 @@
 /* Les figures et le combo, sans dessin ni physique. En l'air : Flip (figure courte) ou Grab (tenu),
-   choisis par la direction ; Slide arme le grind pour se poser sur un rail. Au sol : Slide tenu = manual.
+   choisis par la direction ; tomber sur une barre fait toujours un slide, que la direction change. Au sol :
+   appui long = manual.
    La réception est jugée au bon moment, manual et grind prolongent le combo. */
 import { TALENTS_NEUTRES, type Talents } from '../progression';
 import { TRICKS as R } from '../reglages';
@@ -20,8 +21,8 @@ export interface EntreeTricks {
   flip: boolean;
   grabAppui: boolean;
   grabTenu: boolean;
-  slideAppui: boolean;
-  slideTenu: boolean;
+  manualAppui: boolean;
+  manualTenu: boolean;
   cap: Cap;
 }
 
@@ -29,8 +30,8 @@ export const ENTREE_TRICKS_VIDE: EntreeTricks = {
   flip: false,
   grabAppui: false,
   grabTenu: false,
-  slideAppui: false,
-  slideTenu: false,
+  manualAppui: false,
+  manualTenu: false,
   cap: 'neutre',
 };
 
@@ -53,8 +54,10 @@ export interface EtatTricks {
   phase: Phase;
   combo: Combo;
   figure: Figure | null;
-  /** Slide appuyé pendant ce saut : on accrochera un rail */
+  /** en l'air : on accrochera un rail (toujours, depuis le bouton unique) */
   arme: boolean;
+  /** direction qui a choisi le slide en cours (la changer change de slide) */
+  capGrind: Cap;
   /** figure demandée pendant la précédente : elle s'enchaîne dès que celle-ci finit */
   suivante: { grab: boolean; cap: Cap } | null;
   depuisFin: number;
@@ -74,6 +77,7 @@ export const etatTricks = (talents: Talents = TALENTS_NEUTRES): EtatTricks => ({
   combo: comboVide(),
   figure: null,
   arme: false,
+  capGrind: 'neutre',
   suivante: null,
   depuisFin: 99,
   tempsAir: 0,
@@ -116,7 +120,7 @@ export function decolle(e: EtatTricks): void {
   if (e.phase === 'sol' && e.attenteBanque !== null) banque(e);
   e.phase = 'air';
   e.grind = null;
-  e.arme = false;
+  e.arme = true;
   e.suivante = null;
   e.tempsAir = 0;
   e.pointsSaut = 0;
@@ -161,7 +165,6 @@ function retiens(e: EtatTricks, f: Figure, entree: EntreeTricks): void {
 
 export function majAir(e: EtatTricks, entree: EntreeTricks, dt: number): void {
   e.tempsAir += dt;
-  if (entree.slideAppui || entree.slideTenu) e.arme = true;
   if (e.figure) retiens(e, e.figure, entree);
   if (e.figure) avanceFigure(e, e.figure, entree, dt);
   else e.depuisFin += dt;
@@ -200,7 +203,7 @@ export function reception(e: EtatTricks, entree: EntreeTricks, surRail: boolean)
   }
   e.arme = false;
   if (surRail) commenceGrind(e, entree);
-  else if (entree.slideTenu) commenceManual(e);
+  else if (entree.manualTenu) commenceManual(e);
   else {
     e.phase = 'sol';
     e.attenteBanque = e.combo.elements.length ? R.fenetreManual : null;
@@ -208,12 +211,32 @@ export function reception(e: EtatTricks, entree: EntreeTricks, surRail: boolean)
   return resultat;
 }
 
-function commenceGrind(e: EtatTricks, entree: EntreeTricks): void {
-  const def = choisitGrind(entree.cap);
-  e.phase = 'grind';
+/** Slide au hasard (sans direction) : varie la façon d'attraper la barre. */
+function grindAuHasard(e: EtatTricks): DefTrick {
+  const caps: readonly Cap[] = ['neutre', 'avant', 'arriere', 'haut'];
+  return choisitGrind(caps[Math.floor(e.tempsAir * 997) % caps.length]!);
+}
+
+function poseGrind(e: EtatTricks, def: DefTrick): void {
   e.grind = def;
   ajoute(e.combo, def.id, def.nom, def.points * e.talents.points);
   e.evenements.push({ type: 'trick', nom: def.nom });
+}
+
+function commenceGrind(e: EtatTricks, entree: EntreeTricks): void {
+  e.phase = 'grind';
+  e.capGrind = entree.cap;
+  poseGrind(e, entree.cap === 'neutre' ? grindAuHasard(e) : choisitGrind(entree.cap));
+}
+
+/** Sur la barre, une nouvelle direction du joystick change de slide (et allonge le combo). */
+function majGrind(e: EtatTricks, entree: EntreeTricks, dt: number): void {
+  if (entree.cap !== e.capGrind) {
+    e.capGrind = entree.cap;
+    const def = choisitGrind(entree.cap);
+    if (entree.cap !== 'neutre' && def.id !== e.grind?.id) poseGrind(e, def);
+  }
+  prolonge(e.combo, R.pointsGrindParSeconde * e.talents.points * dt);
 }
 
 function commenceManual(e: EtatTricks): void {
@@ -233,7 +256,7 @@ function majManual(e: EtatTricks, entree: EntreeTricks, dt: number): void {
   if (entree.cap === 'avant') e.equilibre -= R.correctionManual * dt;
   if (entree.cap === 'arriere') e.equilibre += R.correctionManual * dt;
   if (Math.abs(e.equilibre) >= 1) chute(e);
-  else if (!entree.slideTenu) {
+  else if (!entree.manualTenu) {
     e.phase = 'sol';
     // un manual trop court ne compte pas (sinon taper sur Slide au sol rapporterait des points)
     if (e.tempsManual < R.manualMin) e.combo.elements.pop();
@@ -243,12 +266,9 @@ function majManual(e: EtatTricks, entree: EntreeTricks, dt: number): void {
 
 export function majSol(e: EtatTricks, entree: EntreeTricks, dt: number): void {
   if (e.phase === 'manual') return majManual(e, entree, dt);
-  if (e.phase === 'grind') {
-    prolonge(e.combo, R.pointsGrindParSeconde * e.talents.points * dt);
-    return;
-  }
+  if (e.phase === 'grind') return majGrind(e, entree, dt);
   if (e.phase !== 'sol') return;
-  if (entree.slideAppui) return commenceManual(e);
+  if (entree.manualAppui) return commenceManual(e);
   if (e.attenteBanque === null) return;
   e.attenteBanque -= dt;
   if (e.attenteBanque <= 0) banque(e);

@@ -55,7 +55,7 @@ function funbox(k: Constructeur, avant: Trace): Trace {
 
 function bowlEtFin(k: Constructeur, avant: Trace): void {
   const p = bout(avant);
-  const t = new Tortue(p.x, p.y).droit(200).demiLune(200, 300);
+  const t = new Tortue(p.x, p.y).droit(200).demiLune(150, 300);
   const u = k.ajoute(t, 'sol');
   k.relie(avant, u);
   const lip = t.position;

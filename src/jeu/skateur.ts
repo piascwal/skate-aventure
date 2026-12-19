@@ -3,6 +3,14 @@
 import { pointA } from './geometrie/trace';
 import { direction, normaleDe } from './geometrie/vecteur';
 import { type EntreeJeu, actif } from './entree';
+import {
+  type EtatBoutonTrick,
+  type IntentionTrick,
+  boutonTrickLibre,
+  consommeTrick,
+  decodeTrick,
+} from './bouton-trick';
+import { tenteHandplant, tientHandplant } from './handplant';
 import { avanceAir } from './physique/air';
 import { type Commande, type Corps, type Terrain, corpsAuRepos, traceDe } from './physique/corps';
 import { avanceSol } from './physique/sol';
@@ -48,6 +56,11 @@ export interface Skateur {
   pousse: boolean;
   /** roulé en boule (accroupi, lancé) : il prend la pente mieux et renverse ce qu'il touche */
   boule: boolean;
+  /** temps restant du handplant sur le coping (0 : aucun) */
+  handplant: number;
+  /** bouton Trick : appui en cours, et ce qu'il veut dire à cette image */
+  boutonTrick: EtatBoutonTrick;
+  intention: IntentionTrick;
   talents: Talents;
   signaux: Signal[];
 }
@@ -78,17 +91,20 @@ export function creeSkateur(
     fete: 0,
     pousse: false,
     boule: false,
+    handplant: 0,
+    boutonTrick: boutonTrickLibre(),
+    intention: { tape: false, long: false, tenuLong: false, appui: false },
     talents,
     signaux: [],
   };
 }
 
 const entreeTricks = (sk: Skateur, e: EntreeJeu): EntreeTricks => ({
-  flip: e.flip.appui,
-  grabAppui: e.grab.appui,
-  grabTenu: e.grab.tenu,
-  slideAppui: e.slide.appui,
-  slideTenu: e.slide.tenu,
+  flip: sk.intention.tape,
+  grabAppui: sk.intention.long,
+  grabTenu: sk.intention.tenuLong,
+  manualAppui: sk.intention.long,
+  manualTenu: sk.intention.tenuLong,
   cap: capDe(e.dirX, e.dirY, sk.corps.sens),
 });
 
@@ -160,6 +176,8 @@ function majSurSol(sk: Skateur, terrain: Terrain, e: EntreeJeu, dt: number): voi
 }
 
 function majEnLAir(sk: Skateur, terrain: Terrain, e: EntreeJeu, dt: number): void {
+  if (tientHandplant(sk, dt)) return;
+  if (tenteHandplant(sk, sk.intention.appui)) return consommeTrick(sk.boutonTrick);
   const et = entreeTricks(sk, e);
   if (sk.chute <= 0) majAir(sk.tricks, et, dt);
   sk.depuisDecollage += dt;
@@ -193,6 +211,7 @@ function majAttente(sk: Skateur, e: EntreeJeu, dt: number): void {
 
 export function majSkateur(sk: Skateur, terrain: Terrain, e: EntreeJeu, dt: number): void {
   sk.signaux.length = 0;
+  sk.intention = decodeTrick(sk.boutonTrick, e.trick, dt);
   sk.invincible = Math.max(0, sk.invincible - dt);
   sk.fete = Math.max(0, sk.fete - dt);
   sk.reprise = Math.max(0, sk.reprise - dt);

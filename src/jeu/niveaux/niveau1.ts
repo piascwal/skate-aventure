@@ -13,7 +13,10 @@ const ETAGE = 230;
 /** Le quai, d'un bout à l'autre du niveau. */
 function quai(k: Constructeur): Trace {
   const t = new Tortue(-260, -200).droit(450).pente(420, -200, 120).droit(320).boucle(115).droit(500);
-  t.pente(300, -70, 90).droit(160).pente(300, 70, 90).droit(1500).bosse(380, 60).droit(900);
+  t.pente(300, -70, 90).droit(160).pente(300, 70, 90).droit(1500).bosse(380, 60).droit(1300);
+  // les docks du fond : deuxième looping, cuvette, barres en série, passerelle des grues
+  t.boucle(120).droit(300).pente(280, -90, 90).droit(250).pente(280, 90, 90).droit(1300).bosse(320, 55);
+  t.droit(1100);
   return k.ajoute(t, 'sol');
 }
 
@@ -63,9 +66,39 @@ function passerelle(k: Constructeur, sol: Trace): void {
   k.pnj('skateur', haut2, x2 + 80, x2 + 620);
 }
 
+/** Les docks du fond : on enchaîne slides et sauts, en bas sur les barres ou en haut sous les grues. */
+function docksDuFond(k: Constructeur, sol: Trace): void {
+  k.balise(sol, 4700);
+  k.boost(sol, 5150);
+  k.etoilesSol(sol, 5000, 6);
+  k.etoilesSol(sol, 5900, 5);
+  k.pnj('roller', sol, 6500, 6700);
+  k.railSur(sol, 6750, 46, 300, 0);
+  k.etoilesAuDessus(sol, 6770, 86, 7, 40);
+  k.railSur(sol, 7180, 56, 320, 14);
+  k.etoilesAuDessus(sol, 7200, 100, 7, 40);
+  k.pigeon(sol, 7600);
+  k.pigeon(sol, 7630);
+  k.public(sol, 7000, 7700);
+  const x0 = 6560;
+  const y0 = k.yA(sol, x0);
+  const grues = new Tortue(x0, y0)
+    .pente(340, ETAGE * 0.8, 110)
+    .droit(500)
+    .bosse(260, 40)
+    .droit(260);
+  grues.pente(360, -ETAGE * 0.8, 110).droit(60);
+  const haut = k.ajoute(grues, 'plateforme');
+  k.rail(x0 + 420, y0 - ETAGE * 0.8 - 46, 380, 0);
+  k.etoilesAuDessus(haut, x0 + 900, 40, 6, 40);
+  k.pnj('skateur', haut, x0 + 360, x0 + 900);
+  k.boost(sol, 7900);
+  k.etoilesSol(sol, 8100, 6);
+}
+
 function arrivee(k: Constructeur, sol: Trace): void {
   const fin = sol.points[sol.points.length - 1]!;
-  const t = new Tortue(fin.x, fin.y).droit(200).demiLune(210, 280);
+  const t = new Tortue(fin.x, fin.y).droit(200).demiLune(150, 280);
   const u = k.ajoute(t, 'sol');
   k.relie(sol, u);
   const lip = t.position;
@@ -86,6 +119,7 @@ export function niveau1(): Niveau {
   depart(k, sol);
   basDuQuai(k, sol);
   passerelle(k, sol);
+  docksDuFond(k, sol);
   arrivee(k, sol);
   return k.niveau({
     numero: 1,
@@ -93,7 +127,7 @@ export function niveau1(): Niveau {
     ambiance: 'couchant',
     lieu: 'port',
     depart: sol,
-    tempsReference: 80,
-    paliers: [5000, 11000, 19000],
+    tempsReference: 120,
+    paliers: [8000, 17000, 29000],
   });
 }

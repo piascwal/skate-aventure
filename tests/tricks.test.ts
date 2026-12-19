@@ -103,36 +103,36 @@ describe('manual et slide', () => {
     decolle(e);
     flip(e);
     attends(e, TRICKS.dureeFlip + 0.3);
-    reception(e, { ...repos, slideTenu: true }, false);
+    reception(e, { ...repos, manualTenu: true }, false);
     expect(e.phase).toBe('manual');
-    majSol(e, { ...repos, slideTenu: true }, 0.5);
+    majSol(e, { ...repos, manualTenu: true }, 0.5);
     majSol(e, repos, DT);
     expect(e.evenements.some((ev) => ev.type === 'banque')).toBe(true);
   });
 
   it('un manual trop court ne rapporte rien', () => {
     const e = etatTricks();
-    majSol(e, { ...repos, slideAppui: true, slideTenu: true }, DT);
+    majSol(e, { ...repos, manualAppui: true, manualTenu: true }, DT);
     majSol(e, repos, DT);
     expect(e.evenements.some((ev) => ev.type === 'banque')).toBe(false);
   });
 
   it('un manual sans correction finit par tomber', () => {
     const e = etatTricks();
-    majSol(e, { ...repos, slideAppui: true, slideTenu: true }, DT);
-    for (let t = 0; t < 5 && e.phase === 'manual'; t += DT) majSol(e, { ...repos, slideTenu: true }, DT);
+    majSol(e, { ...repos, manualAppui: true, manualTenu: true }, DT);
+    for (let t = 0; t < 5 && e.phase === 'manual'; t += DT) majSol(e, { ...repos, manualTenu: true }, DT);
     expect(e.phase).toBe('chute');
   });
 
-  it('Slide en l’air arme le grind ; la direction choisit le slide', () => {
+  it('tomber sur une barre fait toujours un slide ; la direction le choisit, puis le change', () => {
     const e = etatTricks();
     decolle(e);
     attends(e, 0.3);
-    expect(e.arme).toBe(false);
-    majAir(e, { ...repos, slideAppui: true }, DT);
     expect(e.arme).toBe(true);
     reception(e, { ...repos, cap: 'arriere' }, true);
     expect(e.phase).toBe('grind');
     expect(e.combo.elements[0]!.nom).toBe('BOARDSLIDE');
+    majSol(e, { ...repos, cap: 'avant' }, DT);
+    expect(e.combo.elements.map((el) => el.nom)).toEqual(['BOARDSLIDE', 'NOSESLIDE']);
   });
 });

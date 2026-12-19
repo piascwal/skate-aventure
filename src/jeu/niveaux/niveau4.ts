@@ -63,7 +63,7 @@ function hauteurs(k: Constructeur, sol: Trace): void {
 
 function finale(k: Constructeur, avant: Trace): void {
   const p = bout(avant);
-  const t = new Tortue(p.x, p.y).droit(200).demiLune(240, 300);
+  const t = new Tortue(p.x, p.y).droit(200).demiLune(170, 300);
   const u = k.ajoute(t, 'sol');
   k.relie(avant, u);
   const lip = t.position;

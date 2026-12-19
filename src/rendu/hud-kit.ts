@@ -3,7 +3,7 @@
    petite planche qui se remplit. Le jeu écrit les textes avec sa police pixel. Les images sont posées
    à leur taille (ou au double), jamais étirées : pas de pixels cassés. */
 import { type Partie } from '../jeu/partie';
-import { base, libelle, multiplicateur } from '../jeu/tricks/combo';
+import { type Combo, base, libelle, multiplicateur } from '../jeu/tricks/combo';
 import { type Prop } from '../moteur/banque';
 import { type ImageRognee } from '../moteur/images';
 import { chrono } from './hud';
@@ -66,21 +66,42 @@ function score(c: Cadre, kit: Prop, p: Partie, k: number): void {
   ecrisTexte(c.ctx, infos, m + 3 * k, m + t.h + 3 * k, k, p.etoiles ? CREME : '#ff8a7a', 'gauche', ENCRE);
 }
 
+/** Dernière figure ajoutée : l'autocollant retombe en rebondissant, le multiplicateur grossit. */
+const dernier = { n: 0, depuis: -99 };
+const DUREE_CLAQUE = 0.3;
+
+function claque(cb: Combo, temps: number): number {
+  if (cb.elements.length !== dernier.n) {
+    if (cb.elements.length > dernier.n) dernier.depuis = temps;
+    dernier.n = cb.elements.length;
+  }
+  return temps - dernier.depuis;
+}
+
 function figure(c: Cadre, kit: Prop, p: Partie, k: number): void {
   const cb = p.comboAffiche;
   const img = kit.images[AUTOCOLLANT];
-  if (!cb || !img) return;
+  if (!cb || !img) {
+    dernier.n = 0;
+    return;
+  }
+  const age = claque(cb, c.temps);
+  const f = Math.min(1, age / DUREE_CLAQUE);
+  // tombe d'en haut, dépasse un peu, puis se pose : déplacements entiers, l'image n'est jamais étirée
+  const rebond = Math.round(Math.sin(f * Math.PI * 2.5) * (1 - f) * 10 * k);
   const x = Math.round(c.largeur / 2 - img.largeur / 2);
-  const y = 4 * k;
+  const y = 4 * k - rebond;
   pose(c, img, x, y, 1);
   const centre = c.largeur / 2;
   ecrisTexte(c.ctx, libelle(cb), centre, y + img.hauteur * 0.22, k, ENCRE, 'centre', null);
+  const gros = multiplicateur(cb) >= 2 && f < 1 ? k : 0;
+  const taille = k * 2 + gros;
   ecrisTexte(
     c.ctx,
     `${base(cb)} X${multiplicateur(cb)}`,
     centre,
     y + img.hauteur * 0.5,
-    k * 2,
+    taille,
     ROUGE,
     'centre',
     null,

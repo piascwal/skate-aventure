@@ -135,6 +135,17 @@ export class Session {
       this.cam.secousse = 2.5;
     }
     if (s === 'paf' || s === 'perte') this.cam.secousse = 4;
+    if (s === 'trick') this.enchaine();
+  }
+
+  /** Figure ajoutée à un combo : plus il est long, plus ça secoue et ça brille. */
+  private enchaine(): void {
+    const n = this.partie.skateur.tricks.combo.elements.length;
+    if (n < 2) return;
+    const c = this.partie.skateur.corps;
+    this.effets.emet('eclat', c.x, c.y - 24, Math.min(24, 4 + n * 3));
+    this.cam.secousse = Math.max(this.cam.secousse, Math.min(5, 0.8 + n * 0.6));
+    if (n >= 4) this.effets.eclair = Math.max(this.effets.eclair, Math.min(0.3, 0.06 * n));
   }
 
   private sons(vitesse: number): void {

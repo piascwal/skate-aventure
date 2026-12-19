@@ -96,6 +96,24 @@ function aimant(c: Corps, terrain: Terrain, cmd: Commande, dt: number): void {
   c.vy += P.gravite * P.aimantGravite * dt;
 }
 
+/** Pieds un peu sous un rail (arrivé trop bas ou trop tard), Slide armé : on se remet dessus. */
+function rattrapeRail(c: Corps, terrain: Terrain, b: Vec): Impact | null {
+  for (const t of terrain.traces) {
+    if (t.genre !== 'rail' || (c.ignore && c.ignore.trace === t.id)) continue;
+    for (let i = 0; i + 1 < t.points.length; i++) {
+      const p = t.points[i]!;
+      const q = t.points[i + 1]!;
+      if (b.x < Math.min(p.x, q.x) || b.x > Math.max(p.x, q.x) || q.x === p.x) continue;
+      const f = (b.x - p.x) / (q.x - p.x);
+      const y = p.y + (q.y - p.y) * f;
+      if (b.y < y || b.y - y > P.rattrapageRail) continue;
+      const s = t.cumul[i]! + f * (t.cumul[i + 1]! - t.cumul[i]!);
+      return { trace: t.id, s, k: 1, x: b.x, y };
+    }
+  }
+  return null;
+}
+
 export function avanceAir(c: Corps, terrain: Terrain, cmd: Commande, dt: number): Impact | null {
   controleAir(c, cmd, dt);
   aimant(c, terrain, cmd, dt);
@@ -106,7 +124,8 @@ export function avanceAir(c: Corps, terrain: Terrain, cmd: Commande, dt: number)
   const b = { x: c.x + c.vx * dt, y: c.y + c.vy * dt };
   const retour = rentre(c, terrain, b);
   if (retour) return retour;
-  const impact = premierContact(c, terrain, b, cmd.rails ?? true);
+  const impact =
+    premierContact(c, terrain, b, cmd.rails ?? true) ?? (cmd.rails ? rattrapeRail(c, terrain, b) : null);
   if (!impact) {
     c.x = b.x;
     c.y = b.y;

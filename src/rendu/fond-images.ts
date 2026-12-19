@@ -22,9 +22,28 @@ function ligneSol(c: Cadre, k: number): number {
   return Math.round(c.hauteur / 2 + (sol - c.cam.y) * c.zoom * k);
 }
 
+/** sous la couche du milieu, quand la piste descend plus bas que les docks : l'eau du port */
+const EAU = '#2a1a36';
+const VAGUES = ['#3d2650', '#5a3550', '#f69454'];
+const ECART_VAGUES = 5;
+
+/** L'eau du port dans l'ombre, avec des reflets du couchant qui ondulent (pixels pleins). */
+function eau(c: Cadre, haut: number): void {
+  const ctx = c.ctx;
+  ctx.fillStyle = EAU;
+  ctx.fillRect(0, haut, c.largeur, c.hauteur - haut);
+  const decalage = -c.cam.x * c.zoom * PARALLAXE.milieu;
+  for (let y = haut + 2, rang = 0; y < c.hauteur; y += ECART_VAGUES, rang++) {
+    ctx.fillStyle = VAGUES[rang % 3 === 2 && rang < 6 ? 2 : rang % 2]!;
+    const pas = 23 + (rang % 4) * 7;
+    const longueur = 6 + (rang % 3) * 4;
+    const ondule = Math.round(Math.sin(c.temps * 1.3 + rang) * 3);
+    const debut = (((decalage + rang * 11 + ondule) % pas) + pas) % pas;
+    for (let x = debut - pas; x < c.largeur; x += pas) ctx.fillRect(Math.round(x), y, longueur, 1);
+  }
+}
+
 /** Une couche répétée à l'horizontale, au pixel près. */
-/** sous la couche du milieu, quand la piste descend plus bas que les docks */
-const SOUS_DOCKS = '#2a1a36';
 
 function couche(c: Cadre, img: ImageRognee, k: number, basEcran: number, espace = 1): void {
   const l = img.largeur;
@@ -69,8 +88,7 @@ export function dessineFondImages(c: Cadre, res: Ressources, lieu: string): bool
   const basMilieu = Math.round(ligneSol(c, VERTICAL.milieu) + ENFONCE.milieu);
   if (milieu) couche(c, milieu, PARALLAXE.milieu, basMilieu);
   // sous les docks, l'eau du port dans l'ombre (visible quand la piste plonge)
-  c.ctx.fillStyle = SOUS_DOCKS;
-  if (milieu && basMilieu < c.hauteur) c.ctx.fillRect(0, basMilieu, c.largeur, c.hauteur - basMilieu);
+  if (milieu && basMilieu < c.hauteur) eau(c, basMilieu);
   return true;
 }
 

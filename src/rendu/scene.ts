@@ -8,6 +8,7 @@ import { type Ressources } from '../moteur/banque';
 import { type Effets, etalonnage, lignesVitesse } from './effets';
 import { type Fantome, dessineFantomes } from './fantomes';
 import { dessineBoule } from './boule';
+import { dessineRafale } from './rafale';
 import { dessineFond, dessineNeige } from './fond';
 import { dessineFondImages, dessinePremierPlan } from './fond-images';
 import { dessineHud } from './hud';
@@ -48,6 +49,7 @@ export function dessineJeu(c0: Cadre, p: Partie, pose: Pose, lecteur: Lecteur, v
   dessineFantomes(c.ctx, x.fantomes, v.res);
   dessineSkateur(c.ctx, p.skateur, pose, lecteur, v.res, c.temps);
   dessineBoule(c, p);
+  dessineRafale(c, p);
   x.effets?.dessine(c);
   if (lieu) dessinePremierPlan(c, v.res, lieu);
   if (palette.neige) dessineNeige(c);

@@ -11,9 +11,8 @@ export interface EntreeJeu {
   /** joystick : -1 haut, 1 bas */
   dirY: -1 | 0 | 1;
   saut: Bouton;
-  flip: Bouton;
-  grab: Bouton;
-  slide: Bouton;
+  /** bouton unique des figures : taper = flip, tenir = grab (au sol : manual) */
+  trick: Bouton;
 }
 
 export const boutonLibre = (): Bouton => ({ tenu: false, appui: false, relache: false });
@@ -22,14 +21,11 @@ export const entreeVide = (): EntreeJeu => ({
   dirX: 0,
   dirY: 0,
   saut: boutonLibre(),
-  flip: boutonLibre(),
-  grab: boutonLibre(),
-  slide: boutonLibre(),
+  trick: boutonLibre(),
 });
 
 /** Le joueur fait-il quoi que ce soit ? (réveille le skateur qui attend) */
-export const actif = (e: EntreeJeu): boolean =>
-  e.dirX !== 0 || e.dirY !== 0 || e.saut.tenu || e.flip.tenu || e.grab.tenu || e.slide.tenu;
+export const actif = (e: EntreeJeu): boolean => e.dirX !== 0 || e.dirY !== 0 || e.saut.tenu || e.trick.tenu;
 
 /**
  * Option « ollie au joystick » : tenir le joystick vers le bas prépare le saut, le relâcher (ou le

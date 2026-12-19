@@ -1,6 +1,7 @@
 /* Choisit l'animation du skateur (nom dans la banque) selon ce qu'il fait. Le dessin lit ensuite la
    planche correspondante ; ici, aucune image : seulement des noms et des numéros d'image. */
 import { poseAttente } from './attente';
+import { HANDPLANT, imageHandplant } from './handplant';
 import { type Ambiance } from './niveaux/types';
 import { TRICKS } from './reglages';
 import { type Skateur } from './skateur';
@@ -27,6 +28,10 @@ const pose = (anim: string, boucle: boolean, extra: Partial<Pose> = {}): Pose =>
 });
 
 function poseEnLAir(sk: Skateur): Pose {
+  if (sk.handplant > 0) {
+    const image = imageHandplant(sk);
+    return pose(HANDPLANT.anim, false, { images: [image], cle: `handplant-${image}` });
+  }
   const f = sk.tricks.figure;
   if (f) {
     if (f.def.famille === 'flip') {
@@ -77,4 +82,5 @@ export const ANIMS_SKATEUR: readonly string[] = [
   'p8_sk_boneless',
   'p8_sk_drop',
   'p8_sk_porte',
+  'p8_sk_handplant',
 ];

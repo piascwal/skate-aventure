@@ -29,7 +29,7 @@ import { type Tactile, brancheTactile } from './tactile';
 
 type Etat = 'titre' | 'histoire' | 'jeu' | 'pause' | 'fin' | 'salon';
 
-const BOUTONS_SUITE: readonly Action[] = ['saut', 'flip', 'grab', 'slide'];
+const BOUTONS_SUITE: readonly Action[] = ['saut', 'trick'];
 
 export class App {
   private etat: Etat = 'titre';

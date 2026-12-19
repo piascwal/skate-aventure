@@ -113,27 +113,19 @@ button {
   text-shadow: 2px 2px 0 #000;
 }
 
-.touche.slide {
-  left: var(--t);
-  top: 0;
-  background: #2fbf7160;
-}
-
-.touche.flip {
-  left: 0;
-  top: var(--t);
+.touche.trick {
+  left: calc(var(--t) * 1.55);
+  top: calc(var(--t) * 0.35);
+  width: calc(var(--t) * 1.35);
+  height: calc(var(--t) * 1.35);
   background: #e85bd060;
 }
 
-.touche.grab {
-  left: calc(var(--t) * 2);
-  top: var(--t);
-  background: #ff5a4a60;
-}
-
 .touche.saut {
-  left: var(--t);
-  top: calc(var(--t) * 2);
+  left: 0;
+  top: calc(var(--t) * 1.6);
+  width: calc(var(--t) * 1.35);
+  height: calc(var(--t) * 1.35);
   background: #3a8cff70;
 }
 

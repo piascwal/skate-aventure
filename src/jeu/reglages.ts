@@ -33,10 +33,12 @@ export const PHYSIQUE = {
   /** vitesse de redressement du skateur en l'air (radians par seconde) */
   redressement: 5,
   /** aimant à rail (slide armé) : portée devant le rail, hauteur, freinage de la montée, gravité en plus */
-  aimantAvant: 260,
+  aimantAvant: 340,
   aimantHauteur: 320,
   aimantFrein: 6,
   aimantGravite: 1.6,
+  /** Slide armé : on rattrape un rail même si les pieds sont passés jusqu'à cette distance dessous */
+  rattrapageRail: 26,
 } as const;
 
 export const TRICKS = {
@@ -53,16 +55,22 @@ export const TRICKS = {
   pointsManualParSeconde: 120,
   pointsGrindParSeconde: 200,
   /** dérive de l'équilibre en manual, qui augmente avec la durée */
-  deriveManual: 0.9,
-  deriveManualCroissance: 0.35,
-  correctionManual: 2.6,
+  deriveManual: 0.4,
+  deriveManualCroissance: 0.12,
+  correctionManual: 3.6,
   /** durée minimale d'un manual pour qu'il compte */
   manualMin: 0.4,
   /** fenêtre pour déclencher un manual juste après la réception */
-  fenetreManual: 0.18,
+  fenetreManual: 0.45,
   airMinPoints: 0.9,
   pointsAirParSeconde: 60,
   grosCombo: 1500,
+  /** bouton Trick : au-delà de cette durée d'appui, c'est un grab (ou un manual au sol), sinon un flip */
+  appuiLong: 0.16,
+  /** handplant sur le coping : durée, points, vitesse de retombée dans la rampe */
+  dureeHandplant: 0.9,
+  pointsHandplant: 400,
+  relanceHandplant: 40,
 } as const;
 
 export const JEU = {

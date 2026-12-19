@@ -32,9 +32,7 @@ export class Commandes {
       dirX: axe('gauche', 'droite'),
       dirY: axe('haut', 'bas'),
       saut: b('saut'),
-      flip: b('flip'),
-      grab: b('grab'),
-      slide: b('slide'),
+      trick: b('trick'),
     };
     const entree = this.ollieJoystick ? ollieAuJoystick(brute, this.basAvant) : brute;
     this.basAvant = brute.dirY === 1;

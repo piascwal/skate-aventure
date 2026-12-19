@@ -45,14 +45,17 @@ describe('niveaux', () => {
     });
   });
 
-  it('niveau 1 : la tour de ressorts mène jusqu’aux toits, puis on redescend sur le quai', () => {
-    const p = creePartie(NIVEAUX[0]!());
-    let surLesToits = false;
+  it('niveau 1 : les ressorts au pied des murs mènent jusqu’en haut, puis on redescend sur le quai', () => {
+    const n = NIVEAUX[0]!();
+    const p = creePartie(n);
+    const quai = n.traces[n.depart.trace]!;
+    const yQuai = Math.min(...quai.points.filter((q) => q.x > 9600 && q.x < 13000).map((q) => q.y));
+    let monte = 0;
     joueSeul(p, 240, (q) => {
       const c = q.skateur.corps;
-      if (c.sol && c.y < -1900 && c.x > 10000 && c.x < 12000) surLesToits = true;
+      if (c.sol && c.x > 9600 && c.x < 13000) monte = Math.max(monte, yQuai - c.y);
     });
-    expect(surLesToits).toBe(true);
+    expect(monte).toBeGreaterThan(550);
     expect(p.arrivee).not.toBeNull();
   });
 });

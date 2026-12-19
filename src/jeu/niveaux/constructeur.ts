@@ -19,6 +19,13 @@ const HAUTEUR_ETOILES = 26;
 const DEPART = 150;
 const ECART_PUBLIC = 15;
 
+/** Les façades au fond d'abord, la plus haute en premier (un mur plus haut est derrière un plus bas). */
+function ordreDesDecors(decors: readonly Decor[]): Decor[] {
+  const devant = decors.filter((d) => d.fond === undefined);
+  const fonds = decors.filter((d) => d.fond !== undefined);
+  return [...fonds.sort((a, b) => (a.fond ?? 0) - (b.fond ?? 0)), ...devant];
+}
+
 export class Constructeur {
   readonly traces: Trace[] = [];
   readonly objets: ObjetNiveau[] = [];
@@ -218,7 +225,7 @@ export class Constructeur {
       ...(infos.lieu ? { lieu: infos.lieu } : {}),
       traces: this.traces,
       objets: this.objets,
-      decors: this.decors,
+      decors: ordreDesDecors(this.decors),
       illustres: this.illustres,
       gaps: this.gaps,
       publics: this.publics,

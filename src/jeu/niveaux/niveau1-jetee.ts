@@ -1,13 +1,10 @@
 /* Niveau 1, dernière partie : la jetée, avant la demi-lune de l'arrivée.
    Barres en série bien espacées (on saute de l'une à l'autre avec le temps d'un trick), une barre qui
-   s'envole, puis une tour de conteneurs suspendus jusqu'au chemin du phare, et la grande descente. */
-import { Tortue } from '../geometrie/tortue';
+   s'envole, puis les murs de la jetée en escalier jusqu'au chemin du phare, et la grande rampe. */
 import { type Trace } from '../geometrie/trace';
 import { type Constructeur } from './constructeur';
-import { barreMontante, bondsAuDessusDuVide, descente, tour } from './niveau1-hauteurs';
-
-/** on se pose un peu après le début de la plateforme d'arrivée */
-const MARGE_ARRIVEE = 260;
+import { barreMontante } from './niveau1-hauteurs';
+import { murApres, mursEnEscalier, rampeVersLeQuai } from './murs';
 /** écart entre deux barres de la série : le pop de sortie suffit pour un flip */
 const ECART_BARRES = 620;
 
@@ -19,17 +16,26 @@ function barresEnSerie(k: Constructeur, sol: Trace, x: number): void {
   }
 }
 
-/** Le chemin du phare, tout en haut : barre, bonds au-dessus du vide, barre, puis on redescend. */
+/** Le chemin du phare, tout en haut des murs de la jetée : barres, saut vers le phare, puis on redescend. */
 function cheminDuPhare(k: Constructeur, sol: Trace, x: number, xFin: number): void {
-  const arrivee = tour(k, sol, x, 4, 160);
-  const chemin = new Tortue(arrivee.x - MARGE_ARRIVEE, arrivee.y).droit(800).bosse(300, 40).droit(300);
-  const t = k.ajoute(chemin, 'plateforme');
-  k.rail(arrivee.x + 160, arrivee.y - 46, 380, 0);
-  k.etoilesLigne(arrivee.x + 180, arrivee.y - 96, 7, 44);
-  const pose = bondsAuDessusDuVide(k, t, 3, 380);
-  const fin = new Tortue(pose.x - MARGE_ARRIVEE, pose.y).droit(700);
-  k.rail(pose.x + 60, pose.y - 46, 400, 24);
-  descente(k, sol, fin, xFin);
+  const haut = mursEnEscalier(k, sol, x, [
+    { montee: 220, largeur: 700 },
+    { montee: 220, largeur: 700 },
+    { montee: 200, largeur: 1100 },
+  ]);
+  const d = haut.points[0]!;
+  k.rail(d.x + 300, d.y - 46, 380, 0);
+  k.etoilesLigne(d.x + 320, d.y - 96, 7, 44);
+  const phare = murApres(k, sol, haut, {
+    ecart: 240,
+    chute: 80,
+    largeur: 1200,
+    nom: 'LE SAUT DU PHARE',
+    points: 800,
+  });
+  const p = phare.points[0]!;
+  k.rail(p.x + 300, p.y - 46, 400, 24);
+  rampeVersLeQuai(k, sol, phare, xFin);
 }
 
 export function jetee(k: Constructeur, sol: Trace, x: number): void {

@@ -1,6 +1,6 @@
-/* Verticalité façon jeu de vitesse des années 90 : chaînes de ressorts calculées d'avance.
-   Un ressort pose le skateur sur sa base et le lance sans contrôle en l'air : on peut donc placer le
-   ressort suivant exactement sur la trajectoire (zigzag vers le haut, bonds au-dessus du vide). */
+/* Verticalité façon jeu de vitesse des années 90 : trajectoires de ressorts calculées d'avance.
+   Un ressort pose le skateur sur sa base et le lance sans contrôle en l'air : on peut donc placer
+   exactement le mur sur lequel il se pose (murs.ts). */
 import { JEU, PHYSIQUE } from '../reglages';
 import { type Constructeur } from './constructeur';
 
@@ -8,9 +8,6 @@ import { type Constructeur } from './constructeur';
 const PAS = 1 / 120;
 const DEGRE = Math.PI / 180;
 const DUREE_MAX = 6;
-/** on touche le ressort suivant en redescendant, à cette vitesse de chute */
-const CHUTE_CONTACT = 200;
-const LARGEUR_CORNICHE = 70;
 const ETOILES_PAR_BOND = 3;
 
 export interface Point {
@@ -22,8 +19,6 @@ export interface Bond {
   /** inclinaison du ressort en degrés : 0 = droit vers le haut, > 0 = vers la droite */
   angle: number;
   force?: number;
-  /** vitesse de chute au contact du ressort suivant (plus grande = ressort suivant plus bas) */
-  chute?: number;
 }
 
 /** Points de la trajectoire depuis un ressort, jusqu'à ce que `fin` dise stop. */
@@ -49,26 +44,6 @@ function etoilesSurArc(k: Constructeur, arc: Point[]): void {
     const p = arc[Math.floor((arc.length * i) / (ETOILES_PAR_BOND + 1))]!;
     k.etoile(p.x, p.y - 20);
   }
-}
-
-/** Ressort sur un conteneur suspendu à une grue (le skateur le touche à peine : le ressort le relance avant). */
-function ressortSurCorniche(k: Constructeur, p: Point, angle: number, force?: number): void {
-  k.plateforme(p.x - LARGEUR_CORNICHE / 2, p.y, LARGEUR_CORNICHE, 'caisse');
-  k.ressortEn(p.x, p.y, angle, force);
-}
-
-/** Enchaîne les bonds depuis le ressort posé en `depart` ; renvoie le point d'envol du dernier bond. */
-export function chaineRessorts(k: Constructeur, depart: Point, bonds: readonly Bond[]): Point {
-  let p = depart;
-  for (let i = 0; i + 1 < bonds.length; i++) {
-    const b = bonds[i]!;
-    const arc = vole(p, b, (_, vy) => vy >= (b.chute ?? CHUTE_CONTACT));
-    etoilesSurArc(k, arc);
-    p = arc[arc.length - 1]!;
-    const suivant = bonds[i + 1]!;
-    ressortSurCorniche(k, p, suivant.angle, suivant.force);
-  }
-  return p;
 }
 
 /** Où retombe le bond lancé de `depart`, en redescendant à la hauteur y (pour y poser une plateforme). */

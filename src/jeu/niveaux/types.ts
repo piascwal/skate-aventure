@@ -26,6 +26,10 @@ export interface Decor {
   profondeur: number;
   /** largeur imposée dans le monde (module dont le tracé suit l'image), à la place de celle de la fiche */
   largeur?: number;
+  /** dessiné derrière la piste, au plan du skateur (façade de mur) : les plus petits d'abord */
+  fond?: number;
+  /** part de la largeur de l'image montrée, depuis la gauche (bout de mur) */
+  coupe?: number;
 }
 
 /** Saut spécial nommé : décoller avant x0 et se poser après x1 (sur le tracé `vers`, s'il est donné). */

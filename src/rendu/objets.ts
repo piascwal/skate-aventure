@@ -21,25 +21,28 @@ function posee(
   y: number,
   largeur: number,
   sens = 1,
+  coupe = 1,
 ) {
   const h = (img.hauteur / img.largeur) * largeur;
+  const l = largeur * coupe;
   ctx.save();
   ctx.translate(x, y);
   ctx.scale(sens, 1);
-  ctx.drawImage(img.source, img.sx, img.sy, img.largeur, img.hauteur, -largeur / 2, -h, largeur, h);
+  ctx.drawImage(img.source, img.sx, img.sy, img.largeur * coupe, img.hauteur, -l / 2, -h, l, h);
   ctx.restore();
 }
 
 export function dessineDecors(c: Cadre, decors: readonly Decor[], res: Ressources, loin: boolean): void {
   for (const d of decors) {
-    if (d.profondeur < 1 !== loin) continue;
+    if ((d.profondeur < 1 || d.fond !== undefined) !== loin) continue;
     const prop = res.props.get(d.prop);
     const img = prop?.images[Math.min(d.variante, prop.images.length - 1)];
     if (!prop || !img) continue;
     const xEcran = c.largeur / 2 + (d.x - c.cam.x) * c.zoom * d.profondeur;
-    if (xEcran < -c.largeur || xEcran > c.largeur * 2) continue;
+    if (xEcran < -c.largeur * 2 || xEcran > c.largeur * 3) continue;
     repereMonde(c, d.profondeur);
-    posee(c.ctx, img, d.x, d.y, d.largeur ?? prop.largeur * ECHELLE_BANQUE * d.echelle);
+    const largeur = d.largeur ?? prop.largeur * ECHELLE_BANQUE * d.echelle;
+    posee(c.ctx, img, d.x, d.y, largeur, 1, d.coupe);
   }
   repereMonde(c);
 }

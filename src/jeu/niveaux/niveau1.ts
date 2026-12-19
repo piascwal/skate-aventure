@@ -7,6 +7,7 @@ import { Tortue } from '../geometrie/tortue';
 import { type Trace } from '../geometrie/trace';
 import { Constructeur } from './constructeur';
 import { barreMontante, chantier, tourDesGrues } from './niveau1-hauteurs';
+import { jetee } from './niveau1-jetee';
 import { type Niveau } from './types';
 
 /** hauteur de la passerelle au-dessus du quai */
@@ -14,6 +15,7 @@ const ETAGE = 230;
 /** pied de la tour de ressorts, puis début du chantier naval */
 const X_TOUR = 9600;
 const X_CHANTIER = 19900;
+const X_JETEE = 30300;
 /** fin de la redescente de la passerelle, sur le quai plat avant le deuxième looping */
 const X_REDESCENTE = 5150;
 
@@ -28,6 +30,8 @@ function quai(k: Constructeur): Trace {
   t.droit(600).bosse(500, 60).droit(900).pente(400, -60, 90).droit(1400).bosse(400, 50).droit(4200);
   // le chantier naval
   t.boucle(125).droit(600).pente(500, -120, 100).droit(400).pente(500, 120, 100).droit(10000);
+  // la jetée
+  t.boucle(130).droit(11000);
   return k.ajoute(t, 'sol');
 }
 
@@ -93,8 +97,8 @@ function docksDuFond(k: Constructeur, sol: Trace): void {
   k.pnj('roller', sol, 6500, 6700);
   k.railSur(sol, 6750, 46, 300, 0);
   k.etoilesAuDessus(sol, 6770, 86, 7, 40);
-  k.railSur(sol, 7180, 56, 320, 14);
-  k.etoilesAuDessus(sol, 7200, 100, 7, 40);
+  k.railSur(sol, 7420, 56, 320, 14);
+  k.etoilesArc(7060, k.yA(sol, 7060) - 110, 6, 340, 90);
   k.pigeon(sol, 7600);
   k.pigeon(sol, 7630);
   k.public(sol, 7000, 7700);
@@ -144,6 +148,7 @@ export function niveau1(): Niveau {
   docksDuFond(k, sol);
   tourDesGrues(k, sol, X_TOUR, X_TOUR + 7600);
   chantier(k, sol, X_CHANTIER, X_CHANTIER + 6200);
+  jetee(k, sol, X_JETEE);
   arrivee(k, sol);
   return k.niveau({
     numero: 1,
@@ -151,7 +156,7 @@ export function niveau1(): Niveau {
     ambiance: 'couchant',
     lieu: 'port',
     depart: sol,
-    tempsReference: 260,
-    paliers: [15000, 32000, 55000],
+    tempsReference: 340,
+    paliers: [20000, 42000, 72000],
   });
 }

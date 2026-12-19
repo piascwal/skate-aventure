@@ -171,3 +171,42 @@ export function looping(c: Cadre, pts: readonly Vec[]): void {
     ctx.fillRect(Math.round(m.x + Math.cos(a) * d) - 2, Math.round(m.y + Math.sin(a) * d) - 2, 4, 4);
   }
 }
+
+const CONTENEURS = [
+  ['#c4343c', '#8a2030'],
+  ['#2f8f9a', '#1d5a66'],
+  ['#e08a2c', '#a85a1a'],
+] as const;
+const HAUTEUR_CAISSE = 30;
+const CABLE = 900;
+const ELINGUE = 26;
+
+/** Conteneur suspendu au câble d'une grue (les ressorts de la tour sont posés dessus). */
+export function caisse(c: Cadre, t: Trace): void {
+  const ctx = c.ctx;
+  const a = t.points[0]!;
+  const b = t.points[t.points.length - 1]!;
+  const milieu = (a.x + b.x) / 2;
+  const crochet = a.y - ELINGUE;
+  ctx.fillStyle = ENCRE;
+  ctx.fillRect(milieu - 1, crochet - CABLE, 3, CABLE);
+  ctx.strokeStyle = ENCRE;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(a.x + 4, a.y);
+  ctx.lineTo(milieu, crochet);
+  ctx.lineTo(b.x - 4, b.y);
+  ctx.stroke();
+  ctx.fillStyle = '#f2c14e';
+  ctx.fillRect(milieu - 4, crochet - 4, 8, 6);
+  const [clair, sombre] = CONTENEURS[t.id % CONTENEURS.length]!;
+  ctx.fillStyle = ENCRE;
+  ctx.fillRect(a.x - 2, a.y - 2, b.x - a.x + 4, HAUTEUR_CAISSE + 4);
+  ctx.fillStyle = clair;
+  ctx.fillRect(a.x, a.y, b.x - a.x, HAUTEUR_CAISSE);
+  ctx.fillStyle = sombre;
+  for (let x = a.x + 4; x < b.x - 2; x += 7) ctx.fillRect(x, a.y + 3, 2, HAUTEUR_CAISSE - 6);
+  ctx.fillRect(a.x, a.y + HAUTEUR_CAISSE - 3, b.x - a.x, 3);
+  ctx.fillStyle = '#fff6dc';
+  ctx.fillRect(a.x, a.y, b.x - a.x, 2);
+}

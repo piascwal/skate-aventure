@@ -2,7 +2,8 @@
    On y repère une position par son abscisse curviligne `s` (distance depuis le début). */
 import { direction, normaleDe, type Vec } from './vecteur';
 
-export type GenreTrace = 'sol' | 'module' | 'plateforme' | 'rail';
+/** caisse : conteneur suspendu à une grue (un ressort est posé dessus) */
+export type GenreTrace = 'sol' | 'module' | 'plateforme' | 'rail' | 'caisse';
 
 /** Passage d'un tracé à un autre quand on franchit l'abscisse `s` dans le sens `sens`. */
 export interface Lien {

@@ -1,5 +1,6 @@
 /* Dessin des objets du niveau : décors de la banque, étoiles, ressorts, boosters, balises, arrivée,
    passants et pigeons. */
+import { huitBits } from './huit-bits';
 import { type Decor } from '../jeu/niveaux/types';
 import { type Objets } from '../jeu/objets';
 import { type Ressources } from '../moteur/banque';
@@ -9,6 +10,10 @@ import { type Cadre, ECHELLE_BANQUE, repereMonde, visibleX } from './vue';
 const TAILLE_ETOILE = 20;
 
 /** Dessine une image rognée, posée sur (x, y) par le milieu de sa base, à la largeur voulue. */
+/** un gros pixel de MAT, en unités du monde (48 u de haut pour 41 pixels) : grille commune des sprites */
+const UNITE_PAR_PIXEL_ART = 48 / 41;
+const LARGEUR_PIGEON = 26;
+
 function posee(
   ctx: CanvasRenderingContext2D,
   img: ImageRognee,
@@ -114,14 +119,17 @@ function passants(c: Cadre, o: Objets, res: Ressources): void {
     c.ctx.save();
     c.ctx.translate(p.x, p.y);
     c.ctx.rotate(p.ko > 0 ? -p.sens * 1.4 : p.angle);
-    const largeur = (img.largeur / img.hauteur) * fiche.hauteur * ECHELLE_BANQUE;
-    posee(c.ctx, img, 0, 0, largeur, p.sens);
+    const hauteur = fiche.hauteur * ECHELLE_BANQUE;
+    const art = huitBits(img, hauteur / UNITE_PAR_PIXEL_ART);
+    posee(c.ctx, art, 0, 0, (art.largeur / art.hauteur) * hauteur, p.sens);
     c.ctx.restore();
   }
   const pigeon = res.pnjs.get('pigeon');
   for (const p of o.pigeons) {
     const img = pigeon?.images[p.variante % (pigeon?.images.length ?? 1)];
-    if (img) posee(c.ctx, img, p.x, p.y, 26, p.envol ? Math.sign(p.vx) || 1 : -1);
+    if (!img) continue;
+    const art = huitBits(img, ((img.hauteur / img.largeur) * LARGEUR_PIGEON) / UNITE_PAR_PIXEL_ART);
+    posee(c.ctx, art, p.x, p.y, LARGEUR_PIGEON, p.envol ? Math.sign(p.vx) || 1 : -1);
   }
 }
 

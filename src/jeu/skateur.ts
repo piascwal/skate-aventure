@@ -134,6 +134,12 @@ export function ollie(sk: Skateur, terrain: Terrain): void {
   sk.signaux.push('ollie');
 }
 
+/** Bout de barre : petit pop vers le haut, assez d'air pour caser une figure avant la suivante. */
+function sortDeBarre(sk: Skateur): void {
+  if (sk.chute <= 0) sk.corps.vy = Math.min(sk.corps.vy, 0) - JEU.popBoutDeBarre;
+  sk.signaux.push('decolle');
+}
+
 /** Coup reçu ou réception ratée : le combo est perdu, on tombe un instant. */
 export function faitChuter(sk: Skateur, surRail = false): void {
   if (sk.tricks.phase !== 'chute') chute(sk.tricks);
@@ -175,7 +181,7 @@ function majSurSol(sk: Skateur, terrain: Terrain, e: EntreeJeu, dt: number): voi
     sk.depuisDecollage = 0;
     sk.charge = null;
     if (sk.chute <= 0) decolle(sk.tricks);
-    if (avant !== undefined && traceDe(terrain, avant).genre === 'rail') sk.signaux.push('decolle');
+    if (avant !== undefined && traceDe(terrain, avant).genre === 'rail') sortDeBarre(sk);
     return;
   }
   if (sol && sk.chute <= 0)

@@ -6,7 +6,7 @@ import { type Vec } from '../jeu/geometrie/vecteur';
 import { type ImageRognee } from '../moteur/images';
 import { hasard, tag } from './fond-outils';
 import { type Palette } from './palette';
-import { looping, passerelle } from './ouvrages';
+import { caisse, looping, passerelle } from './ouvrages';
 import { motifIllustre, solIllustre } from './sol-illustre';
 import { Motifs, nuance, tuileBeton, tuileBois, tuileNeige } from './textures';
 import { type Cadre, visibleX } from './vue';
@@ -249,5 +249,6 @@ export function dessineTerrain(c: Cadre, traces: readonly Trace[], p: Palette, i
     if (t.genre === 'module') module(c, t, p);
     else if (t.genre === 'plateforme' && !img) plateforme(c, t, p);
     else if (t.genre === 'rail') rail(c, t, p);
+    else if (t.genre === 'caisse') caisse(c, t);
   }
 }

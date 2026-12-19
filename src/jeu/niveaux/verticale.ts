@@ -51,9 +51,9 @@ function etoilesSurArc(k: Constructeur, arc: Point[]): void {
   }
 }
 
-/** Ressort sur une petite corniche (le skateur la touche à peine : le ressort le relance avant). */
+/** Ressort sur un conteneur suspendu à une grue (le skateur le touche à peine : le ressort le relance avant). */
 function ressortSurCorniche(k: Constructeur, p: Point, angle: number, force?: number): void {
-  k.plateforme(p.x - LARGEUR_CORNICHE / 2, p.y, LARGEUR_CORNICHE);
+  k.plateforme(p.x - LARGEUR_CORNICHE / 2, p.y, LARGEUR_CORNICHE, 'caisse');
   k.ressortEn(p.x, p.y, angle, force);
 }
 

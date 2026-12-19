@@ -19,7 +19,7 @@ const zigzag = (n: number): Bond[] =>
   Array.from({ length: n }, (_, i) => ({ angle: i % 2 ? -ZIGZAG : ZIGZAG }));
 
 /** Tour de ressorts depuis le sol en x : renvoie où l'envol final retombe, `monte` plus haut que le dernier. */
-function tour(k: Constructeur, sol: Trace, x: number, etages: number, monte: number): Point {
+export function tour(k: Constructeur, sol: Trace, x: number, etages: number, monte: number): Point {
   const depart = { x, y: k.yA(sol, x) };
   k.ressortEn(depart.x, depart.y, ZIGZAG);
   k.etoilesLigne(x - 200, depart.y - 26, 5, 34);
@@ -28,7 +28,7 @@ function tour(k: Constructeur, sol: Trace, x: number, etages: number, monte: num
 }
 
 /** Bonds en avant au-dessus du vide, depuis un ressort posé au bout d'une plateforme. */
-function bondsAuDessusDuVide(k: Constructeur, t: Trace, n: number, chute: number): Point {
+export function bondsAuDessusDuVide(k: Constructeur, t: Trace, n: number, chute: number): Point {
   const fin = t.points[t.points.length - 1]!;
   const depart = { x: fin.x - 40, y: k.yA(t, fin.x - 40) };
   const bonds = Array.from({ length: n }, () => ({ angle: BOND_AVANT, chute }));
@@ -38,7 +38,7 @@ function bondsAuDessusDuVide(k: Constructeur, t: Trace, n: number, chute: number
 }
 
 /** Longue descente qui rejoint le quai en xFin (le quai doit y être plat). */
-function descente(k: Constructeur, sol: Trace, depuis: Tortue, xFin: number): void {
+export function descente(k: Constructeur, sol: Trace, depuis: Tortue, xFin: number): void {
   depuis.rejoint(xFin, k.yA(sol, xFin), Math.min(260, (xFin - depuis.position.x) / 4));
   const t = k.ajoute(depuis, 'plateforme');
   k.relie(t, sol, t.longueur, k.sA(sol, xFin));

@@ -10,7 +10,7 @@ const BORD_ILLUSTRATION = 10;
 /** sous l'illustration (qui ne se répète qu'en largeur), le béton dans l'ombre */
 const SOUS_ILLUSTRATION = '#1c1024';
 /** profondeur du dessus du quai, en unités du monde : le public se tient à cette distance derrière la piste */
-export const PROFONDEUR_SOL = 12;
+export const PROFONDEUR_SOL = 18;
 const DESSUS = '#6e4560';
 const DESSUS_FOND = '#4e2e48';
 const DESSUS_LISERE = '#a8687a';

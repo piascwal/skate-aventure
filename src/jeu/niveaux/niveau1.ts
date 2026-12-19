@@ -5,9 +5,11 @@
    la demi-lune et l'arrivée devant le public. Joystick vers le bas aux embranchements : on reste en bas. */
 import { Tortue } from '../geometrie/tortue';
 import { type Trace } from '../geometrie/trace';
+import { type Vec } from '../geometrie/vecteur';
 import { Constructeur } from './constructeur';
 import { barreMontante, chantier, tourDesGrues } from './niveau1-hauteurs';
 import { jetee } from './niveau1-jetee';
+import { FUNBOX, MURET, QUARTER, RAMBARDE, moduleSur, poseModule } from './modules-illustres';
 import { type Niveau } from './types';
 
 /** hauteur de la passerelle au-dessus du quai */
@@ -19,8 +21,11 @@ const X_JETEE = 30300;
 /** fin de la redescente de la passerelle, sur le quai plat avant le deuxième looping */
 const X_REDESCENTE = 5150;
 
-/** Le quai, d'un bout à l'autre du niveau. */
-function quai(k: Constructeur): Trace {
+/** escalier du chantier (image de la banque) : largeur, puis largeur et hauteur de ses marches */
+const ESCALIER = { largeur: 180, marches: 148, hauteur: 72.6, debut: 0.16 };
+
+/** Le quai, d'un bout à l'autre du niveau ; rend aussi le haut de l'escalier du chantier. */
+function quai(k: Constructeur): { sol: Trace; escalier: Vec } {
   const t = new Tortue(-260, -200).droit(450).pente(420, -200, 120).droit(320).boucle(115).droit(500);
   t.pente(300, -70, 90).droit(160).pente(300, 70, 90).droit(1500).bosse(380, 60).droit(1300);
   // les docks du fond : deuxième looping, cuvette, barres en série, passerelle des grues
@@ -29,10 +34,37 @@ function quai(k: Constructeur): Trace {
   // sous la tour des grues et les toits : le quai continue (on retombe ici si l'on rate un ressort)
   t.droit(600).bosse(500, 60).droit(900).pente(400, -60, 90).droit(1400).bosse(400, 50).droit(4200);
   // le chantier naval
-  t.boucle(125).droit(600).pente(500, -120, 100).droit(400).pente(500, 120, 100).droit(10000);
+  t.boucle(125).droit(600).droit(150);
+  const escalier = { ...t.position };
+  t.rejoint(escalier.x + ESCALIER.marches, escalier.y + ESCALIER.hauteur, 20);
+  t.rejoint(escalier.x + ESCALIER.marches + 200, escalier.y + 120, 80);
+  t.droit(400).pente(500, 120, 100).droit(10000);
   // la jetée
   t.boucle(130).droit(11000);
-  return k.ajoute(t, 'sol');
+  return { sol: k.ajoute(t, 'sol'), escalier };
+}
+
+/** Les modules dessinés par les images de la banque : funbox, quarter (transfert), murets, escalier. */
+function modulesIllustres(k: Constructeur, sol: Trace, escalier: Vec): void {
+  const e = ESCALIER;
+  poseModule(k, RAMBARDE, escalier.x - e.debut * e.largeur, escalier.y + e.hauteur, e.largeur);
+  k.etoilesLigne(escalier.x + 20, escalier.y - 70, 5, 30, -14);
+  const vers = sol.id;
+  k.gaps.push({
+    nom: 'L’ESCALIER DU CHANTIER',
+    x0: escalier.x,
+    x1: escalier.x + e.marches,
+    vers,
+    points: 600,
+  });
+  k.gaps.push({ nom: 'PAR-DESSUS LA FUNBOX', x0: 20880, x1: 21120, vers, points: 500 });
+  k.gaps.push({ nom: 'TRANSFERT DU QUAI', x0: 33760, x1: 33990, vers, points: 900 });
+  moduleSur(k, sol, FUNBOX, 20850, 300);
+  k.etoilesArc(20870, k.yA(sol, 20870) - 90, 7, 260, 50);
+  poseModule(k, MURET, 28800, k.yA(sol, 28800), 300);
+  k.etoilesAuDessus(sol, 28820, 90, 7, 40);
+  moduleSur(k, sol, QUARTER, 33600, 240);
+  k.etoilesArc(33760, k.yA(sol, 33760) - 260, 9, 700, 200);
 }
 
 /** Départ : on apprend à pousser, la descente donne de la vitesse, le looping la récompense. */
@@ -83,6 +115,7 @@ function passerelle(k: Constructeur, sol: Trace): void {
   const haut2 = k.ajoute(suite, 'plateforme');
   k.relie(haut2, sol, haut2.longueur, k.sA(sol, X_REDESCENTE));
   k.etoilesArc(fin1.x - 20, fin1.y - 30, 6, 220, 90);
+  k.gaps.push({ nom: 'LE TROU DE LA PASSERELLE', x0: fin1.x, x1: x2, vers: haut2.id, points: 700 });
   k.rail(x2 + 180, fin1.y - 50, 360, 30);
   k.etoilesAuDessus(haut2, x2 + 760, 40, 6, 40);
   k.pnj('skateur', haut2, x2 + 80, x2 + 620);
@@ -95,7 +128,7 @@ function docksDuFond(k: Constructeur, sol: Trace): void {
   k.etoilesSol(sol, 5000, 6);
   k.etoilesSol(sol, 5900, 5);
   k.pnj('roller', sol, 6500, 6700);
-  k.railSur(sol, 6750, 46, 300, 0);
+  poseModule(k, MURET, 6750, k.yA(sol, 6750), 300);
   k.etoilesAuDessus(sol, 6770, 86, 7, 40);
   k.railSur(sol, 7420, 56, 320, 14);
   k.etoilesArc(7060, k.yA(sol, 7060) - 110, 6, 340, 90);
@@ -150,7 +183,7 @@ function arrivee(k: Constructeur, sol: Trace): void {
 
 export function niveau1(): Niveau {
   const k = new Constructeur();
-  const sol = quai(k);
+  const { sol, escalier } = quai(k);
   depart(k, sol);
   basDuQuai(k, sol);
   passerelle(k, sol);
@@ -159,6 +192,7 @@ export function niveau1(): Niveau {
   chantier(k, sol, X_CHANTIER, X_CHANTIER + 6200);
   jetee(k, sol, X_JETEE);
   arrivee(k, sol);
+  modulesIllustres(k, sol, escalier);
   return k.niveau({
     numero: 1,
     nom: 'LE PORT',

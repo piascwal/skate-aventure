@@ -24,6 +24,17 @@ export interface Decor {
   echelle: number;
   /** 1 = au niveau du skateur, < 1 = au loin (défile plus lentement) */
   profondeur: number;
+  /** largeur imposée dans le monde (module dont le tracé suit l'image), à la place de celle de la fiche */
+  largeur?: number;
+}
+
+/** Saut spécial nommé : décoller avant x0 et se poser après x1 (sur le tracé `vers`, s'il est donné). */
+export interface Gap {
+  nom: string;
+  x0: number;
+  x1: number;
+  vers?: number;
+  points: number;
 }
 
 /** Zone de public derrière une barrière, au bord de la piste (décor). */
@@ -44,6 +55,9 @@ export interface Niveau {
   traces: Trace[];
   objets: ObjetNiveau[];
   decors: Decor[];
+  /** tracés dessinés par une image de la banque (module illustré) : le terrain ne les dessine pas */
+  illustres: number[];
+  gaps: Gap[];
   publics: Public[];
   depart: { trace: number; s: number };
   /** temps de référence (s) : en dessous, bonus de temps */

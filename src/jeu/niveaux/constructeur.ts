@@ -1,10 +1,12 @@
 /* Aide à l'écriture des niveaux : enchaîne les tracés du sol, pose les modules (tremplins, rampes),
    plateformes, rails et objets, en créant les liens entre tracés. */
 import { Tortue } from '../geometrie/tortue';
-import { type GenreTrace, type Trace, normaleA, pointA } from '../geometrie/trace';
+import { type GenreTrace, type Trace, creeTrace, normaleA, pointA } from '../geometrie/trace';
+import { type Vec } from '../geometrie/vecteur';
 import {
   type Ambiance,
   type Decor,
+  type Gap,
   type GenrePnj,
   type Niveau,
   type ObjetNiveau,
@@ -21,10 +23,19 @@ export class Constructeur {
   readonly traces: Trace[] = [];
   readonly objets: ObjetNiveau[] = [];
   readonly decors: Decor[] = [];
+  readonly illustres: number[] = [];
+  readonly gaps: Gap[] = [];
   readonly publics: Public[] = [];
 
   ajoute(tortue: Tortue, genre: GenreTrace): Trace {
     const t = tortue.fin(this.traces.length, genre);
+    this.traces.push(t);
+    return t;
+  }
+
+  /** Tracé fait d'une suite de points (profil relevé sur une image, par exemple). */
+  ajoutePoints(points: Vec[], genre: GenreTrace): Trace {
+    const t = creeTrace(this.traces.length, genre, points, []);
     this.traces.push(t);
     return t;
   }
@@ -208,6 +219,8 @@ export class Constructeur {
       traces: this.traces,
       objets: this.objets,
       decors: this.decors,
+      illustres: this.illustres,
+      gaps: this.gaps,
       publics: this.publics,
       depart: { trace: infos.depart.id, s: DEPART },
       tempsReference: infos.tempsReference,

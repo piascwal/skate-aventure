@@ -4,13 +4,7 @@ import { pointA } from './geometrie/trace';
 import { direction, normaleDe } from './geometrie/vecteur';
 import { majElan } from './elan';
 import { type EntreeJeu, actif } from './entree';
-import {
-  type EtatBoutonTrick,
-  type IntentionTrick,
-  boutonTrickLibre,
-  consommeTrick,
-  decodeTrick,
-} from './bouton-trick';
+import { type EtatBoutonTrick, type IntentionTrick, boutonTrickLibre, decodeTrick } from './bouton-trick';
 import { tenteHandplant, tientHandplant } from './handplant';
 import { avanceAir } from './physique/air';
 import { type Commande, type Corps, type Terrain, corpsAuRepos, traceDe } from './physique/corps';
@@ -196,7 +190,7 @@ function majSurSol(sk: Skateur, terrain: Terrain, e: EntreeJeu, dt: number): voi
 
 function majEnLAir(sk: Skateur, terrain: Terrain, e: EntreeJeu, dt: number): void {
   if (tientHandplant(sk, dt)) return;
-  if (tenteHandplant(sk, sk.intention.appui)) return consommeTrick(sk.boutonTrick);
+  if (tenteHandplant(sk, e.dirY === -1)) return;
   const et = entreeTricks(sk, e);
   if (sk.chute <= 0) majAir(sk.tricks, et, dt);
   sk.depuisDecollage += dt;

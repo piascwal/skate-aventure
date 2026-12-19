@@ -39,7 +39,7 @@ export function dessineDecors(c: Cadre, decors: readonly Decor[], res: Ressource
     const xEcran = c.largeur / 2 + (d.x - c.cam.x) * c.zoom * d.profondeur;
     if (xEcran < -c.largeur || xEcran > c.largeur * 2) continue;
     repereMonde(c, d.profondeur);
-    posee(c.ctx, img, d.x, d.y, prop.largeur * ECHELLE_BANQUE * d.echelle);
+    posee(c.ctx, img, d.x, d.y, d.largeur ?? prop.largeur * ECHELLE_BANQUE * d.echelle);
   }
   repereMonde(c);
 }

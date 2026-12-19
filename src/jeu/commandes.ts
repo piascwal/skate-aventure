@@ -37,7 +37,7 @@ export const COMMANDES: readonly Commande[] = [
   },
   {
     action: 'haut',
-    libelle: 'Haut (choix de la figure)',
+    libelle: 'Haut : handplant en haut d’une rampe (et choix de la figure)',
     touches: ['ArrowUp', 'KeyW', 'KeyZ'],
     touchesAffichees: '↑ ou Z',
     manette: [12],
@@ -108,7 +108,7 @@ export const ASTUCES: readonly { titre: string; texte: string }[] = [
     texte: 'Manual juste avant de toucher le sol, Saut, une figure, Manual… le combo continue',
   },
   { titre: 'Manual', texte: 'Équilibre avec ← → ; Manual à nouveau pour finir et encaisser' },
-  { titre: 'Handplant', texte: 'Trick en sortant tout droit d’une rampe' },
+  { titre: 'Handplant', texte: 'Haut en sortant tout droit d’une rampe' },
   { titre: 'Élan', texte: 'Tenir bas (Saut pour charger plus), lâcher le bas : on part en trombe' },
   { titre: 'Chemin', texte: 'Bas à un embranchement : on reste en bas (sous la barre ou la rampe)' },
 ];

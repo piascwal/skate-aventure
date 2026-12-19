@@ -1,6 +1,7 @@
 /* Une partie sur un niveau : le skateur, les objets, le score, le chrono, les messages à l'écran. */
 import { Grille } from './geometrie/grille';
 import { type EntreeJeu, entreeVide } from './entree';
+import { compteGap, gapFranchi } from './gaps';
 import { interagit } from './interactions';
 import { type Niveau } from './niveaux/types';
 import { type Objets, creeObjets, majPerdue, majPigeon, majPnj } from './objets';
@@ -52,6 +53,8 @@ export interface Partie {
   comboAffiche: Combo | null;
   /** excitation du public, de 0 à 1 : monte avec les beaux combos, retombe peu à peu */
   ferveur: number;
+  /** abscisse du dernier décollage (pour les sauts spéciaux), null au sol */
+  decollage: number | null;
 }
 
 export function creePartie(niveau: Niveau, talents: Talents = TALENTS_NEUTRES): Partie {
@@ -71,6 +74,7 @@ export function creePartie(niveau: Niveau, talents: Talents = TALENTS_NEUTRES): 
     sons: [],
     comboAffiche: null,
     ferveur: 0,
+    decollage: null,
   };
 }
 
@@ -105,8 +109,24 @@ function traiteTricks(p: Partie): void {
 const SONS_SKATEUR = { ollie: 'ollie', reception: 'reception', chute: 'chute', elan: 'boost' } as const;
 
 function traiteSignaux(p: Partie): void {
-  for (const s of p.skateur.signaux)
+  const sk = p.skateur;
+  for (const s of sk.signaux) {
     if (s in SONS_SKATEUR) p.sons.push(SONS_SKATEUR[s as keyof typeof SONS_SKATEUR]);
+    if (s === 'reception') sautSpecial(p);
+  }
+}
+
+/** Posé après un saut : un saut spécial du niveau a-t-il été franchi ? */
+function sautSpecial(p: Partie): void {
+  const sk = p.skateur;
+  const sol = sk.corps.sol;
+  const depart = p.decollage;
+  p.decollage = null;
+  if (!sol || depart === null || sk.tricks.phase === 'chute') return;
+  const g = gapFranchi(p.niveau.gaps, depart, sk.corps.x, sol.trace);
+  if (!g) return;
+  compteGap(sk, g);
+  message(p, g.nom, 'parfait');
 }
 
 function majObjets(p: Partie, dt: number): void {
@@ -141,7 +161,9 @@ export function majPartie(p: Partie, entree: EntreeJeu, dt: number): void {
   const finie = p.arrivee !== null;
   if (finie) p.arrivee! += dt;
   else p.temps += dt;
+  const auSol = p.skateur.corps.sol !== null;
   majSkateur(p.skateur, p.terrain, finie ? entreeVide() : entree, dt);
+  if (auSol && !p.skateur.corps.sol) p.decollage = p.skateur.corps.x;
   if (finie) freine(p, dt);
   traiteSignaux(p);
   interagit(p);

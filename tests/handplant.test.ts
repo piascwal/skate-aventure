@@ -9,7 +9,7 @@ import { creeSkateur, majSkateur } from '../src/jeu/skateur';
 const DT = 1 / 120;
 
 describe('handplant', () => {
-  it('Trick en sortant tout droit d’une rampe : main sur le coping, puis retour dans la rampe', () => {
+  it('Haut en sortant tout droit d’une rampe : main sur le coping, puis retour dans la rampe', () => {
     const rampe = new Tortue(0, 0).droit(100).demiLune(150, 280).fin(0, 'sol');
     const terrain: Terrain = { traces: [rampe], grille: new Grille([rampe]) };
     const sk = creeSkateur(terrain, 0, 150);
@@ -18,7 +18,7 @@ describe('handplant', () => {
     let points = false;
     for (let i = 0; i < 4 / DT; i++) {
       const air = sk.corps.sol === null && sk.corps.rentree !== null && sk.handplant <= 0 && !hp;
-      const e: EntreeJeu = { ...entreeVide(), trick: { tenu: air, appui: air, relache: false } };
+      const e: EntreeJeu = { ...entreeVide(), dirY: air ? -1 : 0 };
       majSkateur(sk, terrain, e, DT);
       if (sk.handplant > 0) hp = true;
       if (sk.tricks.combo.elements.some((el) => el.id === 'handplant')) points = true;

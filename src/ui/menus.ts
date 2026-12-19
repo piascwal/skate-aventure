@@ -29,7 +29,8 @@ export function menuTitre(
       'div',
       { class: 'panneau' },
       el('h1', { class: 'titre' }, 'SKATE', el('br'), 'AVENTURE'),
-      bouton('Jouer', () => a.jouer(Math.min(debloque, nbNiveaux)), 'bouton principal'),
+      // tranche verticale : seul le port (niveau 1) a sa direction artistique finale, Jouer y mène toujours
+      bouton('Jouer', () => a.jouer(1), 'bouton principal'),
       nbNiveaux > 1 && el('div', { class: 'rangee' }, ...niveaux),
       el(
         'div',

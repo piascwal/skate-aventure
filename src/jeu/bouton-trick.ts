@@ -1,5 +1,5 @@
-/* Un seul bouton Trick (jeu mobile : peu de boutons). Taper = flip (au lâcher), tenir = grab (dès que
-   l'appui dure), et au sol tenir = manual. Ce module traduit ce bouton en intentions de figures. */
+/* Le bouton Trick (jeu mobile : peu de boutons). Taper = flip (au lâcher), tenir = grab (dès que
+   l'appui dure). Ce module traduit ce bouton en intentions de figures. */
 import { type Bouton } from './entree';
 import { TRICKS as R } from './reglages';
 
@@ -13,7 +13,7 @@ export interface EtatBoutonTrick {
 export interface IntentionTrick {
   /** appui court relâché : un flip */
   tape: boolean;
-  /** l'appui vient de devenir long : début du grab (ou du manual au sol) */
+  /** l'appui vient de devenir long : début du grab */
   long: boolean;
   /** appui long toujours tenu */
   tenuLong: boolean;

@@ -1,5 +1,6 @@
-/* Élan sur place : presque à l'arrêt, accroupi (joystick vers le bas), chaque appui sur Saut fait
-   tourner la planche plus vite ; on lâche le bas et on part en boule, lancé. Plus de blocage en montée. */
+/* Élan sur place : presque à l'arrêt, on tient le joystick vers le bas, l'élan se charge tout seul (chaque
+   appui sur Saut le charge plus vite) ; on lâche le bas et on part en boule, lancé, sans pousser à droite.
+   Plus de blocage en montée. */
 import { JEU } from './reglages';
 import { type Skateur } from './skateur';
 import { type EntreeJeu } from './entree';
@@ -17,15 +18,14 @@ export function majElan(sk: Skateur, e: EntreeJeu, dt: number): boolean {
   }
   if (sk.elan === null) {
     const lent = Math.abs(sol.vitesse) < JEU.vitesseBoule;
-    if (!(lent && e.dirY === 1 && e.saut.appui)) return false;
+    if (!(lent && e.dirY === 1)) return false;
     sk.elan = 0;
     sk.depuisElan = 0;
     sk.charge = null;
   }
   if (e.dirY !== 1) return lance(sk);
   sk.depuisElan += dt;
-  if (e.saut.appui) sk.elan = Math.min(JEU.elanMax, sk.elan + JEU.elanParAppui);
-  sk.elan = Math.max(0, sk.elan - JEU.perteElan * dt);
+  sk.elan = Math.min(JEU.elanMax, sk.elan + JEU.elanParSeconde * dt + (e.saut.appui ? JEU.elanParAppui : 0));
   sol.vitesse *= 1 - Math.min(1, FREIN_SUR_PLACE * dt);
   sk.boule = true;
   return true;
@@ -33,6 +33,8 @@ export function majElan(sk: Skateur, e: EntreeJeu, dt: number): boolean {
 
 function lance(sk: Skateur): false {
   const sol = sk.corps.sol;
+  // un bas à peine touché ne lance pas
+  if (sk.elan !== null && sk.elan < JEU.elanSeuil) sk.elan = 0;
   if (sol && sk.elan) sol.vitesse = sk.corps.sens * Math.max(Math.abs(sol.vitesse), JEU.elanMin + sk.elan);
   if (sk.elan) {
     sk.signaux.push('elan');

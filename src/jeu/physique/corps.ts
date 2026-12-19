@@ -25,7 +25,8 @@ export interface Corps {
   /** angle d'affichage (radians) : celui du tracé au sol, redressé peu à peu en l'air */
   angle: number;
   sens: 1 | -1;
-  ignore: { trace: number; temps: number } | null;
+  /** on ne se repose pas tout de suite sur le tracé quitté, près de l'endroit quitté (abscisse s) */
+  ignore: { trace: number; s: number; temps: number } | null;
   rentree: Rentree | null;
 }
 

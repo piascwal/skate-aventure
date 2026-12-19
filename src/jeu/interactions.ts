@@ -47,7 +47,7 @@ function rebondit(p: Partie): void {
     c.y = r.y;
     c.vx = d.x * (r.force ?? JEU.vitesseRessort) + garde;
     c.vy = d.y * (r.force ?? JEU.vitesseRessort);
-    if (c.sol) c.ignore = { trace: c.sol.trace, temps: 0.15 };
+    if (c.sol) c.ignore = { trace: c.sol.trace, s: c.sol.s, temps: 0.15 };
     c.sol = null;
     c.rentree = null;
     r.depuis = 0;

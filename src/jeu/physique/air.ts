@@ -45,10 +45,11 @@ function premierContact(c: Corps, terrain: Terrain, b: Vec, rails: boolean): Imp
   const v = { x: c.vx, y: c.vy };
   let meilleur: Impact | null = null;
   for (const r of terrain.grille.cherche(a.x, a.y, b.x, b.y)) {
-    if (c.ignore && c.ignore.trace === r.trace) continue;
     const t = traceDe(terrain, r.trace);
     if (!rails && t.genre === 'rail') continue;
     const impact = contactSegment(t, r.i, a, b, v);
+    // le tracé quitté n'est ignoré que près du départ : une boucle passe au-dessus du même quai
+    if (impact && c.ignore?.trace === r.trace && Math.abs(impact.s - c.ignore.s) < P.porteeIgnore) continue;
     if (impact && (!meilleur || impact.k < meilleur.k)) meilleur = impact;
   }
   return meilleur;

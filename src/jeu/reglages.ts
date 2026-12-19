@@ -26,6 +26,8 @@ export const PHYSIQUE = {
   chargeMax: 0.45,
   /** après un décroché, on ignore ce tracé un court instant pour ne pas s'y recoller */
   delaiRecollage: 0.25,
+  /** distance le long du tracé quitté sur laquelle on ne se repose pas tout de suite */
+  porteeIgnore: 400,
   /** écart horizontal toléré pour retomber dans la rampe d'où l'on est sorti à la verticale */
   toleranceRentree: 22,
   /** tangente presque verticale en bout de tracé : sortie « vert » (on retombera dans la rampe) */
@@ -64,6 +66,8 @@ export const TRICKS = {
   manualMin: 0.4,
   /** fenêtre pour déclencher un manual juste après la réception */
   fenetreManual: 0.45,
+  /** Manual appuyé jusqu'à ce temps avant la réception : il est posé en touchant le sol */
+  avanceManual: 0.25,
   airMinPoints: 0.9,
   pointsAirParSeconde: 60,
   grosCombo: 1500,
@@ -91,11 +95,13 @@ export const JEU = {
   vitesseBoost: 950,
   /** pop vers le haut en sortant d'une barre par son bout */
   popBoutDeBarre: 420,
-  /** élan sur place : vitesse au départ, gain par appui sur Saut, maximum, perte par seconde */
+  /** élan sur place : vitesse au départ, gain en tenant bas (par seconde) et par appui sur Saut, maximum,
+      charge minimale pour partir (un bas à peine touché ne lance pas) */
   elanMin: 300,
-  elanParAppui: 160,
+  elanParSeconde: 380,
+  elanParAppui: 120,
   elanMax: 700,
-  perteElan: 120,
+  elanSeuil: 60,
   /** temps de référence par niveau pour le bonus de temps (secondes) */
   bonusTempsParSeconde: 50,
   respawnHauteur: 2000,

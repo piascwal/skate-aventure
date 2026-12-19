@@ -133,6 +133,14 @@ button {
   background-image: var(--img-bouton-saut);
 }
 
+.touche.manual {
+  left: calc(var(--t) * 1.7);
+  top: calc(var(--t) * 1.85);
+  width: calc(var(--t) * 1.15);
+  height: calc(var(--t) * 1.15);
+  background-image: var(--img-bouton-manual);
+}
+
 .touche.appuye {
   opacity: 1;
   filter: brightness(1.25);

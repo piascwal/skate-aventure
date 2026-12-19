@@ -8,6 +8,7 @@ const IMAGES = [
   'autocollant',
   'bouton-saut',
   'bouton-flip',
+  'bouton-manual',
   'macaron-rang',
   'jauge-vide',
   'jauge-pleine',

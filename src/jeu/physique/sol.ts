@@ -48,7 +48,7 @@ function decolleDuBout(c: Corps, t: Trace, sol: AuSol): void {
   c.vx = tan.x * sol.vitesse;
   c.vy = tan.y * sol.vitesse;
   c.sol = null;
-  c.ignore = { trace: t.id, temps: P.delaiRecollage };
+  c.ignore = { trace: t.id, s: bout, temps: P.delaiRecollage };
   c.rentree = Math.abs(tan.y) > P.sinusVert ? { trace: t.id, x: p.x, y: p.y } : null;
   if (c.rentree) c.vx = 0;
 }
@@ -61,7 +61,7 @@ function decroche(c: Corps, sol: AuSol, angle: number): void {
   c.vy = tan.y * sol.vitesse + n.y * 30;
   c.x += n.x * 2;
   c.y += n.y * 2;
-  c.ignore = { trace: sol.trace, temps: P.delaiRecollage };
+  c.ignore = { trace: sol.trace, s: sol.s, temps: P.delaiRecollage };
   c.rentree = null;
   c.sol = null;
 }

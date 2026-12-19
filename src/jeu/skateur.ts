@@ -113,8 +113,7 @@ const entreeTricks = (sk: Skateur, e: EntreeJeu): EntreeTricks => ({
   flip: sk.intention.tape,
   grabAppui: sk.intention.long,
   grabTenu: sk.intention.tenuLong,
-  manualAppui: sk.intention.long,
-  manualTenu: sk.intention.tenuLong,
+  manualAppui: e.manual.appui,
   cap: capDe(e.dirX, e.dirY, sk.corps.sens),
 });
 
@@ -131,7 +130,7 @@ export function ollie(sk: Skateur, terrain: Terrain): void {
   sk.corps.vy = tan.y * sol.vitesse + n.y * force;
   sk.corps.sol = null;
   sk.corps.rentree = null;
-  sk.corps.ignore = { trace: sol.trace, temps: 0.08 };
+  sk.corps.ignore = { trace: sol.trace, s: sol.s, temps: 0.08 };
   sk.charge = null;
   sk.propulse = false;
   sk.depuisDecollage = 0;

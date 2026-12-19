@@ -32,7 +32,7 @@ import { type Tactile, brancheTactile } from './tactile';
 
 type Etat = 'titre' | 'histoire' | 'jeu' | 'pause' | 'fin' | 'salon';
 
-const BOUTONS_SUITE: readonly Action[] = ['saut', 'trick'];
+const BOUTONS_SUITE: readonly Action[] = ['saut', 'trick', 'manual'];
 
 export class App {
   private etat: Etat = 'titre';

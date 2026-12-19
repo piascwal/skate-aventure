@@ -23,4 +23,22 @@ describe('élan sur place', () => {
     majSkateur(sk, terrain, entreeVide(), DT);
     expect(sk.corps.sol!.vitesse).toBeGreaterThan(JEU.elanMin + 3 * JEU.elanParAppui);
   });
+
+  it('tenir bas sans rien d’autre charge aussi ; lâcher le bas suffit à partir', () => {
+    const t = new Tortue(0, 0).droit(5000).fin(0, 'sol');
+    const terrain = { traces: [t], grille: new Grille([t]) };
+    const sk = creeSkateur(terrain, 0, 100);
+    for (let i = 0; i < 120; i++) majSkateur(sk, terrain, { ...entreeVide(), dirY: 1 }, DT);
+    majSkateur(sk, terrain, entreeVide(), DT);
+    expect(sk.corps.sol!.vitesse).toBeGreaterThan(JEU.elanMin + JEU.elanParSeconde * 0.8);
+  });
+
+  it('un bas à peine touché ne lance pas', () => {
+    const t = new Tortue(0, 0).droit(5000).fin(0, 'sol');
+    const terrain = { traces: [t], grille: new Grille([t]) };
+    const sk = creeSkateur(terrain, 0, 100);
+    majSkateur(sk, terrain, { ...entreeVide(), dirY: 1 }, DT);
+    majSkateur(sk, terrain, entreeVide(), DT);
+    expect(Math.abs(sk.corps.sol!.vitesse)).toBeLessThan(50);
+  });
 });

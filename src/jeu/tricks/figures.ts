@@ -1,6 +1,6 @@
 /* Les figures et le combo, sans dessin ni physique. En l'air : Flip (figure courte) ou Grab (tenu),
-   choisis par la direction ; tomber sur une barre fait toujours un slide, que la direction change. Au sol :
-   appui long = manual.
+   choisis par la direction ; tomber sur une barre fait toujours un slide, que la direction change. Bouton
+   Manual : un appui au sol (ou juste avant la réception) pose le manual, un autre le termine.
    La réception est jugée au bon moment, manual et grind prolongent le combo. */
 import { TALENTS_NEUTRES, type Talents } from '../progression';
 import { TRICKS as R } from '../reglages';
@@ -23,7 +23,6 @@ export interface EntreeTricks {
   grabAppui: boolean;
   grabTenu: boolean;
   manualAppui: boolean;
-  manualTenu: boolean;
   cap: Cap;
 }
 
@@ -32,7 +31,6 @@ export const ENTREE_TRICKS_VIDE: EntreeTricks = {
   grabAppui: false,
   grabTenu: false,
   manualAppui: false,
-  manualTenu: false,
   cap: 'neutre',
 };
 
@@ -66,6 +64,8 @@ export interface EtatTricks {
   attenteBanque: number | null;
   equilibre: number;
   tempsManual: number;
+  /** temps depuis l'appui sur Manual en l'air (on le pose à la réception s'il est récent) */
+  depuisDemandeManual: number;
   grind: DefTrick | null;
   talents: Talents;
   hasard: Hasard;
@@ -84,6 +84,7 @@ export const etatTricks = (talents: Talents = TALENTS_NEUTRES): EtatTricks => ({
   attenteBanque: null,
   equilibre: 0,
   tempsManual: 0,
+  depuisDemandeManual: 99,
   grind: null,
   talents,
   hasard: hasardDuJeu(),
@@ -125,6 +126,7 @@ export function decolle(e: EtatTricks): void {
   e.tempsAir = 0;
   e.pointsSaut = 0;
   e.depuisFin = 99;
+  e.depuisDemandeManual = 99;
 }
 
 function commence(e: EtatTricks, def: DefTrick, tenu: boolean): void {
@@ -165,6 +167,7 @@ function retiens(e: EtatTricks, f: Figure, entree: EntreeTricks): void {
 
 export function majAir(e: EtatTricks, entree: EntreeTricks, dt: number): void {
   e.tempsAir += dt;
+  e.depuisDemandeManual = entree.manualAppui ? 0 : e.depuisDemandeManual + dt;
   if (e.figure) retiens(e, e.figure, entree);
   if (e.figure) avanceFigure(e, e.figure, entree, dt);
   else e.depuisFin += dt;
@@ -204,7 +207,7 @@ export function reception(e: EtatTricks, entree: EntreeTricks, surRail: boolean)
   }
   e.arme = false;
   if (surRail) commenceGrind(e, entree);
-  else if (entree.manualTenu) commenceManual(e);
+  else if (entree.manualAppui || e.depuisDemandeManual <= R.avanceManual) commenceManual(e);
   else {
     e.phase = 'sol';
     e.attenteBanque = e.combo.elements.length ? R.fenetreManual : null;
@@ -257,9 +260,9 @@ function majManual(e: EtatTricks, entree: EntreeTricks, dt: number): void {
   if (entree.cap === 'avant') e.equilibre -= R.correctionManual * dt;
   if (entree.cap === 'arriere') e.equilibre += R.correctionManual * dt;
   if (Math.abs(e.equilibre) >= 1) chute(e);
-  else if (!entree.manualTenu) {
+  else if (entree.manualAppui) {
     e.phase = 'sol';
-    // un manual trop court ne compte pas (sinon taper sur Slide au sol rapporterait des points)
+    // un manual trop court ne compte pas (sinon taper deux fois sur Manual rapporterait des points)
     if (e.tempsManual < R.manualMin) e.combo.elements.pop();
     banque(e);
   }

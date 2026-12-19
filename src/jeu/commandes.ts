@@ -1,11 +1,11 @@
 /* Les commandes du jeu, décrites à un seul endroit : le clavier, la manette, le joystick et les boutons
    tactiles, et le menu Réglages > Commandes lisent tous cette liste.
-   Jeu mobile : deux boutons seulement. Le joystick (ou les flèches) choisit la figure ; Saut fait
-   l'ollie ; Trick fait la figure (taper = flip, tenir = grab, au sol tenir = manual). Tomber sur une
-   barre fait toujours un slide. */
-export type Action = 'gauche' | 'droite' | 'haut' | 'bas' | 'saut' | 'trick' | 'pause';
+   Jeu mobile : trois boutons. Le joystick (ou les flèches) choisit la figure ; Saut fait l'ollie ; Trick
+   fait la figure (taper = flip, tenir = grab) ; Manual pose la planche sur deux roues pour relier les
+   sauts. Tomber sur une barre fait toujours un slide. */
+export type Action = 'gauche' | 'droite' | 'haut' | 'bas' | 'saut' | 'trick' | 'manual' | 'pause';
 
-export type ActionBouton = 'saut' | 'trick';
+export type ActionBouton = 'saut' | 'trick' | 'manual';
 
 export interface Commande {
   action: Action;
@@ -61,11 +61,19 @@ export const COMMANDES: readonly Commande[] = [
   },
   {
     action: 'trick',
-    libelle: 'Taper = flip, tenir = grab (au sol : manual)',
-    touches: ['KeyX', 'KeyJ', 'KeyC', 'KeyL', 'ShiftLeft', 'ShiftRight'],
+    libelle: 'Taper = flip, tenir = grab',
+    touches: ['KeyX', 'KeyJ'],
     touchesAffichees: 'X ou J',
-    manette: [2, 1, 3],
+    manette: [2, 3],
     tactile: 'Bouton TRICK',
+  },
+  {
+    action: 'manual',
+    libelle: 'Manual (appuyer en touchant le sol pour garder le combo)',
+    touches: ['KeyC', 'KeyL', 'ShiftLeft', 'ShiftRight'],
+    touchesAffichees: 'C ou L',
+    manette: [1],
+    tactile: 'Bouton MANUAL',
   },
   {
     action: 'pause',
@@ -81,6 +89,7 @@ export const COMMANDES: readonly Commande[] = [
 export const BOUTONS: Readonly<Record<ActionBouton, string>> = {
   saut: 'SAUT',
   trick: 'TRICK',
+  manual: 'MANUAL',
 };
 
 /** Astuces de jeu montrées sous les touches dans le menu Commandes. */
@@ -94,9 +103,13 @@ export const ASTUCES: readonly { titre: string; texte: string }[] = [
     texte: 'Finir la figure avant de toucher le sol ; lâcher le grab au dernier moment = parfait',
   },
   { titre: 'Slide', texte: 'Tomber sur une barre = slide ; sauter et retomber dessus = autre slide' },
-  { titre: 'Manual', texte: 'Tenir Trick en touchant le sol (ou en roulant), équilibre avec ← →' },
+  {
+    titre: 'Combo',
+    texte: 'Manual juste avant de toucher le sol, Saut, une figure, Manual… le combo continue',
+  },
+  { titre: 'Manual', texte: 'Équilibre avec ← → ; Manual à nouveau pour finir et encaisser' },
   { titre: 'Handplant', texte: 'Trick en sortant tout droit d’une rampe' },
-  { titre: 'Élan', texte: 'Presque à l’arrêt : bas + Saut plusieurs fois, puis lâcher le bas' },
+  { titre: 'Élan', texte: 'Tenir bas (Saut pour charger plus), lâcher le bas : on part en trombe' },
   { titre: 'Chemin', texte: 'Bas à un embranchement : on reste en bas (sous la barre ou la rampe)' },
 ];
 

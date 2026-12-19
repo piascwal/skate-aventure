@@ -98,29 +98,53 @@ describe('figures en l’air', () => {
 });
 
 describe('manual et slide', () => {
-  it('tenir Slide à la réception enchaîne un manual, le lâcher encaisse', () => {
+  it('Manual juste avant la réception pose le manual, un second appui encaisse', () => {
     const e = etatTricks();
     decolle(e);
     flip(e);
     attends(e, TRICKS.dureeFlip + 0.3);
-    reception(e, { ...repos, manualTenu: true }, false);
+    majAir(e, { ...repos, manualAppui: true }, DT);
+    attends(e, TRICKS.avanceManual * 0.5);
+    reception(e, repos, false);
     expect(e.phase).toBe('manual');
-    majSol(e, { ...repos, manualTenu: true }, 0.5);
-    majSol(e, repos, DT);
+    majSol(e, repos, 0.5);
+    majSol(e, { ...repos, manualAppui: true }, DT);
     expect(e.evenements.some((ev) => ev.type === 'banque')).toBe(true);
+  });
+
+  it('Manual trop tôt avant la réception ne compte pas', () => {
+    const e = etatTricks();
+    decolle(e);
+    majAir(e, { ...repos, manualAppui: true }, DT);
+    attends(e, TRICKS.avanceManual * 2);
+    reception(e, repos, false);
+    expect(e.phase).toBe('sol');
+  });
+
+  it('manual, saut, flip, manual : le combo continue', () => {
+    const e = etatTricks();
+    majSol(e, { ...repos, manualAppui: true }, DT);
+    majSol(e, repos, 0.5);
+    decolle(e);
+    flip(e);
+    attends(e, TRICKS.dureeFlip + 0.1);
+    reception(e, { ...repos, manualAppui: true }, false);
+    expect(e.phase).toBe('manual');
+    expect(e.combo.elements.map((x) => x.id)).toContain('manual');
+    expect(e.combo.elements.length).toBeGreaterThanOrEqual(3);
   });
 
   it('un manual trop court ne rapporte rien', () => {
     const e = etatTricks();
-    majSol(e, { ...repos, manualAppui: true, manualTenu: true }, DT);
-    majSol(e, repos, DT);
+    majSol(e, { ...repos, manualAppui: true }, DT);
+    majSol(e, { ...repos, manualAppui: true }, DT);
     expect(e.evenements.some((ev) => ev.type === 'banque')).toBe(false);
   });
 
   it('un manual sans correction finit par tomber', () => {
     const e = etatTricks();
-    majSol(e, { ...repos, manualAppui: true, manualTenu: true }, DT);
-    for (let t = 0; t < 5 && e.phase === 'manual'; t += DT) majSol(e, { ...repos, manualTenu: true }, DT);
+    majSol(e, { ...repos, manualAppui: true }, DT);
+    for (let t = 0; t < 5 && e.phase === 'manual'; t += DT) majSol(e, repos, DT);
     expect(e.phase).toBe('chute');
   });
 

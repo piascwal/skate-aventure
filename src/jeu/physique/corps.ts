@@ -51,6 +51,8 @@ export interface Commande {
   resteEnBas?: boolean;
   /** multiplicateur de la poussée (stat Vitesse) */
   pousse?: number;
+  /** saut voulu (ollie, pop) : l'aimant à rail ne freine pas la montée, on garde toute la hauteur */
+  sautVoulu?: boolean;
 }
 
 export const corpsAuRepos = (x: number, y: number): Corps => ({

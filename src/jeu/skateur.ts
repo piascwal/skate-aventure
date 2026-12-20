@@ -42,6 +42,8 @@ export interface Skateur {
   sortieBarre: number;
   /** ressort ou tremplin spécial : animation de saut acrobatique */
   propulse: boolean;
+  /** en l'air après un saut voulu (ollie, pop de barre), jusqu'à la réception */
+  sautVoulu: boolean;
   /** temps passé immobile sans rien toucher */
   arret: number;
   /** temps passé vite (pour souffler à l'arrêt) */
@@ -90,6 +92,7 @@ export function creeSkateur(
     depuisDecollage: 99,
     sortieBarre: 0,
     propulse: false,
+    sautVoulu: false,
     arret: 0,
     tempsRapide: 0,
     essouffle: false,
@@ -137,6 +140,7 @@ export function ollie(sk: Skateur, terrain: Terrain): void {
   sk.corps.ignore = { trace: sol.trace, s: sol.s, temps: 0.08 };
   sk.charge = null;
   sk.propulse = false;
+  sk.sautVoulu = true;
   sk.depuisDecollage = 0;
   decolle(sk.tricks);
   sk.signaux.push('ollie');
@@ -152,6 +156,7 @@ function sortDeBarre(sk: Skateur, sautTenu: boolean): void {
 function popDeBarre(sk: Skateur): void {
   sk.corps.vy = Math.min(sk.corps.vy, 0) - JEU.popBoutDeBarre * sk.talents.ollie;
   sk.sortieBarre = 0;
+  sk.sautVoulu = true;
   sk.signaux.push('ollie');
 }
 
@@ -226,11 +231,13 @@ function majEnLAir(sk: Skateur, terrain: Terrain, e: EntreeJeu, dt: number): voi
     accroupi: false,
     pousseAutorisee: true,
     rails: sk.tricks.arme && e.dirY !== 1,
+    sautVoulu: sk.sautVoulu,
   };
   const impact = avanceAir(sk.corps, terrain, cmd, dt);
   if (!impact) return;
   sk.depuisReception = 0;
   sk.propulse = false;
+  sk.sautVoulu = false;
   if (sk.chute > 0) return;
   const surRail = traceDe(terrain, impact.trace).genre === 'rail';
   const r = reception(sk.tricks, et, surRail);

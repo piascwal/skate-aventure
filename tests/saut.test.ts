@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { Grille } from '../src/jeu/geometrie/grille';
 import { Tortue } from '../src/jeu/geometrie/tortue';
 import { PHYSIQUE } from '../src/jeu/reglages';
-import { creeSkateur, ollie } from '../src/jeu/skateur';
+import { boutonLibre, entreeVide } from '../src/jeu/entree';
+import { creeSkateur, majSkateur, ollie } from '../src/jeu/skateur';
 
 /** Saut tapé (sans charge) sur une pente droite de 35°, à la vitesse donnée (positive = vers la droite). */
 function sautSurPente(dy: number, vitesse: number): { vx: number; vy: number } {
@@ -24,5 +25,28 @@ describe('hauteur du saut', () => {
   it('en descente rapide (barre d’escalier) : la pente ne rabote pas le saut', () => {
     const s = sautSurPente(1, 800);
     expect(-s.vy).toBeGreaterThanOrEqual(PHYSIQUE.ollieMin);
+  });
+
+  it('en plein slide : le saut monte aussi haut que sur du plat et retombe sur la même barre', () => {
+    const DT = 1 / 120;
+    const sol = new Tortue(-500, 300).droit(6000).fin(0, 'sol');
+    const rail = new Tortue(0, 0).droit(1200).fin(1, 'rail');
+    const terrain = { traces: [sol, rail], grille: new Grille([sol, rail]) };
+    const sk = creeSkateur(terrain, 1, 100);
+    sk.corps.sol!.vitesse = PHYSIQUE.vitesseGrindMin;
+    sk.tricks.phase = 'grind';
+    majSkateur(sk, terrain, { ...entreeVide(), saut: { tenu: true, appui: true, relache: false } }, DT);
+    majSkateur(sk, terrain, { ...entreeVide(), saut: boutonLibre() }, DT);
+    const y0 = sk.corps.y;
+    let haut = 0;
+    let air = 0;
+    while (!sk.corps.sol && air < 3) {
+      majSkateur(sk, terrain, entreeVide(), DT);
+      air += DT;
+      haut = Math.max(haut, y0 - sk.corps.y);
+    }
+    expect(haut).toBeGreaterThan(100);
+    expect(air).toBeGreaterThan(0.6);
+    expect(sk.corps.sol?.trace).toBe(1);
   });
 });

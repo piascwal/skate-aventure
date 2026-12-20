@@ -25,6 +25,9 @@ export const PHYSIQUE = {
   ollieMin: 450,
   ollieMax: 620,
   chargeMax: 0.45,
+  /** sol dont la normale monte au moins autant (pente jusqu'à 60°) : le saut part tout droit vers le haut,
+      aussi haut que sur du plat, quelles que soient la vitesse et la pente (montées, barres en descente) */
+  cosinusPopVertical: 0.5,
   /** après un décroché, on ignore ce tracé un court instant pour ne pas s'y recoller */
   delaiRecollage: 0.25,
   /** distance le long du tracé quitté sur laquelle on ne se repose pas tout de suite */

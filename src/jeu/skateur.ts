@@ -127,8 +127,11 @@ export function ollie(sk: Skateur, terrain: Terrain): void {
   const n = normaleDe(tan);
   const k = Math.min(1, (sk.charge ?? 0) / P.chargeMax);
   const force = (P.ollieMin + (P.ollieMax - P.ollieMin) * k) * sk.talents.ollie;
-  sk.corps.vx = tan.x * sol.vitesse + n.x * force;
-  sk.corps.vy = tan.y * sol.vitesse + n.y * force;
+  // sol pas trop raide (montée, descente, barre) : le pop part droit vers le haut, et la pente ne le
+  // rabote jamais ; sur une paroi de rampe, il part le long de la normale (on se décolle du mur)
+  const pop = n.y < -P.cosinusPopVertical ? { x: 0, y: -1 } : n;
+  sk.corps.vx = tan.x * sol.vitesse + pop.x * force;
+  sk.corps.vy = Math.min(tan.y * sol.vitesse + pop.y * force, pop === n ? Infinity : -force);
   sk.corps.sol = null;
   sk.corps.rentree = null;
   sk.corps.ignore = { trace: sol.trace, s: sol.s, temps: 0.08 };

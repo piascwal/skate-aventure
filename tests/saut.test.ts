@@ -27,7 +27,7 @@ describe('hauteur du saut', () => {
     expect(-s.vy).toBeGreaterThanOrEqual(PHYSIQUE.ollieMin);
   });
 
-  it('en plein slide : l'aimant tire moins, on a le temps d'un flip et on retombe sur la même barre', () => {
+  it('en plein slide : l’aimant tire moins, on a le temps d’un flip et on retombe sur la même barre', () => {
     const DT = 1 / 120;
     const sol = new Tortue(-500, 300).droit(6000).fin(0, 'sol');
     const rail = new Tortue(0, 0).droit(1200).fin(1, 'rail');

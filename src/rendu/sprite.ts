@@ -1,5 +1,7 @@
 /* Dessin d'une image d'animation de la banque, posée sur ses pieds, tournée et retournée. */
 import { HAUTEUR_SKATEUR } from '../jeu/reglages';
+import { FLIPS, GRABS } from '../jeu/tricks/catalogue';
+import { SPECIAUX } from '../jeu/tricks/speciaux';
 import { type Anim } from '../moteur/banque';
 import { echelleGabarit } from './gabarits';
 
@@ -11,6 +13,10 @@ export interface Placement {
   alpha?: number;
 }
 
+/** Figures tirées d'images IA détaillées (pas sur la grille de MAT) : réduites en lissant, sinon la réduction
+    au plus proche pixel en perd la moitié. */
+const FINES = new Set([...Object.values(FLIPS), ...Object.values(GRABS), ...SPECIAUX].map((d) => d.anim));
+
 export function dessineImageAnim(ctx: CanvasRenderingContext2D, a: Anim, image: number, p: Placement): void {
   const k = (HAUTEUR_SKATEUR / a.hauteurDebout) * echelleGabarit(a.name);
   ctx.save();
@@ -18,6 +24,10 @@ export function dessineImageAnim(ctx: CanvasRenderingContext2D, a: Anim, image: 
   ctx.rotate(p.angle);
   ctx.scale(p.sens * k, k);
   if (p.alpha !== undefined) ctx.globalAlpha = p.alpha;
+  if (FINES.has(a.name)) {
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+  }
   ctx.drawImage(
     a.image,
     image * a.largeur,

@@ -31,7 +31,7 @@ function piece(k: Constructeur, sol: Trace, x: number, p: Piece): void {
 }
 
 /** Une zone du bas : ses modules dans l'ordre, et le saut nommé par-dessus sa première funbox. */
-function zone(k: Constructeur, sol: Trace, x: number, pieces: readonly Piece[], nom: string): void {
+export function zone(k: Constructeur, sol: Trace, x: number, pieces: readonly Piece[], nom: string): void {
   pieces.forEach((p, i) => piece(k, sol, x + i * PAS, p));
   const f = pieces.indexOf('funbox');
   if (f < 0) return;

@@ -10,6 +10,7 @@ import { Constructeur } from './constructeur';
 import { barreMontante, chantier, tourDesGrues } from './niveau1-hauteurs';
 import { jetee } from './niveau1-jetee';
 import { cheminsDuBas } from './niveau1-bas';
+import { criee } from './niveau1-criee';
 import { FUNBOX, MURET, QUARTER, RAMBARDE, moduleSur, poseModule } from './modules-illustres';
 import { type Niveau } from './types';
 
@@ -42,6 +43,8 @@ function quai(k: Constructeur): { sol: Trace; escalier: Vec } {
   t.droit(400).pente(500, 120, 100).droit(10000);
   // la jetée
   t.boucle(130).droit(11000);
+  // la criée : une bosse, une descente, puis le grand quai de la criée
+  t.droit(1500).bosse(400, 60).droit(2600).pente(400, -80, 90).droit(9000);
   return { sol: k.ajoute(t, 'sol'), escalier };
 }
 
@@ -189,6 +192,7 @@ export function niveau1(): Niveau {
   tourDesGrues(k, sol, X_TOUR, X_TOUR + 7600);
   chantier(k, sol, X_CHANTIER, X_CHANTIER + 6200);
   jetee(k, sol, X_JETEE);
+  criee(k, sol);
   arrivee(k, sol);
   modulesIllustres(k, sol, escalier);
   cheminsDuBas(k, sol);
@@ -198,7 +202,7 @@ export function niveau1(): Niveau {
     ambiance: 'couchant',
     lieu: 'port',
     depart: sol,
-    tempsReference: 340,
-    paliers: [20000, 42000, 72000],
+    tempsReference: 420,
+    paliers: [26000, 55000, 95000],
   });
 }

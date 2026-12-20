@@ -44,6 +44,7 @@ export interface Partie {
   score: number;
   etoiles: number;
   meilleurCombo: number;
+  nomMeilleurCombo: string;
   respawn: { trace: number; s: number };
   /** temps depuis l'arrivée, ou null tant qu'on n'y est pas */
   arrivee: number | null;
@@ -68,6 +69,7 @@ export function creePartie(niveau: Niveau, talents: Talents = TALENTS_NEUTRES): 
     score: 0,
     etoiles: 0,
     meilleurCombo: 0,
+    nomMeilleurCombo: '',
     respawn: { ...niveau.depart },
     arrivee: null,
     messages: [],
@@ -90,11 +92,14 @@ function traiteTricks(p: Partie): void {
     if (ev.type === 'parfait') {
       p.ferveur = Math.min(1, p.ferveur + 0.2);
       p.sons.push('parfait');
-      message(p, 'PARFAIT !', 'parfait');
+      message(p, ev.manual ? 'MANUAL PARFAIT !' : 'PARFAIT !', 'parfait');
     }
     if (ev.type === 'banque') {
       p.score += ev.points;
-      p.meilleurCombo = Math.max(p.meilleurCombo, ev.points);
+      if (ev.points > p.meilleurCombo) {
+        p.meilleurCombo = ev.points;
+        p.nomMeilleurCombo = ev.nom;
+      }
       p.sons.push('banque');
       p.ferveur = Math.min(1, p.ferveur + ev.points / JEU.pointsFerveur);
       if (ev.points >= JEU.pointsAcclamation) p.sons.push('acclamation');

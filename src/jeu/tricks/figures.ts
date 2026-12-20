@@ -1,6 +1,7 @@
 /* Les figures et le combo, sans dessin ni physique. En l'air : Flip (figure courte) ou Grab (tenu),
    choisis par la direction ; tomber sur une barre fait toujours un slide, que la direction change. Bouton
-   Manual : un appui au sol (ou juste avant la réception) pose le manual, un autre le termine.
+   Manual : tenu en touchant le sol (après un saut ou une figure réussie), il enchaîne le manual ; le
+   lâcher le termine. Pressé juste avant de toucher le sol : manual parfait (bonus).
    La réception est jugée au bon moment, manual et grind prolongent le combo. */
 import { TALENTS_NEUTRES, type Talents } from '../progression';
 import { TRICKS as R } from '../reglages';
@@ -14,7 +15,7 @@ import {
   choisitGrind,
 } from './catalogue';
 import { type Hasard, hasardDuJeu, varie } from './hasard';
-import { type Combo, ajoute, comboVide, libelle, multiplicateur, prolonge, total } from './combo';
+import { type Combo, ajoute, comboVide, libelle, multiplicateur, nomComplet, prolonge, total } from './combo';
 
 export type Phase = 'sol' | 'air' | 'manual' | 'grind' | 'chute';
 
@@ -23,6 +24,8 @@ export interface EntreeTricks {
   grabAppui: boolean;
   grabTenu: boolean;
   manualAppui: boolean;
+  /** Manual tenu : à la réception, on enchaîne en manual (pas de timing à viser) */
+  manualTenu: boolean;
   cap: Cap;
 }
 
@@ -31,13 +34,14 @@ export const ENTREE_TRICKS_VIDE: EntreeTricks = {
   grabAppui: false,
   grabTenu: false,
   manualAppui: false,
+  manualTenu: false,
   cap: 'neutre',
 };
 
 export type Evenement =
   | { type: 'trick'; nom: string }
-  | { type: 'parfait' }
-  | { type: 'banque'; points: number; libelle: string; multiplicateur: number }
+  | { type: 'parfait'; manual?: boolean }
+  | { type: 'banque'; points: number; libelle: string; nom: string; multiplicateur: number }
   | { type: 'chute' };
 
 export interface Figure {
@@ -100,6 +104,7 @@ export function banque(e: EtatTricks): void {
     type: 'banque',
     points: Math.round(total(e.combo)),
     libelle: libelle(e.combo),
+    nom: nomComplet(e.combo),
     multiplicateur: multiplicateur(e.combo),
   });
   e.combo = comboVide();
@@ -207,8 +212,14 @@ export function reception(e: EtatTricks, entree: EntreeTricks, surRail: boolean)
   }
   e.arme = false;
   if (surRail) commenceGrind(e, entree);
-  else if (entree.manualAppui || e.depuisDemandeManual <= R.avanceManual) commenceManual(e);
-  else {
+  else if (entree.manualTenu) {
+    commenceManual(e);
+    // Manual pressé juste avant de toucher le sol : bonus « manual parfait »
+    if (e.depuisDemandeManual <= R.fenetreManualParfait) {
+      e.combo.bonus += MANUAL.points * e.talents.points * R.bonusParfait;
+      e.evenements.push({ type: 'parfait', manual: true });
+    }
+  } else {
     e.phase = 'sol';
     e.attenteBanque = e.combo.elements.length ? R.fenetreManual : null;
   }
@@ -260,7 +271,7 @@ function majManual(e: EtatTricks, entree: EntreeTricks, dt: number): void {
   if (entree.cap === 'avant') e.equilibre -= R.correctionManual * dt;
   if (entree.cap === 'arriere') e.equilibre += R.correctionManual * dt;
   if (Math.abs(e.equilibre) >= 1) chute(e);
-  else if (entree.manualAppui) {
+  else if (!entree.manualTenu) {
     e.phase = 'sol';
     // un manual trop court ne compte pas (sinon taper deux fois sur Manual rapporterait des points)
     if (e.tempsManual < R.manualMin) e.combo.elements.pop();

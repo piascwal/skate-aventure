@@ -2,6 +2,9 @@
    (réceptions en manual ou en grind comprises). Score = somme des points × nombre de tricks. */
 import { TRICKS as R } from '../reglages';
 
+/** au-delà, le nom du combo est abrégé */
+const NOMS_COMPLETS = 4;
+
 export interface ElementCombo {
   id: string;
   nom: string;
@@ -42,6 +45,13 @@ export const base = (combo: Combo): number =>
 export const total = (combo: Combo): number => base(combo) * multiplicateur(combo);
 
 /** Nom du combo pour l'affichage : les derniers tricks, du plus ancien au plus récent. */
+/** Nom d'un combo pour le bilan : tous ses tricks s'il y en a peu, sinon le début et la fin. */
+export function nomComplet(combo: Combo): string {
+  const noms = combo.elements.map((e) => e.nom);
+  if (noms.length <= NOMS_COMPLETS) return noms.join(' + ');
+  return [noms[0], '…', ...noms.slice(-2)].join(' + ') + ` (${noms.length} TRICKS)`;
+}
+
 export function libelle(combo: Combo, max = 3): string {
   const noms = combo.elements.map((e) => e.nom);
   const debut = noms.length > max ? ['…'] : [];

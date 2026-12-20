@@ -256,6 +256,7 @@ export class App {
       bonusTemps: b.temps,
       temps: p.temps,
       meilleurCombo: p.meilleurCombo,
+      nomMeilleurCombo: p.nomMeilleurCombo,
       total: b.total,
       record: this.resultat?.record ?? false,
     };

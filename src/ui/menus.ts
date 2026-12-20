@@ -56,6 +56,7 @@ export interface Resultat {
   bonusTemps: number;
   temps: number;
   meilleurCombo: number;
+  nomMeilleurCombo: string;
   total: number;
   record: boolean;
 }
@@ -71,7 +72,7 @@ export function menuFin(
     ['Tricks', String(r.score)],
     ['* Étoiles', String(r.etoiles)],
     [`Temps ${chrono(r.temps)}`, String(r.bonusTemps)],
-    ['Meilleur combo', String(r.meilleurCombo)],
+    ['Plus gros combo', String(r.meilleurCombo)],
     [r.record ? 'Total · record !' : 'Total', String(r.total)],
   ];
   return el(
@@ -86,7 +87,7 @@ export function menuFin(
         el('h2', { class: 'sous-titre' }, r.niveau),
         el('div', { class: 'rang' }, r.rang),
       ),
-      actions(lignes, classement, suivant, rejouer, quitter),
+      actions(lignes, classement, suivant, rejouer, quitter, r.nomMeilleurCombo),
     ),
     el('div', { class: 'version' }, `v${__VERSION__}`),
   );
@@ -99,12 +100,18 @@ function actions(
   suivant: (() => void) | null,
   rejouer: (() => void) | null,
   quitter: () => void,
+  nomCombo = '',
 ): HTMLElement {
+  // le nom du plus gros combo s'écrit sous sa ligne, sur toute la largeur du tableau
+  const cellules = lignes.flatMap(([a, b]) => [
+    el('span', {}, a),
+    el('span', { class: 'valeur' }, b),
+    ...(a === 'Plus gros combo' && nomCombo ? [el('span', { class: 'nom-combo' }, nomCombo)] : []),
+  ]);
   return el(
     'div',
     { class: 'colonne' },
-    classement ??
-      el('div', { class: 'tableau' }, ...lignes.flatMap(([a, b]) => [el('span', {}, a), el('span', {}, b)])),
+    classement ?? el('div', { class: 'tableau bilan' }, ...cellules),
     principal(suivant, rejouer, quitter),
     el(
       'div',

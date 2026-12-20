@@ -313,6 +313,28 @@ button {
   color: var(--orange);
 }
 
+/* bilan : le nom du plus gros combo s'intercale sous sa ligne, sur toute la largeur */
+.tableau.bilan > * {
+  justify-self: start;
+  color: var(--creme);
+}
+
+.tableau.bilan > .valeur {
+  justify-self: end;
+  color: var(--orange);
+}
+
+.tableau.bilan > .nom-combo {
+  grid-column: 1 / -1;
+  justify-self: stretch;
+  margin-top: calc(var(--pixel) * -3);
+  color: var(--jaune, var(--orange));
+  font-size: 0.7em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 /* le rang, posé sur la roue du macaron */
 .rang {
   --n: 3;

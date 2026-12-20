@@ -108,6 +108,7 @@ const entreeTricks = (sk: Skateur, e: EntreeJeu): EntreeTricks => ({
   grabAppui: sk.intention.long,
   grabTenu: sk.intention.tenuLong,
   manualAppui: e.manual.appui,
+  manualTenu: e.manual.tenu,
   cap: capDe(e.dirX, e.dirY, sk.corps.sens),
 });
 

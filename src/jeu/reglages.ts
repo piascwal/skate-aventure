@@ -66,8 +66,8 @@ export const TRICKS = {
   manualMin: 0.4,
   /** fenêtre pour déclencher un manual juste après la réception */
   fenetreManual: 0.45,
-  /** Manual appuyé jusqu'à ce temps avant la réception : il est posé en touchant le sol */
-  avanceManual: 0.25,
+  /** Manual pressé dans ce délai avant la réception : manual parfait */
+  fenetreManualParfait: 0.2,
   airMinPoints: 0.9,
   pointsAirParSeconde: 60,
   grosCombo: 1500,

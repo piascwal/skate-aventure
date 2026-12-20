@@ -7,10 +7,16 @@ import { type ImageRognee } from '../moteur/images';
 import { hasard, tag } from './fond-outils';
 import { type Palette } from './palette';
 import { caisse, looping, passerelle } from './ouvrages';
+import { type KitLooping, loopingDuKit } from './loopings';
 import { type KitRail, railDuKit } from './rails';
 
-/** le kit de barres, avec tous les tracés du niveau (les poteaux descendent jusqu'à ce qui porte la barre) */
-export type KitDessin = KitRail & { supports: readonly Trace[] };
+/** pièces de la banque pour les barres et les loopings, et tous les tracés du niveau (les poteaux
+    descendent jusqu'à ce qui porte la barre) */
+export interface KitDessin {
+  rail?: KitRail | undefined;
+  looping?: KitLooping | undefined;
+  supports: readonly Trace[];
+}
 import { motifIllustre, solIllustre } from './sol-illustre';
 import { Motifs, nuance, tuileBeton, tuileBois, tuileNeige } from './textures';
 import { type Cadre, visibleX } from './vue';
@@ -127,9 +133,13 @@ function bord(ctx: CanvasRenderingContext2D, pts: readonly Vec[], p: Palette, co
   ctx.stroke();
 }
 
-function boucles(c: Cadre, t: Trace, p: Palette, img?: ImageRognee): void {
+function boucles(c: Cadre, t: Trace, p: Palette, img?: ImageRognee, kit?: KitLooping): void {
   for (const [a, b] of t.boucles) {
     const pts = t.points.slice(a, b + 1);
+    if (kit) {
+      loopingDuKit(c, pts, kit, a % 2 === 1);
+      continue;
+    }
     if (img) {
       looping(c, pts);
       continue;
@@ -220,11 +230,11 @@ function signaleRail(ctx: CanvasRenderingContext2D, a: Vec, temps: number): void
 
 function rail(c: Cadre, t: Trace, p: Palette, kit?: KitDessin): void {
   const ctx = c.ctx;
-  if (kit) {
+  if (kit?.rail) {
     const [x0, x1] = visibleX(c);
     const fin = t.points[t.points.length - 1]!;
     if (fin.x < x0 || t.points[0]!.x > x1) return;
-    railDuKit(ctx, t, kit, kit.supports);
+    railDuKit(ctx, t, kit.rail, kit.supports);
     signaleRail(ctx, t.points[0]!, c.temps);
     return;
   }
@@ -261,8 +271,8 @@ export function dessineTerrain(
   // les passerelles d'abord : le quai cache le pied de leurs piliers
   if (img) for (const t of traces) if (t.genre === 'plateforme') passerelle(c, t);
   // sans le kit, les poteaux passent derrière le quai ; ceux du kit ont une platine posée dessus
-  if (!kit) for (const t of traces) if (t.genre === 'rail') poteaux(c.ctx, t, p);
-  for (const t of traces) if (t.genre === 'sol') boucles(c, t, p, img);
+  if (!kit?.rail) for (const t of traces) if (t.genre === 'rail') poteaux(c.ctx, t, p);
+  for (const t of traces) if (t.genre === 'sol') boucles(c, t, p, img, kit?.looping);
   for (const t of traces) if (t.genre === 'sol') sol(c, t, p, img);
   for (const t of traces) {
     if (t.genre === 'module') module(c, t, p);

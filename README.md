@@ -95,6 +95,9 @@ côté où l'on roule : c'est ce qui permet les boucles et les plateformes trave
 couronnement est un sol dur. Un ressort au pied d'un mur pose le skateur dessus (trajectoire calculée d'avance) ;
 les murs s'enchaînent en escalier ou de l'un à l'autre (gap nommé). Rater le ressort : on reste sur le quai.
 
+**Loopings** (`rendu/loopings.ts`) : kit `kit-looping` de la banque (bande de piste pliée le long du cercle,
+piliers en treillis sur socles, roue géante au centre), teinté comme les rails.
+
 **Rails** (`rendu/rails.ts`) : dessinés avec le kit `kit-rail` de la banque (tube répété le long de la barre,
 colliers, poteaux étirés jusqu'au support donné par `appui`). Les pièces neutres sont teintées selon l'ambiance
 (`rendu/teinte.ts`) : les prochains assets se font en lumière de jour neutre.

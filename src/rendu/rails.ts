@@ -16,6 +16,21 @@ export interface KitRail {
   collier: HTMLCanvasElement;
 }
 
+/** Ce qui peut porter une barre : sol, passerelles, dessus des murs, modules. */
+const PORTEURS = new Set(['sol', 'plateforme', 'module', 'caisse']);
+/** au-delà, la barre est en l'air : poteau de longueur par défaut */
+const PORTEE_MAX = 400;
+/** la platine se pose un peu en arrière du bord, sur le dessus vu de trois quarts */
+const RECUL_PLATINE = 3;
+
+interface Poteau {
+  x: number;
+  y: number;
+  longueur: number;
+}
+
+const poteauxCalcules = new WeakMap<Trace, Poteau[]>();
+
 /** ordre des images dans la fiche de la banque */
 const IMAGES = { barre: 0, rayee: 1, poteau: 2, collier: 5 };
 const ECART_POTEAUX = 110;
@@ -70,13 +85,48 @@ function poteau(
   ctx.drawImage(img, 0, 0, img.width, hHaut, x, haut, l, px(hHaut));
 }
 
-function poteaux(ctx: CanvasRenderingContext2D, t: Trace, kit: KitRail, epaisseur: number): void {
+/** Hauteur de la première surface porteuse sous le point (x, y), ou null s'il n'y en a pas assez près. */
+function surfaceSous(supports: readonly Trace[], x: number, y: number): number | null {
+  let meilleur: number | null = null;
+  for (const t of supports) {
+    if (!PORTEURS.has(t.genre)) continue;
+    const pts = t.points;
+    for (let i = 0; i + 1 < pts.length; i++) {
+      const a = pts[i]!;
+      const b = pts[i + 1]!;
+      if ((a.x - x) * (b.x - x) > 0 || a.x === b.x) continue;
+      const ys = a.y + ((b.y - a.y) * (x - a.x)) / (b.x - a.x);
+      if (ys > y && ys - y < PORTEE_MAX && (meilleur === null || ys < meilleur)) meilleur = ys;
+    }
+  }
+  return meilleur;
+}
+
+/** Les poteaux d'une barre descendent jusqu'à ce qui la porte vraiment (calculé une fois). */
+function poteauxDe(t: Trace, supports: readonly Trace[]): Poteau[] {
+  const deja = poteauxCalcules.get(t);
+  if (deja) return deja;
   const a = t.points[0]!;
+  const res: Poteau[] = [];
   for (let s = PREMIER_POTEAU; s < t.longueur; s += ECART_POTEAUX) {
     const q = t.points[Math.min(t.points.length - 1, Math.round((s / t.longueur) * (t.points.length - 1)))]!;
-    const longueur = (t.appui ?? POTEAU_DEFAUT) - (q.y - a.y);
-    if (longueur >= POTEAU_MIN) poteau(ctx, kit.poteau, q, q.y - epaisseur / 2, longueur + epaisseur / 2);
+    const sol = surfaceSous(supports, q.x, q.y);
+    const longueur = sol !== null ? sol - RECUL_PLATINE - q.y : (t.appui ?? POTEAU_DEFAUT) - (q.y - a.y);
+    if (longueur >= POTEAU_MIN) res.push({ x: q.x, y: q.y, longueur });
   }
+  poteauxCalcules.set(t, res);
+  return res;
+}
+
+function poteaux(ctx: CanvasRenderingContext2D, liste: readonly Poteau[], kit: KitRail, epaisseur: number) {
+  for (const q of liste) poteau(ctx, kit.poteau, q, q.y - epaisseur / 2, q.longueur + epaisseur / 2);
+}
+
+const motifs = new WeakMap<HTMLCanvasElement, CanvasPattern | null>();
+
+function motifDe(ctx: CanvasRenderingContext2D, img: HTMLCanvasElement): CanvasPattern | null {
+  if (!motifs.has(img)) motifs.set(img, ctx.createPattern(img, 'repeat-x'));
+  return motifs.get(img) ?? null;
 }
 
 /** Le tube, répété le long de la barre, et un collier à chaque bout. */
@@ -84,7 +134,7 @@ function tube(ctx: CanvasRenderingContext2D, t: Trace, img: HTMLCanvasElement, c
   const a = t.points[0]!;
   const b = t.points[t.points.length - 1]!;
   const longueur = Math.hypot(b.x - a.x, b.y - a.y);
-  const motif = ctx.createPattern(img, 'repeat-x');
+  const motif = motifDe(ctx, img);
   if (!motif) return;
   const h = px(img.height);
   ctx.save();
@@ -100,9 +150,14 @@ function tube(ctx: CanvasRenderingContext2D, t: Trace, img: HTMLCanvasElement, c
   ctx.restore();
 }
 
-/** Une barre du kit : poteaux d'abord, puis le tube par-dessus. */
-export function railDuKit(ctx: CanvasRenderingContext2D, t: Trace, kit: KitRail): void {
+/** Une barre du kit : poteaux d'abord (jusqu'aux `supports`), puis le tube par-dessus. */
+export function railDuKit(
+  ctx: CanvasRenderingContext2D,
+  t: Trace,
+  kit: KitRail,
+  supports: readonly Trace[],
+): void {
   const img = t.id % RAYEE_TOUTES === 0 ? kit.rayee : kit.barre;
-  poteaux(ctx, t, kit, px(img.height));
+  poteaux(ctx, poteauxDe(t, supports), kit, px(img.height));
   tube(ctx, t, img, kit.collier);
 }

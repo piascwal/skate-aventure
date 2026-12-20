@@ -8,6 +8,9 @@ import { hasard, tag } from './fond-outils';
 import { type Palette } from './palette';
 import { caisse, looping, passerelle } from './ouvrages';
 import { type KitRail, railDuKit } from './rails';
+
+/** le kit de barres, avec tous les tracés du niveau (les poteaux descendent jusqu'à ce qui porte la barre) */
+export type KitDessin = KitRail & { supports: readonly Trace[] };
 import { motifIllustre, solIllustre } from './sol-illustre';
 import { Motifs, nuance, tuileBeton, tuileBois, tuileNeige } from './textures';
 import { type Cadre, visibleX } from './vue';
@@ -215,10 +218,13 @@ function signaleRail(ctx: CanvasRenderingContext2D, a: Vec, temps: number): void
   ctx.fillRect(a.x - 1, y - 10, 3, 9);
 }
 
-function rail(c: Cadre, t: Trace, p: Palette, kit?: KitRail): void {
+function rail(c: Cadre, t: Trace, p: Palette, kit?: KitDessin): void {
   const ctx = c.ctx;
   if (kit) {
-    railDuKit(ctx, t, kit);
+    const [x0, x1] = visibleX(c);
+    const fin = t.points[t.points.length - 1]!;
+    if (fin.x < x0 || t.points[0]!.x > x1) return;
+    railDuKit(ctx, t, kit, kit.supports);
     signaleRail(ctx, t.points[0]!, c.temps);
     return;
   }
@@ -250,7 +256,7 @@ export function dessineTerrain(
   traces: readonly Trace[],
   p: Palette,
   img?: ImageRognee,
-  kit?: KitRail,
+  kit?: KitDessin,
 ): void {
   // les passerelles d'abord : le quai cache le pied de leurs piliers
   if (img) for (const t of traces) if (t.genre === 'plateforme') passerelle(c, t);

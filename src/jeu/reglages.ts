@@ -45,6 +45,8 @@ export const PHYSIQUE = {
   aimantHauteur: 320,
   aimantFrein: 6,
   aimantGravite: 1.6,
+  /** part de l'aimant gardée pendant la montée d'un saut voulu (ollie, pop) */
+  aimantSautVoulu: 0.3,
   /** Slide armé : on rattrape un rail même si les pieds sont passés jusqu'à cette distance dessous */
   rattrapageRail: 26,
   /** vitesse minimale sur une barre : on va toujours jusqu'au bout */

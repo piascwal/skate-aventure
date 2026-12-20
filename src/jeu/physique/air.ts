@@ -94,9 +94,11 @@ function railSous(c: Corps, terrain: Terrain): number | null {
 /** Slide armé au-dessus d'un rail : on est attiré dessus (sinon, à pleine vitesse, on le survole). */
 function aimant(c: Corps, terrain: Terrain, cmd: Commande, dt: number): void {
   if (!cmd.rails || railSous(c, terrain) === null) return;
-  if (c.vy < 0 && cmd.sautVoulu) return;
-  if (c.vy < 0) c.vy *= 1 - Math.min(1, P.aimantFrein * dt);
-  c.vy += P.gravite * P.aimantGravite * dt;
+  // pendant la montée d'un saut voulu, l'aimant tire moins : assez pour rester près du niveau, pas au point
+  // d'empêcher une figure
+  const k = c.vy < 0 && cmd.sautVoulu ? P.aimantSautVoulu : 1;
+  if (c.vy < 0) c.vy *= 1 - Math.min(1, P.aimantFrein * k * dt);
+  c.vy += P.gravite * P.aimantGravite * k * dt;
 }
 
 /** Pieds un peu sous un rail (arrivé trop bas ou trop tard), Slide armé : on se remet dessus. */

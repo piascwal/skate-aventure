@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { Grille } from '../src/jeu/geometrie/grille';
 import { Tortue } from '../src/jeu/geometrie/tortue';
-import { PHYSIQUE } from '../src/jeu/reglages';
+import { HAUTEUR_SKATEUR, PHYSIQUE, TRICKS } from '../src/jeu/reglages';
 import { boutonLibre, entreeVide } from '../src/jeu/entree';
 import { creeSkateur, majSkateur, ollie } from '../src/jeu/skateur';
 
@@ -27,7 +27,7 @@ describe('hauteur du saut', () => {
     expect(-s.vy).toBeGreaterThanOrEqual(PHYSIQUE.ollieMin);
   });
 
-  it('en plein slide : le saut monte aussi haut que sur du plat et retombe sur la même barre', () => {
+  it('en plein slide : l'aimant tire moins, on a le temps d'un flip et on retombe sur la même barre', () => {
     const DT = 1 / 120;
     const sol = new Tortue(-500, 300).droit(6000).fin(0, 'sol');
     const rail = new Tortue(0, 0).droit(1200).fin(1, 'rail');
@@ -45,8 +45,9 @@ describe('hauteur du saut', () => {
       air += DT;
       haut = Math.max(haut, y0 - sk.corps.y);
     }
-    expect(haut).toBeGreaterThan(100);
-    expect(air).toBeGreaterThan(0.6);
+    expect(haut).toBeGreaterThan(HAUTEUR_SKATEUR);
+    expect(haut).toBeLessThan(2 * HAUTEUR_SKATEUR);
+    expect(air).toBeGreaterThan(TRICKS.dureeFlip + 0.1);
     expect(sk.corps.sol?.trace).toBe(1);
   });
 });

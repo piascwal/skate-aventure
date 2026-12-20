@@ -36,6 +36,16 @@ export interface Extras {
   effets: Effets | null;
   /** excitation du public (0 à 1) */
   ferveur: number;
+  /** ralenti du meilleur combo : le skateur enregistré remplace celui de la partie */
+  ralenti?: Fantome;
+}
+
+/** Le skateur de la partie, ou celui du ralenti à sa place. */
+function joueur(c: Cadre, p: Partie, pose: Pose, lecteur: Lecteur, v: Visuels, ralenti?: Fantome): void {
+  if (ralenti) return dessineFantomes(c.ctx, [ralenti], v.res, true);
+  dessineSkateur(c.ctx, p.skateur, pose, lecteur, v.res, c.temps);
+  dessineBoule(c, p);
+  dessineRafale(c, p);
 }
 
 export function dessineJeu(c0: Cadre, p: Partie, pose: Pose, lecteur: Lecteur, v: Visuels, x: Extras): void {
@@ -66,9 +76,7 @@ export function dessineJeu(c0: Cadre, p: Partie, pose: Pose, lecteur: Lecteur, v
   dessineDecors(c, p.niveau.decors, v.res, 'devant');
   dessineObjets(c, p.objets, v.res, v.icones.get('etoile') ?? null);
   dessineFantomes(c.ctx, x.fantomes, v.res);
-  dessineSkateur(c.ctx, p.skateur, pose, lecteur, v.res, c.temps);
-  dessineBoule(c, p);
-  dessineRafale(c, p);
+  joueur(c, p, pose, lecteur, v, x.ralenti);
   x.effets?.dessine(c);
   if (lieu) dessinePremierPlan(c, v.res, lieu);
   if (palette.neige) dessineNeige(c);

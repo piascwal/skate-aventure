@@ -22,7 +22,7 @@ import { type Multi } from '../reseau/multi';
 import { urlIcone } from './dom';
 import { Histoire } from './histoire';
 import { Commandes } from './manettes';
-import { menuFin, menuPause, menuTitre } from './menus';
+import { menuFin, menuPause, menuRalenti, menuTitre, resultatDe } from './menus';
 import { menuPlusieurs, menuSalon, tableauClassement } from './plusieurs';
 import { chargePreferences, chargeProgression, noteResultat } from './preferences';
 import { menuProgres } from './progres';
@@ -249,18 +249,7 @@ export class App {
     if (premiere && !this.multi)
       this.resultat = { ...noteResultat(this.progres, this.numero, b.total, rang, NIVEAUX.length), rang };
     if (premiere) this.multi?.arrive(b.total, p.temps);
-    const resultat = {
-      niveau: `${p.niveau.numero}. ${p.niveau.nom}`,
-      rang,
-      score: b.score,
-      etoiles: b.etoiles,
-      bonusTemps: b.temps,
-      temps: p.temps,
-      meilleurCombo: p.meilleurCombo,
-      nomMeilleurCombo: p.nomMeilleurCombo,
-      total: b.total,
-      record: this.resultat?.record ?? false,
-    };
+    const resultat = resultatDe(p, b, rang, this.resultat?.record ?? false);
     if (this.multi) {
       const m = this.multi;
       return this.montre(
@@ -273,7 +262,20 @@ export class App {
         () => this.suite(),
         () => this.lance(this.numero),
         () => this.afficheTitre(),
+        null,
+        this.session.ralentiDisponible ? () => this.ralenti(p.nomMeilleurCombo) : null,
       ),
+    );
+  }
+
+  /** Le plus gros combo au ralenti, en boucle, jusqu'au retour au bilan. */
+  private ralenti(nom: string): void {
+    this.session.lanceRalenti();
+    this.montre(
+      menuRalenti(nom, () => {
+        this.session.arreteRalenti();
+        this.fin();
+      }),
     );
   }
 

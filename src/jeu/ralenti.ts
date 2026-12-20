@@ -1,0 +1,65 @@
+/* Ralenti du meilleur combo : pendant la partie, on garde la dernière seconde (l'élan) et tout le combo
+   en cours, image par image (position, pose, caméra : quelques nombres par image). Quand un combo est
+   encaissé et bat le record de la partie, il devient le meilleur, avec une seconde de plus pour la
+   réception. Rien n'est dessiné pendant la partie : le coût est négligeable. */
+
+export interface ImageRalenti {
+  x: number;
+  y: number;
+  angle: number;
+  sens: 1 | -1;
+  anim: string;
+  image: number;
+  horsPlanche: boolean;
+  camX: number;
+  camY: number;
+  /** hauteur du sol suivie par le fond */
+  sol: number;
+  /** durée de cette image (s) */
+  dt: number;
+}
+
+/** élan gardé avant le combo, et réception gardée après (s) */
+export const AVANT = 1;
+export const APRES = 1;
+/** au-delà, on oublie le début (un combo de plusieurs minutes ne remplit pas la mémoire) */
+export const DUREE_MAX = 60;
+
+const duree = (images: readonly ImageRalenti[]) => images.reduce((t, i) => t + i.dt, 0);
+
+/** Retire le début tant que la liste dure plus que `max`. */
+function coupe(images: ImageRalenti[], max: number): void {
+  let t = duree(images);
+  while (images.length > 1 && t - images[0]!.dt > max) t -= images.shift()!.dt;
+}
+
+export class Enregistreur {
+  private avant: ImageRalenti[] = [];
+  private courant: ImageRalenti[] | null = null;
+  /** meilleur combo de la partie, et temps de réception qu'il reste à y ajouter */
+  meilleur: ImageRalenti[] | null = null;
+  private reception = 0;
+
+  /** Une image de la partie : `combo` = un combo est en cours ; `record` = il vient d'être encaissé et
+      bat le meilleur de la partie. */
+  enregistre(i: ImageRalenti, combo: boolean, record: boolean): void {
+    if (this.reception > 0 && this.meilleur) {
+      this.meilleur.push(i);
+      this.reception -= i.dt;
+    }
+    if (combo) {
+      this.courant ??= [...this.avant];
+      this.courant.push(i);
+      coupe(this.courant, DUREE_MAX);
+    } else if (this.courant) {
+      if (record) {
+        this.meilleur = this.courant;
+        this.meilleur.push(i);
+        this.reception = APRES;
+      }
+      this.courant = null;
+    }
+    this.avant.push(i);
+    coupe(this.avant, AVANT);
+  }
+}

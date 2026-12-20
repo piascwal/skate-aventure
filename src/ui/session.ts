@@ -5,6 +5,7 @@ import { type EntreeJeu, entreeVide } from '../jeu/entree';
 import { type Niveau } from '../jeu/niveaux/types';
 import { type Partie, type Son, bilan, creePartie, majPartie } from '../jeu/partie';
 import { type Talents } from '../jeu/progression';
+import { Enregistreur, type ImageRalenti } from '../jeu/ralenti';
 import { PHYSIQUE } from '../jeu/reglages';
 import { type Rang, dureeIntro, poseArrivee, poseIntro, rangDe } from '../jeu/sequences';
 import { type Audio } from '../moteur/audio';
@@ -19,6 +20,15 @@ import { joueSon } from './sons';
 export const DELAI_RESULTAT = 2;
 /** vitesse à laquelle le fond rattrape la hauteur du sol (par seconde) */
 const SUIVI_SOL = 3;
+/** vitesse du ralenti du meilleur combo, et pause avant de le relancer (s) */
+const VITESSE_RALENTI = 0.35;
+const PAUSE_RALENTI = 0.8;
+
+interface Lecture {
+  images: readonly ImageRalenti[];
+  i: number;
+  t: number;
+}
 
 export interface EtatVisible {
   x: number;
@@ -41,6 +51,10 @@ export class Session {
   private poussiere = 0;
   /** hauteur du sol suivie lentement (le fond s'y accroche) */
   private sol: number;
+  /** meilleur combo de la partie, enregistré pour le ralenti, et sa lecture en cours */
+  private readonly enregistreur = new Enregistreur();
+  private recordCombo = 0;
+  private lecture: Lecture | null = null;
 
   /** `vitrine` : sur l'écran titre, le skateur attend, on ne joue pas */
   constructor(
@@ -69,7 +83,46 @@ export class Session {
     return (this.partie.arrivee ?? 0) >= DELAI_RESULTAT;
   }
 
+  get ralentiDisponible(): boolean {
+    return (this.enregistreur.meilleur?.length ?? 0) > 1;
+  }
+
+  lanceRalenti(): void {
+    const images = this.enregistreur.meilleur;
+    this.lecture = images ? { images, i: 0, t: 0 } : null;
+  }
+
+  arreteRalenti(): void {
+    this.lecture = null;
+  }
+
+  /** Le ralenti avance plus lentement que le jeu ; à la fin, une courte pause, puis il recommence. */
+  private avanceRalenti(l: Lecture, dt: number): void {
+    l.t += dt * VITESSE_RALENTI;
+    while (l.i < l.images.length - 1 && l.t >= l.images[l.i]!.dt) l.t -= l.images[l.i++]!.dt;
+    if (l.i >= l.images.length - 1 && l.t > PAUSE_RALENTI * VITESSE_RALENTI) {
+      l.i = 0;
+      l.t = 0;
+    }
+  }
+
+  /** Une image pour le ralenti (seulement pendant la course : ni intro, ni arrivée, ni vitrine). */
+  private enregistre(dt: number): void {
+    const p = this.partie;
+    if (this.vitrine || this.enIntro || p.arrivee !== null) return;
+    const v = this.etatVisible();
+    const record = p.meilleurCombo > this.recordCombo;
+    this.recordCombo = p.meilleurCombo;
+    const combo = p.skateur.tricks.combo.elements.length > 0;
+    this.enregistreur.enregistre(
+      { ...v, camX: this.cam.x, camY: this.cam.y, sol: this.sol, dt },
+      combo,
+      record,
+    );
+  }
+
   maj(entree: EntreeJeu, dt: number, vue: { largeur: number; hauteur: number }): void {
+    if (this.lecture) return this.avanceRalenti(this.lecture, dt);
     this.temps += dt;
     const p = this.partie;
     const intro = poseIntro(this.temps);
@@ -98,6 +151,7 @@ export class Session {
       limites,
       dt,
     );
+    this.enregistre(dt);
   }
 
   /** Poussière quand on pousse, étincelles en grind. */
@@ -177,6 +231,8 @@ export class Session {
   dessine(cadre: Omit<Cadre, 'cam' | 'vue' | 'zoom'>, v: Visuels, fantomes: readonly Fantome[] = []): void {
     this.visuels = v;
     const { vue, zoom } = vuePour(cadre.largeur, cadre.hauteur);
+    const l = this.lecture;
+    if (l) return this.dessineRalenti(l.images[l.i]!, { ...cadre, vue, zoom }, v);
     const c = this.partie.skateur.corps;
     const intro = poseIntro(this.temps);
     const x = c.x;
@@ -195,5 +251,16 @@ export class Session {
       },
     );
     c.x = x;
+  }
+
+  private dessineRalenti(f: ImageRalenti, cadre: Omit<Cadre, 'cam' | 'sol'>, v: Visuels): void {
+    const cam = { ...this.cam, x: f.camX, y: f.camY, secousse: 0 };
+    dessineJeu({ ...cadre, cam, sol: f.sol }, this.partie, this.pose, this.lecteur, v, {
+      fantomes: [],
+      hud: false,
+      effets: null,
+      ferveur: 1,
+      ralenti: { ...f, nom: '' },
+    });
   }
 }

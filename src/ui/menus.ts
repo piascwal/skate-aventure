@@ -1,4 +1,5 @@
 /* Écrans de menu : titre, pause, résultat de fin de niveau. Une action principale par écran. */
+import { type Partie, type bilan } from '../jeu/partie';
 import { chrono } from '../rendu/hud';
 import { bouton, boutonIcone, el, urlIcone } from './dom';
 import { basculePleinEcran } from './reglages';
@@ -61,12 +62,29 @@ export interface Resultat {
   record: boolean;
 }
 
+/** Le résultat d'une partie, tel que le bilan l'affiche. */
+export function resultatDe(p: Partie, b: ReturnType<typeof bilan>, rang: string, record: boolean): Resultat {
+  return {
+    niveau: `${p.niveau.numero}. ${p.niveau.nom}`,
+    rang,
+    score: b.score,
+    etoiles: b.etoiles,
+    bonusTemps: b.temps,
+    temps: p.temps,
+    meilleurCombo: p.meilleurCombo,
+    nomMeilleurCombo: p.nomMeilleurCombo,
+    total: b.total,
+    record,
+  };
+}
+
 export function menuFin(
   r: Resultat,
   suivant: (() => void) | null,
   rejouer: (() => void) | null,
   quitter: () => void,
   classement: HTMLElement | null = null,
+  revoir: (() => void) | null = null,
 ) {
   const lignes: [string, string][] = [
     ['Tricks', String(r.score)],
@@ -87,26 +105,38 @@ export function menuFin(
         el('h2', { class: 'sous-titre' }, r.niveau),
         el('div', { class: 'rang' }, r.rang),
       ),
-      actions(lignes, classement, suivant, rejouer, quitter, r.nomMeilleurCombo),
+      actions(lignes, classement, { suivant, rejouer, quitter }, comboDe(r.nomMeilleurCombo, revoir)),
     ),
     el('div', { class: 'version' }, `v${__VERSION__}`),
   );
+}
+
+/** Sous la ligne du plus gros combo : le bouton qui le montre au ralenti avec son nom en entier, ou, sans
+    ralenti, son nom en entier (jamais coupé). */
+function comboDe(nom: string, revoir: (() => void) | null): HTMLElement | null {
+  if (!nom) return null;
+  if (revoir) return bouton('Revoir le combo', revoir, 'bouton revoir-combo');
+  return el('span', { class: 'nom-combo' }, nom);
+}
+
+interface Boutons {
+  suivant: (() => void) | null;
+  rejouer: (() => void) | null;
+  quitter: () => void;
 }
 
 /** Colonne de droite du bilan : tableau (ou classement), puis les boutons. */
 function actions(
   lignes: [string, string][],
   classement: HTMLElement | null,
-  suivant: (() => void) | null,
-  rejouer: (() => void) | null,
-  quitter: () => void,
-  nomCombo = '',
+  { suivant, rejouer, quitter }: Boutons,
+  combo: HTMLElement | null,
 ): HTMLElement {
-  // le nom du plus gros combo s'écrit sous sa ligne, sur toute la largeur du tableau
+  // le combo s'affiche sous sa ligne, sur toute la largeur du tableau
   const cellules = lignes.flatMap(([a, b]) => [
     el('span', {}, a),
     el('span', { class: 'valeur' }, b),
-    ...(a === 'Plus gros combo' && nomCombo ? [el('span', { class: 'nom-combo' }, nomCombo)] : []),
+    ...(a === 'Plus gros combo' && combo ? [combo] : []),
   ]);
   return el(
     'div',
@@ -130,4 +160,18 @@ function principal(
   if (suivant) return bouton('Suivant', suivant, 'bouton principal');
   if (rejouer) return bouton('Rejouer', rejouer, 'bouton principal');
   return bouton('Salon', quitter, 'bouton principal');
+}
+
+/** Ralenti du plus gros combo : il passe en boucle derrière, son nom en entier en bas de l'écran. */
+export function menuRalenti(nom: string, retour: () => void): HTMLElement {
+  return el(
+    'div',
+    { class: 'ecran-menu ralenti' },
+    el(
+      'div',
+      { class: 'bandeau-combo' },
+      el('div', { class: 'nom-combo-entier' }, nom),
+      bouton('Retour', retour),
+    ),
+  );
 }

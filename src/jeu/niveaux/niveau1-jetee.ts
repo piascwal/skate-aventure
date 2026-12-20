@@ -6,7 +6,7 @@ import { type Constructeur } from './constructeur';
 import { barreMontante } from './niveau1-hauteurs';
 import { murApres, mursEnEscalier, rampeVersLeQuai } from './murs';
 /** écart entre deux barres de la série : le pop de sortie suffit pour un flip */
-const ECART_BARRES = 620;
+const ECART_BARRES = 760;
 
 function barresEnSerie(k: Constructeur, sol: Trace, x: number): void {
   for (let i = 0; i < 3; i++) {

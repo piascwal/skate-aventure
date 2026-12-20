@@ -94,7 +94,7 @@ export const JEU = {
   pointsBoule: 300,
   vitesseBoost: 950,
   /** pop vers le haut en sortant d'une barre par son bout */
-  popBoutDeBarre: 420,
+  popBoutDeBarre: 540,
   /** élan sur place : vitesse au départ, gain en tenant bas (par seconde) et par appui sur Saut, maximum,
       charge minimale pour partir (un bas à peine touché ne lance pas) */
   elanMin: 300,

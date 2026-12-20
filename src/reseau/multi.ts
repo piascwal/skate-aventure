@@ -11,7 +11,7 @@ const ENVOIS_PAR_SECONDE = 20;
 /** un fantôme sans nouvelles depuis ce temps disparaît */
 const OUBLI = 3;
 
-export type Visible = Omit<Fantome, 'nom'>;
+export type Visible = Omit<Fantome, 'nom' | 'planche' | 'progres'> & { planche: number; progres: number };
 
 export class Multi {
   joueurs: Joueur[] = [];

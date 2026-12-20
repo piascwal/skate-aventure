@@ -3,8 +3,10 @@
 import { poseAttente } from './attente';
 import { HANDPLANT, imageHandplant } from './handplant';
 import { type Ambiance } from './niveaux/types';
+import { type Mouvement } from './planches';
 import { TRICKS } from './reglages';
 import { type Skateur } from './skateur';
+import { dureeFlip } from './tricks/figures';
 
 export interface Pose {
   anim: string;
@@ -17,7 +19,12 @@ export interface Pose {
   boucle: boolean;
   /** planche posée au sol à côté du skateur */
   horsPlanche: boolean;
+  /** planche dessinée en code sous les pieds (figure composée), et où en est son mouvement (0 à 1) */
+  planche?: { mouvement: Mouvement; progres: number };
 }
+
+/** une pose composée à deux images (panique, électrocuté…) les alterne à cette cadence */
+const FPS_POSE_COMPOSEE = 10;
 
 /** durée du début de l'élan (3 images à 14 par seconde) */
 const DUREE_DEBUT_ELAN = 3 / 14;
@@ -40,10 +47,12 @@ function poseEnLAir(sk: Skateur): Pose {
     if (f.def.famille === 'special')
       return pose(f.def.anim, false, { images: [0], cle: `special-${f.def.id}` });
     if (f.def.famille === 'flip') {
-      return pose(f.def.anim, false, {
+      const m = f.def.mouvement;
+      return pose(f.def.anim, m !== undefined, {
         images: f.def.images,
-        fps: f.def.images.length / TRICKS.dureeFlip,
+        fps: m ? FPS_POSE_COMPOSEE : f.def.images.length / TRICKS.dureeFlip,
         cle: `${f.def.id}-${sk.tricks.combo.elements.length}`,
+        ...(m ? { planche: { mouvement: m, progres: Math.min(1, f.temps / dureeFlip(sk.tricks)) } } : {}),
       });
     }
     return pose(f.def.anim, false, { images: f.tenu ? f.def.images : [2], cle: `${f.def.id}-${f.tenu}` });

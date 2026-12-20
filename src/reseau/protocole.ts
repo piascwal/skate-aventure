@@ -2,9 +2,10 @@
    Tout ce qui arrive du réseau est validé et borné ici. */
 import { type AppLan, TEXTE_SUR } from '@piascwal/lan-kit';
 import { NOMS_ANIMS } from '../jeu/noms-anims';
+import { MOUVEMENTS } from '../jeu/planches';
 
 /** Changer `version` quand le protocole change : deux versions incompatibles ne se voient pas. */
-export const APP: AppLan = { id: 'skate-aventure', version: 2 };
+export const APP: AppLan = { id: 'skate-aventure', version: 3 };
 
 export const JOUEURS_MAX = 6;
 export const NIVEAU_MAX = 9;
@@ -111,13 +112,27 @@ export interface Instantane {
   anim: number;
   image: number;
   horsPlanche: boolean;
+  /** planche dessinée en code (numéro du mouvement, 0 = aucune) et où en est son mouvement */
+  planche: number;
+  progres: number;
 }
 
-const CHAMPS = 8;
+const CHAMPS = 10;
 const LIMITE_MONDE = 1e6;
 
 export function encode(i: Instantane): ArrayBuffer {
-  const f = new Float32Array([i.joueur, i.x, i.y, i.angle, i.sens, i.anim, i.image, i.horsPlanche ? 1 : 0]);
+  const f = new Float32Array([
+    i.joueur,
+    i.x,
+    i.y,
+    i.angle,
+    i.sens,
+    i.anim,
+    i.image,
+    i.horsPlanche ? 1 : 0,
+    i.planche,
+    i.progres,
+  ]);
   return f.buffer;
 }
 
@@ -130,7 +145,20 @@ export function decode(b: ArrayBuffer): Instantane | null {
   const angle = nombre(f[3], -10, 10);
   const anim = entier(f[5], 0, NOMS_ANIMS.length - 1);
   const image = entier(f[6], 0, 15);
+  const planche = entier(f[8], 0, MOUVEMENTS.length) ?? 0;
+  const progres = nombre(f[9], 0, 1) ?? 0;
   if (joueur === null || x === null || y === null || angle === null || anim === null || image === null)
     return null;
-  return { joueur, x, y, angle, sens: f[4]! < 0 ? -1 : 1, anim, image, horsPlanche: f[7] === 1 };
+  return {
+    joueur,
+    x,
+    y,
+    angle,
+    sens: f[4]! < 0 ? -1 : 1,
+    anim,
+    image,
+    horsPlanche: f[7] === 1,
+    planche,
+    progres,
+  };
 }

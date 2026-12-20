@@ -2,6 +2,7 @@
    une animation par son numéro sur le réseau. */
 import { ANIMS_SKATEUR } from './animation';
 import { ANIMS_TRICKS } from './tricks/catalogue';
+import { POSES_CORPS } from './tricks/composees';
 import { SPECIAUX } from './tricks/speciaux';
 
 export const ANIMS_ATTENTE: readonly string[] = [
@@ -26,6 +27,7 @@ export const NOMS_ANIMS: readonly string[] = [
     ...ANIMS_SKATEUR,
     ...ANIMS_TRICKS,
     ...SPECIAUX.map((d) => d.anim),
+    ...POSES_CORPS.map((p) => p.anim),
     ...ANIMS_ATTENTE,
     ...ANIMS_FIN,
   ]),

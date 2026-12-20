@@ -4,6 +4,7 @@
 import { TRICKS as R } from '../reglages';
 import { type Cap, type DefTrick, choisitFlip } from './catalogue';
 import { type Combo } from './combo';
+import { composee } from './composees';
 import { type Hasard, varie } from './hasard';
 
 const special = (id: string, nom: string, points: number): DefTrick => ({
@@ -37,8 +38,11 @@ function choisitSpecial(h: Hasard, precedente: string | null): DefTrick {
   return choix[Math.min(choix.length - 1, Math.floor(h.tire() * choix.length))]!;
 }
 
-/** Trick tapé en l'air : un flip, ou une figure spéciale si le public est en feu. */
-export function figureCourte(h: Hasard, enFeu: number, cap: Cap, combo: Combo): DefTrick {
-  if (enFeu <= 0) return choisitFlip(varie(h, cap));
-  return choisitSpecial(h, combo.elements.at(-1)?.id ?? null);
+/** Trick tapé en l'air : un flip (composé s'il n'est pas la première figure du saut), ou une figure
+    spéciale si le public est en feu. */
+export function figureCourte(h: Hasard, enFeu: number, cap: Cap, combo: Combo, dejaFigure = false): DefTrick {
+  const precedente = combo.elements.at(-1)?.id ?? null;
+  if (enFeu > 0) return choisitSpecial(h, precedente);
+  const flip = choisitFlip(varie(h, cap));
+  return dejaFigure ? composee(h, flip, precedente) : flip;
 }

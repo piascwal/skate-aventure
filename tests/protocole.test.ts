@@ -12,13 +12,26 @@ describe('protocole réseau', () => {
       anim: 3,
       image: 2,
       horsPlanche: true,
+      planche: 4,
+      progres: 0.5,
     };
     expect(decode(encode(i))).toEqual(i);
   });
 
   it('refuse un instantané hors bornes ou de mauvaise taille', () => {
     expect(decode(new ArrayBuffer(12))).toBeNull();
-    const faux = encode({ joueur: 99, x: 0, y: 0, angle: 0, sens: 1, anim: 0, image: 0, horsPlanche: false });
+    const faux = encode({
+      joueur: 99,
+      x: 0,
+      y: 0,
+      angle: 0,
+      sens: 1,
+      anim: 0,
+      image: 0,
+      horsPlanche: false,
+      planche: 0,
+      progres: 0,
+    });
     expect(decode(faux)).toBeNull();
   });
 

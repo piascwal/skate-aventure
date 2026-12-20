@@ -184,10 +184,13 @@ export function majAir(e: EtatTricks, entree: EntreeTricks, dt: number): void {
   if (s)
     commence(
       e,
-      s.grab ? choisitGrab(varie(e.hasard, s.cap)) : figureCourte(e.hasard, e.enFeu, s.cap, e.combo),
+      s.grab
+        ? choisitGrab(varie(e.hasard, s.cap))
+        : figureCourte(e.hasard, e.enFeu, s.cap, e.combo, e.pointsSaut > 0),
       s.grab,
     );
-  else if (entree.flip) commence(e, figureCourte(e.hasard, e.enFeu, entree.cap, e.combo), false);
+  else if (entree.flip)
+    commence(e, figureCourte(e.hasard, e.enFeu, entree.cap, e.combo, e.pointsSaut > 0), false);
   else if (entree.grabAppui || entree.grabTenu) commence(e, choisitGrab(varie(e.hasard, entree.cap)), true);
 }
 

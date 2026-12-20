@@ -5,6 +5,7 @@ import { type EntreeJeu, entreeVide } from '../jeu/entree';
 import { type Niveau } from '../jeu/niveaux/types';
 import { type Partie, type Son, bilan, creePartie, majPartie } from '../jeu/partie';
 import { type Talents } from '../jeu/progression';
+import { numeroMouvement } from '../jeu/planches';
 import { Enregistreur, type ImageRalenti } from '../jeu/ralenti';
 import { PHYSIQUE } from '../jeu/reglages';
 import { type Rang, dureeIntro, poseArrivee, poseIntro, rangDe } from '../jeu/sequences';
@@ -38,6 +39,9 @@ export interface EtatVisible {
   anim: string;
   image: number;
   horsPlanche: boolean;
+  /** planche dessinée en code (numéro du mouvement, 0 = aucune) et où en est son mouvement */
+  planche: number;
+  progres: number;
 }
 
 export class Session {
@@ -225,6 +229,8 @@ export class Session {
       anim: this.pose.anim,
       image: a ? this.lecteur.image(this.pose, a) : 0,
       horsPlanche: this.pose.horsPlanche,
+      planche: numeroMouvement(this.pose.planche?.mouvement),
+      progres: this.pose.planche?.progres ?? 0,
     };
   }
 

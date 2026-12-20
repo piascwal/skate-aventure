@@ -3,6 +3,7 @@ import { type Pose } from '../jeu/animation';
 import { type Skateur } from '../jeu/skateur';
 import { type Ressources } from '../moteur/banque';
 import { type Lecteur } from './lecteur';
+import { dessinePlancheCode } from './planche-code';
 import { dessineImageAnim, dessinePlancheAuSol } from './sprite';
 
 export function dessineSkateur(
@@ -19,10 +20,8 @@ export function dessineSkateur(
   const c = sk.corps;
   const auSol = c.sol !== null || sk.chute > 0;
   if (pose.horsPlanche) dessinePlancheAuSol(ctx, c.x, c.y, c.sens);
-  dessineImageAnim(ctx, a, lecteur.image(pose, a), {
-    x: c.x,
-    y: c.y,
-    angle: auSol || c.rentree ? c.angle : c.angle * 0.5,
-    sens: c.sens,
-  });
+  const image = lecteur.image(pose, a);
+  const place = { x: c.x, y: c.y, angle: auSol || c.rentree ? c.angle : c.angle * 0.5, sens: c.sens };
+  if (pose.planche) dessinePlancheCode(ctx, a, image, place, pose.planche.mouvement, pose.planche.progres);
+  dessineImageAnim(ctx, a, image, place);
 }

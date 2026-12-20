@@ -6,6 +6,8 @@ const image = (x: number, dt = 0.1): ImageRalenti => ({
   y: 0,
   angle: 0,
   sens: 1,
+  planche: 0,
+  progres: 0,
   anim: 'roule',
   image: 0,
   horsPlanche: false,

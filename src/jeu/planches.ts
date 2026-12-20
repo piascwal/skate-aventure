@@ -1,0 +1,41 @@
+/* Les planches de skate, dessinées en code (pas d'image dans la banque) : chacune a une couleur dominante,
+   celle de son dessous et de sa tranche, qu'on reconnaît même pendant un flip. Base de la future boutique. */
+
+export interface Planche {
+  id: string;
+  nom: string;
+  /** couleur dominante : dessous et tranche */
+  dominante: string;
+  /** motif du dessous (emblème au centre) */
+  motif: string;
+  /** bandes aux deux bouts du dessous */
+  bouts: string;
+  grip: string;
+  roues: string;
+  trucks: string;
+}
+
+export const PLANCHES: readonly Planche[] = [
+  {
+    id: 'aigle',
+    nom: 'EAGLE',
+    dominante: '#f08a24',
+    motif: '#6b2410',
+    bouts: '#ffe08a',
+    grip: '#26262e',
+    roues: '#f2f2f2',
+    trucks: '#9aa0aa',
+  },
+];
+
+export const PLANCHE_DE_BASE: Planche = PLANCHES[0]!;
+
+/** Mouvements de la planche dessinés en code (un par flip du catalogue). */
+export const MOUVEMENTS = ['kickflip', 'heelflip', 'shoveit', 'treflip', 'impossible'] as const;
+export type Mouvement = (typeof MOUVEMENTS)[number];
+
+export const estMouvement = (id: string): id is Mouvement => (MOUVEMENTS as readonly string[]).includes(id);
+
+/** Mouvement en nombre (0 = pas de planche dessinée en code), pour le ralenti et le réseau. */
+export const numeroMouvement = (m: Mouvement | undefined): number => (m ? MOUVEMENTS.indexOf(m) + 1 : 0);
+export const mouvementDe = (n: number): Mouvement | null => MOUVEMENTS[n - 1] ?? null;

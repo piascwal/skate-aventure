@@ -11,6 +11,9 @@ export interface ImageRalenti {
   anim: string;
   image: number;
   horsPlanche: boolean;
+  /** planche dessinée en code (numéro du mouvement, 0 = aucune) et où en est son mouvement */
+  planche: number;
+  progres: number;
   camX: number;
   camY: number;
   /** hauteur du sol suivie par le fond */

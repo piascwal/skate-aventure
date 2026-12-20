@@ -30,6 +30,11 @@ un joystick (flèches, stick ou joystick tactile) et trois boutons : Saut, Trick
   appuyé pendant le saut : on retombe en manual (juste avant le sol = manual parfait) ; sinon le combo est encaissé.
 - **Public en feu** (`src/jeu/tricks/speciaux.ts`) : jauge pleine = `JEU.dureeFeu` secondes où Trick tapé en
   l'air fait une figure spéciale exagérée (planche `p8_skate_speciaux`), au hasard ; la jauge clignote.
+- **Figures composées** (`src/jeu/tricks/composees.ts`) : le premier flip d'un saut garde son image ; les
+  suivants du même saut combinent une pose du corps déjà dans la banque (victoire, panique, électrocuté…) et la
+  planche dessinée en code qui fait le flip choisi au joystick, avec un nom anglais (« PANIC KICKFLIP »). La
+  planche (`src/jeu/planches.ts`, dessin `rendu/planche-pixels.ts` et `rendu/planche-code.ts`) est un petit
+  modèle en volume posé sur la grille des gros pixels de MAT, avec une couleur dominante par planche.
 - Joystick vers le haut en sortant tout droit d'une rampe : handplant (`src/jeu/handplant.ts`), tenu tant que le
   haut reste appuyé, avec une jauge d'équilibre comme le manual (stat Équilibre) ; un seul par saut.
 - Demi-lunes (`Constructeur.demiLune`) : les deux parois finissent à la verticale, on saute des deux côtés ;
@@ -131,6 +136,8 @@ Idées validées pour plus tard (pas encore codées) :
 - **Personnages et planches** : un écran de choix du skateur et de la planche, chacun avec ses stats ; les
   enchaînements les plus longs (figures, slide, manual, de nouveau en l'air) se débloquent avec les stats.
 - **Missions** dans chaque niveau, par exemple récolter les lettres S-K-A-T-E cachées sur le parcours.
+- **Boutique de planches** : chaque planche a sa couleur dominante (dessous et tranche), qu'on reconnaît
+  pendant les flips des figures composées.
 - **Mode contre-la-montre** : seul le temps à l'arrivée compte, pas les combos.
 - Niveaux 2 à 4 dans la direction artistique du port ; passants et ennemis dans le même style ;
   loopings plus travaillés (structure, matière).

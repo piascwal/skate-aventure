@@ -71,11 +71,14 @@ describe('figures en l’air', () => {
     flip(e, 'bas');
     attends(e, TRICKS.dureeFlip);
     flip(e, 'arriere');
+    // le deuxième flip du saut est composé : heelflip et pose du corps, avec son bonus
+    const second = e.combo.elements[1]!;
+    expect(second.nom).toMatch(/ HEELFLIP$/);
     attends(e, TRICKS.dureeFlip + 0.5);
     reception(e, repos, false);
     for (let t = 0; t < TRICKS.fenetreManual + 0.05; t += DT) majSol(e, repos, DT);
     const banque = e.evenements.find((ev) => ev.type === 'banque');
-    expect(banque).toMatchObject({ multiplicateur: 2, points: (80 + 120) * 2 });
+    expect(banque).toMatchObject({ multiplicateur: 2, points: (80 + second.points) * 2 });
   });
 
   it('le même trick répété rapporte moins', () => {
@@ -83,6 +86,7 @@ describe('figures en l’air', () => {
     decolle(e);
     flip(e, 'bas');
     attends(e, TRICKS.dureeFlip);
+    e.pointsSaut = 0; // comme au saut suivant : le flip n'est pas composé
     flip(e, 'bas');
     expect(e.combo.elements[1]!.points).toBeLessThan(e.combo.elements[0]!.points);
   });

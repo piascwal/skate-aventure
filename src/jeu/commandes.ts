@@ -69,7 +69,7 @@ export const COMMANDES: readonly Commande[] = [
   },
   {
     action: 'manual',
-    libelle: 'Manual (tenir en touchant le sol pour garder le combo)',
+    libelle: 'Manual (au sol, ou pendant un saut pour retomber en manual)',
     touches: ['KeyC', 'KeyL', 'ShiftLeft', 'ShiftRight'],
     touchesAffichees: 'C ou L',
     manette: [1],
@@ -105,11 +105,11 @@ export const ASTUCES: readonly { titre: string; texte: string }[] = [
   { titre: 'Slide', texte: 'Tomber sur une barre = slide ; sauter et retomber dessus = autre slide' },
   {
     titre: 'Combo',
-    texte: 'Tenir Manual en retombant, Saut, une figure, Manual… le combo continue',
+    texte: 'Manual, Saut, une figure, Manual avant de retomber… le combo continue',
   },
   {
     titre: 'Manual',
-    texte: 'Équilibre avec ← → ; lâcher pour encaisser. Pressé au dernier moment : parfait',
+    texte: 'Équilibre avec ← → ; un saut le termine. Manual au dernier moment : parfait',
   },
   { titre: 'Handplant', texte: 'Haut en sortant tout droit d’une rampe' },
   { titre: 'Élan', texte: 'Tenir bas (Saut pour charger plus), lâcher le bas : on part en trombe' },

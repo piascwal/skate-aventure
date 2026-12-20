@@ -32,9 +32,15 @@ function posee(
   ctx.restore();
 }
 
-export function dessineDecors(c: Cadre, decors: readonly Decor[], res: Ressources, loin: boolean): void {
+/** Plan d'un décor : au loin (parallaxe), façade derrière la piste, ou devant au plan du skateur. */
+export type PlanDecor = 'lointain' | 'facade' | 'devant';
+
+const planDe = (d: Decor): PlanDecor =>
+  d.fond !== undefined ? 'facade' : d.profondeur < 1 ? 'lointain' : 'devant';
+
+export function dessineDecors(c: Cadre, decors: readonly Decor[], res: Ressources, plan: PlanDecor): void {
   for (const d of decors) {
-    if ((d.profondeur < 1 || d.fond !== undefined) !== loin) continue;
+    if (planDe(d) !== plan) continue;
     const prop = res.props.get(d.prop);
     const img = prop?.images[Math.min(d.variante, prop.images.length - 1)];
     if (!prop || !img) continue;

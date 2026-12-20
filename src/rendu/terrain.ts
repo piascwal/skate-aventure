@@ -16,6 +16,8 @@ export interface KitDessin {
   rail?: KitRail | undefined;
   looping?: KitLooping | undefined;
   supports: readonly Trace[];
+  /** tracés dessinés par une image (dessus des murs) : les pieds des barres s'y enfoncent */
+  illustres: readonly number[];
 }
 import { motifIllustre, solIllustre } from './sol-illustre';
 import { Motifs, nuance, tuileBeton, tuileBois, tuileNeige } from './textures';
@@ -234,7 +236,7 @@ function rail(c: Cadre, t: Trace, p: Palette, kit?: KitDessin): void {
     const [x0, x1] = visibleX(c);
     const fin = t.points[t.points.length - 1]!;
     if (fin.x < x0 || t.points[0]!.x > x1) return;
-    railDuKit(ctx, t, kit.rail, kit.supports);
+    railDuKit(ctx, t, kit.rail, kit);
     signaleRail(ctx, t.points[0]!, c.temps);
     return;
   }

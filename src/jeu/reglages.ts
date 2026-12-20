@@ -63,7 +63,7 @@ export const TRICKS = {
   deriveManualCroissance: 0.12,
   correctionManual: 3.6,
   /** durée minimale d'un manual pour qu'il compte */
-  manualMin: 0.4,
+  manualMin: 0.25,
   /** fenêtre pour déclencher un manual juste après la réception */
   fenetreManual: 0.45,
   /** Manual pressé dans ce délai avant la réception : manual parfait */

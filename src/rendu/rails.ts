@@ -9,6 +9,7 @@ import { type Ressources } from '../moteur/banque';
 import { UNITE_PAR_PIXEL } from './pixels';
 import { PROFONDEUR_SOL } from './sol-illustre';
 import { teinte } from './teinte';
+import { type Cadre, visibleX } from './vue';
 
 export interface KitRail {
   barre: HTMLCanvasElement;
@@ -28,7 +29,18 @@ interface Poteau {
   x: number;
   y: number;
   longueur: number;
+  /** posé sur un mur illustré : dessiné avant la façade, qui cache son pied */
+  dansLeMur: boolean;
 }
+
+/** où chercher les supports des poteaux */
+export interface Appuis {
+  supports: readonly Trace[];
+  illustres: readonly number[];
+}
+
+/** les pieds posés sur un mur s'enfoncent derrière ses pierres */
+const ENFONCE_MUR = 24;
 
 const poteauxCalcules = new WeakMap<Trace, Poteau[]>();
 
@@ -87,8 +99,8 @@ function poteau(
 }
 
 /** Hauteur de la première surface porteuse sous le point (x, y), ou null s'il n'y en a pas assez près. */
-function surfaceSous(supports: readonly Trace[], x: number, y: number): number | null {
-  let meilleur: number | null = null;
+function surfaceSous(supports: readonly Trace[], x: number, y: number): { y: number; id: number } | null {
+  let meilleur: { y: number; id: number } | null = null;
   for (const t of supports) {
     if (!PORTEURS.has(t.genre)) continue;
     const pts = t.points;
@@ -97,30 +109,55 @@ function surfaceSous(supports: readonly Trace[], x: number, y: number): number |
       const b = pts[i + 1]!;
       if ((a.x - x) * (b.x - x) > 0 || a.x === b.x) continue;
       const ys = a.y + ((b.y - a.y) * (x - a.x)) / (b.x - a.x);
-      if (ys > y && ys - y < PORTEE_MAX && (meilleur === null || ys < meilleur)) meilleur = ys;
+      if (ys > y && ys - y < PORTEE_MAX && (meilleur === null || ys < meilleur.y))
+        meilleur = { y: ys, id: t.id };
     }
   }
   return meilleur;
 }
 
 /** Les poteaux d'une barre descendent jusqu'à ce qui la porte vraiment (calculé une fois). */
-function poteauxDe(t: Trace, supports: readonly Trace[]): Poteau[] {
+function poteauxDe(t: Trace, appuis: Appuis): Poteau[] {
   const deja = poteauxCalcules.get(t);
   if (deja) return deja;
   const a = t.points[0]!;
   const res: Poteau[] = [];
   for (let s = PREMIER_POTEAU; s < t.longueur; s += ECART_POTEAUX) {
     const q = t.points[Math.min(t.points.length - 1, Math.round((s / t.longueur) * (t.points.length - 1)))]!;
-    const sol = surfaceSous(supports, q.x, q.y);
-    const longueur = sol !== null ? sol - RECUL_PLATINE - q.y : (t.appui ?? POTEAU_DEFAUT) - (q.y - a.y);
-    if (longueur >= POTEAU_MIN) res.push({ x: q.x, y: q.y, longueur });
+    const sol = surfaceSous(appuis.supports, q.x, q.y);
+    const dansLeMur = sol !== null && appuis.illustres.includes(sol.id);
+    const longueur =
+      sol === null
+        ? (t.appui ?? POTEAU_DEFAUT) - (q.y - a.y)
+        : sol.y - q.y + (dansLeMur ? ENFONCE_MUR : -RECUL_PLATINE);
+    if (longueur >= POTEAU_MIN) res.push({ x: q.x, y: q.y, longueur, dansLeMur });
   }
   poteauxCalcules.set(t, res);
   return res;
 }
 
-function poteaux(ctx: CanvasRenderingContext2D, liste: readonly Poteau[], kit: KitRail, epaisseur: number) {
-  for (const q of liste) poteau(ctx, kit.poteau, q, q.y - epaisseur / 2, q.longueur + epaisseur / 2);
+function poteaux(
+  ctx: CanvasRenderingContext2D,
+  liste: readonly Poteau[],
+  kit: KitRail,
+  epaisseur: number,
+  dansLeMur: boolean,
+) {
+  for (const q of liste)
+    if (q.dansLeMur === dansLeMur)
+      poteau(ctx, kit.poteau, q, q.y - epaisseur / 2, q.longueur + epaisseur / 2);
+}
+
+const epaisseurDe = (t: Trace, kit: KitRail): number =>
+  px((t.id % RAYEE_TOUTES === 0 ? kit.rayee : kit.barre).height);
+
+/** Poteaux posés sur les murs : dessinés avant les façades, qui cachent leur pied dans les pierres. */
+export function poteauxDansLesMurs(c: Cadre, traces: readonly Trace[], kit: KitRail, appuis: Appuis): void {
+  const [x0, x1] = visibleX(c);
+  for (const t of traces) {
+    if (t.genre !== 'rail' || t.points[t.points.length - 1]!.x < x0 || t.points[0]!.x > x1) continue;
+    poteaux(c.ctx, poteauxDe(t, appuis), kit, epaisseurDe(t, kit), true);
+  }
 }
 
 const motifs = new WeakMap<HTMLCanvasElement, CanvasPattern | null>();
@@ -152,13 +189,8 @@ function tube(ctx: CanvasRenderingContext2D, t: Trace, img: HTMLCanvasElement, c
 }
 
 /** Une barre du kit : poteaux d'abord (jusqu'aux `supports`), puis le tube par-dessus. */
-export function railDuKit(
-  ctx: CanvasRenderingContext2D,
-  t: Trace,
-  kit: KitRail,
-  supports: readonly Trace[],
-): void {
+export function railDuKit(ctx: CanvasRenderingContext2D, t: Trace, kit: KitRail, appuis: Appuis): void {
   const img = t.id % RAYEE_TOUTES === 0 ? kit.rayee : kit.barre;
-  poteaux(ctx, poteauxDe(t, supports), kit, px(img.height));
+  poteaux(ctx, poteauxDe(t, appuis), kit, px(img.height), false);
   tube(ctx, t, img, kit.collier);
 }

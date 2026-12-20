@@ -105,6 +105,7 @@ export function rampeVersLeQuai(k: Constructeur, sol: Trace, depuis: Trace, xFin
   const t = new Tortue(fin.x, fin.y);
   t.rejoint(xFin, k.yA(sol, xFin), Math.min(260, (xFin - fin.x) / 4));
   const rampe = k.ajoute(t, 'plateforme');
+  rampe.depuisMur = true;
   k.relie(depuis, rampe);
   k.relie(rampe, sol, rampe.longueur, k.sA(sol, xFin));
   k.etoilesSur(rampe, rampe.longueur * 0.3, rampe.longueur * 0.9, 10);

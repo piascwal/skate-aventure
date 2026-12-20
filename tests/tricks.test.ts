@@ -98,17 +98,32 @@ describe('figures en l’air', () => {
 });
 
 describe('manual et slide', () => {
-  it('Manual tenu en touchant le sol enchaîne le manual, quel que soit le moment de l’appui ; lâcher encaisse', () => {
+  it('Manual appuyé pendant le saut : on retombe en manual ; lâcher ne le termine pas, un saut si', () => {
     const e = etatTricks();
     decolle(e);
-    majAir(e, { ...repos, manualAppui: true, manualTenu: true }, DT);
+    majAir(e, { ...repos, manualAppui: true }, DT);
     flip(e);
-    attends(e, TRICKS.dureeFlip + 0.6, { ...repos, manualTenu: true });
-    reception(e, { ...repos, manualTenu: true }, false);
+    attends(e, TRICKS.dureeFlip + 0.6);
+    reception(e, repos, false);
     expect(e.phase).toBe('manual');
     expect(e.evenements.some((ev) => ev.type === 'parfait')).toBe(false);
-    majSol(e, { ...repos, manualTenu: true }, 0.5);
-    majSol(e, repos, DT);
+    majSol(e, repos, 0.5);
+    expect(e.phase).toBe('manual');
+    decolle(e);
+    expect(e.phase).toBe('air');
+    expect(e.combo.elements.length).toBe(2);
+  });
+
+  it('sans Manual pendant le saut, le combo est encaissé après la réception', () => {
+    const e = etatTricks();
+    majSol(e, { ...repos, manualAppui: true }, DT);
+    majSol(e, repos, 0.5);
+    decolle(e);
+    flip(e);
+    attends(e, TRICKS.dureeFlip + 0.3);
+    reception(e, repos, false);
+    expect(e.phase).toBe('sol');
+    for (let t = 0; t < TRICKS.fenetreManual + 0.05; t += DT) majSol(e, repos, DT);
     expect(e.evenements.some((ev) => ev.type === 'banque')).toBe(true);
   });
 
@@ -124,15 +139,6 @@ describe('manual et slide', () => {
     expect(e.evenements.some((ev) => ev.type === 'parfait' && ev.manual)).toBe(true);
   });
 
-  it('Manual lâché avant de toucher le sol : pas de manual', () => {
-    const e = etatTricks();
-    decolle(e);
-    majAir(e, { ...repos, manualAppui: true, manualTenu: true }, DT);
-    attends(e, 0.3);
-    reception(e, repos, false);
-    expect(e.phase).toBe('sol');
-  });
-
   it('manual, saut, flip, manual : le combo continue', () => {
     const e = etatTricks();
     majSol(e, { ...repos, manualAppui: true, manualTenu: true }, DT);
@@ -146,11 +152,12 @@ describe('manual et slide', () => {
     expect(e.combo.elements.length).toBeGreaterThanOrEqual(3);
   });
 
-  it('un manual trop court ne rapporte rien', () => {
+  it('un manual trop court (saut aussitôt) ne rapporte rien', () => {
     const e = etatTricks();
-    majSol(e, { ...repos, manualAppui: true, manualTenu: true }, DT);
+    majSol(e, { ...repos, manualAppui: true }, DT);
     majSol(e, repos, DT);
-    expect(e.evenements.some((ev) => ev.type === 'banque')).toBe(false);
+    decolle(e);
+    expect(e.combo.elements.length).toBe(0);
   });
 
   it('un manual sans correction finit par tomber', () => {

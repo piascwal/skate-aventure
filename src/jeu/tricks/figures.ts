@@ -1,7 +1,8 @@
 /* Les figures et le combo, sans dessin ni physique. En l'air : Flip (figure courte) ou Grab (tenu),
    choisis par la direction ; tomber sur une barre fait toujours un slide, que la direction change. Bouton
-   Manual : tenu en touchant le sol (après un saut ou une figure réussie), il enchaîne le manual ; le
-   lâcher le termine. Pressé juste avant de toucher le sol : manual parfait (bonus).
+   Manual : un appui au sol pose le manual ; seul un saut le termine (le combo continue en l'air). Appuyé
+   pendant le saut, on retombe en manual et le combo continue ; sinon il est encaissé. Appuyé juste avant
+   de toucher le sol : manual parfait (bonus).
    La réception est jugée au bon moment, manual et grind prolongent le combo. */
 import { TALENTS_NEUTRES, type Talents } from '../progression';
 import { TRICKS as R } from '../reglages';
@@ -16,6 +17,9 @@ import {
 } from './catalogue';
 import { type Hasard, hasardDuJeu, varie } from './hasard';
 import { type Combo, ajoute, comboVide, libelle, multiplicateur, nomComplet, prolonge, total } from './combo';
+
+/** au-dessous, Manual a été appuyé pendant ce saut (le temps depuis l'appui repart de 99 au décollage) */
+const MANUAL_DEMANDE = 50;
 
 export type Phase = 'sol' | 'air' | 'manual' | 'grind' | 'chute';
 
@@ -124,6 +128,8 @@ export function chute(e: EtatTricks): void {
 /** Quitte le sol (ollie, bout de tremplin, fin de rail) : le combo continue depuis un manual ou un grind. */
 export function decolle(e: EtatTricks): void {
   if (e.phase === 'sol' && e.attenteBanque !== null) banque(e);
+  // un manual trop court ne compte pas (sinon Manual puis Saut aussitôt rapporterait des points)
+  if (e.phase === 'manual' && e.tempsManual < R.manualMin) e.combo.elements.pop();
   e.phase = 'air';
   e.grind = null;
   e.arme = true;
@@ -212,7 +218,7 @@ export function reception(e: EtatTricks, entree: EntreeTricks, surRail: boolean)
   }
   e.arme = false;
   if (surRail) commenceGrind(e, entree);
-  else if (entree.manualTenu) {
+  else if (entree.manualTenu || e.depuisDemandeManual < MANUAL_DEMANDE) {
     commenceManual(e);
     // Manual pressé juste avant de toucher le sol : bonus « manual parfait »
     if (e.depuisDemandeManual <= R.fenetreManualParfait) {
@@ -270,13 +276,8 @@ function majManual(e: EtatTricks, entree: EntreeTricks, dt: number): void {
   e.equilibre += Math.sign(e.equilibre || 1) * derive * dt * (0.5 + Math.abs(e.equilibre));
   if (entree.cap === 'avant') e.equilibre -= R.correctionManual * dt;
   if (entree.cap === 'arriere') e.equilibre += R.correctionManual * dt;
+  // seul un saut termine le manual (le combo continue en l'air) ; sinon c'est l'équilibre qui lâche
   if (Math.abs(e.equilibre) >= 1) chute(e);
-  else if (!entree.manualTenu) {
-    e.phase = 'sol';
-    // un manual trop court ne compte pas (sinon taper deux fois sur Manual rapporterait des points)
-    if (e.tempsManual < R.manualMin) e.combo.elements.pop();
-    banque(e);
-  }
 }
 
 export function majSol(e: EtatTricks, entree: EntreeTricks, dt: number): void {

@@ -18,7 +18,7 @@ import { dessineDecors, dessineObjets } from './objets';
 import { PALETTES } from './palette';
 import { dessinePublic } from './public';
 import { kitLooping } from './loopings';
-import { kitRail } from './rails';
+import { kitRail, poteauxDansLesMurs } from './rails';
 import { dessineSkateur } from './skateur';
 import { dessineTerrain } from './terrain';
 import { type Cadre, repereMonde } from './vue';
@@ -42,19 +42,23 @@ export function dessineJeu(c0: Cadre, p: Partie, pose: Pose, lecteur: Lecteur, v
   const c = { ...c0, cam: { ...c0.cam, x: c0.cam.x + s.x, y: c0.cam.y + s.y } };
   const lieu = p.niveau.lieu;
   if (!lieu || !dessineFondImages(c, v.res, lieu)) dessineFond(c, palette, p.niveau.ambiance);
-  // décors lointains et façades de murs, puis le public qui se tient devant
-  dessineDecors(c, p.niveau.decors, v.res, true);
-  dessinePublic(c, p.niveau.publics, v.res, palette, x.ferveur);
-  repereMonde(c);
-  const traces = p.niveau.traces.filter((t) => !p.niveau.illustres.includes(t.id));
-  const sol = lieu ? v.res.props.get(`${lieu}-sol`)?.images[0] : undefined;
   const pieces = {
     rail: kitRail(v.res, p.niveau.ambiance),
     looping: kitLooping(v.res, p.niveau.ambiance),
     supports: p.niveau.traces,
+    illustres: p.niveau.illustres,
   };
+  // décors lointains, pieds des barres posées sur les murs (que la façade cache), façades, puis le public
+  dessineDecors(c, p.niveau.decors, v.res, 'lointain');
+  repereMonde(c);
+  if (pieces.rail) poteauxDansLesMurs(c, p.niveau.traces, pieces.rail, pieces);
+  dessineDecors(c, p.niveau.decors, v.res, 'facade');
+  dessinePublic(c, p.niveau.publics, v.res, palette, x.ferveur);
+  repereMonde(c);
+  const traces = p.niveau.traces.filter((t) => !p.niveau.illustres.includes(t.id));
+  const sol = lieu ? v.res.props.get(`${lieu}-sol`)?.images[0] : undefined;
   dessineTerrain(c, traces, palette, sol, pieces);
-  dessineDecors(c, p.niveau.decors, v.res, false);
+  dessineDecors(c, p.niveau.decors, v.res, 'devant');
   dessineObjets(c, p.objets, v.res, v.icones.get('etoile') ?? null);
   dessineFantomes(c.ctx, x.fantomes, v.res);
   dessineSkateur(c.ctx, p.skateur, pose, lecteur, v.res, c.temps);

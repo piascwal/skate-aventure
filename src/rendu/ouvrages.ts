@@ -12,6 +12,9 @@ const ENCRE = '#1a1020';
 const DESSUS = '#6e4560';
 const DESSUS_FOND = '#4e2e48';
 const TRANCHE = '#553450';
+/** dessus du couronnement d'un mur, vu de trois quarts, et longueur sur laquelle la passerelle s'élargit */
+const COURONNEMENT = 4;
+const EVASEMENT = 160;
 const LISERE = '#a8687a';
 const TIRET = '#f2c14e';
 const POUTRE = '#3d2650';
@@ -79,6 +82,31 @@ function treillis(ctx: CanvasRenderingContext2D, t: Trace): void {
   ctx.stroke();
 }
 
+/** Profondeur du dessus au point i : au départ d'un mur, celle de son couronnement, qui s'élargit. */
+function profondeurA(t: Trace, s: number): number {
+  if (!t.depuisMur) return PROFONDEUR_SOL;
+  return Math.min(PROFONDEUR_SOL, COURONNEMENT + ((PROFONDEUR_SOL - COURONNEMENT) * s) / EVASEMENT);
+}
+
+/** Dessus du tablier vu de trois quarts (comme le quai) : on y pose les pieds des barres. */
+function dessusTablier(ctx: CanvasRenderingContext2D, t: Trace): void {
+  const pts = t.points;
+  const arriere = pts.map((q, i) => ({ x: q.x, y: q.y - profondeurA(t, t.cumul[i]!) }));
+  chemin(ctx, arriere);
+  for (let i = pts.length - 1; i >= 0; i--) ctx.lineTo(pts[i]!.x, pts[i]!.y);
+  ctx.closePath();
+  ctx.fillStyle = DESSUS;
+  ctx.fill();
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = DESSUS_FOND;
+  chemin(ctx, arriere, 1);
+  ctx.stroke();
+  ctx.fillStyle = TIRET;
+  lePasDe(t, 18, (q, s) => {
+    if (Math.floor(s / 18) % 2 === 0) ctx.fillRect(q.x - 4, q.y - profondeurA(t, s) / 2 - 1, 8, 2);
+  });
+}
+
 /** Passerelle : piliers, treillis, poutre rivetée, tablier de quai à tirets jaunes. */
 export function passerelle(c: Cadre, t: Trace): void {
   const ctx = c.ctx;
@@ -90,15 +118,7 @@ export function passerelle(c: Cadre, t: Trace): void {
   lePasDe(t, 22, (q) => ctx.fillRect(q.x, q.y + TABLIER + 2, 2, 2));
   // tranche du tablier, puis son dessus vu de trois quarts (comme le quai) : on y pose les pieds des barres
   bande(ctx, pts, 0, TABLIER, TRANCHE);
-  bande(ctx, pts, -PROFONDEUR_SOL, 0, DESSUS);
-  ctx.lineWidth = 2;
-  ctx.strokeStyle = DESSUS_FOND;
-  chemin(ctx, pts, -PROFONDEUR_SOL + 1);
-  ctx.stroke();
-  ctx.fillStyle = TIRET;
-  lePasDe(t, 18, (q, s) => {
-    if (Math.floor(s / 18) % 2 === 0) ctx.fillRect(q.x - 4, q.y - PROFONDEUR_SOL / 2 - 1, 8, 2);
-  });
+  dessusTablier(ctx, t);
   ctx.lineWidth = 2;
   ctx.strokeStyle = ENCRE;
   chemin(ctx, pts, POUTRE_BAS);

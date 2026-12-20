@@ -1,4 +1,5 @@
 /* L'application : écrans (titre, histoire, jeu, pause, fin, progression), boucle, entrées, son, mise à jour. */
+import { niveauAJouer } from '../jeu/suite';
 import { type Action } from '../jeu/commandes';
 import { type Clip } from '../jeu/histoire/clip';
 import { clipAvant, clipFinal } from '../jeu/histoire/clips';
@@ -106,9 +107,9 @@ export class App {
     if (!this.session.vitrine) this.session = this.vitrine();
     this.montre(
       menuTitre({
-        jouer: (n) => {
+        jouer: () => {
           pleinEcranPaysage(this.prefs);
-          this.raconte(n);
+          this.raconte(niveauAJouer(this.progres.rangs, NIVEAUX.length));
         },
         plusieurs: () => this.plusieurs(),
         progression: () => this.montre(menuProgres(this.progres, 0, () => this.afficheTitre())),

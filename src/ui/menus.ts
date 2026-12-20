@@ -4,7 +4,7 @@ import { bouton, boutonIcone, el, urlIcone } from './dom';
 import { basculePleinEcran } from './reglages';
 
 export interface ActionsTitre {
-  jouer: (niveau: number) => void;
+  jouer: () => void;
   plusieurs: () => void;
   progression: () => void;
   reglages: () => void;
@@ -19,7 +19,7 @@ export function menuTitre(a: ActionsTitre) {
       'div',
       { class: 'panneau' },
       el('h1', { class: 'titre' }, 'SKATE', el('br'), 'AVENTURE'),
-      bouton('Jouer', () => a.jouer(1), 'bouton principal'),
+      bouton('Jouer', a.jouer, 'bouton principal'),
       el(
         'div',
         { class: 'rangee' },

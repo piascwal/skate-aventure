@@ -3,17 +3,13 @@
    quarts donne de la profondeur : le public et les décors se tiennent sur son bord arrière. */
 import { type Vec } from '../jeu/geometrie/vecteur';
 import { type ImageRognee } from '../moteur/images';
+import { materiau as m } from './materiaux';
 import { type Cadre } from './vue';
 
 /** lignes du haut de l'illustration (liseré et bande peinte), remplacées par le dessus du quai */
 const BORD_ILLUSTRATION = 10;
-/** sous l'illustration (qui ne se répète qu'en largeur), le béton dans l'ombre */
-const SOUS_ILLUSTRATION = '#1c1024';
 /** profondeur du dessus du quai, en unités du monde : le public se tient à cette distance derrière la piste */
 export const PROFONDEUR_SOL = 18;
-const DESSUS = '#6e4560';
-const DESSUS_FOND = '#4e2e48';
-const DESSUS_LISERE = '#a8687a';
 const RECOUVREMENT = 0.5;
 
 const corpsSol = new WeakMap<CanvasImageSource, HTMLCanvasElement>();
@@ -54,7 +50,7 @@ function facade(c: Cadre, pts: readonly Vec[], img: ImageRognee, bas: number): v
     ctx.lineTo(b.x + RECOUVREMENT, bas);
     ctx.lineTo(a.x - RECOUVREMENT, bas);
     ctx.closePath();
-    ctx.fillStyle = SOUS_ILLUSTRATION;
+    ctx.fillStyle = m().sous;
     ctx.fill();
     motif.setTransform(new DOMMatrix([z, pente * z, 0, z, 0, a.y - pente * a.x]));
     ctx.fillStyle = motif;
@@ -67,20 +63,20 @@ function dessus(ctx: CanvasRenderingContext2D, pts: readonly Vec[]): void {
   chemin(ctx, pts, -PROFONDEUR_SOL);
   for (let i = pts.length - 1; i >= 0; i--) ctx.lineTo(pts[i]!.x, pts[i]!.y);
   ctx.closePath();
-  ctx.fillStyle = DESSUS;
+  ctx.fillStyle = m().dessus;
   ctx.fill();
   chemin(ctx, pts, -PROFONDEUR_SOL + 1);
-  ctx.strokeStyle = DESSUS_FOND;
+  ctx.strokeStyle = m().dessusFond;
   ctx.lineWidth = 2;
   ctx.stroke();
   chemin(ctx, pts, -PROFONDEUR_SOL / 2);
   ctx.setLineDash([18, 7, 9, 5]);
-  ctx.strokeStyle = '#d9a33c';
+  ctx.strokeStyle = m().tiret;
   ctx.lineWidth = 2;
   ctx.stroke();
   ctx.setLineDash([]);
   chemin(ctx, pts, -1);
-  ctx.strokeStyle = DESSUS_LISERE;
+  ctx.strokeStyle = m().lisere;
   ctx.lineWidth = 2;
   ctx.stroke();
 }

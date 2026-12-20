@@ -43,6 +43,22 @@ function eau(c: Cadre, haut: number): void {
   }
 }
 
+const ASPHALTE = '#56585f';
+const MARQUAGE = '#e8e4d8';
+
+/** La chaussée devant les façades : asphalte et marquage blanc qui défile avec la couche du milieu. */
+function chaussee(c: Cadre, haut: number): void {
+  const ctx = c.ctx;
+  ctx.fillStyle = ASPHALTE;
+  ctx.fillRect(0, haut, c.largeur, c.hauteur - haut);
+  const y = haut + 14;
+  if (y >= c.hauteur) return;
+  const pas = 48;
+  const debut = (((-c.cam.x * c.zoom * PARALLAXE.milieu) % pas) + pas) % pas;
+  ctx.fillStyle = MARQUAGE;
+  for (let x = Math.round(debut) - pas; x < c.largeur; x += pas) ctx.fillRect(x, y, 24, 2);
+}
+
 /** Une couche répétée à l'horizontale, au pixel près. */
 
 function couche(c: Cadre, img: ImageRognee, k: number, basEcran: number, espace = 1): void {
@@ -87,8 +103,8 @@ export function dessineFondImages(c: Cadre, res: Ressources, lieu: string): bool
   const milieu = image(res, `${lieu}-milieu`);
   const basMilieu = Math.round(ligneSol(c, VERTICAL.milieu) + ENFONCE.milieu);
   if (milieu) couche(c, milieu, PARALLAXE.milieu, basMilieu);
-  // sous les docks, l'eau du port dans l'ombre (visible quand la piste plonge)
-  if (milieu && basMilieu < c.hauteur) eau(c, basMilieu);
+  // sous la couche du milieu (visible quand la piste plonge) : l'eau du port, ou la chaussée en ville
+  if (milieu && basMilieu < c.hauteur) (lieu === 'port' ? eau : chaussee)(c, basMilieu);
   return true;
 }
 

@@ -11,6 +11,8 @@ export interface Gabarit {
   rapport: number;
   profil: readonly (readonly [number, number])[];
   genre: GenreTrace;
+  /** hauteur (v) de la ligne de roulage au pied du module, vu de trois quarts (1 = bas de l'image) */
+  pied?: number;
 }
 
 /** Funbox : montée, plateau, descente (milieu du dessus, vu de trois quarts). */
@@ -98,7 +100,8 @@ export function lisse(points: readonly Vec[]): Vec[] {
 /** Pose le module : image en décor, tracé sur sa surface ; x = bord gauche de l'image, y = sol. */
 export function poseModule(k: Constructeur, g: Gabarit, x: number, y: number, largeur: number): Trace {
   const h = largeur * g.rapport;
-  const pts = g.profil.map(([u, v]) => ({ x: x + u * largeur, y: y - (1 - v) * h }));
+  const pied = g.pied ?? 1;
+  const pts = g.profil.map(([u, v]) => ({ x: x + u * largeur, y: y - (pied - v) * h }));
   const t = k.ajoutePoints(g.genre === 'rail' ? pts : lisse(pts), g.genre);
   k.illustres.push(t.id);
   k.decors.push({
@@ -108,7 +111,7 @@ export function poseModule(k: Constructeur, g: Gabarit, x: number, y: number, la
     profondeur: 1,
     largeur,
     x: x + largeur / 2,
-    y: y + ENFONCEMENT,
+    y: y + ENFONCEMENT + (1 - pied) * h,
   });
   return t;
 }

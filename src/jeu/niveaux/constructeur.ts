@@ -34,6 +34,8 @@ export class Constructeur {
   readonly decors: Decor[] = [];
   readonly illustres: number[] = [];
   readonly gaps: Gap[] = [];
+  /** lieu illustré : choisit les images des murs (« <lieu>-mur ») */
+  lieu = 'port';
   readonly publics: Public[] = [];
 
   ajoute(tortue: Tortue, genre: GenreTrace): Trace {

@@ -100,7 +100,13 @@ sol qui continue après une demi-lune). En bout de tracé, on décolle ; si le b
 on retombera dedans. En l'air, on se réceptionne sur le premier segment traversé par les pieds, seulement du
 côté où l'on roule : c'est ce qui permet les boucles et les plateformes traversables par-dessous.
 
-**Murs** (`niveaux/murs.ts`) : la façade `port-mur` de la banque est dessinée derrière la piste ; son
+**Lieux illustrés** : un niveau qui a un `lieu` (`port`, `ville`) prend ses couches de fond, son sol, ses murs
+(`<lieu>-mur`), son public et la couleur des surfaces dessinées en code (`rendu/materiaux.ts`) dans la banque. Le
+centre-ville (niveau 2) est en plein jour ; son mobilier de rue illustré (banc, bac, barrière, tremplin, quarter,
+escalier) est décrit dans `niveaux/modules-ville.ts` (profil relevé sur l'image, `pied` = ligne de roulage vue
+de trois quarts). « Jouer » reprend l'histoire au premier niveau pas encore terminé.
+
+**Murs** (`niveaux/murs.ts`) : la façade `<lieu>-mur` de la banque est dessinée derrière la piste ; son
 couronnement est un sol dur. Un ressort au pied d'un mur pose le skateur dessus (trajectoire calculée d'avance) ;
 les murs s'enchaînent en escalier ou de l'un à l'autre (gap nommé). Rater le ressort : on reste sur le quai.
 

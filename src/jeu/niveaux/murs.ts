@@ -7,8 +7,21 @@ import { type Trace } from '../geometrie/trace';
 import { type Constructeur } from './constructeur';
 import { type Bond, type Point, retombe } from './verticale';
 
-/** l'image `port-mur` dans le monde : largeur, hauteur, maçonnerie seule (variante 1) et couronnement */
-export const MUR = { prop: 'port-mur', largeur: 1050, hauteur: 258, corps: 226, couronnement: 3 };
+/** l'image « <lieu>-mur » dans le monde : largeur, hauteur, maçonnerie seule (variante 1) et couronnement */
+interface ImageMur {
+  prop: string;
+  largeur: number;
+  hauteur: number;
+  corps: number;
+  couronnement: number;
+}
+
+const MURS: Record<string, ImageMur> = {
+  port: { prop: 'port-mur', largeur: 1050, hauteur: 258, corps: 226, couronnement: 3 },
+  ville: { prop: 'ville-mur', largeur: 1050, hauteur: 208, corps: 168, couronnement: 3 },
+};
+
+const murDu = (k: Constructeur): ImageMur => MURS[k.lieu] ?? MURS.port!;
 /** ressort au pied d'un mur : assez penché pour arriver sur le dessus avec de l'élan */
 const LANCER: Bond = { angle: 25 };
 /** au plus : la hauteur atteinte par LANCER, moins une marge pour se poser */
@@ -29,6 +42,7 @@ function piedSous(k: Constructeur, sol: Trace, x0: number, x1: number): number {
 
 /** Une colonne de façade : maçonnerie empilée jusqu'au pied, puis le haut avec son couronnement. */
 function colonne(k: Constructeur, x: number, y: number, yBas: number, coupe: number): void {
+  const MUR = murDu(k);
   const largeur = MUR.largeur;
   const cx = x + (largeur * coupe) / 2;
   const fond = y;
@@ -43,8 +57,9 @@ function colonne(k: Constructeur, x: number, y: number, yBas: number, coupe: num
 /** Mur dont le dessus va de x à x + largeur à la hauteur y ; renvoie le tracé de son dessus. */
 export function mur(k: Constructeur, sol: Trace, x: number, y: number, largeur: number): Trace {
   const yBas = piedSous(k, sol, x, x + largeur);
-  for (let x0 = x; x0 < x + largeur - 1; x0 += MUR.largeur) {
-    colonne(k, x0, y, yBas, Math.min(1, (x + largeur - x0) / MUR.largeur));
+  const l = murDu(k).largeur;
+  for (let x0 = x; x0 < x + largeur - 1; x0 += l) {
+    colonne(k, x0, y, yBas, Math.min(1, (x + largeur - x0) / l));
   }
   const dessus = k.plateforme(x, y, largeur);
   k.illustres.push(dessus.id);

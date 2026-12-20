@@ -22,6 +22,7 @@ import { kitLooping } from './loopings';
 import { kitRail, poteauxDansLesMurs } from './rails';
 import { dessineSkateur } from './skateur';
 import { dessineTerrain } from './terrain';
+import { choisitMateriau } from './materiaux';
 import { type Cadre, repereMonde } from './vue';
 
 export interface Visuels {
@@ -42,6 +43,7 @@ export function dessineJeu(c0: Cadre, p: Partie, pose: Pose, lecteur: Lecteur, v
   const s = decalageSecousse(c0.cam, c0.temps);
   const c = { ...c0, cam: { ...c0.cam, x: c0.cam.x + s.x, y: c0.cam.y + s.y } };
   const lieu = p.niveau.lieu;
+  choisitMateriau(lieu);
   if (!lieu || !dessineFondImages(c, v.res, lieu)) dessineFond(c, palette, p.niveau.ambiance);
   const pieces = {
     rail: kitRail(v.res, p.niveau.ambiance),
@@ -54,7 +56,7 @@ export function dessineJeu(c0: Cadre, p: Partie, pose: Pose, lecteur: Lecteur, v
   repereMonde(c);
   if (pieces.rail) poteauxDansLesMurs(c, p.niveau.traces, pieces.rail, pieces);
   dessineDecors(c, p.niveau.decors, v.res, 'facade');
-  dessinePublic(c, p.niveau.publics, v.res, palette, x.ferveur);
+  dessinePublic(c, p.niveau.publics, v.res, palette, x.ferveur, p.niveau.lieu);
   repereMonde(c);
   const traces = p.niveau.traces.filter((t) => !p.niveau.illustres.includes(t.id));
   const sol = lieu ? v.res.props.get(`${lieu}-sol`)?.images[0] : undefined;

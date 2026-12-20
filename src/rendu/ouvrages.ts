@@ -6,20 +6,13 @@
 import { type Trace } from '../jeu/geometrie/trace';
 import { type Vec } from '../jeu/geometrie/vecteur';
 import { PROFONDEUR_SOL } from './sol-illustre';
+import { materiau as m } from './materiaux';
 import { type Cadre } from './vue';
 
 const ENCRE = '#1a1020';
-const DESSUS = '#6e4560';
-const DESSUS_FOND = '#4e2e48';
-const TRANCHE = '#553450';
 /** dessus du couronnement d'un mur, vu de trois quarts, et longueur sur laquelle la passerelle s'élargit */
 const COURONNEMENT = 4;
 const EVASEMENT = 160;
-const LISERE = '#a8687a';
-const TIRET = '#f2c14e';
-const POUTRE = '#3d2650';
-const ACIER = '#2a1a36';
-const REFLET = '#e0656a';
 /** tablier (dessus roulable), poutre, treillis, en unités du monde sous la surface */
 const TABLIER = 8;
 const POUTRE_BAS = 14;
@@ -61,15 +54,15 @@ function lePasDe(t: Trace, pas: number, f: (q: Vec, s: number) => void): void {
 
 function piliers(ctx: CanvasRenderingContext2D, t: Trace): void {
   lePasDe(t, ECART_PILIERS, (q) => {
-    ctx.fillStyle = ACIER;
+    ctx.fillStyle = m().acier;
     ctx.fillRect(q.x - 4, q.y + TREILLIS_BAS, 8, HAUTEUR_PILIER);
-    ctx.fillStyle = REFLET;
+    ctx.fillStyle = m().reflet;
     ctx.fillRect(q.x + 2, q.y + TREILLIS_BAS, 1, HAUTEUR_PILIER);
   });
 }
 
 function treillis(ctx: CanvasRenderingContext2D, t: Trace): void {
-  ctx.strokeStyle = ACIER;
+  ctx.strokeStyle = m().acier;
   ctx.lineWidth = 3;
   chemin(ctx, t.points, TREILLIS_BAS);
   ctx.stroke();
@@ -95,13 +88,13 @@ function dessusTablier(ctx: CanvasRenderingContext2D, t: Trace): void {
   chemin(ctx, arriere);
   for (let i = pts.length - 1; i >= 0; i--) ctx.lineTo(pts[i]!.x, pts[i]!.y);
   ctx.closePath();
-  ctx.fillStyle = DESSUS;
+  ctx.fillStyle = m().dessus;
   ctx.fill();
   ctx.lineWidth = 2;
-  ctx.strokeStyle = DESSUS_FOND;
+  ctx.strokeStyle = m().dessusFond;
   chemin(ctx, arriere, 1);
   ctx.stroke();
-  ctx.fillStyle = TIRET;
+  ctx.fillStyle = m().tiret;
   lePasDe(t, 18, (q, s) => {
     if (Math.floor(s / 18) % 2 === 0) ctx.fillRect(q.x - 4, q.y - profondeurA(t, s) / 2 - 1, 8, 2);
   });
@@ -113,11 +106,11 @@ export function passerelle(c: Cadre, t: Trace): void {
   const pts = t.points;
   piliers(ctx, t);
   treillis(ctx, t);
-  bande(ctx, pts, TABLIER, POUTRE_BAS, POUTRE);
-  ctx.fillStyle = '#8a5a78';
+  bande(ctx, pts, TABLIER, POUTRE_BAS, m().poutre);
+  ctx.fillStyle = m().rivet;
   lePasDe(t, 22, (q) => ctx.fillRect(q.x, q.y + TABLIER + 2, 2, 2));
   // tranche du tablier, puis son dessus vu de trois quarts (comme le quai) : on y pose les pieds des barres
-  bande(ctx, pts, 0, TABLIER, TRANCHE);
+  bande(ctx, pts, 0, TABLIER, m().tranche);
   dessusTablier(ctx, t);
   ctx.lineWidth = 2;
   ctx.strokeStyle = ENCRE;
@@ -125,7 +118,7 @@ export function passerelle(c: Cadre, t: Trace): void {
   ctx.stroke();
   chemin(ctx, pts);
   ctx.stroke();
-  ctx.strokeStyle = LISERE;
+  ctx.strokeStyle = m().lisere;
   chemin(ctx, pts, 1);
   ctx.stroke();
 }
@@ -153,7 +146,7 @@ function anneau(ctx: CanvasRenderingContext2D, c: Vec, r: number, l: number, cou
 
 /** Moyeu, rayons et pieds de la roue (derrière la piste). */
 function structure(ctx: CanvasRenderingContext2D, c: Vec, r: number): void {
-  ctx.fillStyle = ACIER;
+  ctx.fillStyle = m().acier;
   for (const cote of [-1, 1]) {
     ctx.beginPath();
     ctx.moveTo(c.x + cote * r * 0.2, c.y);
@@ -165,7 +158,7 @@ function structure(ctx: CanvasRenderingContext2D, c: Vec, r: number): void {
   ctx.lineWidth = 6;
   for (let i = 0; i < RAYONS; i++) {
     const a = (i * Math.PI * 2) / RAYONS + Math.PI / 6;
-    ctx.strokeStyle = i % 2 ? POUTRE : ACIER;
+    ctx.strokeStyle = i % 2 ? m().poutre : m().acier;
     ctx.beginPath();
     ctx.moveTo(c.x, c.y);
     ctx.lineTo(c.x + Math.cos(a) * r, c.y + Math.sin(a) * r);

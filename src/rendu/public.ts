@@ -109,14 +109,17 @@ function rangee(
 }
 
 /** Spectateurs illustrés du lieu (banque : « public-* », variantes regarde et crie). */
-const PUBLIC_ILLUSTRE = ['public-ado', 'public-filmeuse', 'public-pecheur', 'public-tatoue'];
+const PUBLIC_ILLUSTRE: Record<string, readonly string[]> = {
+  port: ['public-ado', 'public-filmeuse', 'public-pecheur', 'public-tatoue'],
+  ville: ['public-employe', 'public-livreuse', 'public-papi', 'public-skateuse'],
+};
 
 type Spectateur = { regarde: ImageRognee; crie: ImageRognee };
 /** un spectateur illustré tous les ECART_ILLUSTRE emplacements (ils sont plus larges que les silhouettes) */
 const ECART_ILLUSTRE = 4;
 
-function illustres(res: Ressources): Spectateur[] {
-  return PUBLIC_ILLUSTRE.flatMap((id) => {
+function illustres(res: Ressources, lieu: string): Spectateur[] {
+  return (PUBLIC_ILLUSTRE[lieu] ?? PUBLIC_ILLUSTRE.port!).flatMap((id) => {
     const [regarde, crie] = res.pnjs.get(id)?.images ?? [];
     return regarde && crie ? [{ regarde, crie }] : [];
   });
@@ -147,8 +150,9 @@ export function dessinePublic(
   res: Ressources,
   p: Palette,
   ferveur: number,
+  lieu = 'port',
 ): void {
-  const vrais = illustres(res);
+  const vrais = illustres(res, lieu);
   const gens = vrais.length ? [] : silhouettes(res, p);
   if ((!gens.length && !vrais.length) || !publics.length) return;
   repereMonde(c);

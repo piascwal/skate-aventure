@@ -74,6 +74,24 @@ export interface Plan {
   flashs?: readonly number[];
   /** bandes noires de cinéma en haut et en bas (les légendes s'écrivent dans celle du bas) */
   bandeau?: boolean;
+  /** mouvement de caméra du plan (travelling, zoom) ; immobile sinon */
+  camera?: MouvementCamera;
+}
+
+/** Cadrage : centre visé (unités de scène) et zoom (1 : la scène entière). */
+export interface Prise {
+  x: number;
+  y: number;
+  zoom: number;
+}
+
+export interface MouvementCamera {
+  de: Prise;
+  vers: Prise;
+  /** début et fin du mouvement dans le plan (par défaut tout le plan) */
+  debut?: number;
+  fin?: number;
+  f?: Facile;
 }
 
 export interface Clip {
@@ -118,7 +136,10 @@ export interface ImageClip {
   flash: number;
   /** volet de transition entre deux plans, de 0 (rien) à 1 (écran couvert) */
   volet: number;
+  camera: Prise;
 }
+
+export const PRISE_FIXE: Prise = { x: 0, y: 0, zoom: 1 };
 
 /** durée du volet de transition (sortie d'un plan, entrée du suivant) */
 export const DUREE_VOLET = 0.18;
@@ -205,6 +226,20 @@ function etatActeur(p: Piste, t: number): EtatActeur {
   };
 }
 
+/** Cadrage à l'instant t du plan. */
+export function cameraA(plan: Plan, t: number): Prise {
+  const m = plan.camera;
+  if (!m) return PRISE_FIXE;
+  const debut = m.debut ?? 0;
+  const fin = m.fin ?? plan.duree;
+  const u = facile(m.f ?? 'douce', fin > debut ? (t - debut) / (fin - debut) : 1);
+  return {
+    x: mele(m.de.x, m.vers.x, u),
+    y: mele(m.de.y, m.vers.y, u),
+    zoom: mele(m.de.zoom, m.vers.zoom, u),
+  };
+}
+
 /** Intensité d'un effet (secousse, éclair) qui retombe après chacun de ses instants. */
 function impulsion(instants: readonly number[] | undefined, t: number, duree: number): number {
   let v = 0;
@@ -235,6 +270,7 @@ export function imageClip(c: Clip, temps: number): ImageClip | null {
       secousse: tremble * FORCE_SECOUSSE * Math.sin(t * 90),
       flash: impulsion(plan.flashs, t, DUREE_FLASH),
       volet: volet(c, index, t, plan.duree),
+      camera: cameraA(plan, t),
     };
   }
   return null;

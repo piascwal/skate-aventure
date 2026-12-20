@@ -18,6 +18,8 @@ const HAUTEUR_ETOILES = 26;
 /** abscisse de départ sur le premier tracé (il faut de la place pour l'intro à pied) */
 const DEPART = 150;
 const ECART_PUBLIC = 15;
+/** hauteur habituelle d'un rail au-dessus de ce qui le porte */
+const APPUI_RAIL = 46;
 
 /** Les façades au fond d'abord, la plus haute en premier (un mur plus haut est derrière un plus bas). */
 function ordreDesDecors(decors: readonly Decor[]): Decor[] {
@@ -99,10 +101,12 @@ export class Constructeur {
     return this.ajoute(new Tortue(x, y).droit(longueur), genre);
   }
 
-  /** Rail incliné : de (x, y) sur `longueur` en descendant de `chute`. */
-  rail(x: number, y: number, longueur: number, chute = 0): Trace {
+  /** Rail incliné : de (x, y) sur `longueur` en descendant de `chute`, `appui` au-dessus de son support. */
+  rail(x: number, y: number, longueur: number, chute = 0, appui = APPUI_RAIL): Trace {
     const t = new Tortue(x, y, Math.atan2(chute, longueur) / DEGRE);
-    return this.ajoute(t.droit(Math.hypot(longueur, chute)), 'rail');
+    const r = this.ajoute(t.droit(Math.hypot(longueur, chute)), 'rail');
+    r.appui = appui;
+    return r;
   }
 
   /** Hauteur du sol à l'abscisse horizontale x. */
@@ -112,7 +116,7 @@ export class Constructeur {
 
   /** Rail à `hauteur` au-dessus du sol en x, sur `longueur`, en descendant de `chute`. */
   railSur(sol: Trace, x: number, hauteur: number, longueur: number, chute = 0): Trace {
-    return this.rail(x, this.yA(sol, x) - hauteur, longueur, chute);
+    return this.rail(x, this.yA(sol, x) - hauteur, longueur, chute, hauteur);
   }
 
   plateformeSur(sol: Trace, x: number, hauteur: number, longueur: number): Trace {

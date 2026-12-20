@@ -2,7 +2,7 @@
    qui filme tout, Roro le vieux du port) se parlent, réagissent, s'emballent. Chaque film est une suite de
    moments : qui est là, qui arrive en courant, ce qu'ils jouent, et une légende en bas, façon BD.
    Les amis n'ont pour l'instant que leurs planches de base (repos, course, saut, victoire). */
-import { type Clip, type GenreFond, type Mot, type Piste, type Plan } from './clip';
+import { type Clip, type GenreFond, type Mot, type MouvementCamera, type Piste, type Plan } from './clip';
 
 export type Qui = 'joueur' | 'clem' | 'roro';
 
@@ -110,6 +110,21 @@ function pistes(r: Role, duree: number): Piste[] {
 }
 
 /** Un moment du récit devient un plan du film. */
+/** caméra d'un moment calme : lent travelling latéral (le fond, plus loin, glisse moins : relief) */
+const TRAVELLING: MouvementCamera = {
+  de: { x: -16, y: 0, zoom: 1 },
+  vers: { x: 16, y: 0, zoom: 1 },
+  f: 'lineaire',
+};
+/** caméra d'un moment fort : coup de zoom sur les personnages quand le gros mot claque */
+const COUP_DE_ZOOM: MouvementCamera = {
+  de: { x: 0, y: 0, zoom: 1 },
+  vers: { x: 0, y: -16, zoom: 1.34 },
+  debut: 0.3,
+  fin: 0.42,
+  f: 'sortie',
+};
+
 export function planDuMoment(m: Moment, c: Couleurs, nomJoueur: string): Plan {
   const gros: Mot[] = m.gros
     ? [
@@ -133,6 +148,7 @@ export function planDuMoment(m: Moment, c: Couleurs, nomJoueur: string): Plan {
     pistes: m.roles.flatMap((r) => pistes(r, m.duree)),
     mots: [...gros, ...legende(m, nomJoueur)],
     bandeau: true,
+    camera: m.gros ? COUP_DE_ZOOM : TRAVELLING,
     ...(m.gros ? { secousses: [0.3] } : {}),
   };
 }

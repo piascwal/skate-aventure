@@ -91,6 +91,18 @@ sol qui continue après une demi-lune). En bout de tracé, on décolle ; si le b
 on retombera dedans. En l'air, on se réceptionne sur le premier segment traversé par les pieds, seulement du
 côté où l'on roule : c'est ce qui permet les boucles et les plateformes traversables par-dessous.
 
+**Murs** (`niveaux/murs.ts`) : la façade `port-mur` de la banque est dessinée derrière la piste ; son
+couronnement est un sol dur. Un ressort au pied d'un mur pose le skateur dessus (trajectoire calculée d'avance) ;
+les murs s'enchaînent en escalier ou de l'un à l'autre (gap nommé). Rater le ressort : on reste sur le quai.
+
+**Rails** (`rendu/rails.ts`) : dessinés avec le kit `kit-rail` de la banque (tube répété le long de la barre,
+colliers, poteaux étirés jusqu'au support donné par `appui`). Les pièces neutres sont teintées selon l'ambiance
+(`rendu/teinte.ts`) : les prochains assets se font en lumière de jour neutre.
+
+**Films** : dessinés dans le même tampon en vrais pixels que le jeu (pixels de MAT en nombre entier de pixels
+du tampon). Chaque plan peut avoir un mouvement de caméra (`camera` : travelling, coup de zoom en paliers
+entiers) ; le fond suit moins la caméra que les personnages, ce qui donne du relief.
+
 Les tests `tests/niveaux.test.ts` font jouer un joueur automatique qui tient la droite : chaque niveau doit
 pouvoir se finir.
 

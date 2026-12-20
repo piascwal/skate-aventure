@@ -25,6 +25,8 @@ export interface Trace {
   liens: Lien[];
   /** plages de points dessinées en anneau (boucles), exclues du remplissage du sol */
   boucles: [number, number][];
+  /** rail : hauteur au-dessus de son support à son début (les poteaux descendent jusque-là) */
+  appui?: number;
 }
 
 export interface PointTrace {

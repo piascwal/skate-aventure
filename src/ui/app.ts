@@ -292,9 +292,13 @@ export class App {
     if (maj) maj.hidden = !maj.dataset.disponible || this.etat === 'jeu' || this.etat === 'histoire';
     const { ctx, largeur, hauteur } = this.ecran;
     ctx.imageSmoothingEnabled = false;
-    if (this.histoire)
+    if (this.histoire && !this.histoire.enFilm)
       return this.histoire.dessine({ ctx, largeur, hauteur, temps: this.horloge }, this.visuels);
     const t = this.tampon.prepare(largeur, hauteur);
+    if (this.histoire) {
+      this.histoire.dessine({ ...t, temps: this.horloge }, this.visuels);
+      return this.tampon.affiche(ctx, largeur, hauteur);
+    }
     this.session.dessine({ ...t, temps: this.horloge }, this.visuels, this.multi?.visibles() ?? []);
     this.tampon.affiche(ctx, largeur, hauteur);
   }

@@ -1,6 +1,14 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { DUREE_VOLET, dureeClip, imageClip, planSuivant, positionA } from '../src/jeu/histoire/clip';
+import {
+  DUREE_VOLET,
+  PRISE_FIXE,
+  cameraA,
+  dureeClip,
+  imageClip,
+  planSuivant,
+  positionA,
+} from '../src/jeu/histoire/clip';
 import { CLIPS_POUR_TESTS, clipAvant } from '../src/jeu/histoire/clips';
 
 const fiche = (perso: string) => `public/sprites/animations/${perso}/animations.json`;
@@ -71,5 +79,21 @@ describe('films entre les niveaux', () => {
   it('un toucher passe au plan suivant', () => {
     const c = clipAvant(1, 'LE PORT', null);
     expect(planSuivant(c, 0.1)).toBeCloseTo(c.plans[0]!.duree);
+  });
+});
+
+describe('caméra des films', () => {
+  it('suit son mouvement dans le plan, puis reste au cadrage final', () => {
+    const plan = {
+      duree: 2,
+      fond: { genre: 'uni' as const, couleurs: ['#000', '#111', '#222'] as const },
+      pistes: [],
+      mots: [],
+      camera: { de: { x: -10, y: 0, zoom: 1 }, vers: { x: 10, y: 4, zoom: 2 }, f: 'lineaire' as const },
+    };
+    expect(cameraA(plan, 0)).toEqual({ x: -10, y: 0, zoom: 1 });
+    expect(cameraA(plan, 1).x).toBeCloseTo(0);
+    expect(cameraA(plan, 2)).toEqual({ x: 10, y: 4, zoom: 2 });
+    expect(cameraA({ duree: 2, fond: plan.fond, pistes: [], mots: [] }, 1)).toEqual(PRISE_FIXE);
   });
 });

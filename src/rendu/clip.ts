@@ -8,7 +8,10 @@ import {
   type ImageClip,
   facile,
 } from '../jeu/histoire/clip';
+import { type Prise, PRISE_FIXE } from '../jeu/histoire/clip';
+import { HAUTEUR_SKATEUR } from '../jeu/reglages';
 import { type Anim, type Ressources } from '../moteur/banque';
+import { PIXELS_SKATEUR } from './pixels';
 import { ecrisTexte, largeurTexte } from './police';
 import { dessineImageAnim } from './sprite';
 
@@ -28,10 +31,26 @@ export interface Toile {
   hauteur: number;
 }
 
-/** Repère de scène : origine au centre, zoom qui fait tenir 320 × 180. */
-function repere(t: Toile, decalage = 0): number {
+/** unités de scène par pixel de MAT (à l'échelle 1) */
+const UNITE_MAT = HAUTEUR_SKATEUR / PIXELS_SKATEUR;
+/** le fond suit la caméra moins que les acteurs : il paraît plus loin (relief) */
+const PROFONDEUR_FOND = 0.35;
+const MARGE_FOND = 40;
+
+/** Pixels du tampon par pixel de MAT : le plus grand entier qui fait tenir 320 × 180. */
+function pixelsParMat(t: Toile): number {
   const z = Math.min(t.largeur / SCENE.largeur, t.hauteur / SCENE.hauteur);
-  t.ctx.setTransform(z, 0, 0, z, t.largeur / 2 + decalage * z, t.hauteur / 2);
+  return Math.max(1, Math.floor(z * UNITE_MAT));
+}
+
+/** Repère d'une couche vue par la caméra : zoom en paliers entiers (pixels nets), origine au pixel près.
+    `profondeur` < 1 : la couche suit moins la caméra (elle est plus loin). */
+function repere(t: Toile, n: number, cam: Prise, profondeur: number, decalage = 0): number {
+  const zoom = 1 + (cam.zoom - 1) * profondeur;
+  const z = Math.max(1, Math.round(n * zoom)) / UNITE_MAT;
+  const ox = Math.round(t.largeur / 2 + (decalage - cam.x * profondeur) * z);
+  const oy = Math.round(t.hauteur / 2 - cam.y * profondeur * z);
+  t.ctx.setTransform(z, 0, 0, z, ox, oy);
   return z;
 }
 
@@ -100,19 +119,28 @@ function animDe(res: Ressources, qui: string, nom: string): Anim | undefined {
   return anims?.get(nom);
 }
 
-function dessineActeur(ctx: CanvasRenderingContext2D, a: EtatActeur, res: Ressources, dy: number): void {
+/** Acteur posé au pixel près, à une taille où chaque pixel de MAT fait un nombre entier de pixels. */
+function dessineActeur(
+  ctx: CanvasRenderingContext2D,
+  a: EtatActeur,
+  res: Ressources,
+  dy: number,
+  z: number,
+): void {
   const anim = animDe(res, a.qui, a.anim);
   if (!anim) return;
   const n = Math.floor(a.temps * anim.fps);
   const image = a.boucle || anim.loop ? n % anim.frames : Math.min(anim.frames - 1, n);
+  const px = Math.round(z * UNITE_MAT);
+  const e = Math.max(1, Math.round(a.echelle * px)) / px;
   ctx.save();
-  ctx.translate(a.x, a.y + dy);
-  ctx.scale(a.echelle, a.echelle);
+  ctx.translate(Math.round(a.x * z) / z, Math.round((a.y + dy) * z) / z);
+  ctx.scale(e, e);
   dessineImageAnim(ctx, anim, image, { x: 0, y: 0, angle: (a.angle * Math.PI) / 180, sens: a.sens });
   ctx.restore();
 }
 
-function dessineCases(ctx: CanvasRenderingContext2D, img: ImageClip, res: Ressources): void {
+function dessineCases(ctx: CanvasRenderingContext2D, img: ImageClip, res: Ressources, z: number): void {
   const cases = img.plan.cases ?? [];
   cases.forEach((c, i) => {
     if (img.t < c.debut) return;
@@ -121,7 +149,7 @@ function dessineCases(ctx: CanvasRenderingContext2D, img: ImageClip, res: Ressou
     chemin(ctx, c, dy);
     ctx.clip();
     dessineFond(ctx, c.fond, img.t, SCENE.largeur, SCENE.hauteur);
-    for (const a of img.acteurs) if (a.cadre === i) dessineActeur(ctx, a, res, dy);
+    for (const a of img.acteurs) if (a.cadre === i) dessineActeur(ctx, a, res, dy, z);
     ctx.restore();
     chemin(ctx, c, dy);
     ctx.lineWidth = 5;
@@ -169,11 +197,20 @@ function volet(t: Toile, v: number): void {
 export function dessineClip(t: Toile, img: ImageClip, res: Ressources): void {
   const ctx = t.ctx;
   ctx.imageSmoothingEnabled = false;
-  const z = repere(t, img.secousse);
+  const n = pixelsParMat(t);
+  const cam = img.camera;
+  // le fond, loin : il suit à peine la caméra
+  let z = repere(t, n, cam, PROFONDEUR_FOND, img.secousse);
+  const loin = bords(t, z);
+  const marge = MARGE_FOND + Math.max(Math.abs(cam.x), Math.abs(cam.y));
+  dessineFond(ctx, img.plan.fond, img.t, loin.l + marge, loin.h + marge);
+  // les cases et les acteurs, au premier plan
+  z = repere(t, n, cam, 1, img.secousse);
+  dessineCases(ctx, img, res, z);
+  for (const a of img.acteurs) if (a.cadre === undefined) dessineActeur(ctx, a, res, 0, z);
+  // l'écran : bandes de cinéma et mots ne bougent pas avec la caméra
+  z = repere(t, n, PRISE_FIXE, 1);
   const { l, h } = bords(t, z);
-  dessineFond(ctx, img.plan.fond, img.t, l + 20, h + 20);
-  dessineCases(ctx, img, res);
-  for (const a of img.acteurs) if (a.cadre === undefined) dessineActeur(ctx, a, res, 0);
   if (img.plan.bandeau) bandeau(ctx, l, h);
   for (const m of img.mots) dessineMot(ctx, m, z);
   ctx.setTransform(1, 0, 0, 1, 0, 0);

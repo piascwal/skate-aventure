@@ -57,7 +57,7 @@ export function barreMontante(
   longueur: number,
   montee: number,
 ): void {
-  const barre = k.rail(x, k.yA(sol, x), longueur, -montee);
+  const barre = k.rail(x, k.yA(sol, x), longueur, -montee, 0);
   k.embranche(sol, barre, x);
   k.etoilesLigne(x + 40, k.yA(sol, x) - 50, Math.round(longueur / 50), 50, (montee * 50) / longueur);
 }

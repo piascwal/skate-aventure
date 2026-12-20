@@ -64,6 +64,11 @@ export class Histoire {
     this.fin();
   }
 
+  /** le film se dessine en vrais pixels (tampon basse résolution), les répliques à l'écran */
+  get enFilm(): boolean {
+    return this.film !== null;
+  }
+
   dessine(cadre: Omit<Cadre, 'cam' | 'vue' | 'zoom'>, v: Visuels): void {
     const image = this.film && imageClip(this.film.clip, this.film.temps);
     if (image) return dessineClip(cadre, image, v.res);

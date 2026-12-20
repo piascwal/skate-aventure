@@ -17,6 +17,7 @@ import { type Lecteur } from './lecteur';
 import { dessineDecors, dessineObjets } from './objets';
 import { PALETTES } from './palette';
 import { dessinePublic } from './public';
+import { kitRail } from './rails';
 import { dessineSkateur } from './skateur';
 import { dessineTerrain } from './terrain';
 import { type Cadre, repereMonde } from './vue';
@@ -45,7 +46,8 @@ export function dessineJeu(c0: Cadre, p: Partie, pose: Pose, lecteur: Lecteur, v
   dessinePublic(c, p.niveau.publics, v.res, palette, x.ferveur);
   repereMonde(c);
   const traces = p.niveau.traces.filter((t) => !p.niveau.illustres.includes(t.id));
-  dessineTerrain(c, traces, palette, lieu ? v.res.props.get(`${lieu}-sol`)?.images[0] : undefined);
+  const sol = lieu ? v.res.props.get(`${lieu}-sol`)?.images[0] : undefined;
+  dessineTerrain(c, traces, palette, sol, kitRail(v.res, p.niveau.ambiance));
   dessineDecors(c, p.niveau.decors, v.res, false);
   dessineObjets(c, p.objets, v.res, v.icones.get('etoile') ?? null);
   dessineFantomes(c.ctx, x.fantomes, v.res);

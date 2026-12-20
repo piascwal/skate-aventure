@@ -7,6 +7,7 @@ import { type ImageRognee } from '../moteur/images';
 import { hasard, tag } from './fond-outils';
 import { type Palette } from './palette';
 import { caisse, looping, passerelle } from './ouvrages';
+import { type KitRail, railDuKit } from './rails';
 import { motifIllustre, solIllustre } from './sol-illustre';
 import { Motifs, nuance, tuileBeton, tuileBois, tuileNeige } from './textures';
 import { type Cadre, visibleX } from './vue';
@@ -214,8 +215,13 @@ function signaleRail(ctx: CanvasRenderingContext2D, a: Vec, temps: number): void
   ctx.fillRect(a.x - 1, y - 10, 3, 9);
 }
 
-function rail(c: Cadre, t: Trace, p: Palette): void {
+function rail(c: Cadre, t: Trace, p: Palette, kit?: KitRail): void {
   const ctx = c.ctx;
+  if (kit) {
+    railDuKit(ctx, t, kit);
+    signaleRail(ctx, t.points[0]!, c.temps);
+    return;
+  }
   chemin(ctx, t.points);
   ctx.lineCap = 'round';
   ctx.strokeStyle = p.trait;
@@ -239,16 +245,23 @@ function rail(c: Cadre, t: Trace, p: Palette): void {
 }
 
 /** `sol` : illustration du sol du lieu (banque), sinon matière générée. */
-export function dessineTerrain(c: Cadre, traces: readonly Trace[], p: Palette, img?: ImageRognee): void {
+export function dessineTerrain(
+  c: Cadre,
+  traces: readonly Trace[],
+  p: Palette,
+  img?: ImageRognee,
+  kit?: KitRail,
+): void {
   // les passerelles d'abord : le quai cache le pied de leurs piliers
   if (img) for (const t of traces) if (t.genre === 'plateforme') passerelle(c, t);
-  for (const t of traces) if (t.genre === 'rail') poteaux(c.ctx, t, p);
+  // sans le kit, les poteaux passent derrière le quai ; ceux du kit ont une platine posée dessus
+  if (!kit) for (const t of traces) if (t.genre === 'rail') poteaux(c.ctx, t, p);
   for (const t of traces) if (t.genre === 'sol') boucles(c, t, p, img);
   for (const t of traces) if (t.genre === 'sol') sol(c, t, p, img);
   for (const t of traces) {
     if (t.genre === 'module') module(c, t, p);
     else if (t.genre === 'plateforme' && !img) plateforme(c, t, p);
-    else if (t.genre === 'rail') rail(c, t, p);
+    else if (t.genre === 'rail') rail(c, t, p, kit);
     else if (t.genre === 'caisse') caisse(c, t);
   }
 }

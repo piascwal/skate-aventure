@@ -55,7 +55,8 @@ function couchee(c: Cadre, img: ImageRognee | undefined, x: number, y: number, p
   ctx.restore();
 }
 
-function score(c: Cadre, kit: Prop, p: Partie, k: number): void {
+/** Renvoie le bas du bloc score (le bouton Pause occupe le coin droit). */
+function score(c: Cadre, kit: Prop, p: Partie, k: number): number {
   const m = 4 * k;
   const t = pose(c, kit.images[GRIP], m, m, 1);
   const texte = String(p.score).padStart(6, '0');
@@ -64,6 +65,7 @@ function score(c: Cadre, kit: Prop, p: Partie, k: number): void {
   ecrisTexte(c.ctx, texte, m + t.l / 2, y, taille, CREME, 'centre', ENCRE);
   const infos = `${p.etoiles}*  ${chrono(p.temps)}`;
   ecrisTexte(c.ctx, infos, m + 3 * k, m + t.h + 3 * k, k, p.etoiles ? CREME : '#ff8a7a', 'gauche', ENCRE);
+  return m + t.h + 3 * k + HAUTEUR_GLYPHE * k;
 }
 
 /** Dernière figure ajoutée : l'autocollant retombe en rebondissant, le multiplicateur grossit. */
@@ -108,13 +110,13 @@ function figure(c: Cadre, kit: Prop, p: Partie, k: number): void {
   );
 }
 
-function public_(c: Cadre, kit: Prop, p: Partie, k: number): void {
+/** Sous le score, à gauche : le coin droit est pris par le bouton Pause. */
+function public_(c: Cadre, kit: Prop, p: Partie, k: number, y: number): void {
   const vide = kit.images[JAUGE_VIDE];
   if (!vide) return;
-  const l = Math.round(vide.hauteur / REDUCTION_JAUGE);
-  const x = c.largeur - l - 4 * k;
-  couchee(c, vide, x, 4 * k);
-  couchee(c, kit.images[JAUGE_PLEINE], x, 4 * k, p.ferveur);
+  const x = 4 * k;
+  couchee(c, vide, x, y);
+  couchee(c, kit.images[JAUGE_PLEINE], x, y, p.ferveur);
 }
 
 /** Vrai si le kit de la banque est là (sinon, l'interface simple prend le relais). */
@@ -122,8 +124,8 @@ export function dessineHudKit(c: Cadre, p: Partie, kit: Prop | undefined): boole
   if (!kit || kit.images.length <= JAUGE_PLEINE) return false;
   c.ctx.setTransform(1, 0, 0, 1, 0, 0);
   const k = echelleInterface(c.largeur, c.hauteur);
-  score(c, kit, p, k);
+  const bas = score(c, kit, p, k);
   figure(c, kit, p, k);
-  public_(c, kit, p, k);
+  public_(c, kit, p, k, bas + 3 * k);
   return true;
 }

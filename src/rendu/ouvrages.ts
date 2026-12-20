@@ -5,10 +5,13 @@
      ampoules qui clignotent, pieds plantés dans le quai. */
 import { type Trace } from '../jeu/geometrie/trace';
 import { type Vec } from '../jeu/geometrie/vecteur';
+import { PROFONDEUR_SOL } from './sol-illustre';
 import { type Cadre } from './vue';
 
 const ENCRE = '#1a1020';
 const DESSUS = '#6e4560';
+const DESSUS_FOND = '#4e2e48';
+const TRANCHE = '#553450';
 const LISERE = '#a8687a';
 const TIRET = '#f2c14e';
 const POUTRE = '#3d2650';
@@ -85,10 +88,16 @@ export function passerelle(c: Cadre, t: Trace): void {
   bande(ctx, pts, TABLIER, POUTRE_BAS, POUTRE);
   ctx.fillStyle = '#8a5a78';
   lePasDe(t, 22, (q) => ctx.fillRect(q.x, q.y + TABLIER + 2, 2, 2));
-  bande(ctx, pts, 0, TABLIER, DESSUS);
+  // tranche du tablier, puis son dessus vu de trois quarts (comme le quai) : on y pose les pieds des barres
+  bande(ctx, pts, 0, TABLIER, TRANCHE);
+  bande(ctx, pts, -PROFONDEUR_SOL, 0, DESSUS);
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = DESSUS_FOND;
+  chemin(ctx, pts, -PROFONDEUR_SOL + 1);
+  ctx.stroke();
   ctx.fillStyle = TIRET;
   lePasDe(t, 18, (q, s) => {
-    if (Math.floor(s / 18) % 2 === 0) ctx.fillRect(q.x - 4, q.y + TABLIER / 2 - 1, 8, 2);
+    if (Math.floor(s / 18) % 2 === 0) ctx.fillRect(q.x - 4, q.y - PROFONDEUR_SOL / 2 - 1, 8, 2);
   });
   ctx.lineWidth = 2;
   ctx.strokeStyle = ENCRE;

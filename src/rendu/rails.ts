@@ -7,6 +7,7 @@ import { type Vec } from '../jeu/geometrie/vecteur';
 import { type Ambiance } from '../jeu/niveaux/types';
 import { type Ressources } from '../moteur/banque';
 import { UNITE_PAR_PIXEL } from './pixels';
+import { PROFONDEUR_SOL } from './sol-illustre';
 import { teinte } from './teinte';
 
 export interface KitRail {
@@ -20,8 +21,8 @@ export interface KitRail {
 const PORTEURS = new Set(['sol', 'plateforme', 'module', 'caisse']);
 /** au-delà, la barre est en l'air : poteau de longueur par défaut */
 const PORTEE_MAX = 400;
-/** la platine se pose un peu en arrière du bord, sur le dessus vu de trois quarts */
-const RECUL_PLATINE = 3;
+/** la platine se pose au milieu du dessus vu de trois quarts (quai, passerelle), pas sur son bord avant */
+const RECUL_PLATINE = PROFONDEUR_SOL / 2;
 
 interface Poteau {
   x: number;

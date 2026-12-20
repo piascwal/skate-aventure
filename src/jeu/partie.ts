@@ -162,6 +162,23 @@ function freine(p: Partie, dt: number): void {
   if (sol) sol.vitesse *= 1 - Math.min(1, JEU.freinArrivee * dt);
 }
 
+/** Jauge pleine : le public reste en feu un moment et débloque les figures spéciales, puis retombe. */
+function majFeu(p: Partie, dt: number): void {
+  const t = p.skateur.tricks;
+  if (t.enFeu > 0) {
+    t.enFeu -= dt;
+    p.ferveur = t.enFeu > 0 ? 1 : JEU.ferveurApresFeu;
+    return;
+  }
+  if (p.ferveur >= 1) {
+    t.enFeu = JEU.dureeFeu;
+    p.sons.push('acclamation');
+    message(p, 'EN FEU !', 'parfait');
+    return;
+  }
+  p.ferveur = Math.max(0, p.ferveur - JEU.baisseFerveur * dt);
+}
+
 export function majPartie(p: Partie, entree: EntreeJeu, dt: number): void {
   const finie = p.arrivee !== null;
   if (finie) p.arrivee! += dt;
@@ -174,7 +191,7 @@ export function majPartie(p: Partie, entree: EntreeJeu, dt: number): void {
   interagit(p);
   traiteTricks(p);
   majObjets(p, dt);
-  p.ferveur = Math.max(0, p.ferveur - JEU.baisseFerveur * dt);
+  majFeu(p, dt);
   if (p.skateur.corps.y > p.niveau.yChute) repart(p);
 }
 

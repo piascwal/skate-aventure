@@ -2,6 +2,7 @@
    une animation par son numéro sur le réseau. */
 import { ANIMS_SKATEUR } from './animation';
 import { ANIMS_TRICKS } from './tricks/catalogue';
+import { SPECIAUX } from './tricks/speciaux';
 
 export const ANIMS_ATTENTE: readonly string[] = [
   'p8_sk_tape_planche',
@@ -21,7 +22,13 @@ export const ANIMS_ATTENTE: readonly string[] = [
 export const ANIMS_FIN: readonly string[] = ['p8_victoire', 'p8_joie', 'p8_fierte'];
 
 export const NOMS_ANIMS: readonly string[] = [
-  ...new Set([...ANIMS_SKATEUR, ...ANIMS_TRICKS, ...ANIMS_ATTENTE, ...ANIMS_FIN]),
+  ...new Set([
+    ...ANIMS_SKATEUR,
+    ...ANIMS_TRICKS,
+    ...SPECIAUX.map((d) => d.anim),
+    ...ANIMS_ATTENTE,
+    ...ANIMS_FIN,
+  ]),
 ];
 
 export const numeroAnim = (nom: string): number => Math.max(0, NOMS_ANIMS.indexOf(nom));

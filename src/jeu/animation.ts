@@ -37,6 +37,8 @@ function poseEnLAir(sk: Skateur): Pose {
   }
   const f = sk.tricks.figure;
   if (f) {
+    if (f.def.famille === 'special')
+      return pose(f.def.anim, false, { images: [0], cle: `special-${f.def.id}` });
     if (f.def.famille === 'flip') {
       return pose(f.def.anim, false, {
         images: f.def.images,

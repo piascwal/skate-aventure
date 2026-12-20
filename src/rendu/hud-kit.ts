@@ -23,6 +23,8 @@ const JAUGE_PLEINE = 3;
 const REDUCTION_JAUGE = 2;
 /** largeur du score par rapport au grip */
 const PART_SCORE = 0.78;
+/** clignotements par seconde de la jauge en feu */
+const CLIGNOTEMENTS = 6;
 
 /** Pose une image du kit, à l'échelle entière `k` ; renvoie sa taille à l'écran. */
 function pose(
@@ -117,6 +119,11 @@ function public_(c: Cadre, kit: Prop, p: Partie, k: number, y: number): void {
   const x = 4 * k;
   couchee(c, vide, x, y);
   couchee(c, kit.images[JAUGE_PLEINE], x, y, p.ferveur);
+  // public en feu (figures spéciales) : la planche clignote
+  if (p.skateur.tricks.enFeu <= 0 || Math.floor(c.temps * CLIGNOTEMENTS) % 2) return;
+  c.ctx.globalCompositeOperation = 'lighter';
+  couchee(c, kit.images[JAUGE_PLEINE], x, y);
+  c.ctx.globalCompositeOperation = 'source-over';
 }
 
 /** Vrai si le kit de la banque est là (sinon, l'interface simple prend le relais). */

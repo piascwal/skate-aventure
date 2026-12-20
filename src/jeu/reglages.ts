@@ -47,6 +47,8 @@ export const PHYSIQUE = {
 
 export const TRICKS = {
   dureeFlip: 0.32,
+  /** pose tenue d'une figure spéciale (public en feu) */
+  dureeSpecial: 0.5,
   recuperationGrab: 0.05,
   pointsGrabParSeconde: 240,
   /** réception dans ce délai après la fin du dernier trick : réception parfaite */
@@ -111,4 +113,8 @@ export const JEU = {
   pointsAcclamation: 600,
   /** retombée de l'excitation du public, par seconde */
   baisseFerveur: 0.22,
+  /** jauge pleine : le public reste en feu ce temps-là (figures spéciales débloquées) */
+  dureeFeu: 8,
+  /** jauge après le feu */
+  ferveurApresFeu: 0.5,
 } as const;

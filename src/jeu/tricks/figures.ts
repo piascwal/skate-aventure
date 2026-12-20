@@ -6,16 +6,9 @@
    La réception est jugée au bon moment, manual et grind prolongent le combo. */
 import { TALENTS_NEUTRES, type Talents } from '../progression';
 import { TRICKS as R } from '../reglages';
-import {
-  type Cap,
-  type DefTrick,
-  GROS_AIR,
-  MANUAL,
-  choisitFlip,
-  choisitGrab,
-  choisitGrind,
-} from './catalogue';
+import { type Cap, type DefTrick, GROS_AIR, MANUAL, choisitGrab, choisitGrind } from './catalogue';
 import { type Hasard, hasardDuJeu, varie } from './hasard';
+import { dureeCourte, estCourte, figureCourte } from './speciaux';
 import { type Combo, ajoute, comboVide, libelle, multiplicateur, nomComplet, prolonge, total } from './combo';
 
 /** au-dessous, Manual a été appuyé pendant ce saut (le temps depuis l'appui repart de 99 au décollage) */
@@ -75,6 +68,8 @@ export interface EtatTricks {
   /** temps depuis l'appui sur Manual en l'air (on le pose à la réception s'il est récent) */
   depuisDemandeManual: number;
   grind: DefTrick | null;
+  /** public en feu : temps restant pendant lequel Trick tapé en l'air fait une figure spéciale */
+  enFeu: number;
   talents: Talents;
   hasard: Hasard;
   evenements: Evenement[];
@@ -94,6 +89,7 @@ export const etatTricks = (talents: Talents = TALENTS_NEUTRES): EtatTricks => ({
   tempsManual: 0,
   depuisDemandeManual: 99,
   grind: null,
+  enFeu: 0,
   talents,
   hasard: hasardDuJeu(),
   evenements: [],
@@ -149,8 +145,8 @@ function commence(e: EtatTricks, def: DefTrick, tenu: boolean): void {
 
 function avanceFigure(e: EtatTricks, f: Figure, entree: EntreeTricks, dt: number): void {
   f.temps += dt;
-  if (f.def.famille === 'flip') {
-    if (f.temps >= dureeFlip(e)) termineFigure(e);
+  if (estCourte(f.def)) {
+    if (f.temps >= dureeCourte(f.def, dureeFlip(e))) termineFigure(e);
     return;
   }
   if (f.tenu && !entree.grabTenu) f.tenu = false;
@@ -171,9 +167,9 @@ function termineFigure(e: EtatTricks): void {
 
 /** Une figure demandée pendant une autre est gardée ; un flip pendant un grab le coupe aussitôt. */
 function retiens(e: EtatTricks, f: Figure, entree: EntreeTricks): void {
-  if (entree.flip && f.def.famille !== 'flip') termineFigure(e);
+  if (entree.flip && f.def.famille === 'grab') termineFigure(e);
   if (entree.flip) e.suivante = { grab: false, cap: entree.cap };
-  else if (entree.grabAppui && f.def.famille === 'flip') e.suivante = { grab: true, cap: entree.cap };
+  else if (entree.grabAppui && estCourte(f.def)) e.suivante = { grab: true, cap: entree.cap };
 }
 
 export function majAir(e: EtatTricks, entree: EntreeTricks, dt: number): void {
@@ -186,8 +182,12 @@ export function majAir(e: EtatTricks, entree: EntreeTricks, dt: number): void {
   const s = e.suivante;
   e.suivante = null;
   if (s)
-    commence(e, s.grab ? choisitGrab(varie(e.hasard, s.cap)) : choisitFlip(varie(e.hasard, s.cap)), s.grab);
-  else if (entree.flip) commence(e, choisitFlip(varie(e.hasard, entree.cap)), false);
+    commence(
+      e,
+      s.grab ? choisitGrab(varie(e.hasard, s.cap)) : figureCourte(e.hasard, e.enFeu, s.cap, e.combo),
+      s.grab,
+    );
+  else if (entree.flip) commence(e, figureCourte(e.hasard, e.enFeu, entree.cap, e.combo), false);
   else if (entree.grabAppui || entree.grabTenu) commence(e, choisitGrab(varie(e.hasard, entree.cap)), true);
 }
 
@@ -195,7 +195,7 @@ export function majAir(e: EtatTricks, entree: EntreeTricks, dt: number): void {
 function figureInachevee(e: EtatTricks): boolean {
   const f = e.figure;
   if (!f) return false;
-  if (f.def.famille === 'flip') return f.temps < dureeFlip(e) - R.grace;
+  if (estCourte(f.def)) return f.temps < dureeCourte(f.def, dureeFlip(e)) - R.grace;
   return f.tenu;
 }
 

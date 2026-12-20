@@ -26,8 +26,10 @@ un joystick (flèches, stick ou joystick tactile) et trois boutons : Saut, Trick
   préparer l'ollie avec le joystick vers le bas.
 - **Trick** (`src/jeu/bouton-trick.ts`) : taper = flip, tenir = grab ; joystick neutre ou vers l'avant :
   figure au hasard (`tricks/hasard.ts`), haut, bas ou arrière : figure choisie.
-- **Manual** : un appui au sol, ou juste avant de toucher le sol (`TRICKS.avanceManual`), pose le manual et
-  garde le combo ; un second appui le termine. Manual, Saut, figure, Manual… : le combo continue.
+- **Manual** : un appui au sol pose le manual ; seul un saut le termine (le combo continue en l'air). Manual
+  appuyé pendant le saut : on retombe en manual (juste avant le sol = manual parfait) ; sinon le combo est encaissé.
+- **Public en feu** (`src/jeu/tricks/speciaux.ts`) : jauge pleine = `JEU.dureeFeu` secondes où Trick tapé en
+  l'air fait une figure spéciale exagérée (planche `p8_skate_speciaux`), au hasard ; la jauge clignote.
 - Joystick vers le haut en sortant tout droit d'une rampe : handplant.
 - **Sauts spéciaux** (`src/jeu/gaps.ts`) : passages nommés du niveau (escalier, funbox, transfert depuis le
   quarter, trou de la passerelle), franchis d'un seul saut : ils comptent comme une figure du combo.

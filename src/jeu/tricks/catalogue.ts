@@ -1,7 +1,7 @@
 /* Les tricks du jeu : nom affiché, points, et animation de la banque (planches p8_skate_*).
    Le bouton choisit la famille (flip, grab, slide) et la direction du joystick choisit la figure. */
 
-export type Famille = 'flip' | 'grab' | 'grind' | 'manual' | 'air';
+export type Famille = 'flip' | 'grab' | 'grind' | 'manual' | 'air' | 'special';
 
 export interface DefTrick {
   id: string;

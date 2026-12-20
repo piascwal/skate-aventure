@@ -32,7 +32,7 @@ function piece(k: Constructeur, sol: Trace, x: number, p: PieceRue, nom: string)
     k.railSur(sol, x, 50, 360, 14);
     k.etoilesAuDessus(sol, x + 20, 90, 8, 42);
   } else if (p === 'longue') {
-    k.railSur(sol, x, 60, 620, 36);
+    k.railSur(sol, x, 60, 620, 16);
     k.etoilesAuDessus(sol, x + 20, 100, 12, 48);
   } else if (p === 'kicker' || p === 'quarter') {
     lanceur(k, sol, x, p, nom);

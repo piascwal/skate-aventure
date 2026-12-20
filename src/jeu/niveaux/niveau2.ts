@@ -74,8 +74,8 @@ function avenue(k: Constructeur, sol: Trace, x: number): void {
   const haut = k.ajoute(t, 'plateforme');
   k.embranche(sol, haut, x + 400);
   const f = t.position;
-  k.rail(f.x - 1250, f.y - 46, 380, 0);
-  k.etoilesLigne(f.x - 1230, f.y - 92, 8, 44);
+  k.rail(f.x - 1450, f.y - 46, 380, 0);
+  k.etoilesLigne(f.x - 1430, f.y - 92, 8, 44);
   k.pnj('skateur', haut, f.x - 800, f.x - 300);
   const x2 = f.x + 200;
   const suite = new Tortue(x2, f.y).droit(900).bosse(260, 40).droit(500);
@@ -85,7 +85,7 @@ function avenue(k: Constructeur, sol: Trace, x: number): void {
   k.relie(haut2, sol, haut2.longueur, k.sA(sol, xBas));
   k.etoilesArc(f.x - 20, f.y - 30, 6, 240, 90);
   k.gaps.push({ nom: 'LE TROU DE LA PASSERELLE', x0: f.x, x1: x2, vers: haut2.id, points: 700 });
-  k.rail(x2 + 200, f.y - 50, 420, 30);
+  k.rail(x2 + 200, f.y - 50, 420, 10);
   k.etoilesAuDessus(haut2, x2 + 1150, 40, 6, 40);
   k.public(sol, x + 5600, x + 6300);
 }
@@ -110,7 +110,7 @@ function parvis(k: Constructeur, sol: Trace, haut: readonly Vec[]): void {
   k.public(sol, p0.x + 300, p0.x + 800);
   k.pigeon(sol, p0.x + 500);
   k.pigeon(sol, p0.x + 530);
-  rue(k, sol, haut[2]!.x + 400, ['bac', 'barre']);
+  rue(k, sol, haut[2]!.x + 400, ['bac']);
 }
 
 export function niveau2(): Niveau {

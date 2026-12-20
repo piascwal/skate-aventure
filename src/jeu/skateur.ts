@@ -38,6 +38,8 @@ export interface Skateur {
   /** temps depuis la dernière réception (animation) */
   depuisReception: number;
   depuisDecollage: number;
+  /** temps restant pour sauter juste après le bout d'une barre (le saut n'est jamais automatique) */
+  sortieBarre: number;
   /** ressort ou tremplin spécial : animation de saut acrobatique */
   propulse: boolean;
   /** temps passé immobile sans rien toucher */
@@ -86,6 +88,7 @@ export function creeSkateur(
     invincible: 0,
     depuisReception: 99,
     depuisDecollage: 99,
+    sortieBarre: 0,
     propulse: false,
     arret: 0,
     tempsRapide: 0,
@@ -136,10 +139,17 @@ export function ollie(sk: Skateur, terrain: Terrain): void {
   sk.signaux.push('ollie');
 }
 
-/** Bout de barre : petit pop vers le haut, assez d'air pour caser une figure avant la suivante. */
-function sortDeBarre(sk: Skateur): void {
-  if (sk.chute <= 0) sk.corps.vy = Math.min(sk.corps.vy, 0) - JEU.popBoutDeBarre;
-  sk.signaux.push('decolle');
+/** Bout de barre : on ne saute que si le joueur le décide (Saut tenu en arrivant, ou appuyé juste après). */
+function sortDeBarre(sk: Skateur, sautTenu: boolean): void {
+  sk.sortieBarre = sautTenu ? 0 : JEU.delaiSautBoutDeBarre;
+  if (sautTenu && sk.chute <= 0) popDeBarre(sk);
+  else sk.signaux.push('decolle');
+}
+
+function popDeBarre(sk: Skateur): void {
+  sk.corps.vy = Math.min(sk.corps.vy, 0) - JEU.popBoutDeBarre * sk.talents.ollie;
+  sk.sortieBarre = 0;
+  sk.signaux.push('ollie');
 }
 
 /** Coup reçu ou réception ratée : le combo est perdu, on tombe un instant. */
@@ -149,6 +159,16 @@ export function faitChuter(sk: Skateur, surRail = false): void {
   sk.chuteSurRail = surRail;
   sk.charge = null;
   sk.signaux.push('chute');
+}
+
+/** On quitte le sol en roulant (bout de tracé, décroché) : en l'air, sans saut sauf en bout de barre. */
+function quitteLeSol(sk: Skateur, depuisBarre: boolean): void {
+  sk.boule = false;
+  sk.depuisDecollage = 0;
+  const sautTenu = sk.charge !== null;
+  sk.charge = null;
+  if (sk.chute <= 0) decolle(sk.tricks);
+  if (depuisBarre) sortDeBarre(sk, sautTenu);
 }
 
 function majSurSol(sk: Skateur, terrain: Terrain, e: EntreeJeu, dt: number): void {
@@ -178,14 +198,8 @@ function majSurSol(sk: Skateur, terrain: Terrain, e: EntreeJeu, dt: number): voi
     !cmd.accroupi;
   sk.boule =
     sol !== null && libre && sk.charge === null && e.dirY === 1 && Math.abs(sol.vitesse) >= JEU.vitesseBoule;
-  if (issue !== 'roule') {
-    sk.boule = false;
-    sk.depuisDecollage = 0;
-    sk.charge = null;
-    if (sk.chute <= 0) decolle(sk.tricks);
-    if (avant !== undefined && traceDe(terrain, avant).genre === 'rail') sortDeBarre(sk);
-    return;
-  }
+  if (issue !== 'roule')
+    return quitteLeSol(sk, avant !== undefined && traceDe(terrain, avant).genre === 'rail');
   if (sol && sk.chute <= 0)
     suitRail(sk.tricks, traceDe(terrain, sol.trace).genre === 'rail', entreeTricks(sk, e));
   if (libre) majSol(sk.tricks, entreeTricks(sk, e), dt);
@@ -197,6 +211,10 @@ function majEnLAir(sk: Skateur, terrain: Terrain, e: EntreeJeu, dt: number): voi
   if (hp === 'chute') faitChuter(sk);
   if (hp === 'tient') return;
   if (tenteHandplant(sk, e.dirY === -1)) return;
+  if (sk.sortieBarre > 0) {
+    sk.sortieBarre -= dt;
+    if (e.saut.appui && sk.chute <= 0) popDeBarre(sk);
+  }
   const et = entreeTricks(sk, e);
   if (sk.chute <= 0) majAir(sk.tricks, et, dt);
   sk.depuisDecollage += dt;

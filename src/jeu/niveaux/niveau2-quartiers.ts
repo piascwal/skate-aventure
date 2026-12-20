@@ -25,7 +25,7 @@ function toits(k: Constructeur, sol: Trace, x: number): void {
     points: 700,
   });
   const t = terrasse.points[0]!;
-  k.rail(t.x + 300, t.y - 46, 480, 30);
+  k.rail(t.x + 300, t.y - 46, 480, 10);
   k.pnj('skateur', terrasse, t.x + 900, t.x + 1300);
   const toit = murApres(k, sol, terrasse, {
     ecart: 280,
@@ -35,7 +35,7 @@ function toits(k: Constructeur, sol: Trace, x: number): void {
     points: 1000,
   });
   const c = toit.points[0]!;
-  k.rail(c.x + 260, c.y - 46, 400, 20);
+  k.rail(c.x + 260, c.y - 46, 400, 0);
   k.pigeon(toit, c.x + 800);
   rampeVersLeQuai(k, sol, toit, x + 7900);
 }
@@ -53,7 +53,7 @@ export function immeubles(k: Constructeur, sol: Trace, x: number): void {
   );
   k.pnj('roller', sol, x + 1800, x + 2100);
   k.pnj('trottinette', sol, x + 4300, x + 4700);
-  rue(k, sol, x + 8500, ['banc', 'barre']);
+  rue(k, sol, x + 8000, ['banc', 'barre']);
   k.pigeon(sol, x + 9500);
   k.pigeon(sol, x + 9530);
   k.boost(sol, x + 9700);

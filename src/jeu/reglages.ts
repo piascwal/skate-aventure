@@ -21,8 +21,9 @@ export const PHYSIQUE = {
   cosinusMur: -0.15,
   airControle: 300,
   airVitesseControleMax: 420,
-  ollieMin: 330,
-  ollieMax: 540,
+  /** saut le plus court (simple appui) et le plus haut (chargé) : de quoi monter sur un banc à l'arrêt */
+  ollieMin: 450,
+  ollieMax: 620,
   chargeMax: 0.45,
   /** après un décroché, on ignore ce tracé un court instant pour ne pas s'y recoller */
   delaiRecollage: 0.25,
@@ -102,8 +103,9 @@ export const JEU = {
   vitesseDegomme: 520,
   pointsBoule: 300,
   vitesseBoost: 950,
-  /** pop vers le haut en sortant d'une barre par son bout */
-  popBoutDeBarre: 540,
+  /** saut en sortant d'une barre par son bout (Saut tenu en arrivant ou appuyé dans le délai) */
+  popBoutDeBarre: 600,
+  delaiSautBoutDeBarre: 0.2,
   /** élan sur place : vitesse au départ, gain en tenant bas (par seconde) et par appui sur Saut, maximum,
       charge minimale pour partir (un bas à peine touché ne lance pas) */
   elanMin: 300,

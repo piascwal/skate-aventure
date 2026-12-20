@@ -57,8 +57,10 @@ export interface Skateur {
   /** temps depuis le début de l'élan, puis temps restant de l'animation de départ */
   depuisElan: number;
   depart: number;
-  /** temps restant du handplant sur le coping (0 : aucun) */
+  /** temps tenu en handplant sur le coping (0 : aucun) */
   handplant: number;
+  /** handplant déjà fait pendant ce saut (un seul par saut) */
+  handplantFait: boolean;
   /** bouton Trick : appui en cours, et ce qu'il veut dire à cette image */
   boutonTrick: EtatBoutonTrick;
   intention: IntentionTrick;
@@ -96,6 +98,7 @@ export function creeSkateur(
     depuisElan: 0,
     depart: 0,
     handplant: 0,
+    handplantFait: false,
     boutonTrick: boutonTrickLibre(),
     intention: { tape: false, long: false, tenuLong: false, appui: false },
     talents,
@@ -190,7 +193,9 @@ function majSurSol(sk: Skateur, terrain: Terrain, e: EntreeJeu, dt: number): voi
 }
 
 function majEnLAir(sk: Skateur, terrain: Terrain, e: EntreeJeu, dt: number): void {
-  if (tientHandplant(sk, dt)) return;
+  const hp = tientHandplant(sk, e, dt);
+  if (hp === 'chute') faitChuter(sk);
+  if (hp === 'tient') return;
   if (tenteHandplant(sk, e.dirY === -1)) return;
   const et = entreeTricks(sk, e);
   if (sk.chute <= 0) majAir(sk.tricks, et, dt);
@@ -241,6 +246,8 @@ export function majSkateur(sk: Skateur, terrain: Terrain, e: EntreeJeu, dt: numb
     if (sk.chute <= 0) releve(sk.tricks);
   }
   majAttente(sk, e, dt);
+  // un handplant par saut : on peut en refaire un après avoir roulé
+  if (sk.corps.sol) sk.handplantFait = false;
   if (sk.corps.sol) majSurSol(sk, terrain, e, dt);
   else majEnLAir(sk, terrain, e, dt);
 }

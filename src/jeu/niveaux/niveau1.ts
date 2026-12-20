@@ -9,6 +9,7 @@ import { type Vec } from '../geometrie/vecteur';
 import { Constructeur } from './constructeur';
 import { barreMontante, chantier, tourDesGrues } from './niveau1-hauteurs';
 import { jetee } from './niveau1-jetee';
+import { cheminsDuBas } from './niveau1-bas';
 import { FUNBOX, MURET, QUARTER, RAMBARDE, moduleSur, poseModule } from './modules-illustres';
 import { type Niveau } from './types';
 
@@ -160,10 +161,7 @@ const FIN_DE_COURSE = 4000;
 
 function arrivee(k: Constructeur, sol: Trace): void {
   const fin = sol.points[sol.points.length - 1]!;
-  const t = new Tortue(fin.x, fin.y).droit(200).demiLune(150, 280);
-  const u = k.ajoute(t, 'sol');
-  k.relie(sol, u);
-  const lip = t.position;
+  const { lip } = k.demiLune(sol, 200, 150, 280);
   k.etoilesLigne(lip.x + 40, lip.y - 150, 4, 34);
   // après l'arche, une longue ligne droite qui finit en remontée : on ne peut plus tomber
   const final = new Tortue(lip.x, lip.y)
@@ -193,6 +191,7 @@ export function niveau1(): Niveau {
   jetee(k, sol, X_JETEE);
   arrivee(k, sol);
   modulesIllustres(k, sol, escalier);
+  cheminsDuBas(k, sol);
   return k.niveau({
     numero: 1,
     nom: 'LE PORT',

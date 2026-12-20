@@ -49,7 +49,8 @@ function decolleDuBout(c: Corps, t: Trace, sol: AuSol): void {
   c.vy = tan.y * sol.vitesse;
   c.sol = null;
   c.ignore = { trace: t.id, s: bout, temps: P.delaiRecollage };
-  c.rentree = Math.abs(tan.y) > P.sinusVert ? { trace: t.id, x: p.x, y: p.y } : null;
+  const cote = bout === 0 ? -1 : 1;
+  c.rentree = Math.abs(tan.y) > P.sinusVert ? { trace: t.id, x: p.x, y: p.y, s: bout, cote } : null;
   if (c.rentree) c.vx = 0;
 }
 

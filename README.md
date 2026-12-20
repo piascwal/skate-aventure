@@ -30,11 +30,18 @@ un joystick (flèches, stick ou joystick tactile) et trois boutons : Saut, Trick
   appuyé pendant le saut : on retombe en manual (juste avant le sol = manual parfait) ; sinon le combo est encaissé.
 - **Public en feu** (`src/jeu/tricks/speciaux.ts`) : jauge pleine = `JEU.dureeFeu` secondes où Trick tapé en
   l'air fait une figure spéciale exagérée (planche `p8_skate_speciaux`), au hasard ; la jauge clignote.
-- Joystick vers le haut en sortant tout droit d'une rampe : handplant.
+- Joystick vers le haut en sortant tout droit d'une rampe : handplant (`src/jeu/handplant.ts`), tenu tant que le
+  haut reste appuyé, avec une jauge d'équilibre comme le manual (stat Équilibre) ; un seul par saut.
+- Demi-lunes (`Constructeur.demiLune`) : les deux parois finissent à la verticale, on saute des deux côtés ;
+  au-dessus du coping, la flèche du côté du plateau fait sortir. Un looping bouclé sur la piste compte comme
+  une figure (« LOOPING ») : en manual, il multiplie le combo.
+- Lancé assez vite (`JEU.vitesseDegomme`) ou en boule, on renverse les passants au lieu de tomber.
 - **Sauts spéciaux** (`src/jeu/gaps.ts`) : passages nommés du niveau (escalier, funbox, transfert depuis le
   quarter, trou de la passerelle), franchis d'un seul saut : ils comptent comme une figure du combo.
 - Tomber sur une barre fait toujours un slide ; pour en changer, sauter et retomber dessus (le combo continue).
-- Joystick vers le bas à un embranchement : on reste en bas (sous la barre ou la rampe qui monte).
+- Joystick vers le bas à un embranchement : on reste en bas (sous la barre ou la rampe qui monte). Un panneau
+  (`src/rendu/aiguillages.ts`) l'annonce : flèche jaune vers le haut, flèche blanche vers le bas. Les chemins du
+  bas ont leurs propres modules (`niveaux/niveau1-bas.ts`).
 - **Élan** (`src/jeu/elan.ts`) : presque à l'arrêt, tenir bas (Saut pour charger plus vite), puis lâcher le
   bas : départ en boule, sans pousser.
 - Il faut avoir fini sa figure (ou lâché son grab) avant de toucher le sol, sinon c'est la chute ; lâcher juste

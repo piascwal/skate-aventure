@@ -42,7 +42,7 @@ function combo(c: Cadre, p: Partie): void {
 
 function equilibre(c: Cadre, p: Partie): void {
   const t = p.skateur.tricks;
-  if (t.phase !== 'manual') return;
+  if (t.phase !== 'manual' && p.skateur.handplant <= 0) return;
   const k = pixelTexte(c);
   const l = k * 40;
   const x = c.largeur / 2 - l / 2;

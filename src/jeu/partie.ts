@@ -1,7 +1,7 @@
 /* Une partie sur un niveau : le skateur, les objets, le score, le chrono, les messages à l'écran. */
 import { Grille } from './geometrie/grille';
 import { type EntreeJeu, entreeVide } from './entree';
-import { compteGap, gapFranchi } from './gaps';
+import { type SuiviLooping, compteGap, compteLooping, gapFranchi, suitLooping } from './gaps';
 import { interagit } from './interactions';
 import { type Niveau } from './niveaux/types';
 import { type Objets, creeObjets, majPerdue, majPigeon, majPnj } from './objets';
@@ -56,6 +56,7 @@ export interface Partie {
   ferveur: number;
   /** abscisse du dernier décollage (pour les sauts spéciaux), null au sol */
   decollage: number | null;
+  looping: SuiviLooping | null;
 }
 
 export function creePartie(niveau: Niveau, talents: Talents = TALENTS_NEUTRES): Partie {
@@ -77,6 +78,7 @@ export function creePartie(niveau: Niveau, talents: Talents = TALENTS_NEUTRES): 
     comboAffiche: null,
     ferveur: 0,
     decollage: null,
+    looping: null,
   };
 }
 
@@ -134,6 +136,15 @@ function sautSpecial(p: Partie): void {
   message(p, g.nom, 'parfait');
 }
 
+/** Un looping bouclé sans quitter la piste compte comme une figure (en manual, il multiplie le combo). */
+function boucle(p: Partie): void {
+  const [suivi, fait] = suitLooping(p.skateur, p.terrain, p.looping);
+  p.looping = suivi;
+  if (!fait) return;
+  compteLooping(p.skateur);
+  message(p, 'LOOPING', 'parfait');
+}
+
 function majObjets(p: Partie, dt: number): void {
   const c = p.skateur.corps;
   for (const pnj of p.objets.pnjs) majPnj(pnj, p.niveau.traces, dt);
@@ -186,6 +197,7 @@ export function majPartie(p: Partie, entree: EntreeJeu, dt: number): void {
   const auSol = p.skateur.corps.sol !== null;
   majSkateur(p.skateur, p.terrain, finie ? entreeVide() : entree, dt);
   if (auSol && !p.skateur.corps.sol) p.decollage = p.skateur.corps.x;
+  boucle(p);
   if (finie) freine(p, dt);
   traiteSignaux(p);
   interagit(p);

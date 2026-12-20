@@ -55,6 +55,21 @@ export class Constructeur {
     b.liens.push({ s: sB, sens: -1, vers: a.id, sVers: sA });
   }
 
+  /** Demi-lune : une approche qui plonge, puis le creux dans son propre tracé, relié seulement en avançant.
+      À reculons, la paroi de gauche finit donc à la verticale comme celle de droite : on saute, on retombe
+      dedans (et la flèche du côté du plateau fait sortir). Renvoie l'approche et le coping de droite. */
+  demiLune(avant: Trace, approche: number, profondeur: number, fond: number): { entree: Trace; lip: Vec } {
+    const p = avant.points[avant.points.length - 1]!;
+    const entree = new Tortue(p.x, p.y).droit(approche).courbeVers(6, 90);
+    const a = this.ajoute(entree, 'sol');
+    this.relie(avant, a);
+    const q = entree.position;
+    const t = new Tortue(q.x, q.y, 90).cuvette(profondeur, fond);
+    const creux = this.ajoute(t, 'sol');
+    a.liens.push({ s: a.longueur, sens: 1, vers: creux.id, sVers: 0 });
+    return { entree: a, lip: t.position };
+  }
+
   /** Embranchement : en roulant sur `sol` en x, on prend `branche` (une montée, une barre), sauf
       joystick vers le bas. La branche doit commencer au niveau du sol en x. */
   embranche(sol: Trace, branche: Trace, x: number): void {

@@ -30,6 +30,8 @@ export const PHYSIQUE = {
   porteeIgnore: 400,
   /** écart horizontal toléré pour retomber dans la rampe d'où l'on est sorti à la verticale */
   toleranceRentree: 22,
+  /** vitesse donnée vers le plateau quand on sort d'une rampe par le haut (flèche de ce côté) */
+  sortieRampe: 160,
   /** tangente presque verticale en bout de tracé : sortie « vert » (on retombera dans la rampe) */
   sinusVert: 0.9,
   /** vitesse de redressement du skateur en l'air (radians par seconde) */
@@ -75,9 +77,12 @@ export const TRICKS = {
   grosCombo: 1500,
   /** bouton Trick : au-delà de cette durée d'appui, c'est un grab (ou un manual au sol), sinon un flip */
   appuiLong: 0.16,
-  /** handplant sur le coping : durée, points, vitesse de retombée dans la rampe */
-  dureeHandplant: 0.9,
-  pointsHandplant: 400,
+  /** handplant sur le coping : points de la pose, points par seconde tenue, vitesse de retombée dans la
+      rampe, dérive de l'équilibre (plus forte qu'en manual) */
+  pointsHandplant: 300,
+  pointsHandplantParSeconde: 260,
+  deriveHandplant: 0.7,
+  deriveHandplantCroissance: 0.35,
   relanceHandplant: 40,
 } as const;
 
@@ -93,6 +98,8 @@ export const JEU = {
   vitesseRessort: 820,
   /** vitesse minimale pour se mettre en boule (accroupi) */
   vitesseBoule: 280,
+  /** au-delà de cette vitesse, on renverse les passants au lieu de tomber */
+  vitesseDegomme: 520,
   pointsBoule: 300,
   vitesseBoost: 950,
   /** pop vers le haut en sortant d'une barre par son bout */

@@ -14,6 +14,10 @@ export interface Rentree {
   trace: number;
   x: number;
   y: number;
+  /** bout du tracé d'où l'on est sorti (0 : son début, une rampe prise à reculons) */
+  s: number;
+  /** côté du plateau, au-dessus du coping : la flèche de ce côté fait sortir de la rampe */
+  cote: 1 | -1;
 }
 
 export interface Corps {

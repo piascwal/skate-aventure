@@ -103,6 +103,11 @@ export class Tortue {
   /** Demi-lune : on plonge du bord (coping), fond plat, et on remonte jusqu'à la verticale. */
   demiLune(profondeur: number, fond: number, rayon = 110): this {
     this.courbeVers(6, 90);
+    return this.cuvette(profondeur, fond, rayon);
+  }
+
+  /** Le creux de la demi-lune, partant déjà à la verticale vers le bas : ses deux bouts sont verticaux. */
+  cuvette(profondeur: number, fond: number, rayon = 110): this {
     this.droit(Math.max(4, profondeur - rayon));
     this.courbeVers(rayon, 0);
     this.droit(fond);

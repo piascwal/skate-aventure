@@ -55,10 +55,7 @@ function funbox(k: Constructeur, avant: Trace): Trace {
 
 function bowlEtFin(k: Constructeur, avant: Trace): void {
   const p = bout(avant);
-  const t = new Tortue(p.x, p.y).droit(200).demiLune(150, 300);
-  const u = k.ajoute(t, 'sol');
-  k.relie(avant, u);
-  const lip = t.position;
+  const { lip } = k.demiLune(avant, 200, 150, 300);
   k.etoilesLigne(lip.x - 4, lip.y - 80, 1);
   k.etoilesLigne(lip.x + 40, lip.y - 160, 4, 34);
   k.public(avant, p.x - 900, p.x - 20);

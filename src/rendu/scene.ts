@@ -7,6 +7,7 @@ import { PHYSIQUE } from '../jeu/reglages';
 import { type Ressources } from '../moteur/banque';
 import { type Effets, etalonnage, lignesVitesse } from './effets';
 import { type Fantome, dessineFantomes } from './fantomes';
+import { dessineAiguillages } from './aiguillages';
 import { dessineBoule } from './boule';
 import { dessineRafale } from './rafale';
 import { dessineFond, dessineNeige } from './fond';
@@ -58,6 +59,8 @@ export function dessineJeu(c0: Cadre, p: Partie, pose: Pose, lecteur: Lecteur, v
   const traces = p.niveau.traces.filter((t) => !p.niveau.illustres.includes(t.id));
   const sol = lieu ? v.res.props.get(`${lieu}-sol`)?.images[0] : undefined;
   dessineTerrain(c, traces, palette, sol, pieces);
+  repereMonde(c);
+  dessineAiguillages(c, traces);
   dessineDecors(c, p.niveau.decors, v.res, 'devant');
   dessineObjets(c, p.objets, v.res, v.icones.get('etoile') ?? null);
   dessineFantomes(c.ctx, x.fantomes, v.res);

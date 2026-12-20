@@ -63,10 +63,7 @@ function hauteurs(k: Constructeur, sol: Trace): void {
 
 function finale(k: Constructeur, avant: Trace): void {
   const p = bout(avant);
-  const t = new Tortue(p.x, p.y).droit(200).demiLune(170, 300);
-  const u = k.ajoute(t, 'sol');
-  k.relie(avant, u);
-  const lip = t.position;
+  const { entree: u, lip } = k.demiLune(avant, 200, 170, 300);
   k.etoilesLigne(lip.x + 30, lip.y - 170, 5, 34);
   k.public(avant, p.x - 700, p.x - 20);
   k.decor('buvette', u, p.x + 160, { profondeur: 0.6 });

@@ -67,8 +67,9 @@ function rentre(c: Corps, terrain: Terrain, b: Vec): Impact | null {
   const r = c.rentree;
   if (!r || c.vy <= 0 || b.y < r.y || Math.abs(b.x - r.x) > P.toleranceRentree) return null;
   const t = traceDe(terrain, r.trace);
-  const bout = t.longueur - 0.5;
-  pose(c, r.trace, bout, -Math.hypot(c.vx, c.vy));
+  // on redescend la courbe vers l'intérieur de la rampe, quel que soit son bout
+  const bout = r.s === 0 ? 0.5 : t.longueur - 0.5;
+  pose(c, r.trace, bout, -r.cote * Math.hypot(c.vx, c.vy));
   c.x = r.x;
   c.y = r.y;
   return { trace: r.trace, s: bout, k: 1, x: r.x, y: r.y };
@@ -115,7 +116,16 @@ function rattrapeRail(c: Corps, terrain: Terrain, b: Vec): Impact | null {
   return null;
 }
 
+/** Au-dessus du coping, la flèche du côté du plateau fait sortir de la rampe : il se redresse et s'y pose. */
+function sortDeLaRampe(c: Corps, cmd: Commande): void {
+  const r = c.rentree;
+  if (!r || cmd.dir !== r.cote || c.y > r.y) return;
+  c.rentree = null;
+  c.vx = r.cote * P.sortieRampe;
+}
+
 export function avanceAir(c: Corps, terrain: Terrain, cmd: Commande, dt: number): Impact | null {
+  sortDeLaRampe(c, cmd);
   controleAir(c, cmd, dt);
   aimant(c, terrain, cmd, dt);
   if (c.ignore) {

@@ -96,12 +96,16 @@ function choc(p: Partie): void {
   p.sons.push('perte');
 }
 
+const vitesseDe = (c: Partie['skateur']['corps']): number =>
+  c.sol ? Math.abs(c.sol.vitesse) : Math.hypot(c.vx, c.vy);
+
 function passants(p: Partie): void {
   const sk = p.skateur;
   const m = centre(p);
   for (const pnj of p.objets.pnjs) {
     if (pnj.ko > 0 || !proche(m, { x: pnj.x, y: pnj.y - RAYON_PNJ }, RAYON_SKATEUR + RAYON_PNJ)) continue;
-    if (sk.boule) {
+    // en boule, ou lancé assez vite : on renverse le passant au lieu de tomber
+    if (sk.boule || vitesseDe(sk.corps) >= JEU.vitesseDegomme) {
       pnj.ko = 4;
       p.score += JEU.pointsBoule;
       p.sons.push('paf');

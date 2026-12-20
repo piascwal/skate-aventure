@@ -37,7 +37,7 @@ function marches(t: Tortue): Vec {
 function plan(k: Constructeur): Plan {
   const t = new Tortue(-260, -220).droit(450).pente(460, -220, 140).droit(300).boucle(120).droit(700);
   const avenue = t.position.x;
-  t.droit(3000).bosse(380, 60).droit(3400).bosse(300, 50).droit(800);
+  t.droit(3200).bosse(380, 60).droit(4600).bosse(300, 50).droit(800);
   const m: Vec[] = [];
   [500, 900, 900].forEach((d) => m.push(marches(t.droit(d))));
   t.droit(900).pente(700, 230, 160).droit(500);
@@ -45,7 +45,7 @@ function plan(k: Constructeur): Plan {
   t.droit(9200).bosse(400, 60).droit(700);
   t.boucle(125).droit(220).boucle(125).droit(500).pente(400, -80, 100);
   const pl = t.position.x;
-  t.droit(6500);
+  t.droit(8200);
   return { sol: k.ajoute(t, 'sol'), avenue, marches: m, immeubles: imm, place: pl };
 }
 
@@ -59,13 +59,8 @@ function depart(k: Constructeur, sol: Trace): void {
 
 /** L'avenue : la rue et son mobilier en bas, les passerelles en haut (joystick bas : on reste en bas). */
 function avenue(k: Constructeur, sol: Trace, x: number): void {
-  rue(
-    k,
-    sol,
-    x + 900,
-    ['banc', 'barre', 'kicker', 'bac', 'barriere', 'longue', 'quarter', 'banc'],
-    'LE TRANSFERT DE L’AVENUE',
-  );
+  rue(k, sol, x + 900, ['banc', 'kicker', 'barre']);
+  rue(k, sol, x + 3700, ['bac', 'barriere', 'main', 'quarter'], 'LE TRANSFERT DE L’AVENUE');
   k.pnj('trottinette', sol, x + 1300, x + 1600);
   k.pnj('roller', sol, x + 3900, x + 4200);
   k.boost(sol, x + 600);

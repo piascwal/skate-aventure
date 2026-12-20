@@ -1,40 +1,7 @@
-/* Modules illustrés du centre-ville (images de la banque, vues de trois quarts) : banc, bac à fleurs et
-   barrière se slident sur leur arête, quarter et tremplin lancent, l'escalier descend avec sa main
-   courante. Profils relevés sur les images (u vers la droite, v vers le bas, « pied » = ligne de roulage). */
+/* Modules illustrés du centre-ville (images de la banque, vues de trois quarts) : quarter et tremplin
+   lancent, l'escalier descend avec sa main courante (le mobilier à slider est dans kit-rue.ts). Profils relevés sur les images (u vers la droite, v vers
+   le bas, « pied » = ligne de roulage). */
 import { type Gabarit } from './modules-illustres';
-
-export const BANC: Gabarit = {
-  prop: 'ville-banc',
-  rapport: 93 / 164,
-  profil: [
-    [0.04, 0.36],
-    [0.96, 0.16],
-  ],
-  genre: 'rail',
-  pied: 0.85,
-};
-
-export const BAC: Gabarit = {
-  prop: 'ville-bac',
-  rapport: 131 / 173,
-  profil: [
-    [0.03, 0.56],
-    [0.97, 0.38],
-  ],
-  genre: 'rail',
-  pied: 0.92,
-};
-
-export const BARRIERE: Gabarit = {
-  prop: 'ville-barriere',
-  rapport: 129 / 166,
-  profil: [
-    [0.1, 0.36],
-    [0.9, 0.1],
-  ],
-  genre: 'rail',
-  pied: 0.85,
-};
 
 export const QUARTER_VILLE: Gabarit = {
   prop: 'ville-quarter',

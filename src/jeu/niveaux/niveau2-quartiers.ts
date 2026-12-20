@@ -48,12 +48,12 @@ export function immeubles(k: Constructeur, sol: Trace, x: number): void {
     k,
     sol,
     x + 1200,
-    ['bac', 'barre', 'banc', 'kicker', 'barriere', 'longue', 'bac', 'quarter'],
+    ['bac', 'barre', 'banc', 'kicker', 'barriere', 'longue', 'quarter'],
     'LE TRANSFERT DES IMMEUBLES',
   );
   k.pnj('roller', sol, x + 1800, x + 2100);
   k.pnj('trottinette', sol, x + 4300, x + 4700);
-  rue(k, sol, x + 8000, ['banc', 'barre']);
+  rue(k, sol, x + 8100, ['main']);
   k.pigeon(sol, x + 9500);
   k.pigeon(sol, x + 9530);
   k.boost(sol, x + 9700);

@@ -125,6 +125,10 @@ escalier) est décrit dans `niveaux/modules-ville.ts` (profil relevé sur l'imag
 de trois quarts). « Jouer » reprend l'histoire au premier niveau pas encore terminé ; « Niveaux » lance directement
 un niveau, sans l'histoire.
 
+**Pesanteur sur les murs et les plafonds** (`physique/sol.ts`) : on ne pousse plus en surplomb ; au plafond ou en haut
+d'un looping, on tient seulement si la vitesse bat la pesanteur dans la courbe (`tenueCourbe`), sinon on
+décroche et on tombe. Un looping précédé d'un long plat a donc un booster.
+
 **Hangar** (`niveaux/hangar.ts`, niveau 2) : skatepark couvert illustré (`hangar-*` de la banque, en plein
 jour) ; sans les images, le dessin en code (`rendu/fond-hangar.ts`) prend le relais. La charpente
 (`<lieu>-charpente`) s'accroche en haut de l'écran ; les modules et la mezzanine sont dessinés avec le kit de

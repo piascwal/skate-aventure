@@ -26,6 +26,8 @@ const X_REDESCENTE = 5150;
 /** escalier du chantier (image de la banque) : largeur, puis largeur et hauteur de ses marches */
 const ESCALIER = { largeur: 180, marches: 148, hauteur: 72.6, debut: 0.16 };
 
+const BOOST_AVANT_BOUCLE = 260;
+
 /** Le quai, d'un bout à l'autre du niveau ; rend aussi le haut de l'escalier du chantier. */
 function quai(k: Constructeur): { sol: Trace; escalier: Vec } {
   const t = new Tortue(-260, -200).droit(450).pente(420, -200, 120).droit(320).boucle(115).droit(500);
@@ -41,11 +43,14 @@ function quai(k: Constructeur): { sol: Trace; escalier: Vec } {
   t.rejoint(escalier.x + ESCALIER.marches, escalier.y + ESCALIER.hauteur, 20);
   t.rejoint(escalier.x + ESCALIER.marches + 200, escalier.y + 120, 80);
   t.droit(400).pente(500, 120, 100).droit(10000);
-  // la jetée
+  // la jetée : après un long quai plat, un booster lance le looping (sans élan, on en retombe)
+  const avantLaJetee = t.position.x;
   t.boucle(130).droit(11000);
   // la criée : une bosse, une descente, puis le grand quai de la criée
   t.droit(1500).bosse(400, 60).droit(2600).pente(400, -80, 90).droit(9000);
-  return { sol: k.ajoute(t, 'sol'), escalier };
+  const sol = k.ajoute(t, 'sol');
+  k.boost(sol, avantLaJetee - BOOST_AVANT_BOUCLE);
+  return { sol, escalier };
 }
 
 /** Les modules dessinés par les images de la banque : funbox, quarter (transfert), murets, escalier. */

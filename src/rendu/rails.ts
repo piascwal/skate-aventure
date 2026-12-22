@@ -20,8 +20,6 @@ export interface KitRail {
 
 /** Ce qui peut porter une barre : sol, passerelles, dessus des murs, modules. */
 const PORTEURS = new Set(['sol', 'plateforme', 'module', 'caisse']);
-/** au-delà, la barre est en l'air : poteau de longueur par défaut */
-const PORTEE_MAX = 400;
 /** la platine se pose au milieu du dessus vu de trois quarts (quai, passerelle), pas sur son bord avant */
 const RECUL_PLATINE = PROFONDEUR_SOL / 2;
 
@@ -37,6 +35,8 @@ interface Poteau {
 export interface Appuis {
   supports: readonly Trace[];
   illustres: readonly number[];
+  /** modules et plateformes dessinés de profil (kit de rampes) : pas de dessus vu de trois quarts */
+  rampe?: unknown;
 }
 
 /** les pieds posés sur un mur s'enfoncent derrière ses pierres */
@@ -98,9 +98,15 @@ function poteau(
   ctx.drawImage(img, 0, 0, img.width, hHaut, x, haut, l, px(hHaut));
 }
 
-/** Hauteur de la première surface porteuse sous le point (x, y), ou null s'il n'y en a pas assez près. */
-function surfaceSous(supports: readonly Trace[], x: number, y: number): { y: number; id: number } | null {
-  let meilleur: { y: number; id: number } | null = null;
+interface Surface {
+  y: number;
+  id: number;
+  genre: string;
+}
+
+/** La première surface porteuse sous le point (x, y), aussi bas soit-elle, ou null s'il n'y a que le vide. */
+function surfaceSous(supports: readonly Trace[], x: number, y: number): Surface | null {
+  let meilleur: Surface | null = null;
   for (const t of supports) {
     if (!PORTEURS.has(t.genre)) continue;
     const pts = t.points;
@@ -109,12 +115,24 @@ function surfaceSous(supports: readonly Trace[], x: number, y: number): { y: num
       const b = pts[i + 1]!;
       if ((a.x - x) * (b.x - x) > 0 || a.x === b.x) continue;
       const ys = a.y + ((b.y - a.y) * (x - a.x)) / (b.x - a.x);
-      if (ys > y && ys - y < PORTEE_MAX && (meilleur === null || ys < meilleur.y))
-        meilleur = { y: ys, id: t.id };
+      if (ys > y && (meilleur === null || ys < meilleur.y)) meilleur = { y: ys, id: t.id, genre: t.genre };
     }
   }
   return meilleur;
 }
+
+/** Un poteau tous les ECART_POTEAUX, et toujours un près de chaque bout : la barre ne dépasse jamais dans le vide. */
+function abscissesDesPoteaux(longueur: number): number[] {
+  const res: number[] = [];
+  for (let s = PREMIER_POTEAU; s < longueur - PREMIER_POTEAU; s += ECART_POTEAUX) res.push(s);
+  const dernier = longueur - PREMIER_POTEAU;
+  if (dernier - (res[res.length - 1] ?? -Infinity) > ECART_POTEAUX / 2) res.push(dernier);
+  return res;
+}
+
+/** La platine recule sur le dessus vu de trois quarts, sauf sur une pièce dessinée de profil. */
+const recul = (sol: Surface, appuis: Appuis): number =>
+  appuis.rampe && (sol.genre === 'module' || sol.genre === 'plateforme') ? 0 : RECUL_PLATINE;
 
 /** Les poteaux d'une barre descendent jusqu'à ce qui la porte vraiment (calculé une fois). */
 function poteauxDe(t: Trace, appuis: Appuis): Poteau[] {
@@ -122,14 +140,14 @@ function poteauxDe(t: Trace, appuis: Appuis): Poteau[] {
   if (deja) return deja;
   const a = t.points[0]!;
   const res: Poteau[] = [];
-  for (let s = PREMIER_POTEAU; s < t.longueur; s += ECART_POTEAUX) {
+  for (const s of abscissesDesPoteaux(t.longueur)) {
     const q = t.points[Math.min(t.points.length - 1, Math.round((s / t.longueur) * (t.points.length - 1)))]!;
     const sol = surfaceSous(appuis.supports, q.x, q.y);
     const dansLeMur = sol !== null && appuis.illustres.includes(sol.id);
     const longueur =
       sol === null
         ? (t.appui ?? POTEAU_DEFAUT) - (q.y - a.y)
-        : sol.y - q.y + (dansLeMur ? ENFONCE_MUR : -RECUL_PLATINE);
+        : sol.y - q.y + (dansLeMur ? ENFONCE_MUR : -recul(sol, appuis));
     if (longueur >= POTEAU_MIN) res.push({ x: q.x, y: q.y, longueur, dansLeMur });
   }
   poteauxCalcules.set(t, res);

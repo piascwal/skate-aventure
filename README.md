@@ -158,11 +158,15 @@ personnages que MAT ne se chargent qu'en ouvrant « À plusieurs ».
 `src/jeu/missions/` : neuf par niveau (huit au hangar et au contest, qui n'ont pas d'arrivée). Trois paliers de score
 (ceux des rangs B, A, S, ou la note du jury), un gros combo, un chrono, les lettres S-K-A-T-E à prendre dans une même
 partie en changeant de ligne, la planche cachée, un grab précis à un endroit précis (un panneau l'annonce avant le
-saut), et un passage à réussir dans un combo. `fiches.ts` donne les valeurs et la place de chaque objet, `liste.ts` les
-textes, `suivi.ts` ce qui se passe pendant la partie (`Partie.missions`, absent à plusieurs).
+saut ; au hangar et au contest, un message au départ), et un passage à réussir dans un combo. `fiches.ts` donne les
+valeurs et la place de chaque objet, `liste.ts` les textes, `suivi.ts` ce qui se passe pendant la partie
+(`Partie.missions`, absent à plusieurs).
 
 - Une mission réussie ou un point de stats trouvé est enregistré tout de suite (`noteMissions` de `ui/preferences.ts`),
   même si l'on quitte ; ce qui est trouvé ne revient plus.
+- « Remettre à zéro » (écran Progression) rend les stats de départ et remet tous les points dans les niveaux ; records,
+  rangs et missions restent. Un niveau ou une stat de plus : les tests exigent que `POINTS_CACHES` reste égal à
+  `POINTS_A_REMPLIR` et que chaque niveau cache au moins un point.
 - **Points de stats** : 20 en tout, pile de quoi remplir les quatre stats ; les rangs n'en donnent plus. Les stats, records
   et rangs d'avant sont gardés, et un ancien rang valide ses paliers de score.
 - « Jouer » ouvre le choix du niveau (`ui/choix-niveau.ts`, `ui/solo.ts`), avec le niveau choisi derrière. La scène

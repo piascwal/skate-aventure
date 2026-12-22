@@ -24,6 +24,8 @@ const Y_MOT_CONTEST = 140;
 const CASE = 11;
 const HAUTEUR_ANNONCE = 27;
 const BAS_ANNONCE = 12;
+/** écran debout : au-dessus des boutons tactiles */
+const BAS_ANNONCE_DEBOUT = 135;
 /** durée d'entrée et de sortie de l'annonce (s) */
 const GLISSE = 0.2;
 
@@ -92,7 +94,8 @@ function panneauGrab(c: Cadre, s: Suivi, p: Vec): void {
 export function dessineObjetsMissions(c: Cadre, s: Suivi): void {
   repereMonde(c);
   const [x0, x1] = visibleX(c, 60);
-  if (!s.faites.has('grab') && s.panneau.x > x0 && s.panneau.x < x1) panneauGrab(c, s, s.panneau);
+  const { panneau } = s;
+  if (panneau && !s.faites.has('grab') && panneau.x > x0 && panneau.x < x1) panneauGrab(c, s, panneau);
   for (const o of s.objets) if (!o.pris && o.x > x0 && o.x < x1) objet(c, s, o);
 }
 
@@ -114,7 +117,8 @@ function annonce(c: Cadre, a: Annonce, k: number): void {
   // elle monte du bas de l'écran, puis y redescend
   const cache = 1 - Math.min(1, a.vie / GLISSE, (a.duree - a.vie) / GLISSE);
   const x = Math.round((c.largeur - l) / 2);
-  const y = Math.round(c.hauteur - (HAUTEUR_ANNONCE + BAS_ANNONCE) * k * (1 - cache));
+  const bas = c.hauteur > c.largeur ? BAS_ANNONCE_DEBOUT : BAS_ANNONCE;
+  const y = Math.round(c.hauteur - (HAUTEUR_ANNONCE + bas) * k * (1 - cache));
   c.ctx.fillStyle = ENCRE;
   c.ctx.fillRect(x - k, y - k, l + 2 * k, (HAUTEUR_ANNONCE + 2) * k);
   c.ctx.fillStyle = VIOLET;

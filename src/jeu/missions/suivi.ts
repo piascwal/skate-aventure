@@ -46,9 +46,9 @@ export interface Suivi {
   faites: Set<IdMission>;
   objets: Objet[];
   lettres: Set<number>;
-  /** endroit du grab demandé, et le panneau qui l'annonce avant le saut */
+  /** endroit du grab demandé, et le panneau qui l'annonce avant le saut (aucun dans une arène : il gênerait) */
   zoneGrab: [number, number];
-  panneau: Vec;
+  panneau: Vec | null;
   /** pendant le saut en cours : grab demandé tenu au-dessus de l'endroit */
   grabTenu: boolean;
   annonces: Annonce[];
@@ -125,23 +125,27 @@ function panneauDe(n: Niveau, [x0, x1]: readonly number[], vers?: number): Vec {
 export function creeSuivi(n: Niveau, acquis: Acquis): Suivi | null {
   const fiche = ficheDe(n);
   if (!fiche) return null;
+  // niveau fermé, en temps limité : on y repasse sans cesse au même endroit
+  const arene = n.chrono !== undefined;
   const g = n.gaps.find((x) => x.nom === fiche.grab.lieu);
   const zoneGrab = fiche.grab.zone ?? (g ? [g.x0, g.x1] : null);
   if (!zoneGrab) throw new Error(`lieu inconnu : ${fiche.grab.lieu}`);
-  return {
+  const s: Suivi = {
     fiche,
     missions: missionsDe(n),
     faites: new Set(acquis.missions),
     objets: objetsDe(n, fiche, acquis),
     lettres: new Set(),
     zoneGrab: [...zoneGrab],
-    panneau: panneauDe(n, zoneGrab, g?.vers),
+    panneau: arene ? null : panneauDe(n, zoneGrab, g?.vers),
     grabTenu: false,
     annonces: [],
     nouvelles: [],
     statsTrouvees: [],
     aEnregistrer: false,
   };
+  if (arene && !s.faites.has('grab')) annonce(s, 'GRAB À PLACER', texteDe(s, 'grab'));
+  return s;
 }
 
 /** Points de stats du niveau : trouvés, et en tout. */
@@ -154,13 +158,15 @@ function annonce(s: Suivi, titre: string, texte: string): void {
   s.annonces.push({ titre, texte, vie: DUREE_ANNONCE, duree: DUREE_ANNONCE });
 }
 
+const texteDe = (s: Suivi, id: IdMission): string => s.missions.find((m) => m.id === id)?.texte ?? '';
+
 function reussit(p: Partie, s: Suivi, id: IdMission): void {
   if (s.faites.has(id)) return;
   s.faites.add(id);
   s.nouvelles.push(id);
   s.aEnregistrer = true;
   const texte = id === 'planche' ? `PLANCHE ${s.fiche.planche.modele.nom}` : null;
-  annonce(s, 'MISSION RÉUSSIE', texte ?? s.missions.find((m) => m.id === id)?.texte ?? '');
+  annonce(s, 'MISSION RÉUSSIE', texte ?? texteDe(s, id));
   p.sons.push('mission');
 }
 

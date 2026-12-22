@@ -5,30 +5,33 @@ import { type Clip } from '../jeu/histoire/clip';
 import { clipAvant, clipFinal } from '../jeu/histoire/clips';
 import { chapitreAvant, chapitreFinal } from '../jeu/histoire/scenario';
 import { NIVEAUX } from '../jeu/niveaux';
-import { type Ambiance } from '../jeu/niveaux/types';
+import { type Ambiance, type Niveau } from '../jeu/niveaux/types';
 import { bilan } from '../jeu/partie';
 import { talentsDe } from '../jeu/progression';
+import { regleNiveau } from '../jeu/modes';
+import { persoDe } from '../jeu/persos';
 import { type Rang } from '../jeu/sequences';
 import { Audio } from '../moteur/audio';
 import { type Ressources } from '../moteur/banque';
+import { surveilleArrierePlan } from '../moteur/arriere-plan';
 import { lanceBoucle } from '../moteur/boucle';
 import { type Ecran } from '../moteur/ecran';
-import { teinte } from '../moteur/images';
 import { vuePour } from '../jeu/camera';
 import { TamponPixels } from '../rendu/pixels';
-import { type Visuels } from '../rendu/scene';
-import { Hote } from '../reseau/hote';
+import { type Visuels, creeVisuels } from '../rendu/scene';
 import { type Multi } from '../reseau/multi';
+import { type Depart } from '../reseau/protocole';
 import { urlIcone } from './dom';
 import { Histoire } from './histoire';
+import { entreeVide } from '../jeu/entree';
 import { Commandes } from './manettes';
 import { menuFin, menuNiveaux, menuPause, menuRalenti, menuTitre, resultatDe } from './menus';
-import { menuPlusieurs, menuSalon, tableauClassement } from './plusieurs';
+import { JeuPlusieurs } from './jeu-plusieurs';
 import { chargePreferences, chargeProgression, noteResultat } from './preferences';
 import { menuProgres } from './progres';
 import { menuReglages, pleinEcranPaysage } from './reglages';
 import { Musique } from './sons';
-import { Session } from './session';
+import { type OptionsSession, Session } from './session';
 import { type Tactile, brancheTactile } from './tactile';
 
 type Etat = 'titre' | 'histoire' | 'jeu' | 'pause' | 'fin' | 'salon';
@@ -51,17 +54,17 @@ export class App {
   private readonly tactile: Tactile;
   private horloge = 0;
   private resultat: { record: boolean; points: number; rang: Rang } | null = null;
-  private multi: Multi | null = null;
+  private readonly plusieurs: JeuPlusieurs;
+  /** à plusieurs : résultat de la partie déjà envoyé */
+  private resultatEnvoye = false;
   private readonly tampon = new TamponPixels();
 
   constructor(
     private readonly ecran: Ecran,
     res: Ressources,
   ) {
-    const icones = new Map<string, CanvasImageSource>(
-      [...res.icones].map(([k, img]) => [k, k === 'etoile' ? teinte(img, '#ffd84a') : img]),
-    );
-    this.visuels = { res, icones };
+    this.visuels = creeVisuels(res);
+    this.plusieurs = this.creePlusieurs(res);
     this.audio.regle(this.prefs.volume, !this.prefs.son);
     this.commandes.ollieJoystick = this.prefs.ollieJoystick;
     this.commandes.entrees.surAppui = (a) => this.surAppui(a);
@@ -71,7 +74,7 @@ export class App {
     window.addEventListener('pointerdown', () => this.audio.reveille());
     this.session = this.vitrine();
     this.afficheTitre();
-    this.surveilleArrierePlan();
+    surveilleArrierePlan(() => this.coupe());
     lanceBoucle(
       (dt) => this.maj(dt),
       () => this.dessine(),
@@ -79,7 +82,23 @@ export class App {
   }
 
   private vitrine(): Session {
-    return new Session(NIVEAUX[0]!(), this.audio, true);
+    return new Session(NIVEAUX[0]!(), this.audio, { vitrine: true });
+  }
+
+  private creePlusieurs(res: Ressources): JeuPlusieurs {
+    return new JeuPlusieurs({
+      prefs: this.prefs,
+      res,
+      montre: (e) => this.montre(e),
+      auSalon: () => {
+        this.interface('salon', false, false);
+        this.musique.arrete();
+      },
+      estAuSalon: () => this.etat === 'salon',
+      estALaFin: () => this.etat === 'fin',
+      joue: (d) => this.lanceCourse(d),
+      titre: () => this.afficheTitre(),
+    });
   }
 
   private surAppui(a: Action): void {
@@ -100,7 +119,7 @@ export class App {
   }
 
   afficheTitre(): void {
-    if (this.multi) return this.quitteMulti();
+    if (this.multi) return this.plusieurs.quitte();
     this.interface('titre', false, false);
     this.histoire = null;
     this.musique.arrete();
@@ -113,7 +132,7 @@ export class App {
           this.raconte(niveauAJouer(this.progres.rangs, NIVEAUX.length));
         },
         niveaux: () => this.montre(menuNiveaux((n) => this.lance(n), titre)),
-        plusieurs: () => this.plusieurs(),
+        plusieurs: () => this.plusieurs.ouvre(),
         progression: () => this.montre(menuProgres(this.progres, 0, titre)),
         reglages: () => this.montre(this.reglages(titre)),
       }),
@@ -156,48 +175,31 @@ export class App {
     this.montre(this.histoire.ecran);
   }
 
-  private plusieurs(): void {
-    this.montre(
-      menuPlusieurs(this.prefs, { retour: () => this.afficheTitre(), salon: (m) => this.entreSalon(m) }),
-    );
-  }
-
-  private entreSalon(m: Multi): void {
-    this.multi = m;
-    m.surSalon = () => {
-      if (this.etat === 'salon') this.afficheSalon();
-    };
-    m.surDepart = (n) => this.lance(n);
-    m.surClassement = () => {
-      if (this.etat === 'fin') this.fin();
-    };
-    m.surCoupure = () => this.quitteMulti();
-    this.afficheSalon();
-  }
-
-  private afficheSalon(): void {
-    const m = this.multi;
-    if (!m) return this.afficheTitre();
-    if (this.etat !== 'salon' && m.role instanceof Hote) m.role.rouvre();
-    this.interface('salon', false, false);
-    this.musique.arrete();
-    this.montre(menuSalon(m, NIVEAUX.length, () => this.quitteMulti()));
-  }
-
-  private quitteMulti(): void {
-    this.multi?.ferme();
-    this.multi = null;
-    this.afficheTitre();
+  private get multi(): Multi | null {
+    return this.plusieurs.multi;
   }
 
   lance(numero: number): void {
     pleinEcranPaysage(this.prefs);
     this.numero = numero;
     this.resultat = null;
-    const niveau = NIVEAUX[numero - 1]!();
-    // en multijoueur, tout le monde a les mêmes talents
-    const talents = this.multi ? undefined : talentsDe(this.progres.stats);
-    this.session = new Session(niveau, this.audio, false, talents);
+    this.demarre(NIVEAUX[numero - 1]!(), { talents: talentsDe(this.progres.stats) });
+  }
+
+  /** Partie à plusieurs : tout le monde a les mêmes talents, et le chrono suit le temps réel. */
+  private lanceCourse(d: Depart): void {
+    const creer = NIVEAUX[d.niveau - 1];
+    if (!creer) return this.plusieurs.quitte();
+    const debut = performance.now();
+    this.demarre(regleNiveau(creer(), d.mode), {
+      perso: persoDe(this.prefs.perso),
+      horloge: () => (performance.now() - debut) / 1000,
+    });
+  }
+
+  private demarre(niveau: Niveau, options: OptionsSession): void {
+    this.session = new Session(niveau, this.audio, options);
+    this.resultatEnvoye = false;
     this.interface('jeu', true, true);
     this.montre();
     this.audio.reveille();
@@ -246,26 +248,19 @@ export class App {
   private fin(): void {
     const premiere = this.etat !== 'fin';
     this.interface('fin', false, false);
+    if (this.multi) return this.plusieurs.classement();
     const p = this.session.partie;
     const b = bilan(p);
     const rang = this.session.rang;
-    if (premiere && !this.multi)
+    if (premiere)
       this.resultat = { ...noteResultat(this.progres, this.numero, b.total, rang, NIVEAUX.length), rang };
-    if (premiere) this.multi?.arrive(b.total, p.temps);
     const resultat = resultatDe(p, b, rang, this.resultat?.record ?? false);
-    if (this.multi) {
-      const m = this.multi;
-      return this.montre(
-        menuFin(resultat, null, null, () => this.afficheSalon(), tableauClassement(m.classement)),
-      );
-    }
     this.montre(
       menuFin(
         resultat,
         () => this.suite(),
         () => this.lance(this.numero),
         () => this.afficheTitre(),
-        null,
         this.session.ralentiDisponible ? () => this.ralenti() : null,
       ),
     );
@@ -288,13 +283,24 @@ export class App {
   private maj(dt: number): void {
     this.horloge += dt;
     this.commandes.sonde();
-    if (this.etat === 'pause') return;
-    const entree = this.commandes.lis();
+    // à plusieurs, la partie continue pendant la pause (sans toucher aux commandes)
+    const enPause = this.etat === 'pause';
+    if (enPause && !this.multi) return;
+    const lues = this.commandes.lis();
+    const entree = enPause ? entreeVide() : lues;
     if (this.etat === 'histoire') return this.histoire?.maj(dt);
     this.session.maj(entree, dt, vuePour(this.ecran.largeur, this.ecran.hauteur).vue);
-    if (this.multi && (this.etat === 'jeu' || this.etat === 'fin'))
-      this.multi.tick(dt, this.session.etatVisible());
-    if (this.etat === 'jeu' && this.session.resultatPret) this.fin();
+    if (this.multi && this.etat !== 'salon') this.majCourse(this.multi, dt);
+    if ((this.etat === 'jeu' || enPause) && this.session.resultatPret) this.fin();
+  }
+
+  /** À plusieurs : notre position part aux autres, et notre résultat dès l'arrivée. */
+  private majCourse(m: Multi, dt: number): void {
+    const { resultat } = this.session;
+    m.tick(dt, { ...this.session.etatVisible(), score: resultat.score });
+    if (!resultat.fini || this.resultatEnvoye) return;
+    this.resultatEnvoye = true;
+    m.arrive(resultat);
   }
 
   private dessine(): void {
@@ -309,21 +315,17 @@ export class App {
       this.histoire.dessine({ ...t, temps: this.horloge }, this.visuels);
       return this.tampon.affiche(ctx, largeur, hauteur);
     }
-    this.session.dessine({ ...t, temps: this.horloge }, this.visuels, this.multi?.visibles() ?? []);
+    const m = this.etat === 'salon' ? null : this.multi;
+    const { skateur, score } = this.session.partie;
+    const course = this.etat === 'fin' ? undefined : m?.enDirect(skateur.corps.x, score);
+    this.session.dessine({ ...t, temps: this.horloge }, this.visuels, m?.visibles() ?? [], course);
     this.tampon.affiche(ctx, largeur, hauteur);
   }
 
-  private surveilleArrierePlan(): void {
-    const coupe = () => {
-      this.audio.suspend();
-      this.pause();
-      this.commandes.vide();
-      this.tactile.relache();
-    };
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'hidden') coupe();
-    });
-    window.addEventListener('blur', coupe);
-    window.addEventListener('pagehide', coupe);
+  private coupe(): void {
+    this.audio.suspend();
+    this.pause();
+    this.commandes.vide();
+    this.tactile.relache();
   }
 }

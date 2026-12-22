@@ -66,13 +66,24 @@ const largeurDe = (i: CanvasImageSource): number =>
 const hauteurDe = (i: CanvasImageSource): number =>
   i instanceof HTMLImageElement ? i.naturalHeight : (i as HTMLCanvasElement).height;
 
+/** Échelle de l'animation : celle du personnage si elle est donnée, sinon celle mesurée pour MAT. */
+export const echelleDe = (a: Anim): number =>
+  (HAUTEUR_SKATEUR / a.hauteurDebout) * (a.echelle ?? echelleGabarit(a.name));
+
+/** La case de la planche où se trouve l'image `image` de l'animation. */
+export const caseDe = (a: Anim, image: number): number => a.cases?.[image] ?? image;
+
 export function dessineImageAnim(ctx: CanvasRenderingContext2D, a: Anim, image: number, p: Placement): void {
-  const k = (HAUTEUR_SKATEUR / a.hauteurDebout) * echelleGabarit(a.name);
+  const k = echelleDe(a);
   const fine = FINES.has(a.name);
   const { toile, rx, ry } = reduite(a, fine);
   ctx.save();
   ctx.translate(p.x, p.y);
   ctx.rotate(p.angle);
+  if (a.renverse) {
+    ctx.translate(0, -HAUTEUR_SKATEUR);
+    ctx.rotate(Math.PI);
+  }
   ctx.scale((p.sens * k) / rx, k / ry);
   if (p.alpha !== undefined) ctx.globalAlpha = p.alpha;
   if (fine) {
@@ -81,7 +92,7 @@ export function dessineImageAnim(ctx: CanvasRenderingContext2D, a: Anim, image: 
   }
   const l = a.largeur * rx;
   const h = a.hauteur * ry;
-  ctx.drawImage(toile, image * l, a.row * h, l, h, -l / 2, -a.sol * ry, l, h);
+  ctx.drawImage(toile, caseDe(a, image) * l, a.row * h, l, h, -l / 2, -a.sol * ry, l, h);
   ctx.restore();
 }
 

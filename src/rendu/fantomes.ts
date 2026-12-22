@@ -1,5 +1,6 @@
 /* Les autres joueurs, vus en fantômes translucides avec leur pseudo (et le joueur lui-même, au ralenti). */
-import { type Ressources } from '../moteur/banque';
+import { persoDe } from '../jeu/persos';
+import { type Ressources, animsDe } from '../moteur/banque';
 import { mouvementDe } from '../jeu/planches';
 import { dessinePlancheCode } from './planche-code';
 import { ecrisTexte } from './police';
@@ -7,6 +8,8 @@ import { dessineImageAnim, dessinePlancheAuSol } from './sprite';
 
 export interface Fantome {
   nom: string;
+  /** personnage joué (MAT si absent) */
+  perso?: string;
   x: number;
   y: number;
   angle: number;
@@ -27,13 +30,15 @@ export function dessineFantomes(
   opaque = false,
 ): void {
   for (const f of fantomes) {
-    const a = res.anims.get(f.anim);
+    const perso = persoDe(f.perso ?? 'mat');
+    const anims = animsDe(res, perso.id);
+    const a = anims.get(f.anim) ?? anims.get('p8_sk_roule');
     if (!a) continue;
     ctx.globalAlpha = opaque ? 1 : 0.55;
     if (f.horsPlanche) dessinePlancheAuSol(ctx, f.x, f.y, f.sens);
     const image = Math.min(f.image, a.frames - 1);
     const m = mouvementDe(f.planche ?? 0);
-    if (m) dessinePlancheCode(ctx, a, image, f, m, f.progres ?? 0);
+    if (m) dessinePlancheCode(ctx, a, image, f, m, f.progres ?? 0, perso.planche);
     dessineImageAnim(ctx, a, image, f);
     ctx.globalAlpha = 0.9;
     if (!opaque) ecrisTexte(ctx, f.nom, f.x, f.y - 66, 1.5, '#9ff0ff', 'centre');

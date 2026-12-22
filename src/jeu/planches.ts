@@ -26,6 +26,16 @@ export const PLANCHES: readonly Planche[] = [
     roues: '#f2f2f2',
     trucks: '#9aa0aa',
   },
+  {
+    id: 'puck',
+    nom: 'PUCK',
+    dominante: '#2f49b8',
+    motif: '#f4f4f4',
+    bouts: '#f0642c',
+    grip: '#26262e',
+    roues: '#f2f2f2',
+    trucks: '#9aa0aa',
+  },
 ];
 
 export const PLANCHE_DE_BASE: Planche = PLANCHES[0]!;

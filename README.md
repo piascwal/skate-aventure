@@ -13,7 +13,8 @@ texturé, grain et particules.
 
 Jouable au clavier, à la manette et au tactile, en plein écran, sur ordinateur, tablette et téléphone. À
 plusieurs sur le même Wi-Fi (lan-kit) : chacun voit les autres en fantômes sur le même niveau, classement à
-l'arrivée (sans histoire ni stats : tout le monde a les mêmes talents).
+l'arrivée (sans histoire ni stats : tout le monde a les mêmes talents). Deux modes, **Chrono** et **Tricks**, et choix du
+personnage (MAT ou MAR-1).
 
 ## Commandes
 
@@ -110,6 +111,24 @@ src/reseau/     protocole validé, hôte et invité autour de lan-kit, fantômes
 src/ui/         application, menus, réglages, progression, histoire, joystick tactile et manette, sons,
                 écrans du jeu à plusieurs
 ```
+
+### Le jeu à plusieurs
+
+`src/ui/jeu-plusieurs.ts` déroule les écrans (`ui/plusieurs.ts`) ; l'hôte crée la partie, choisit le mode et le niveau
+dans le salon, chacun y choisit son personnage. Règles dans `src/jeu/modes.ts` :
+
+- **Chrono** : le meilleur temps gagne ; les niveaux sans arrivée (hangar, contest) ne sont pas proposés.
+- **Tricks** : `DUREE_TRICKS` (2 minutes) sur n'importe quel niveau, le plus de points en combos gagne, sans jury.
+  Passer l'arrivée ramène au départ (`Niveau.boucle`), le score et le chrono continuent.
+
+Le chrono suit le temps réel depuis le départ (`horloge` de `Session`) : une pause ou un téléphone qui rame ne font
+pas gagner de temps. L'hôte tient le classement ; chaque partie a un numéro (`course`), une arrivée tardive de la
+précédente ne compte pas. Pendant la partie, le classement en direct s'affiche à droite (`rendu/hud-course.ts`).
+
+**Personnages** (`src/jeu/persos/`) : une fiche par skateur (poses des figures composées, figures spéciales, planche
+dessinée en code). Quand la banque n'a pas une animation pour lui, un `Repli` montre une autre de ses images (MAR-1 :
+slides, handplant, élan, attente). Ajouter ses vraies planches dans la banque suffit : le repli ne sert plus. Les autres
+personnages que MAT ne se chargent qu'en ouvrant « À plusieurs ».
 
 ### Le terrain
 

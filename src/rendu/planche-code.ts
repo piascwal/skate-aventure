@@ -2,11 +2,9 @@
    `planche-pixels.ts` est mise en cache par étape du flip, puis posée sous les pieds du personnage, qu'on
    trouve en lisant l'image une fois (pied le plus bas, et milieu des pieds). */
 import { type Mouvement, PLANCHE_DE_BASE, type Planche } from '../jeu/planches';
-import { HAUTEUR_SKATEUR } from '../jeu/reglages';
 import { type Anim } from '../moteur/banque';
-import { echelleGabarit } from './gabarits';
 import { COTE, pixelsPlanche, rotationDe } from './planche-pixels';
-import { type Placement } from './sprite';
+import { type Placement, caseDe, echelleDe } from './sprite';
 
 /** étapes d'un flip (une grille en cache par étape) */
 const ETAPES = 32;
@@ -23,7 +21,14 @@ const PLANCHE_EN_HAUT = new Set(['p8_suspendu']);
 const SUR_LES_MAINS = 3;
 
 const grilles = new Map<string, HTMLCanvasElement>();
-const pieds = new Map<string, { x: number; bas: number; haut: number }>();
+/** par image de la banque : deux personnages ont des animations du même nom */
+const pieds = new WeakMap<HTMLImageElement, Map<string, Pieds>>();
+
+interface Pieds {
+  x: number;
+  bas: number;
+  haut: number;
+}
 
 function grilleCanvas(p: Planche, m: Mouvement, etape: number): HTMLCanvasElement {
   const cle = `${p.id}-${m}-${etape}`;
@@ -42,17 +47,23 @@ function grilleCanvas(p: Planche, m: Mouvement, etape: number): HTMLCanvasElemen
 }
 
 /** Pied le plus bas et milieu des pieds d'une image (en pixels de la case), lus une fois. */
-function piedsDe(a: Anim, image: number): { x: number; bas: number; haut: number } {
-  const cle = `${a.name}-${image}`;
-  const deja = pieds.get(cle);
-  if (deja) return deja;
+function piedsDe(a: Anim, image: number): Pieds {
+  let lus = pieds.get(a.image);
+  if (!lus) pieds.set(a.image, (lus = new Map()));
+  const cle = `${a.row}-${caseDe(a, image)}`;
+  const r = lus.get(cle) ?? litPieds(a, caseDe(a, image));
+  lus.set(cle, r);
+  return r;
+}
+
+function litPieds(a: Anim, colonne: number): Pieds {
   const c = document.createElement('canvas');
   c.width = a.largeur;
   c.height = a.hauteur;
   const ctx = c.getContext('2d', { willReadFrequently: true })!;
   ctx.drawImage(
     a.image,
-    image * a.largeur,
+    colonne * a.largeur,
     a.row * a.hauteur,
     a.largeur,
     a.hauteur,
@@ -77,9 +88,7 @@ function piedsDe(a: Anim, image: number): { x: number; bas: number; haut: number
         somme += i;
         n++;
       }
-  const r = { x: n ? somme / n : a.largeur / 2, bas, haut };
-  pieds.set(cle, r);
-  return r;
+  return { x: n ? somme / n : a.largeur / 2, bas, haut };
 }
 
 /** La planche sous les pieds de l'image `image` de `a`, à `progres` (0 à 1) de son mouvement. */
@@ -92,7 +101,7 @@ export function dessinePlancheCode(
   progres: number,
   planche: Planche = PLANCHE_DE_BASE,
 ): void {
-  const k = (HAUTEUR_SKATEUR / a.hauteurDebout) * echelleGabarit(a.name);
+  const k = echelleDe(a);
   const pi = piedsDe(a, image);
   const etape = Math.round(progres * ETAPES) % ETAPES;
   ctx.save();

@@ -15,6 +15,7 @@ import { interagit } from './interactions';
 import { type Niveau } from './niveaux/types';
 import { type Objets, creeObjets, majPerdue, majPigeon, majPnj } from './objets';
 import { type Terrain } from './physique/corps';
+import { type Style } from './persos/types';
 import { TALENTS_NEUTRES, type Talents } from './progression';
 import { JEU, TRICKS } from './reglages';
 import { type Skateur, creeSkateur, majSkateur } from './skateur';
@@ -53,6 +54,8 @@ export interface Partie {
   temps: number;
   score: number;
   etoiles: number;
+  /** combos encaissés d'au moins deux figures */
+  combos: number;
   meilleurCombo: number;
   nomMeilleurCombo: string;
   respawn: { trace: number; s: number };
@@ -69,18 +72,23 @@ export interface Partie {
   looping: SuiviLooping | null;
   /** contest de tricks : runs et notes du jury */
   contest: Contest | null;
+  /** l'arrivée vient d'être passée dans un niveau en boucle : on repart du début */
+  tourFini: boolean;
+  /** tours complets d'un niveau en boucle */
+  tours: number;
 }
 
-export function creePartie(niveau: Niveau, talents: Talents = TALENTS_NEUTRES): Partie {
+export function creePartie(niveau: Niveau, talents: Talents = TALENTS_NEUTRES, style?: Style): Partie {
   const terrain = { traces: niveau.traces, grille: new Grille(niveau.traces) };
   return {
     niveau,
     terrain,
-    skateur: creeSkateur(terrain, niveau.depart.trace, niveau.depart.s, talents),
+    skateur: creeSkateur(terrain, niveau.depart.trace, niveau.depart.s, talents, style),
     objets: creeObjets(niveau),
     temps: 0,
     score: 0,
     etoiles: 0,
+    combos: 0,
     meilleurCombo: 0,
     nomMeilleurCombo: '',
     respawn: { ...niveau.depart },
@@ -92,6 +100,8 @@ export function creePartie(niveau: Niveau, talents: Talents = TALENTS_NEUTRES): 
     decollage: null,
     looping: null,
     contest: niveau.contest ? creeContest(niveau.contest) : null,
+    tourFini: false,
+    tours: 0,
   };
 }
 
@@ -117,6 +127,7 @@ function traiteTricks(p: Partie): void {
     }
     if (ev.type === 'banque') {
       p.score += ev.points;
+      if (ev.multiplicateur > 1) p.combos++;
       if (p.contest) noteCombo(p.contest, ev.ids, ev.points);
       if (ev.points > p.meilleurCombo) {
         p.meilleurCombo = ev.points;
@@ -188,9 +199,27 @@ function majObjets(p: Partie, dt: number): void {
   p.messages = p.messages.filter((m) => m.vie > 0);
 }
 
+/** Le même skateur, tout neuf, à la dernière balise. */
+const nouveauSkateur = (p: Partie): Skateur =>
+  creeSkateur(p.terrain, p.respawn.trace, p.respawn.s, p.skateur.talents, p.skateur.tricks.style);
+
+/** Niveau en boucle : l'arrivée ramène au départ, objets remis en place ; score, chrono et jauge continuent. */
+function tourSuivant(p: Partie): void {
+  const enFeu = p.skateur.tricks.enFeu;
+  p.tourFini = false;
+  p.tours++;
+  p.respawn = { ...p.niveau.depart };
+  p.skateur = nouveauSkateur(p);
+  p.skateur.tricks.enFeu = enFeu;
+  p.objets = creeObjets(p.niveau);
+  p.decollage = null;
+  p.looping = null;
+  message(p, 'ENCORE UN TOUR !', 'parfait');
+}
+
 /** Tombé dans un trou : on repart de la dernière balise. */
 function repart(p: Partie): void {
-  const sk = creeSkateur(p.terrain, p.respawn.trace, p.respawn.s, p.skateur.talents);
+  const sk = nouveauSkateur(p);
   sk.invincible = JEU.invincibilite;
   p.skateur = sk;
   p.sons.push('perte');
@@ -262,7 +291,7 @@ function entreDeuxRuns(p: Partie, c: Contest, dt: number): void {
   c.pause = (c.pause ?? 0) - dt;
   if (c.pause > 0 || p.arrivee !== null) return;
   runSuivant(c);
-  p.skateur = creeSkateur(p.terrain, p.respawn.trace, p.respawn.s, p.skateur.talents);
+  p.skateur = nouveauSkateur(p);
   p.temps = 0;
   p.score = 0;
   p.ferveur = 0;
@@ -290,6 +319,7 @@ export function majPartie(p: Partie, entree: EntreeJeu, dt: number): void {
   traiteSignaux(p);
   interagit(p);
   traiteTricks(p);
+  if (p.tourFini) tourSuivant(p);
   if (p.contest && !finie) suitHauteur(p.contest, p.skateur.corps.y, enSaut(p.skateur), p.skateur.chute > 0);
   majObjets(p, dt);
   majFeu(p, dt);

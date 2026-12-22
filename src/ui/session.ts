@@ -3,6 +3,9 @@ import { type Pose, poseDe } from '../jeu/animation';
 import { type Camera, creeCamera, majCamera, vuePour } from '../jeu/camera';
 import { type EntreeJeu, entreeVide } from '../jeu/entree';
 import { type Niveau } from '../jeu/niveaux/types';
+import { type Resultat } from '../jeu/modes';
+import { MAT } from '../jeu/persos';
+import { type Perso } from '../jeu/persos/types';
 import { type Partie, type Son, bilan, creePartie, majPartie } from '../jeu/partie';
 import { type Talents } from '../jeu/progression';
 import { numeroMouvement } from '../jeu/planches';
@@ -11,10 +14,12 @@ import { LectureRalenti } from '../jeu/ralenti-lecture';
 import { PHYSIQUE } from '../jeu/reglages';
 import { type Rang, dureeIntro, poseArrivee, poseIntro, rangDe } from '../jeu/sequences';
 import { type Audio } from '../moteur/audio';
+import { animsDe } from '../moteur/banque';
 import { solSous } from '../rendu/kit-rampe';
 import { dessineComboRalenti } from '../rendu/combo-ralenti';
 import { Effets } from '../rendu/effets';
 import { type Fantome } from '../rendu/fantomes';
+import { type Concurrent } from '../rendu/hud-course';
 import { Lecteur } from '../rendu/lecteur';
 import { type Visuels, dessineJeu } from '../rendu/scene';
 import { type Cadre } from '../rendu/vue';
@@ -38,6 +43,16 @@ export interface EtatVisible {
   progres: number;
 }
 
+export interface OptionsSession {
+  /** sur l'écran titre, le skateur attend, on ne joue pas */
+  vitrine?: boolean;
+  talents?: Talents;
+  perso?: Perso;
+  /** à plusieurs : temps réel (s) depuis le départ ; le chrono le suit même si le téléphone rame ou se met en
+      pause, pour que tout le monde joue la même durée */
+  horloge?: () => number;
+}
+
 export class Session {
   readonly partie: Partie;
   readonly cam: Camera;
@@ -56,14 +71,21 @@ export class Session {
   /** figures du combo en cours déjà enregistrées (pour marquer l'image où chacune commence) */
   private figuresVues = 0;
 
-  /** `vitrine` : sur l'écran titre, le skateur attend, on ne joue pas */
+  readonly vitrine: boolean;
+  readonly perso: Perso;
+  private readonly horloge: (() => number) | null;
+  /** tours vus (niveau en boucle : la caméra saute au départ au lieu de traverser le niveau) */
+  private tours = 0;
+
   constructor(
     niveau: Niveau,
     private readonly audio: Audio,
-    readonly vitrine = false,
-    talents?: Talents,
+    { vitrine = false, talents, perso = MAT, horloge }: OptionsSession = {},
   ) {
-    this.partie = creePartie(niveau, talents);
+    this.vitrine = vitrine;
+    this.perso = perso;
+    this.horloge = horloge ?? null;
+    this.partie = creePartie(niveau, talents, perso.style);
     const c = this.partie.skateur.corps;
     this.cam = creeCamera(c.x + 60, c.y - 40);
     this.sol = niveau.scene?.plancher ?? c.y;
@@ -129,8 +151,10 @@ export class Session {
     if (this.lecture) return this.lecture.avance(dt);
     this.temps += dt;
     const p = this.partie;
+    this.suitHorloge(dt);
     const intro = poseIntro(this.temps);
     if (!intro) majPartie(p, this.vitrine ? entreeVide() : entree, dt);
+    if (p.tours !== this.tours) this.reprendAuDepart();
     const sol = p.skateur.corps.sol;
     this.pose =
       intro?.pose ??
@@ -160,6 +184,29 @@ export class Session {
       dt,
     );
     this.enregistre(dt);
+  }
+
+  /** Rattrape le temps réel, pendant l'intro puis pendant la partie. */
+  private suitHorloge(dt: number): void {
+    if (!this.horloge) return;
+    const reel = this.horloge();
+    const p = this.partie;
+    this.temps = Math.max(this.temps, reel);
+    if (p.arrivee === null) p.temps = Math.max(p.temps, reel - dureeIntro - dt);
+  }
+
+  private reprendAuDepart(): void {
+    this.tours = this.partie.tours;
+    const c = this.partie.skateur.corps;
+    Object.assign(this.cam, creeCamera(c.x + 60, c.y - 40));
+    this.sol = this.partie.niveau.scene?.plancher ?? c.y;
+    this.effets.eclair = 0.35;
+  }
+
+  /** Résultat pour le classement à plusieurs. */
+  get resultat(): Resultat {
+    const { score, combos, meilleurCombo, temps, arrivee } = this.partie;
+    return { fini: arrivee !== null, score, combos, meilleurCombo, temps };
   }
 
   /** Poussière quand on pousse, étincelles en grind. */
@@ -224,7 +271,7 @@ export class Session {
   /** Où en est le skateur, pour les autres joueurs (pendant l'intro, il arrive à pied). */
   etatVisible(): EtatVisible {
     const c = this.partie.skateur.corps;
-    const a = this.visuels?.res.anims.get(this.pose.anim);
+    const a = this.visuels && animsDe(this.visuels.res, this.perso.id).get(this.pose.anim);
     return {
       x: c.x - (poseIntro(this.temps)?.recul ?? 0),
       y: c.y,
@@ -238,7 +285,12 @@ export class Session {
     };
   }
 
-  dessine(cadre: Omit<Cadre, 'cam' | 'vue' | 'zoom'>, v: Visuels, fantomes: readonly Fantome[] = []): void {
+  dessine(
+    cadre: Omit<Cadre, 'cam' | 'vue' | 'zoom'>,
+    v: Visuels,
+    fantomes: readonly Fantome[] = [],
+    course?: readonly Concurrent[],
+  ): void {
     this.visuels = v;
     const { vue, zoom } = vuePour(cadre.largeur, cadre.hauteur);
     const l = this.lecture;
@@ -255,6 +307,8 @@ export class Session {
       v,
       {
         fantomes,
+        perso: this.perso,
+        ...(course ? { course } : {}),
         hud: !this.vitrine,
         effets: this.effets,
         ferveur: this.vitrine ? 0.3 : this.partie.ferveur,

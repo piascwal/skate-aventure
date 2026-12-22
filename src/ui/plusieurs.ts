@@ -1,24 +1,42 @@
-/* Écrans du jeu à plusieurs sur le même Wi-Fi : trouver ou créer une partie, salon, classement. */
+/* Écrans du jeu à plusieurs sur le même Wi-Fi : trouver ou créer une partie, choisir le mode, salon (choix du
+   personnage et, pour l'hôte, du niveau), classement. */
 import { type Annonce, texteLatence } from '@piascwal/lan-kit';
-import { Hote } from '../reseau/hote';
-import { Invite } from '../reseau/invite';
-import { Multi } from '../reseau/multi';
-import { type AnnoncePartie, type Ligne } from '../reseau/protocole';
-import { chrono } from '../rendu/hud';
+import { type Mode, NOMS_MODES, niveauxDuMode } from '../jeu/modes';
+import { PERSOS } from '../jeu/persos';
+import { type Ressources } from '../moteur/banque';
+import { type Hote } from '../reseau/hote';
+import { type Invite } from '../reseau/invite';
+import { type Multi } from '../reseau/multi';
+import { type AnnoncePartie, JOUEURS_MAX, type Ligne } from '../reseau/protocole';
+import { chronoPrecis } from '../rendu/hud';
 import { bouton, el } from './dom';
-import { textePixel } from './texte-pixel';
 import { type Preferences, enregistrePreferences } from './preferences';
+import { vignettePerso } from './vignette-perso';
 
-export interface ActionsPlusieurs {
-  retour: () => void;
-  salon: (multi: Multi) => void;
-}
+const BUTS: Readonly<Record<Mode, string>> = {
+  chrono: 'Le plus rapide gagne',
+  tricks: '2 minutes de combos',
+};
 
-const ecran = (...contenu: (Node | false)[]) =>
-  el('div', { class: 'ecran-menu voile' }, el('div', { class: 'panneau' }, ...contenu));
+/** au-delà, les personnages s'affichent sans image, pour que le salon tienne sans défiler */
+const SERRE = 3;
+
+const ecran = (large: boolean, ...contenu: (Node | false)[]) =>
+  el(
+    'div',
+    { class: 'ecran-menu voile' },
+    el('div', { class: `panneau${large ? ' large' : ''}` }, ...contenu),
+  );
+
+const colonne = (...contenu: (Node | false)[]) => el('div', { class: 'colonne' }, ...contenu);
 
 /** Écran « À plusieurs » : pseudo, créer une partie, ou rejoindre une partie trouvée sur le Wi-Fi. */
-export function menuPlusieurs(prefs: Preferences, a: ActionsPlusieurs): HTMLElement {
+export function menuPlusieurs(
+  prefs: Preferences,
+  a: { creer: () => void; retour: () => void },
+  liste: HTMLElement,
+  etat: HTMLElement,
+): HTMLElement {
   const pseudo = el('input', {
     type: 'text',
     maxlength: '14',
@@ -31,106 +49,176 @@ export function menuPlusieurs(prefs: Preferences, a: ActionsPlusieurs): HTMLElem
     prefs.pseudo = pseudo.value;
     enregistrePreferences(prefs);
   });
-  const etat = el('div', { class: 'discret' }, 'Recherche…');
-  const liste = el('div', { class: 'liste-salons' });
-  const invite = new Invite(Multi.joueur(prefs.pseudo));
-  const quitte = (suite: () => void) => () => {
-    invite.ferme();
-    suite();
-  };
-  const creer = bouton(
-    'Créer',
-    quitte(() => void heberge(prefs, a, etat)),
-    'bouton principal',
-  );
-  invite.surParties = () => afficheParties(invite, liste, etat, a);
-  invite.cherche().catch(() => etat.replaceChildren(textePixel('Pas de Wi-Fi')));
   return ecran(
+    false,
     el('h2', { class: 'sous-titre' }, 'À plusieurs'),
     pseudo,
-    creer,
+    bouton('Créer', a.creer, 'bouton principal'),
     liste,
     etat,
-    bouton('Retour', quitte(a.retour)),
+    bouton('Retour', a.retour),
   );
 }
 
-function afficheParties(invite: Invite, liste: HTMLElement, etat: HTMLElement, a: ActionsPlusieurs): void {
-  const parties = [...invite.parties.values()];
-  etat.replaceChildren(textePixel(parties.length ? '' : 'Recherche…'));
-  liste.replaceChildren(
-    ...parties.map((p: Annonce<AnnoncePartie>) =>
-      el(
-        'div',
-        { class: 'salon' },
-        `${p.nom} · ${p.joueurs}`,
-        bouton('Rejoindre', () => {
-          etat.replaceChildren(textePixel('Connexion…'));
-          const multi = new Multi(invite);
-          invite
-            .rejoint(p)
-            .then(() => a.salon(multi))
-            .catch(() => etat.replaceChildren(textePixel('Connexion impossible')));
-        }),
-      ),
+/** Les parties trouvées sur le Wi-Fi, avec leur mode. */
+export function listeParties(invite: Invite, rejoindre: (p: Annonce<AnnoncePartie>) => void): HTMLElement[] {
+  return [...invite.parties.values()].map((p) =>
+    el(
+      'div',
+      { class: 'salon' },
+      `${p.nom} · ${NOMS_MODES[p.mode]} · ${p.joueurs}/${JOUEURS_MAX}`,
+      bouton('Rejoindre', () => rejoindre(p)),
     ),
   );
 }
 
-async function heberge(prefs: Preferences, a: ActionsPlusieurs, etat: HTMLElement): Promise<void> {
-  const hote = new Hote(Multi.joueur(prefs.pseudo));
-  const multi = new Multi(hote);
-  try {
-    await hote.ouvre();
-    multi.joueurs = hote.joueurs;
-    a.salon(multi);
-  } catch {
-    etat.textContent = 'Pas de Wi-Fi';
-  }
+/** En créant une partie : course ou tricks. */
+export function menuMode(choisir: (m: Mode) => void, retour: () => void, etat: HTMLElement): HTMLElement {
+  const carte = (m: Mode) =>
+    el(
+      'div',
+      { class: 'carte-mode' },
+      bouton(NOMS_MODES[m], () => choisir(m), 'bouton principal'),
+      el('div', { class: 'discret' }, BUTS[m]),
+    );
+  return ecran(
+    false,
+    el('h2', { class: 'sous-titre' }, 'Quel mode ?'),
+    el('div', { class: 'rangee' }, carte('chrono'), carte('tricks')),
+    etat,
+    bouton('Retour', retour),
+  );
 }
 
-/** Salon : les joueurs connectés (avec leur version), et le départ choisi par l'hôte. */
-export function menuSalon(multi: Multi, nbNiveaux: number, quitter: () => void): HTMLElement {
-  const latences = multi.role instanceof Hote ? multi.role.latence() : [];
-  const lignes = multi.joueurs.map((j, i) => {
-    const ping = i === 0 ? '' : multi.estHote ? texteLatence(latences[i - 1] ?? null) : '';
-    const diff = j.version !== __VERSION__ ? ' ⚠' : '';
+/** Salon : à gauche les joueurs et le choix du personnage, à droite le mode et le niveau. */
+export function menuSalon(
+  multi: Multi,
+  res: Ressources,
+  choisitPerso: (id: string) => void,
+  quitter: () => void,
+) {
+  return ecran(
+    true,
+    colonne(
+      el('h2', { class: 'sous-titre' }, 'Salon'),
+      el('div', { class: 'liste-salons' }, ...joueurs(multi)),
+      choixPerso(multi, res, choisitPerso),
+    ),
+    colonne(
+      ...(multi.estHote ? reglagesHote(multi.role as Hote) : reglagesInvite(multi)),
+      bouton('Quitter', quitter),
+    ),
+  );
+}
+
+function joueurs(multi: Multi): HTMLElement[] {
+  const latences = multi.estHote ? (multi.role as Hote).latence() : [];
+  return multi.joueurs.map((j, i) => {
+    const ping = multi.estHote && i > 0 ? texteLatence(latences[i - 1] ?? null) : '';
+    const autreVersion = j.version !== __VERSION__ ? `v${j.version} !` : '';
+    const perso = PERSOS.find((p) => p.id === j.perso)?.nom ?? '';
     return el(
       'div',
-      { class: 'salon' },
-      `${i === multi.moi ? '▶ ' : ''}${j.nom}`,
-      el('span', { class: 'discret' }, `v${j.version}${diff} ${ping}`),
+      { class: `salon${i === multi.moi ? ' moi' : ''}` },
+      j.nom,
+      el('span', { class: 'discret' }, [perso, autreVersion, ping].filter(Boolean).join(' · ')),
     );
   });
-  const depart = multi.estHote
-    ? el(
-        'div',
-        { class: 'rangee' },
-        ...Array.from({ length: nbNiveaux }, (_, i) =>
-          bouton(
-            `Niveau ${i + 1}`,
-            () => (multi.role as Hote).lance(i + 1),
-            i === 0 ? 'bouton principal' : 'bouton',
-          ),
-        ),
-      )
-    : el('div', { class: 'discret' }, 'En attente de l’hôte…');
-  return ecran(
-    el('h2', { class: 'sous-titre' }, 'Salon'),
-    el('div', { class: 'liste-salons' }, ...lignes),
-    depart,
-    bouton('Quitter', quitter),
+}
+
+function choixPerso(multi: Multi, res: Ressources, choisit: (id: string) => void): HTMLElement {
+  const mien = multi.joueurs[multi.moi]?.perso;
+  return el(
+    'div',
+    { class: `rangee persos${multi.joueurs.length > SERRE ? ' serre' : ''}` },
+    ...PERSOS.map((p) => {
+      const b = bouton(p.nom, () => choisit(p.id), `bouton perso${p.id === mien ? ' choisi' : ''}`);
+      b.setAttribute('aria-pressed', String(p.id === mien));
+      b.prepend(vignettePerso(res, p));
+      return b;
+    }),
   );
 }
 
-/** Classement d'une course, mis à jour à chaque arrivée. */
-export function tableauClassement(lignes: readonly Ligne[]): HTMLElement {
-  return el(
-    'div',
-    { class: 'tableau' },
-    ...lignes.flatMap((l, i) => [
-      el('span', {}, `${i + 1}. ${l.nom}`),
-      el('span', {}, `${l.total} · ${chrono(l.temps)}`),
-    ]),
+/** Mode, niveau (un à la fois, avec deux flèches) et départ. */
+function reglagesHote(hote: Hote): HTMLElement[] {
+  const { mode, niveau } = hote.reglages;
+  const niveaux = niveauxDuMode(mode);
+  const i = Math.max(
+    0,
+    niveaux.findIndex((n) => n.numero === niveau),
   );
+  const change = (pas: number) =>
+    hote.regle({ mode, niveau: niveaux[(i + pas + niveaux.length) % niveaux.length]!.numero });
+  const onglet = (m: Mode) => {
+    const b = bouton(NOMS_MODES[m], () => hote.changeMode(m), `bouton${m === mode ? ' choisi' : ''}`);
+    b.setAttribute('aria-pressed', String(m === mode));
+    return b;
+  };
+  const fleche = (signe: string, libelle: string, pas: number) => {
+    const b = bouton(signe, () => change(pas));
+    b.setAttribute('aria-label', libelle);
+    return b;
+  };
+  const seul = hote.joueurs.length < 2;
+  const partir = bouton('Partir', () => hote.lance(), 'bouton principal');
+  partir.disabled = seul;
+  return [
+    el('div', { class: 'rangee' }, onglet('chrono'), onglet('tricks')),
+    el('div', { class: 'discret' }, BUTS[mode]),
+    el(
+      'div',
+      { class: 'choix-niveau' },
+      fleche('←', 'Niveau précédent', -1),
+      el('div', { class: 'nom-niveau' }, niveaux[i]!.nom),
+      fleche('→', 'Niveau suivant', 1),
+    ),
+    seul ? el('div', { class: 'discret' }, 'En attente d’un joueur…') : partir,
+  ];
+}
+
+function reglagesInvite(multi: Multi): HTMLElement[] {
+  const { mode, niveau } = multi.reglages;
+  const nom = niveauxDuMode(mode).find((n) => n.numero === niveau)?.nom ?? '';
+  return [
+    el('h2', { class: 'sous-titre' }, NOMS_MODES[mode]),
+    el('div', { class: 'discret' }, BUTS[mode]),
+    el('div', { class: 'nom-niveau' }, nom),
+    el('div', { class: 'discret' }, 'L’hôte lance la partie'),
+  ];
+}
+
+/** Fin de partie : le classement, mis à jour à chaque arrivée ; l'hôte peut relancer quand tous ont fini. */
+export function menuClassement(multi: Multi, mode: Mode, salon: () => void): HTMLElement {
+  const lignes = multi.classement;
+  const premier = lignes[0];
+  const revanche = multi.estHote && multi.termine && lignes.length > 1;
+  const titre = multi.termine && premier ? `${premier.nom} gagne !` : 'Classement';
+  return ecran(
+    false,
+    el('h2', { class: 'sous-titre' }, titre),
+    tableau(lignes, mode),
+    !multi.termine && el('div', { class: 'discret' }, 'Les autres jouent encore…'),
+    revanche && bouton('Revanche', () => (multi.role as Hote).lance(), 'bouton principal'),
+    bouton('Salon', salon, revanche ? 'bouton' : 'bouton principal'),
+  );
+}
+
+function tableau(lignes: readonly Ligne[], mode: Mode): HTMLElement {
+  const entete = mode === 'chrono' ? ['', 'Temps', 'Combos'] : ['', 'Points', 'Combos', 'Meilleur'];
+  const cellules = lignes.flatMap((l, i) => {
+    const nom = `${i + 1}. ${l.nom}`;
+    if (!l.fini) return [nom, 'En jeu…', ...entete.slice(2).map(() => '')];
+    if (mode === 'chrono') return [nom, chronoPrecis(l.temps), String(l.combos)];
+    return [nom, String(l.score), String(l.combos), String(l.meilleurCombo)];
+  });
+  const t = el(
+    'div',
+    { class: 'tableau course' },
+    ...[...entete, ...cellules].map((c, i) =>
+      el('span', { class: i % entete.length === 0 ? 'nom' : 'valeur' }, c),
+    ),
+  );
+  t.style.setProperty('--colonnes', String(entete.length));
+  return t;
 }

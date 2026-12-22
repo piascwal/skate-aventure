@@ -1,5 +1,6 @@
 /* Ressources tirées de sprite-bank (copiées dans public/sprites par `npm run sprites`) : planches
    d'animation du personnage, objets de décor, passants, icônes. Les fiches donnent tailles et images. */
+import { type Perso } from '../jeu/persos/types';
 import { type ImageRognee, chargeImage, rogne } from './images';
 
 const RACINE = `${import.meta.env.BASE_URL}sprites/`;
@@ -28,6 +29,11 @@ export interface Anim extends FicheAnim {
   hauteur: number;
   sol: number;
   hauteurDebout: number;
+  /** échelle propre à ce personnage (sinon, celle des planches de MAT) */
+  echelle?: number;
+  /** animation de rechange : la case de la planche à montrer pour chaque image, et si elle est tête en bas */
+  cases?: readonly number[];
+  renverse?: boolean;
 }
 
 export interface Prop {
@@ -39,7 +45,7 @@ export interface Prop {
 
 export interface Ressources {
   anims: Map<string, Anim>;
-  /** animations des autres personnages (amis de l'histoire), par personnage */
+  /** animations des autres personnages (amis de l'histoire, autres skateurs jouables), par personnage */
   amis: Map<string, Map<string, Anim>>;
   props: Map<string, Prop>;
   pnjs: Map<string, { hauteur: number; images: ImageRognee[] }>;
@@ -53,13 +59,17 @@ const json = async <T>(chemin: string): Promise<T> => {
   return (await r.json()) as T;
 };
 
-async function chargeAnims(perso: string): Promise<Map<string, Anim>> {
+async function chargeAnims(
+  perso: string,
+  echelles: Readonly<Record<string, number>> = {},
+): Promise<Map<string, Anim>> {
   const anims = new Map<string, Anim>();
   const fiche = await json<{ sheets: Record<string, FichePlanche> }>(`animations/${perso}/animations.json`);
   await Promise.all(
-    Object.values(fiche.sheets).map(async (p) => {
+    Object.entries(fiche.sheets).map(async ([planche, p]) => {
       const image = await chargeImage(`${RACINE}animations/${perso}/${p.file}`);
       for (const a of p.animations) {
+        const echelle = echelles[a.name] ?? echelles[planche];
         anims.set(a.name, {
           ...a,
           image,
@@ -67,6 +77,7 @@ async function chargeAnims(perso: string): Promise<Map<string, Anim>> {
           hauteur: p.frameHeight,
           sol: p.sol,
           hauteurDebout: p.hauteurDebout,
+          ...(echelle ? { echelle } : {}),
         });
       }
     }),
@@ -129,6 +140,35 @@ async function chargeAmis(ids: readonly string[]): Promise<Ressources['amis']> {
   );
   return amis;
 }
+
+/** Les animations d'un personnage jouable ; celles que la banque n'a pas pour lui sont remplacées par une autre. */
+async function chargeSkateur(res: Ressources, p: Perso): Promise<void> {
+  const anims = await chargeAnims(p.id, p.echelles);
+  for (const [nom, r] of Object.entries(p.replis)) {
+    const source = anims.get(r.anim);
+    if (!source || anims.has(nom)) continue;
+    const fps = res.anims.get(nom)?.fps ?? source.fps;
+    anims.set(nom, { ...source, frames: r.images.length, fps, cases: r.images, renverse: r.renverse });
+  }
+  res.amis.set(p.id, anims);
+}
+
+const enCours = new Map<string, Promise<void>>();
+
+/** Charge un personnage jouable s'il ne l'est pas encore (seulement quand on en a besoin : la mémoire du
+    téléphone est comptée). En cas d'échec, on pourra réessayer ; en attendant, il a l'allure de MAT. */
+export function preparePerso(res: Ressources, p: Perso, defaut: string): Promise<void> {
+  if (p.id === defaut) return Promise.resolve();
+  const deja = enCours.get(p.id);
+  if (deja) return deja;
+  const charge = chargeSkateur(res, p).catch(() => void enCours.delete(p.id));
+  enCours.set(p.id, charge);
+  return charge;
+}
+
+/** Les animations de ce personnage, ou celles de MAT tant qu'elles ne sont pas chargées. */
+export const animsDe = (res: Ressources, perso: string): Map<string, Anim> =>
+  res.amis.get(perso) ?? res.anims;
 
 export async function chargeRessources(perso: string, amis: readonly string[] = []): Promise<Ressources> {
   const [anims, autres, props, pnjs, icones, portrait] = await Promise.all([

@@ -84,6 +84,8 @@ export interface Niveau {
   arene?: { x0: number; x1: number; y: number };
   /** run chronométré (s) : la partie s'arrête au bout de ce temps, sans ligne d'arrivée ni bonus de temps */
   chrono?: number;
+  /** l'arrivée ramène au départ (partie de tricks à plusieurs, qui dure le temps du chrono) */
+  boucle?: boolean;
   /** contest de tricks : plusieurs runs notés par le jury (la note remplace le total) */
   contest?: ReglesContest;
   /** scène en hauteur dessinée sous les tracés, avec le public devant (contest) */

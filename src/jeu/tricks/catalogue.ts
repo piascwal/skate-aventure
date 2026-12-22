@@ -26,6 +26,8 @@ export interface DefTrick {
   images: readonly number[];
   /** figure composée : ses poses, l'une après l'autre */
   etapes?: readonly Etape[];
+  /** figure spéciale sans planche dans l'image : ce que fait la planche dessinée en code */
+  mouvement?: Mouvement;
 }
 
 /** Direction du joystick par rapport au sens du skateur (la verticale l'emporte en diagonale). */

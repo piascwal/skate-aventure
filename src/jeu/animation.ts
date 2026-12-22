@@ -1,7 +1,7 @@
 /* Choisit l'animation du skateur (nom dans la banque) selon ce qu'il fait. Le dessin lit ensuite la
    planche correspondante ; ici, aucune image : seulement des noms et des numéros d'image. */
 import { poseAttente } from './attente';
-import { type Etape } from './tricks/catalogue';
+import { type DefTrick, type Etape } from './tricks/catalogue';
 import { HANDPLANT, imageHandplant } from './handplant';
 import { type Ambiance } from './niveaux/types';
 import { type Mouvement } from './planches';
@@ -50,6 +50,16 @@ function poseComposee(etapes: readonly Etape[], t: number, cle: string): Pose {
   });
 }
 
+/** Figure spéciale : une pose tenue ; si l'image n'a pas de planche, celle dessinée en code tourne dessous. */
+function poseSpeciale(d: DefTrick, temps: number): Pose {
+  const progres = Math.min(1, temps / TRICKS.dureeSpecial);
+  return pose(d.anim, false, {
+    images: d.images,
+    cle: `special-${d.id}`,
+    ...(d.mouvement ? { planche: { mouvement: d.mouvement, progres } } : {}),
+  });
+}
+
 function poseEnLAir(sk: Skateur): Pose {
   if (sk.handplant > 0) {
     const image = imageHandplant(sk);
@@ -57,8 +67,7 @@ function poseEnLAir(sk: Skateur): Pose {
   }
   const f = sk.tricks.figure;
   if (f) {
-    if (f.def.famille === 'special')
-      return pose(f.def.anim, false, { images: [0], cle: `special-${f.def.id}` });
+    if (f.def.famille === 'special') return poseSpeciale(f.def, f.temps);
     if (f.def.famille === 'flip') {
       const cle = `${f.def.id}-${sk.tricks.combo.elements.length}`;
       if (f.def.etapes) return poseComposee(f.def.etapes, f.temps / dureeFlip(sk.tricks), cle);

@@ -1,7 +1,8 @@
 /* Dessin du skateur : pose choisie par le jeu, image lue dans la planche de la banque. */
 import { type Pose } from '../jeu/animation';
+import { type Perso } from '../jeu/persos/types';
 import { type Skateur } from '../jeu/skateur';
-import { type Ressources } from '../moteur/banque';
+import { type Ressources, animsDe } from '../moteur/banque';
 import { type Lecteur } from './lecteur';
 import { dessinePlancheCode } from './planche-code';
 import { dessineImageAnim, dessinePlancheAuSol } from './sprite';
@@ -13,8 +14,10 @@ export function dessineSkateur(
   lecteur: Lecteur,
   res: Ressources,
   temps: number,
+  perso: Perso,
 ): void {
-  const a = res.anims.get(pose.anim) ?? res.anims.get('p8_sk_roule');
+  const anims = animsDe(res, perso.id);
+  const a = anims.get(pose.anim) ?? anims.get('p8_sk_roule');
   if (!a) return;
   if (sk.invincible > 0 && Math.floor(temps * 16) % 2 === 0) return;
   const c = sk.corps;
@@ -27,6 +30,7 @@ export function dessineSkateur(
     angle: auSol || c.rentree || c.salto || c.guide ? c.angle : c.angle * 0.5,
     sens: c.sens,
   };
-  if (pose.planche) dessinePlancheCode(ctx, a, image, place, pose.planche.mouvement, pose.planche.progres);
+  const { planche } = pose;
+  if (planche) dessinePlancheCode(ctx, a, image, place, planche.mouvement, planche.progres, perso.planche);
   dessineImageAnim(ctx, a, image, place);
 }

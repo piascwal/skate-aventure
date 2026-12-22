@@ -2,7 +2,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { poseAttente } from '../src/jeu/attente';
 import { type Perso, animsDe } from '../src/jeu/histoire/scenario';
-import { NOMS_ANIMS } from '../src/jeu/noms-anims';
+import { NOMS_ANIMS, animsDuPerso } from '../src/jeu/noms-anims';
+import { PERSOS } from '../src/jeu/persos';
 import { Lecteur } from '../src/rendu/lecteur';
 
 const fiche = (perso: string) => `public/sprites/animations/${perso}/animations.json`;
@@ -35,6 +36,17 @@ describe('animations', () => {
     const presentes = animsPresentes('mat');
     expect(NOMS_ANIMS.filter((n) => !presentes.has(n))).toEqual([]);
   });
+
+  it.skipIf(!existsSync(fiche('mar-1')))(
+    'chaque skateur a une image pour tout ce que le jeu lui demande',
+    () => {
+      for (const p of PERSOS) {
+        const presentes = animsPresentes(p.id);
+        const manque = animsDuPerso(p.style).filter((n) => !presentes.has(p.replis[n]?.anim ?? n));
+        expect(manque, p.nom).toEqual([]);
+      }
+    },
+  );
 
   it.skipIf(!existsSync(fiche('roro')))('chaque personnage de l’histoire a ses animations', () => {
     for (const perso of ['mat', 'clem', 'roro'] as Perso[]) {

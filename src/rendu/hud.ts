@@ -8,6 +8,13 @@ import { type Cadre, repereEcran, repereMonde } from './vue';
 const OR = '#ffd84a';
 const BLANC = '#ffffff';
 
+/** Temps au centième, pour départager une course. */
+export const chronoPrecis = (s: number): string => {
+  const c = Math.round(s * 100);
+  const deux = (n: number) => String(n).padStart(2, '0');
+  return `${Math.floor(c / 6000)}:${deux(Math.floor(c / 100) % 60)}.${deux(c % 100)}`;
+};
+
 export const chrono = (s: number): string => {
   const m = Math.floor(s / 60);
   const r = Math.floor(s % 60);

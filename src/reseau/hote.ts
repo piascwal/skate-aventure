@@ -1,6 +1,7 @@
 /* L'appareil qui héberge la partie : il s'annonce sur le Wi-Fi, accepte les joueurs, relaie les
    instantanés de chacun aux autres et établit le classement. */
 import { Annuaire, Liaison, Veille, salonsDuReseau } from '@piascwal/lan-kit';
+import { type Mode, type Resultat, classe, niveauxDuMode } from '../jeu/modes';
 import {
   type AnnoncePartie,
   APP,
@@ -8,6 +9,7 @@ import {
   type Joueur,
   type Ligne,
   type MsgCtrl,
+  type Reglages,
   decode,
   encode,
   valideAnnoncePartie,
@@ -21,14 +23,21 @@ interface Pair {
   joueur: Joueur;
 }
 
+const PAS_FINI: Resultat = { fini: false, score: 0, combos: 0, meilleurCombo: 0, temps: 0 };
+
 export class Hote {
   private annuaire: Annuaire<AnnoncePartie> | null = null;
   private readonly pairs: Pair[] = [];
-  private readonly arrivees = new Map<string, Ligne>();
+  /** résultats de la partie en cours, par joueur (deux joueurs peuvent avoir le même pseudo) */
+  private readonly lignes = new Map<Joueur, Ligne>();
+  private course = 0;
   private enCourse = false;
   ecoute: Ecouteurs = ecouteursVides();
 
-  constructor(private readonly moi: Joueur) {}
+  constructor(
+    private readonly moi: Joueur,
+    public reglages: Reglages,
+  ) {}
 
   get joueurs(): Joueur[] {
     return [this.moi, ...this.pairs.map((p) => p.joueur)];
@@ -56,7 +65,8 @@ export class Hote {
   }
 
   private annonce(): void {
-    this.annuaire?.annonce({ nom: this.moi.nom, joueurs: this.joueurs.length, version: this.moi.version });
+    const { nom, version } = this.moi;
+    this.annuaire?.annonce({ nom, joueurs: this.joueurs.length, version, mode: this.reglages.mode });
   }
 
   private async accueille(de: string, salon: number, sdp: string, ips: string[]): Promise<void> {
@@ -72,7 +82,7 @@ export class Hote {
     const pair: Pair = {
       liaison,
       veille: new Veille(liaison, () => liaison.ferme()),
-      joueur: { nom: '…', version: '0' },
+      joueur: { nom: 'JOUEUR', version: '0', perso: this.moi.perso },
     };
     liaison.onCtrl = (brut) => {
       if (pair.veille.recu(brut as { t: string })) return;
@@ -86,9 +96,12 @@ export class Hote {
 
   private recoit(pair: Pair, m: MsgCtrl): void {
     if (m.t === 'bonjour') {
-      pair.joueur = { nom: m.nom, version: m.version };
+      Object.assign(pair.joueur, { nom: m.nom, version: m.version, perso: m.perso });
       this.publieSalon();
-    } else if (m.t === 'arrivee') this.noteArrivee(pair.joueur.nom, m.total, m.temps);
+    } else if (m.t === 'perso') {
+      pair.joueur.perso = m.perso;
+      this.publieSalon();
+    } else if (m.t === 'arrivee' && m.course === this.course) this.noteArrivee(pair.joueur, m.resultat);
   }
 
   private relaie(pair: Pair, b: ArrayBuffer): void {
@@ -106,34 +119,67 @@ export class Hote {
     const i = this.pairs.indexOf(pair);
     if (i >= 0) this.pairs.splice(i, 1);
     this.publieSalon();
+    // parti sans finir : on ne l'attend plus
+    if (this.lignes.get(pair.joueur)?.fini === false) {
+      this.lignes.delete(pair.joueur);
+      this.publieClassement();
+    }
   }
 
   private publieSalon(): void {
     const joueurs = this.joueurs;
-    this.pairs.forEach((p, i) => p.liaison.envoieCtrl({ t: 'salon', joueurs, vous: i + 1 }));
-    this.ecoute.salon(joueurs, 0);
-    this.annonce();
+    this.pairs.forEach((p, i) =>
+      p.liaison.envoieCtrl({ t: 'salon', joueurs, vous: i + 1, reglages: this.reglages }),
+    );
+    this.ecoute.salon(joueurs, 0, this.reglages);
+    if (!this.enCourse) this.annonce();
   }
 
-  lance(niveau: number): void {
+  /** L'hôte change de mode ou de niveau : tout le salon le voit. */
+  regle(reglages: Reglages): void {
+    this.reglages = reglages;
+    this.publieSalon();
+  }
+
+  /** Autre mode : on garde le niveau s'il y est proposé, sinon le premier. */
+  changeMode(mode: Mode): void {
+    const niveaux = niveauxDuMode(mode);
+    const garde = niveaux.find((n) => n.numero === this.reglages.niveau) ?? niveaux[0]!;
+    this.regle({ mode, niveau: garde.numero });
+  }
+
+  choisitPerso(perso: string): void {
+    this.moi.perso = perso;
+    this.publieSalon();
+  }
+
+  lance(): void {
     this.enCourse = true;
-    this.arrivees.clear();
+    this.course++;
+    this.lignes.clear();
+    for (const j of this.joueurs) this.lignes.set(j, { nom: j.nom, perso: j.perso, ...PAS_FINI });
     this.annuaire?.retireAnnonce();
-    for (const p of this.pairs) p.liaison.envoieCtrl({ t: 'depart', niveau });
-    this.ecoute.depart(niveau);
+    const depart = { ...this.reglages, course: this.course };
+    for (const p of this.pairs) p.liaison.envoieCtrl({ t: 'depart', ...depart });
+    this.ecoute.depart(depart);
+    this.publieClassement();
   }
 
   envoieInstantane(b: ArrayBuffer): void {
     for (const p of this.pairs) p.liaison.envoieJeu(b);
   }
 
-  arrive(total: number, temps: number): void {
-    this.noteArrivee(this.moi.nom, total, temps);
+  arrive(course: number, resultat: Resultat): void {
+    if (course === this.course) this.noteArrivee(this.moi, resultat);
   }
 
-  private noteArrivee(nom: string, total: number, temps: number): void {
-    this.arrivees.set(nom, { nom, total, temps });
-    const lignes = [...this.arrivees.values()].sort((a, b) => b.total - a.total);
+  private noteArrivee(j: Joueur, resultat: Resultat): void {
+    this.lignes.set(j, { nom: j.nom, perso: j.perso, ...resultat, fini: true });
+    this.publieClassement();
+  }
+
+  private publieClassement(): void {
+    const lignes = classe([...this.lignes.values()], this.reglages.mode);
     for (const p of this.pairs) p.liaison.envoieCtrl({ t: 'classement', lignes });
     this.ecoute.classement(lignes);
   }

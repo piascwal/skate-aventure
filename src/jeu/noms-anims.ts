@@ -1,9 +1,9 @@
 /* Liste de toutes les animations que le jeu peut demander : sert à vérifier la banque, et à envoyer
    une animation par son numéro sur le réseau. */
 import { ANIMS_SKATEUR } from './animation';
+import { PERSOS } from './persos';
+import { type Style } from './persos/types';
 import { ANIMS_TRICKS } from './tricks/catalogue';
-import { POSES_CORPS } from './tricks/poses';
-import { SPECIAUX } from './tricks/speciaux';
 
 export const ANIMS_ATTENTE: readonly string[] = [
   'p8_sk_tape_planche',
@@ -22,12 +22,19 @@ export const ANIMS_ATTENTE: readonly string[] = [
 
 export const ANIMS_FIN: readonly string[] = ['p8_victoire', 'p8_joie', 'p8_fierte'];
 
+/** Animations des figures propres à un personnage. */
+const animsDuStyle = (s: Style): string[] => [...s.speciaux, ...s.poses].map((f) => f.anim);
+
+/** Animations que le jeu peut demander à ce personnage. */
+export const animsDuPerso = (s: Style): string[] => [
+  ...new Set([...ANIMS_SKATEUR, ...ANIMS_TRICKS, ...animsDuStyle(s), ...ANIMS_ATTENTE, ...ANIMS_FIN]),
+];
+
 export const NOMS_ANIMS: readonly string[] = [
   ...new Set([
     ...ANIMS_SKATEUR,
     ...ANIMS_TRICKS,
-    ...SPECIAUX.map((d) => d.anim),
-    ...POSES_CORPS.map((p) => p.anim),
+    ...PERSOS.flatMap((p) => animsDuStyle(p.style)),
     ...ANIMS_ATTENTE,
     ...ANIMS_FIN,
   ]),

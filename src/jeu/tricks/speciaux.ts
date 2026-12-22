@@ -6,6 +6,7 @@ import { type Cap, type DefTrick, HARDFLIP, choisitFlip, choisitGrab } from './c
 import { type Combo } from './combo';
 import { composee, dureeEnFlips } from './composees';
 import { type Hasard, estVariable, varie } from './hasard';
+import { type PoseCorps } from './poses';
 
 const special = (id: string, nom: string, points: number): DefTrick => ({
   id,
@@ -33,8 +34,8 @@ export const dureeCourte = (d: DefTrick, dureeFlip: number): number =>
   d.famille === 'special' ? R.dureeSpecial : dureeFlip * dureeEnFlips(d);
 
 /** Une figure spéciale au hasard, différente de la précédente. */
-function choisitSpecial(h: Hasard, precedente: string | null): DefTrick {
-  const choix = SPECIAUX.filter((d) => d.id !== precedente);
+function choisitSpecial(h: Hasard, precedente: string | null, speciaux: readonly DefTrick[]): DefTrick {
+  const choix = speciaux.filter((d) => d.id !== precedente);
   return choix[Math.min(choix.length - 1, Math.floor(h.tire() * choix.length))]!;
 }
 
@@ -43,6 +44,8 @@ export interface Saut {
   dejaFigure: boolean;
   reste: number;
   dureeFlip: number;
+  /** poses du personnage pour les figures composées (celles de MAT par défaut) */
+  poses?: readonly PoseCorps[];
 }
 
 /** Trick tapé en l'air : la première figure du saut est un flip de base, parfois une figure composée ; les
@@ -50,12 +53,18 @@ export interface Saut {
 export function figureCourte(h: Hasard, cap: Cap, combo: Combo, saut: Saut): DefTrick {
   const flip = choisitFlip(varie(h, cap));
   if (saut.dejaFigure || h.tire() >= 1 - R.chanceInventeeAuPremier)
-    return composee(h, flip, combo.elements.at(-1)?.id ?? null, saut.reste, saut.dureeFlip);
+    return composee(h, flip, combo.elements.at(-1)?.id ?? null, saut.reste, saut.dureeFlip, saut.poses);
   return estVariable(cap) && flip.id === 'kickflip' && h.tire() >= 0.5 ? HARDFLIP : flip;
 }
 
 /** Trick tenu en l'air : un grab, ou une figure spéciale si le public est en feu. */
-export function figureTenue(h: Hasard, enFeu: number, cap: Cap, combo: Combo): DefTrick {
-  if (enFeu > 0) return choisitSpecial(h, combo.elements.at(-1)?.id ?? null);
+export function figureTenue(
+  h: Hasard,
+  enFeu: number,
+  cap: Cap,
+  combo: Combo,
+  speciaux: readonly DefTrick[] = SPECIAUX,
+): DefTrick {
+  if (enFeu > 0) return choisitSpecial(h, combo.elements.at(-1)?.id ?? null, speciaux);
   return choisitGrab(varie(h, cap));
 }

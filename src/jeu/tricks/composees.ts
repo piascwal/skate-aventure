@@ -75,12 +75,17 @@ function pioche<T>(h: Hasard, choix: readonly T[]): T {
 /** Poses déjà vues dans la figure précédente (l'identifiant est « pose+pose:flip »). */
 const posesDe = (id: string | null): string[] => id?.split(':')[0]!.split('+') ?? [];
 
-function choisitPoses(h: Hasard, n: number, precedente: string | null): PoseCorps[] {
+function choisitPoses(
+  h: Hasard,
+  n: number,
+  precedente: string | null,
+  toutes: readonly PoseCorps[],
+): PoseCorps[] {
   const prises = posesDe(precedente);
   return Array.from({ length: n }, () => {
     const p = pioche(
       h,
-      POSES_CORPS.filter((x) => !prises.includes(x.id)),
+      toutes.filter((x) => !prises.includes(x.id)),
     );
     prises.push(p.id);
     return p;
@@ -94,10 +99,11 @@ export function composee(
   precedente: string | null,
   reste = 0,
   dureeFlip: number = R.dureeFlip,
+  toutes: readonly PoseCorps[] = POSES_CORPS,
 ): DefTrick {
   const famille = FAMILLES[flip.id]!;
   const forme = choisitForme(h, reste, dureeFlip);
-  const poses = choisitPoses(h, forme.poses, precedente);
+  const poses = choisitPoses(h, forme.poses, precedente, toutes);
   const final = forme.grand ? famille.grand : pioche(h, famille.simples);
   const etapes: Etape[] = poses.map((p, i) => {
     const derniere = i === poses.length - 1;

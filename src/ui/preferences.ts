@@ -1,4 +1,5 @@
 /* Préférences et progression du joueur, gardées dans le navigateur. */
+import { persoDe } from '../jeu/persos';
 import { STATS_DEPART, type Stats, pointsGagnes } from '../jeu/progression';
 import { type Rang } from '../jeu/sequences';
 import { ecris, lis } from '../moteur/stockage';
@@ -7,6 +8,8 @@ export interface Preferences {
   son: boolean;
   volume: number;
   pseudo: string;
+  /** personnage choisi dans le jeu à plusieurs */
+  perso: string;
   /** préparer l'ollie avec le joystick vers le bas (au lieu du bouton Saut) */
   ollieJoystick: boolean;
   /** l'histoire entre les niveaux */
@@ -31,15 +34,19 @@ const HANGAR = '2';
 const CLE_PREFS = 'skate-aventure:preferences';
 const CLE_PROGRES = 'skate-aventure:progression';
 
-export const chargePreferences = (): Preferences => ({
-  son: true,
-  volume: 0.7,
-  pseudo: '',
-  ollieJoystick: false,
-  histoire: true,
-  paysage: true,
-  ...lis<Partial<Preferences>>(CLE_PREFS, {}),
-});
+export const chargePreferences = (): Preferences => {
+  const p: Preferences = {
+    son: true,
+    volume: 0.7,
+    pseudo: '',
+    perso: 'mat',
+    ollieJoystick: false,
+    histoire: true,
+    paysage: true,
+    ...lis<Partial<Preferences>>(CLE_PREFS, {}),
+  };
+  return { ...p, perso: persoDe(p.perso).id };
+};
 export const enregistrePreferences = (p: Preferences): void => ecris(CLE_PREFS, p);
 
 export const chargeProgression = (): Progression => {

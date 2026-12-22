@@ -10,7 +10,7 @@ export interface PoseCorps {
   bonus: number;
 }
 
-const corps = (
+export const corps = (
   id: string,
   nom: string,
   anim: string,

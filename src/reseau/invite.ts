@@ -1,5 +1,6 @@
 /* Un joueur qui cherche les parties du Wi-Fi et en rejoint une. */
 import { type Annonce, Annuaire, Liaison, Veille, salonsDuReseau } from '@piascwal/lan-kit';
+import { type Resultat } from '../jeu/modes';
 import { type Ecouteurs, ecouteursVides } from './ecouteurs';
 import {
   type AnnoncePartie,
@@ -20,7 +21,12 @@ export class Invite {
   surParties: () => void = () => {};
   ecoute: Ecouteurs = ecouteursVides();
 
-  constructor(private readonly moi: Joueur) {}
+  constructor(private moi: Joueur) {}
+
+  /** Le joueur a pu changer de pseudo pendant la recherche. */
+  presente(moi: Joueur): void {
+    this.moi = moi;
+  }
 
   async cherche(): Promise<void> {
     const { salons, ipsPubliques } = await salonsDuReseau(APP);
@@ -57,7 +63,7 @@ export class Invite {
     await liaison.ouverte();
     annuaire.arreteAnnonces();
     this.branche(liaison);
-    liaison.envoieCtrl({ t: 'bonjour', nom: this.moi.nom, version: this.moi.version });
+    liaison.envoieCtrl({ t: 'bonjour', ...this.moi });
   }
 
   private branche(liaison: Liaison): void {
@@ -80,8 +86,8 @@ export class Invite {
   }
 
   private recoit(m: MsgCtrl): void {
-    if (m.t === 'salon') this.ecoute.salon(m.joueurs, m.vous);
-    else if (m.t === 'depart') this.ecoute.depart(m.niveau);
+    if (m.t === 'salon') this.ecoute.salon(m.joueurs, m.vous, m.reglages);
+    else if (m.t === 'depart') this.ecoute.depart(m);
     else if (m.t === 'classement') this.ecoute.classement(m.lignes);
   }
 
@@ -89,8 +95,13 @@ export class Invite {
     this.liaison?.envoieJeu(b);
   }
 
-  arrive(total: number, temps: number): void {
-    this.liaison?.envoieCtrl({ t: 'arrivee', total, temps });
+  arrive(course: number, resultat: Resultat): void {
+    this.liaison?.envoieCtrl({ t: 'arrivee', course, resultat });
+  }
+
+  choisitPerso(perso: string): void {
+    this.moi.perso = perso;
+    this.liaison?.envoieCtrl({ t: 'perso', perso });
   }
 
   latence(): number | null {

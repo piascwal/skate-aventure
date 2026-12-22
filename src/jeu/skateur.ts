@@ -12,6 +12,7 @@ import { type Commande, type Corps, type Terrain, corpsAuRepos, traceDe } from '
 import { tempsEnLAir } from './physique/prevision';
 import { avanceSol, versUnEnvol } from './physique/sol';
 import { JEU, PHYSIQUE as P, TRICKS } from './reglages';
+import { type Style } from './persos/types';
 import { TALENTS_NEUTRES, type Talents } from './progression';
 import { capDe } from './tricks/catalogue';
 import {
@@ -76,18 +77,23 @@ export interface Skateur {
   signaux: Signal[];
 }
 
+function corpsPose(terrain: Terrain, trace: number, s: number): Corps {
+  const p = pointA(traceDe(terrain, trace), s);
+  const corps = corpsAuRepos(p.x, p.y);
+  corps.sol = { trace, s, vitesse: 0 };
+  return corps;
+}
+
 export function creeSkateur(
   terrain: Terrain,
   trace: number,
   s: number,
   talents: Talents = TALENTS_NEUTRES,
+  style?: Style,
 ): Skateur {
-  const p = pointA(traceDe(terrain, trace), s);
-  const corps = corpsAuRepos(p.x, p.y);
-  corps.sol = { trace, s, vitesse: 0 };
   return {
-    corps,
-    tricks: etatTricks(talents),
+    corps: corpsPose(terrain, trace, s),
+    tricks: etatTricks(talents, style),
     charge: null,
     chute: 0,
     chuteSurRail: false,

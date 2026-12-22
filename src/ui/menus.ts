@@ -111,7 +111,6 @@ export function menuFin(
   suivant: (() => void) | null,
   rejouer: (() => void) | null,
   quitter: () => void,
-  classement: HTMLElement | null = null,
   revoir: (() => void) | null = null,
 ) {
   const lignes: [string, string][] = r.contest
@@ -134,9 +133,9 @@ export function menuFin(
         { class: 'colonne' },
         el('h2', { class: 'sous-titre' }, r.niveau),
         el('div', { class: 'rang' }, r.rang),
-        r.contest && !classement && tableauRivaux(r.contest, r.total),
+        r.contest && tableauRivaux(r.contest, r.total),
       ),
-      actions(lignes, classement, { suivant, rejouer, quitter }, comboDe(r.nomMeilleurCombo, revoir)),
+      actions(lignes, { suivant, rejouer, quitter }, comboDe(r.nomMeilleurCombo, revoir)),
     ),
     el('div', { class: 'version' }, `v${__VERSION__}`),
   );
@@ -186,10 +185,9 @@ interface Boutons {
   quitter: () => void;
 }
 
-/** Colonne de droite du bilan : tableau (ou classement), puis les boutons. */
+/** Colonne de droite du bilan : tableau, puis les boutons. */
 function actions(
   lignes: [string, string][],
-  classement: HTMLElement | null,
   { suivant, rejouer, quitter }: Boutons,
   combo: HTMLElement | null,
 ): HTMLElement {
@@ -202,7 +200,7 @@ function actions(
   return el(
     'div',
     { class: 'colonne' },
-    classement ?? el('div', { class: 'tableau bilan' }, ...cellules),
+    el('div', { class: 'tableau bilan' }, ...cellules),
     principal(suivant, rejouer, quitter),
     el(
       'div',

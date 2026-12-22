@@ -675,3 +675,82 @@ button {
   --n: 1;
   color: var(--creme);
 }
+
+/* --- À plusieurs --- */
+.bouton.choisi {
+  outline: var(--pixel) solid var(--or);
+  outline-offset: calc(var(--pixel) * -1);
+  color: var(--or);
+}
+
+.carte-mode {
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: calc(var(--pixel) * 4);
+  width: min(40vw, calc(var(--pixel) * 130));
+}
+
+.carte-mode .discret {
+  text-align: center;
+  justify-content: center;
+}
+
+.salon.moi {
+  color: var(--or);
+}
+
+.panneau.large .liste-salons {
+  width: min(42vw, 360px);
+}
+
+.bouton.perso {
+  display: grid;
+  justify-items: center;
+  gap: calc(var(--pixel) * 2);
+  padding: calc(var(--pixel) * 3) calc(var(--pixel) * 6);
+}
+
+.serre .vignette-perso {
+  display: none;
+}
+
+.vignette-perso {
+  height: calc(var(--pixel) * 45);
+  image-rendering: pixelated;
+}
+
+.choix-niveau {
+  display: grid;
+  grid-template-columns: auto calc(var(--pixel) * 110) auto;
+  align-items: center;
+  gap: calc(var(--pixel) * 4);
+}
+
+.nom-niveau {
+  --n: 1;
+  display: flex;
+  justify-content: center;
+  text-align: center;
+  color: var(--or);
+}
+
+.tableau.course {
+  grid-template-columns: repeat(var(--colonnes), auto);
+}
+
+.tableau.course > .nom {
+  justify-self: start;
+  color: var(--creme);
+}
+
+.tableau.course > .valeur {
+  justify-self: end;
+  color: var(--orange);
+}
+
+@media (orientation: portrait) {
+  .panneau.large .liste-salons {
+    width: min(86vw, 520px);
+  }
+}

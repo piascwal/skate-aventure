@@ -4,6 +4,8 @@
    pendant le saut, on retombe en manual et le combo continue ; sinon il est encaissé. Appuyé juste avant
    de toucher le sol : manual parfait (bonus).
    La réception est jugée au bon moment, manual et grind prolongent le combo. */
+import { MAT } from '../persos';
+import { type Style } from '../persos/types';
 import { TALENTS_NEUTRES, type Talents } from '../progression';
 import { TRICKS as R } from '../reglages';
 import { type Cap, type DefTrick, GROS_AIR, MANUAL, choisitGrind } from './catalogue';
@@ -74,11 +76,13 @@ export interface EtatTricks {
   /** public en feu : temps restant pendant lequel Trick tapé en l'air fait une figure spéciale */
   enFeu: number;
   talents: Talents;
+  /** figures propres au personnage */
+  style: Style;
   hasard: Hasard;
   evenements: Evenement[];
 }
 
-export const etatTricks = (talents: Talents = TALENTS_NEUTRES): EtatTricks => ({
+export const etatTricks = (talents: Talents = TALENTS_NEUTRES, style: Style = MAT.style): EtatTricks => ({
   phase: 'sol',
   combo: comboVide(),
   figure: null,
@@ -94,6 +98,7 @@ export const etatTricks = (talents: Talents = TALENTS_NEUTRES): EtatTricks => ({
   grind: null,
   enFeu: 0,
   talents,
+  style,
   hasard: hasardDuJeu(),
   evenements: [],
 });
@@ -194,19 +199,22 @@ export function majAir(e: EtatTricks, entree: EntreeTricks, dt: number): void {
   if (e.figure) return;
   const s = e.suivante;
   e.suivante = null;
-  if (s) commenceSelon(e, s.grab ? figureTenue(e.hasard, e.enFeu, s.cap, e.combo) : null, s.cap, entree);
+  if (s) commenceSelon(e, s.grab ? tenue(e, s.cap) : null, s.cap, entree);
   else if (entree.flip) commenceSelon(e, null, entree.cap, entree);
-  else if (entree.grabAppui || entree.grabTenu)
-    commenceSelon(e, figureTenue(e.hasard, e.enFeu, entree.cap, e.combo), entree.cap, entree);
+  else if (entree.grabAppui || entree.grabTenu) commenceSelon(e, tenue(e, entree.cap), entree.cap, entree);
 }
 
+const tenue = (e: EtatTricks, cap: Cap): DefTrick =>
+  figureTenue(e.hasard, e.enFeu, cap, e.combo, e.style.speciaux);
+
 /** Commence la figure tenue donnée (grab, ou spéciale en feu), sinon un flip. */
-function commenceSelon(e: EtatTricks, tenue: DefTrick | null, cap: Cap, entree: EntreeTricks): void {
-  if (tenue) return commence(e, tenue, tenue.famille === 'grab');
+function commenceSelon(e: EtatTricks, def: DefTrick | null, cap: Cap, entree: EntreeTricks): void {
+  if (def) return commence(e, def, def.famille === 'grab');
   const saut = {
     dejaFigure: e.pointsSaut > 0,
     reste: entree.resteEnLAir?.() ?? 0,
     dureeFlip: dureeFlip(e),
+    poses: e.style.poses,
   };
   commence(e, figureCourte(e.hasard, cap, e.combo, saut), false);
 }

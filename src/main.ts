@@ -5,6 +5,7 @@ import { creeEcran } from './moteur/ecran';
 import { appliqueNouvelleVersion, installeHorsLigne, telechargeNouvelleVersion } from './moteur/hors-ligne';
 import { surveilleVersion } from './moteur/mise-a-jour';
 import { surveilleTaille } from './moteur/taille-ecran';
+import { bloqueZoom } from './moteur/zoom';
 import { App } from './ui/app';
 import { installeHabillage } from './ui/habillage';
 import { chargePreferences } from './ui/preferences';
@@ -41,6 +42,7 @@ async function demarre(): Promise<void> {
   const canvas = document.getElementById('ecran') as HTMLCanvasElement;
   surveilleInstallation();
   surveilleTaille();
+  bloqueZoom(document, [canvas, document.getElementById('tactile')!]);
   installeHabillage();
   const ecran = creeEcran(canvas);
   banniereMiseAJour();

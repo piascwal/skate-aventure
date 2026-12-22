@@ -33,6 +33,8 @@ const TEMPS_PREPARATION = 1800;
 const POSES_PAR_IMAGE = 6;
 /** dalles peintes par image pendant la préparation */
 const DALLES_PAR_IMAGE = 4;
+/** la feuille se retourne vite, même au ralenti : on ne la voit presque pas sur la tranche */
+const DEMI_TOUR = 2.5;
 const GERBE = 14;
 const PLUIE = 90;
 const ALLEGEE = 0.7;
@@ -186,7 +188,7 @@ export class Replay3D {
     // une seule dalle par image de l'écran : jamais d'à-coup
     if (this.prepareDalles(0, 1)) this.prepareDalles(AVANCE, 1);
     this.dalles.montre(im.x, im.y);
-    this.skateur.maj(im, z, tour, dt * vitesse);
+    this.skateur.maj(im, z, tour, dt * DEMI_TOUR);
     this.ferveur += ((enPause ? 0.9 : 0.35) - this.ferveur) * Math.min(1, dt * 0.8);
     this.foule.maj(im.x, this.horloge, this.ferveur, tour);
     this.eclats.maj(dt * (0.4 + vitesse * 0.6));

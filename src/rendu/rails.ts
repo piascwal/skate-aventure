@@ -8,6 +8,7 @@ import { type Ambiance } from '../jeu/niveaux/types';
 import { type Ressources } from '../moteur/banque';
 import { UNITE_PAR_PIXEL } from './pixels';
 import { PROFONDEUR_SOL } from './sol-illustre';
+import { type KitRailProfil, kitRailProfil, railDeProfil } from './rails-profil';
 import { teinte } from './teinte';
 import { type Cadre, visibleX } from './vue';
 
@@ -16,6 +17,8 @@ export interface KitRail {
   rayee: HTMLCanvasElement;
   poteau: HTMLCanvasElement;
   collier: HTMLCanvasElement;
+  /** barres strictement de profil, pour celles qui ne reposent pas sur une route vue en profondeur */
+  profil?: KitRailProfil | undefined;
 }
 
 /** Ce qui peut porter une barre : sol, passerelles, dessus des murs, modules. */
@@ -23,12 +26,16 @@ const PORTEURS = new Set(['sol', 'plateforme', 'module', 'caisse']);
 /** la platine se pose au milieu du dessus vu de trois quarts (quai, passerelle), pas sur son bord avant */
 const RECUL_PLATINE = PROFONDEUR_SOL / 2;
 
-interface Poteau {
+export interface Poteau {
   x: number;
   y: number;
   longueur: number;
   /** posé sur un mur illustré : dessiné avant la façade, qui cache son pied */
   dansLeMur: boolean;
+  /** posé sur une route vue en profondeur (dessus de trois quarts) */
+  surRoute: boolean;
+  /** hauteur exacte de la surface qui le porte (undefined : le vide) */
+  pied: number | undefined;
 }
 
 /** où chercher les supports des poteaux */
@@ -74,6 +81,7 @@ export function kitRail(res: Ressources, ambiance: Ambiance): KitRail | undefine
     rayee: teinte(rayee, ambiance),
     poteau: teinte(poteau, ambiance),
     collier: teinte(collier, ambiance),
+    profil: kitRailProfil(res, ambiance),
   };
 }
 
@@ -135,7 +143,7 @@ const recul = (sol: Surface, appuis: Appuis): number =>
   appuis.rampe && (sol.genre === 'module' || sol.genre === 'plateforme') ? 0 : RECUL_PLATINE;
 
 /** Les poteaux d'une barre descendent jusqu'à ce qui la porte vraiment (calculé une fois). */
-function poteauxDe(t: Trace, appuis: Appuis): Poteau[] {
+export function poteauxDe(t: Trace, appuis: Appuis): Poteau[] {
   const deja = poteauxCalcules.get(t);
   if (deja) return deja;
   const a = t.points[0]!;
@@ -148,7 +156,8 @@ function poteauxDe(t: Trace, appuis: Appuis): Poteau[] {
       sol === null
         ? (t.appui ?? POTEAU_DEFAUT) - (q.y - a.y)
         : sol.y - q.y + (dansLeMur ? ENFONCE_MUR : -recul(sol, appuis));
-    if (longueur >= POTEAU_MIN) res.push({ x: q.x, y: q.y, longueur, dansLeMur });
+    const surRoute = sol !== null && sol.genre === 'sol' && !appuis.rampe;
+    if (longueur >= POTEAU_MIN) res.push({ x: q.x, y: q.y, longueur, dansLeMur, surRoute, pied: sol?.y });
   }
   poteauxCalcules.set(t, res);
   return res;
@@ -180,7 +189,7 @@ export function poteauxDansLesMurs(c: Cadre, traces: readonly Trace[], kit: KitR
 
 const motifs = new WeakMap<HTMLCanvasElement, CanvasPattern | null>();
 
-function motifDe(ctx: CanvasRenderingContext2D, img: HTMLCanvasElement): CanvasPattern | null {
+export function motifDe(ctx: CanvasRenderingContext2D, img: HTMLCanvasElement): CanvasPattern | null {
   if (!motifs.has(img)) motifs.set(img, ctx.createPattern(img, 'repeat-x'));
   return motifs.get(img) ?? null;
 }
@@ -208,6 +217,7 @@ function tube(ctx: CanvasRenderingContext2D, t: Trace, img: HTMLCanvasElement, c
 
 /** Une barre du kit : poteaux d'abord (jusqu'aux `supports`), puis le tube par-dessus. */
 export function railDuKit(ctx: CanvasRenderingContext2D, t: Trace, kit: KitRail, appuis: Appuis): void {
+  if (kit.profil && railDeProfil(ctx, t, kit.profil, poteauxDe(t, appuis), appuis)) return;
   const img = t.id % RAYEE_TOUTES === 0 ? kit.rayee : kit.barre;
   poteaux(ctx, poteauxDe(t, appuis), kit, px(img.height), false);
   tube(ctx, t, img, kit.collier);

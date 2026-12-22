@@ -31,8 +31,13 @@ function partDeNullePart(sol: Trace): boolean {
   return plat && !sol.liens.some((l) => l.s === 0 && l.sens === -1);
 }
 
-/** Ajoute le deck de départ devant `sol` s'il le faut ; rend le tracé et l'abscisse du départ. */
-export function deckDeDepart(k: Constructeur, sol: Trace): { trace: number; s: number } | undefined {
+/** Ajoute le deck de départ devant `sol` s'il le faut ; rend le tracé et l'abscisse du départ. Dans un lieu
+    illustré, le public regarde depuis le deck et le mur du lieu habille le bloc. */
+export function deckDeDepart(
+  k: Constructeur,
+  sol: Trace,
+  illustre: boolean,
+): { trace: number; s: number } | undefined {
   if (!partDeNullePart(sol)) return undefined;
   const p = sol.points[0]!;
   const haut = p.y - HAUTEUR_DECK;
@@ -45,22 +50,23 @@ export function deckDeDepart(k: Constructeur, sol: Trace): { trace: number; s: n
   k.relie(deck, sol);
   // le haut du mur, plein jusqu'en bas : hors d'atteinte (le mur ne fait jamais sortir par le haut)
   const bloc = k.ajoute(new Tortue(x0 - BLOC, haut - HAUTEUR_MUR).droit(BLOC), 'sol');
+  const s = k.sA(deck, x0 + RAYON_MUR + DEPART_SUR_DECK);
+  if (!illustre) return { trace: deck.id, s };
   if (aSonMur(k)) {
     // le mur illustré du lieu (port, ville) habille le bloc, de son dessus jusque sous le sol
     facadeDeMur(k, x0 - BLOC, haut - HAUTEUR_MUR, BLOC, p.y + HAUTEUR_DECK);
     k.illustres.push(bloc.id);
   }
   k.public(deck, x0 + PUBLIC.debut, x0 + PUBLIC.fin);
-  const s = k.sA(deck, x0 + RAYON_MUR + DEPART_SUR_DECK);
   return { trace: deck.id, s };
 }
 
-/** Le départ du niveau : du haut du deck s'il en faut un, sinon en `s` sur le premier tracé. */
+/** Le départ du niveau : du haut du deck s'il en faut un, sinon en `departS` sur le premier tracé. */
 export function departDu(
   k: Constructeur,
-  sol: Trace,
-  deck: boolean,
-  s: number,
+  infos: { depart: Trace; deck?: boolean; departS?: number; lieu?: string },
+  departS: number,
 ): { trace: number; s: number } {
-  return (deck && deckDeDepart(k, sol)) || { trace: sol.id, s };
+  const deck = infos.deck === true && deckDeDepart(k, infos.depart, infos.lieu !== undefined);
+  return deck || { trace: infos.depart.id, s: infos.departS ?? departS };
 }

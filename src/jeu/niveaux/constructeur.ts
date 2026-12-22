@@ -34,6 +34,25 @@ function ordreDesDecors(decors: readonly Decor[]): Decor[] {
   return [...fonds.sort((a, b) => (a.fond ?? 0) - (b.fond ?? 0)), ...devant];
 }
 
+/** Ce que chaque niveau donne en plus de ses tracés. */
+export interface InfosNiveau {
+  numero: number;
+  nom: string;
+  ambiance: Ambiance;
+  depart: Trace;
+  tempsReference: number;
+  paliers: [number, number, number];
+  lieu?: string;
+  chrono?: number;
+  arene?: { x0: number; x1: number; y: number };
+  contest?: ReglesContest;
+  scene?: Scene;
+  /** abscisse de départ sur le premier tracé */
+  departS?: number;
+  /** on part du haut d'un deck fermé par un mur (niveaux/depart.ts) */
+  deck?: boolean;
+}
+
 export class Constructeur {
   readonly traces: Trace[] = [];
   readonly objets: ObjetNiveau[] = [];
@@ -243,24 +262,8 @@ export class Constructeur {
     this.publics.push({ x0, pas: ECART_PUBLIC, ys });
   }
 
-  niveau(infos: {
-    numero: number;
-    nom: string;
-    ambiance: Ambiance;
-    depart: Trace;
-    tempsReference: number;
-    paliers: [number, number, number];
-    lieu?: string;
-    chrono?: number;
-    arene?: { x0: number; x1: number; y: number };
-    contest?: ReglesContest;
-    scene?: Scene;
-    /** abscisse de départ sur le premier tracé */
-    departS?: number;
-    /** on part du haut d'un deck fermé par un mur (niveaux/depart.ts) */
-    deck?: boolean;
-  }): Niveau {
-    const depart = departDu(this, infos.depart, infos.deck === true, infos.departS ?? DEPART);
+  niveau(infos: InfosNiveau): Niveau {
+    const depart = departDu(this, infos, DEPART);
     const xs = this.traces.flatMap((t) => t.points.map((p) => p.x));
     const ys = this.traces.flatMap((t) => t.points.map((p) => p.y));
     return {

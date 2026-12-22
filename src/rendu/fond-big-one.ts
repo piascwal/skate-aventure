@@ -39,7 +39,7 @@ function travees(): HTMLCanvasElement[] {
 }
 
 /** Un étage de tribunes, du haut (`haut`) au bas, avec ses flashs et son bandeau lumineux. */
-function tribune(c: Cadre, prof: number, haut: number, h: number, couleur: string): void {
+export function tribune(c: Cadre, prof: number, haut: number, h: number, couleur: string): void {
   const y = horizon(c, prof, 40) - haut * c.zoom * prof;
   const pas = (h * FOULE.l) / FOULE.h;
   colonnes(c, prof, pas, (i, x, z) => {
@@ -59,7 +59,7 @@ function tribune(c: Cadre, prof: number, haut: number, h: number, couleur: strin
 }
 
 /** Le bord du toit en treillis, et une rampe de projecteurs avec ses faisceaux. */
-function toit(c: Cadre, p: Palette): void {
+export function toit(c: Cadre, p: Palette): void {
   const y = horizon(c, 0.14, 40) - 1400 * c.zoom * 0.14;
   colonnes(c, 0.14, 420, (i, x, z) => {
     bloc(c.ctx, p.proche, x, y, 420 * z + 1, 110 * z);
@@ -182,7 +182,7 @@ function megaRampe(c: Cadre, x: number, base: number, z: number): void {
   }
 }
 
-function structures(c: Cadre): void {
+export function structures(c: Cadre): void {
   const base = horizon(c, 0.36, 40);
   colonnes(c, 0.36, 2300, (_i, x, z) => {
     enImage(c, 'mega-rampe', [x + 80 * z, base, z], [1340, 560, 540], (cc, y) => megaRampe(cc, 20 * z, y, z));
@@ -191,7 +191,7 @@ function structures(c: Cadre): void {
 }
 
 /** Au plus près : la barrière de piste, ses panneaux de lumière et le public debout derrière. */
-function barriere(c: Cadre, p: Palette): void {
+export function barriere(c: Cadre, p: Palette): void {
   const base = horizon(c, 0.6, 40);
   colonnes(c, 0.6, 160, (i, x, z) => {
     for (let n = 0; n < 10; n++) {

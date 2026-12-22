@@ -81,6 +81,14 @@ function nuages(c: Cadre, couleur: string): void {
   }
 }
 
+/** Le ciel seul : dégradé tramé, étoiles, astre et nuages. */
+export function dessineCiel(c: Cadre, p: Palette): void {
+  ciel(c, p);
+  if (p.nuit) etoilesCiel(c);
+  astre(c, p);
+  if (p.nuages) nuages(c, p.nuages);
+}
+
 /** `cielIllustre` peint le ciel de la banque s'il existe (il remplace alors le dégradé, les étoiles et les nuages). */
 export function dessineFond(c: Cadre, p: Palette, ambiance: Ambiance, cielIllustre?: () => boolean): void {
   c.ctx.setTransform(1, 0, 0, 1, 0, 0);

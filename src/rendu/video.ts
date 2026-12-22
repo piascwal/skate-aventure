@@ -90,7 +90,8 @@ function telephone(c: Calque, tel: Telephone, t: number): void {
   const monte = t < tel.jusque;
   // le compteur grossit d'un coup quand il s'arrête
   const gros = Math.max(1, Math.round((t - tel.jusque < 0.15 && !monte ? 3 : 2.2) / k)) * k;
-  const place = largeurTexte(vues, gros) > TEL.l - 8 ? 2 * k : gros;
+  // un très grand nombre s'écrit plus petit, pour tenir
+  const place = [gros, 2 * k, k].find((q) => largeurTexte(vues, q) <= TEL.l - 8) ?? k;
   ecrisTexte(ctx, vues, cx, y + 88, place, monte ? BLANC : OR, 'centre', NUIT);
   ecrisTexte(ctx, 'VUES', cx, y + 109, k, BLANC, 'centre', null);
 }

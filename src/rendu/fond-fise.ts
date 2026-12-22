@@ -9,7 +9,7 @@ import { type Cadre } from './vue';
 const DRAPEAUX = ['#ff3a6a', '#3ae0ff', '#ffe14a', '#ffffff'];
 const PUBLIC = ['#ff5a6a', '#3ab0ff', '#ffe14a', '#ffffff', '#8aff5a', '#ff8a2a', '#c88aff'];
 
-function villeLointaine(c: Cadre, p: Palette): void {
+export function villeLointaine(c: Cadre, p: Palette): void {
   const base = horizon(c, 0.1, 40);
   colonnes(c, 0.1, 70, (i, x, z) => {
     const h = 60 + hasard(i + 4) * 140;
@@ -20,7 +20,7 @@ function villeLointaine(c: Cadre, p: Palette): void {
   });
 }
 
-function platanes(c: Cadre): void {
+export function platanes(c: Cadre): void {
   const base = horizon(c, 0.22, 40);
   colonnes(c, 0.22, 120, (i, x, z) => {
     bloc(c.ctx, '#d8ccb0', x + 56 * z, base - 90 * z, 10 * z, 90 * z);
@@ -31,7 +31,7 @@ function platanes(c: Cadre): void {
 }
 
 /** Structure de la méga-rampe au loin, écran géant et mâts à drapeaux. */
-function structures(c: Cadre, p: Palette): void {
+export function structures(c: Cadre, p: Palette): void {
   const base = horizon(c, 0.35, 40);
   colonnes(c, 0.35, 1400, (i, x, z) => {
     for (let n = 0; n < 8; n++)
@@ -54,7 +54,7 @@ function structures(c: Cadre, p: Palette): void {
 }
 
 /** Gradins pleins : rangées de spectateurs en points de couleur, qui sautent un peu. */
-function gradins(c: Cadre, p: Palette): void {
+export function gradins(c: Cadre, p: Palette): void {
   const base = horizon(c, 0.6, 40);
   colonnes(c, 0.6, 200, (i, x, z) => {
     for (let r = 0; r < 4; r++) {

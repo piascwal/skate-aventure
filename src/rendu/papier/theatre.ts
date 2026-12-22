@@ -56,7 +56,8 @@ export class Theatre {
         this.decor(d);
         await souffle();
       }
-      if (plan.parcours) this.rubans.set(plan, ruban(plan.parcours, plan.decors[0]!.lieu, this.textures));
+      if (plan.parcours)
+        this.rubans.set(plan, ruban(plan.parcours, plan.decors[0]!.lieu, this.textures, plan.plein));
       if (plan.planche) {
         const p = new PlanchePapier(plan.planche, this.textures);
         this.planches.set(plan, p);

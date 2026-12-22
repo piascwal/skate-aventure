@@ -9,7 +9,8 @@ import { type Facile, type Mot } from '../clip';
 export type QuiPapier = 'mat' | 'mar-1';
 
 /** Lieu illustré du jeu (props « <lieu>-ciel », « -lointain », « -milieu », « -sol »…). */
-export type LieuPapier = 'port' | 'hangar' | 'ville' | 'plage';
+export type LieuPapier =
+  'port' | 'hangar' | 'ville' | 'plage' | 'san-francisco' | 'big-one' | 'fise' | 'contest';
 
 /** Position d'un acteur à l'instant t du plan. */
 export interface ClePapier {
@@ -127,6 +128,8 @@ export interface PlanPapier {
   mots: readonly Mot[];
   /** piste en ruban (tremplin, looping…) */
   parcours?: Trace;
+  /** la piste est pleine jusqu'au sol (une rue en pente, une méga-rampe), pas suspendue */
+  plein?: boolean;
   /** affiche de papier qui tombe du ciel */
   affiche?: Affiche;
   planche?: PlancheStickers;

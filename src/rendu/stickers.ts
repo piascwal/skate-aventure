@@ -67,7 +67,59 @@ const venice: Dessin = (ctx) => {
   )(ctx);
 };
 
-const DESSINS: Record<Sticker, Dessin> = { port: marseille, hangar, ville: barcelone, plage: venice };
+/** Le pont rouge qui sort de la brume. */
+const sanFrancisco: Dessin = (ctx) => {
+  aplats(['#ffd0a8', 0, 0, 24, 10], ['#a8d4c4', 0, 10, 24, 14])(ctx);
+  ctx.fillStyle = '#d8482e';
+  for (let x = 0; x < 24; x++) ctx.fillRect(x, 13 - Math.round((((x + 6) % 12) - 6) ** 2 / 5), 1, 1);
+  aplats(
+    ['#d8482e', 5, 4, 3, 16],
+    ['#d8482e', 17, 4, 3, 16],
+    ['#d8482e', 0, 14, 24, 2],
+    ['#fff2e4', 0, 18, 24, 6],
+  )(ctx);
+};
+
+/** La courbe de la méga-rampe, la nuit, et une étoile. */
+const bigOne: Dessin = (ctx) => {
+  aplats(['#4a2590', 0, 0, 24, 24])(ctx);
+  ctx.fillStyle = '#ffd84a';
+  for (let x = 2; x < 24; x++)
+    ctx.fillRect(x, Math.min(19, 5 + Math.round(15 * (1 - (1 - x / 22) ** 2))), 2, 3);
+  aplats(['#fdf8ff', 15, 4, 2, 8], ['#fdf8ff', 12, 7, 8, 2])(ctx);
+};
+
+/** Le grand soleil blanc du bord de rivière. */
+const fise: Dessin = (ctx) => {
+  aplats(['#3a9ee2', 0, 0, 24, 15], ['#4e8a4a', 0, 15, 24, 4], ['#d88a48', 0, 19, 24, 5])(ctx);
+  disque(ctx, 12, 10, 6, '#fff8dc');
+  aplats(['#2a2234', 5, 15, 14, 2], ['#ff3a6a', 7, 17, 2, 2], ['#ff3a6a', 15, 17, 2, 2])(ctx);
+};
+
+/** La coupe. */
+const contest: Dessin = (ctx) => {
+  aplats(
+    ['#101c48', 0, 0, 24, 24],
+    ['#ffd84a', 8, 5, 8, 8],
+    ['#ffd84a', 5, 6, 14, 2],
+    ['#ffd84a', 5, 6, 2, 5],
+    ['#ffd84a', 17, 6, 2, 5],
+    ['#ffd84a', 11, 13, 2, 4],
+    ['#ffd84a', 8, 17, 8, 2],
+    ['#fff8dc', 9, 6, 2, 5],
+  )(ctx);
+};
+
+const DESSINS: Record<Sticker, Dessin> = {
+  port: marseille,
+  hangar,
+  ville: barcelone,
+  plage: venice,
+  'san-francisco': sanFrancisco,
+  'big-one': bigOne,
+  fise,
+  contest,
+};
 
 /** Le motif seul, carré. */
 export function dessineMotif(ctx: CanvasRenderingContext2D, s: Sticker): void {

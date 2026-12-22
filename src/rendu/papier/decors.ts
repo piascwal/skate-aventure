@@ -22,6 +22,7 @@ import { choisitMateriau, materiau } from '../materiaux';
 import { UNITE_PAR_PIXEL } from '../pixels';
 import { PUBLIC_ILLUSTRE, RIDERS } from '../public';
 import { tuileBeton } from '../textures';
+import { type FeuilleCode, feuilleLointaine, feuilleProche, fondCode } from './couches-code';
 import { type Decoupage, type Textures } from './textures';
 
 /** profondeur des couches, et leur échelle : plus loin, plus grand, pour garder des pixels de même taille */
@@ -54,6 +55,10 @@ const OBJETS: Record<LieuPapier, readonly (readonly [string, number, number, num
     ['plage-tour-sauveteur', 0.24, -66, 95],
     ['plage-surfs', 0.7, -66, 68],
   ],
+  'san-francisco': [],
+  'big-one': [],
+  fise: [],
+  contest: [],
 };
 
 /** Une feuille du décor : son pivot est au sol ; à plat quand le livre est fermé. */
@@ -94,6 +99,7 @@ export class DecorDeLieu {
     etalonneLieu(res, fiche.lieu);
     this.plateau();
     this.couches();
+    this.couchesEnCode();
     this.charpente();
     this.objets();
     this.spectateurs();
@@ -173,7 +179,7 @@ export class DecorDeLieu {
       const img = this.image(`${this.fiche.lieu}-${c.nom}`);
       if (!img) continue;
       const l = this.l + 2 * DEBORD[c.nom];
-      const map = this.repetee(img, l / (img.largeur * UNITE_PAR_PIXEL * c.k));
+      const map = this.repetee(this.textures.image(img), l / (img.largeur * UNITE_PAR_PIXEL * c.k));
       const reglages = { map, alphaTest: c.nom === 'ciel' ? 0 : DECOUPE, side: DoubleSide };
       const matiere = c.eclaire ? new MeshLambertMaterial(reglages) : new MeshBasicMaterial(reglages);
       const h = img.hauteur * UNITE_PAR_PIXEL * c.k;
@@ -183,9 +189,26 @@ export class DecorDeLieu {
     }
   }
 
+  /** Un lieu sans images : ses couches sont peintes par le code du fond du niveau. */
+  private couchesEnCode(): void {
+    const { lieu } = this.fiche;
+    const fond = fondCode(lieu);
+    if (!fond || this.image(`${lieu}-milieu`)) return;
+    const pose = (f: FeuilleCode, deborde: number, retard: number) => {
+      const l = f.seule ? f.l : this.l + 2 * deborde;
+      const map = this.repetee(this.textures.dessin(f.cle, f.peint), l / f.l);
+      const matiere = new MeshBasicMaterial({ map, alphaTest: DECOUPE, side: DoubleSide });
+      this.feuille(matiere, l, f.h, [this.centre, f.y, f.z - this.ordre * 7], retard);
+    };
+    pose(feuilleLointaine(lieu, fond, !this.image(`${lieu}-ciel`)), DEBORD.ciel, 0.34);
+    fond.proches.forEach((q, i) =>
+      pose(feuilleProche(lieu, q), DEBORD.milieu, 0.24 - (0.12 * i) / fond.proches.length),
+    );
+  }
+
   /** Copie de la texture répétée `n` fois en largeur, centrée. */
-  private repetee(img: ImageRognee, n: number): Texture {
-    const map = this.textures.image(img).texture.clone();
+  private repetee(d: Decoupage, n: number): Texture {
+    const map = d.texture.clone();
     map.repeat.x = n;
     map.offset.x = (1 - n) / 2;
     return map;
@@ -197,7 +220,7 @@ export class DecorDeLieu {
     const l = this.l + 2 * DEBORD.milieu;
     const k = UNITE_PAR_PIXEL * CHARPENTE.k;
     const matiere = new MeshLambertMaterial({
-      map: this.repetee(img, l / (img.largeur * k)),
+      map: this.repetee(this.textures.image(img), l / (img.largeur * k)),
       alphaTest: DECOUPE,
       side: DoubleSide,
     });
@@ -218,7 +241,7 @@ export class DecorDeLieu {
   }
 
   private spectateurs(): void {
-    const gens = [...PUBLIC_ILLUSTRE[this.fiche.lieu]!, ...RIDERS].flatMap((id) => {
+    const gens = [...(PUBLIC_ILLUSTRE[this.fiche.lieu] ?? []), ...RIDERS].flatMap((id) => {
       const [regarde, crie] = this.res.pnjs.get(id)?.images ?? [];
       return regarde && crie ? [[regarde, crie] as const] : [];
     });

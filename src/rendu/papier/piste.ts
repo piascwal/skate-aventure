@@ -40,7 +40,27 @@ function bande(p: Trace, de: [number, number], vers: [number, number]): BufferGe
   return g;
 }
 
-export function ruban(p: Trace, lieu: LieuPapier, textures: Textures): Group {
+/** Flanc plein, du bord de la piste jusqu'au sol, à la profondeur `z`. */
+function flanc(p: Trace, z: number): BufferGeometry {
+  const pos: number[] = [];
+  const uv: number[] = [];
+  const index: number[] = [];
+  p.points.forEach((q, i) => {
+    for (const y of [-q.y, 0]) {
+      pos.push(q.x, y, z);
+      uv.push(q.x / TUILE, y / TUILE);
+    }
+    if (i > 0) index.push(2 * i - 2, 2 * i - 1, 2 * i, 2 * i - 1, 2 * i + 1, 2 * i);
+  });
+  const g = new BufferGeometry();
+  g.setAttribute('position', new BufferAttribute(new Float32Array(pos), 3));
+  g.setAttribute('uv', new BufferAttribute(new Float32Array(uv), 2));
+  g.setIndex(index);
+  g.computeVertexNormals();
+  return g;
+}
+
+export function ruban(p: Trace, lieu: LieuPapier, textures: Textures, plein = false): Group {
   choisitMateriau(lieu);
   const m = materiau();
   const groupe = new Group();
@@ -55,6 +75,12 @@ export function ruban(p: Trace, lieu: LieuPapier, textures: Textures): Group {
   for (const [de, vers, matiere] of pieces) {
     const mesh = new Mesh(bande(p, de, vers), matiere);
     mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    groupe.add(mesh);
+  }
+  if (plein) {
+    const paroi = textures.dessin(`flanc-${lieu}`, () => tuileBeton(m.tranche, 9));
+    const mesh = new Mesh(flanc(p, L), new MeshLambertMaterial({ map: paroi.texture, side: DoubleSide }));
     mesh.receiveShadow = true;
     groupe.add(mesh);
   }

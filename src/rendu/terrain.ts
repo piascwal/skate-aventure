@@ -11,7 +11,7 @@ import { type KitLooping, loopingDuKit } from './loopings';
 import { type KitRail, railDuKit } from './rails';
 import { matsDeVoute, pisteDeVoute } from './voutes';
 import { type KitRampe, mezzanineDuKit, moduleDuKit } from './kit-rampe';
-import { type KitJetee, jeteeDuKit } from './jetee';
+import { type KitJetee, gardeCorps, jeteeDuKit } from './jetee';
 
 /** pièces de la banque pour les barres et les loopings, et tous les tracés du niveau (les poteaux
     descendent jusqu'à ce qui porte la barre) */
@@ -237,6 +237,7 @@ function signaleRail(ctx: CanvasRenderingContext2D, a: Vec, temps: number): void
 
 function rail(c: Cadre, t: Trace, p: Palette, kit?: KitDessin): void {
   const ctx = c.ctx;
+  if (t.habillage === 'garde-corps' && kit?.jetee) return gardeCorps(c, t, kit.jetee);
   if (kit?.rail) {
     const [x0, x1] = visibleX(c);
     const fin = t.points[t.points.length - 1]!;

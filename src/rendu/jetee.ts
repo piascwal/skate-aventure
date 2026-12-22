@@ -14,6 +14,9 @@ const IMAGES = {
   plancherG: 0,
   plancherM: 1,
   plancherD: 2,
+  gardeCorpsG: 3,
+  gardeCorpsM: 4,
+  gardeCorpsD: 5,
   pilotis: 6,
   pilotisCorps: 7,
   pilotisPied: 8,
@@ -143,4 +146,21 @@ export function jeteeDuKit(c: Cadre, t: Trace, kit: KitJetee, supports: readonly
   const b = t.points[t.points.length - 1]!;
   pose(c, kit.plancherG, a.x - px(kit.plancherG.largeur) + px(POTEAU_MILIEU), a.y - px(ROULAGE));
   pose(c, kit.plancherD, b.x - px(POTEAU_MILIEU), b.y - px(ROULAGE));
+}
+
+/** Garde-corps glissable : bout gauche, milieu répété (coupé au besoin), bout droit ; son tube est la barre. */
+export function gardeCorps(c: Cadre, t: Trace, kit: KitJetee): void {
+  const a = t.points[0]!;
+  const b = t.points[t.points.length - 1]!;
+  const y = a.y - px(1);
+  const lg = px(kit.gardeCorpsG.largeur);
+  const ld = px(kit.gardeCorpsD.largeur);
+  const lm = px(kit.gardeCorpsM.largeur);
+  const m = kit.gardeCorpsM;
+  for (let x = a.x + lg; x < b.x - ld; x += lm) {
+    const l = Math.min(lm, b.x - ld - x);
+    c.ctx.drawImage(m.source, m.sx, m.sy, l / UNITE_PAR_PIXEL, m.hauteur, x, y, l, px(m.hauteur));
+  }
+  pose(c, kit.gardeCorpsG, a.x, y);
+  pose(c, kit.gardeCorpsD, b.x - ld, y);
 }

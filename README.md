@@ -129,7 +129,8 @@ de trois quarts). « Jouer » reprend l'histoire au premier niveau pas encore te
 un niveau, sans l'histoire.
 
 **Jetée de la plage** (`rendu/jetee.ts`) : kit `<lieu>-kit-jetee` de la banque sur les plateformes du lieu (plancher cisaillé
-sur les pentes, pilotis jusqu’à ce qui porte, croix une fois sur deux).
+sur les pentes, pilotis jusqu’à ce qui porte, croix une fois sur deux) ; son garde-corps est une barre glissable (`Constructeur.gardeCorps`,
+`habillage` du tracé).
 
 **Mémoire** : les planches d'animation (cases de 256 px) sont réduites une fois à l'échelle d'affichage
 (`reduite` de `rendu/sprite.ts`), cinq fois moins de mémoire d'image ; mesures avec `outils/lag.cjs`.

@@ -57,7 +57,7 @@ function jetee(k: Constructeur, promenadeSol: Trace, suite: Trace): void {
   const haut = k.ajoute(montee, 'plateforme');
   k.embranche(promenadeSol, haut, x0);
   const f1 = montee.position;
-  k.rail(f1.x - 700, f1.y - 46, 420, 0);
+  k.gardeCorps(f1.x - 700, f1.y, 420);
   k.etoilesLigne(f1.x - 680, f1.y - 90, 8, 44);
   const x2 = f1.x + 220;
   const t2 = new Tortue(x2, f1.y).droit(800);

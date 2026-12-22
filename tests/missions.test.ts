@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { type EntreeJeu, entreeVide } from '../src/jeu/entree';
 import { FICHES } from '../src/jeu/missions/fiches';
-import { missionsDe, paliersDuRang } from '../src/jeu/missions/liste';
+import { POINTS_CACHES, missionsDe, paliersDuRang } from '../src/jeu/missions/liste';
 import { type Objet, creeSuivi } from '../src/jeu/missions/suivi';
 import { type Acquis, acquisVide } from '../src/jeu/missions/types';
 import { NIVEAUX } from '../src/jeu/niveaux';
 import { type Partie, creePartie, majPartie } from '../src/jeu/partie';
-import { STAT_MAX, STATS, STATS_DEPART, placeStats, totalStats } from '../src/jeu/progression';
-import { chargeProgression, noteMissions, noteResultat } from '../src/ui/preferences';
+import { POINTS_A_REMPLIR, STATS_DEPART, STAT_MAX, placeStats, talentsDe } from '../src/jeu/progression';
+import { chargeProgression, noteMissions, noteResultat, remetStatsAZero } from '../src/ui/preferences';
 import { GRABS } from '../src/jeu/tricks/catalogue';
 
 const DT = 1 / 120;
@@ -162,9 +162,43 @@ describe('missions : réussir', () => {
 
 describe('missions : progression', () => {
   it('les points de stats des niveaux suffisent pile à tout remplir', () => {
-    const points = Object.values(FICHES).reduce((n, f) => n + f.stats.length, 0);
-    expect(points).toBe(STATS.length * STAT_MAX - totalStats(STATS_DEPART));
-    expect(placeStats(STATS_DEPART, points)).toBe(0);
+    const joues = NIVEAUX.map((creer) => FICHES[creer().nom]!.stats.length);
+    expect(Math.min(...joues), 'chaque niveau cache au moins un point').toBeGreaterThan(0);
+    expect(joues.reduce((a, b) => a + b)).toBe(POINTS_CACHES);
+    expect(POINTS_CACHES, 'ajuster STAT_MAX ou les points des fiches').toBe(POINTS_A_REMPLIR);
+    expect(placeStats(STATS_DEPART, POINTS_CACHES)).toBe(0);
+    // des stats pleines restent jouables, même si STAT_MAX augmente
+    const plein = talentsDe({ vitesse: STAT_MAX, pop: STAT_MAX, equilibre: STAT_MAX, style: STAT_MAX });
+    expect(plein.derive).toBeGreaterThan(0.2);
+    expect(plein.dureeFlip).toBeGreaterThan(0.5);
+  });
+
+  it('remettre à zéro rend tous les points à trouver et garde records, rangs et missions', () => {
+    const p = chargeProgression();
+    Object.assign(p, {
+      records: { 1: 60000 },
+      rangs: { 1: 'A' },
+      stats: { vitesse: 6, pop: 6, equilibre: 6, style: 6 },
+      libres: 2,
+      acquis: { 1: { missions: ['score1', 'lettres'], stats: [0, 2] } },
+    });
+    remetStatsAZero(p);
+    expect(p.stats).toEqual(STATS_DEPART);
+    expect(p.libres).toBe(0);
+    expect(p.records[1]).toBe(60000);
+    expect(p.rangs[1]).toBe('A');
+    expect(p.acquis[1]).toEqual({ missions: ['score1', 'lettres'], stats: [] });
+    expect(partie(1, p.acquis[1]).missions!.objets.filter((o) => o.genre === 'stat')).toHaveLength(3);
+  });
+
+  it('arènes : pas de panneau dans le décor, le grab est annoncé au départ', () => {
+    NIVEAUX.forEach((creer, i) => {
+      const s = partie(i + 1).missions!;
+      const arene = creer().chrono !== undefined;
+      expect(s.panneau === null, s.fiche.grab.lieu).toBe(arene);
+      expect(s.annonces.map((a) => a.titre)).toEqual(arene ? ['GRAB À PLACER'] : []);
+    });
+    expect(partie(8, { missions: ['grab'], stats: [] }).missions!.annonces).toEqual([]);
   });
 
   it('un point trouvé compte une fois ; le rang n’en donne pas, et ne redescend jamais', () => {

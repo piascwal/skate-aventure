@@ -95,6 +95,18 @@ export function noteResultat(
   return record;
 }
 
+/** Points de stats trouvés dans tous les niveaux. */
+export const pointsRamasses = (p: Progression): number =>
+  Object.values(p.acquis).reduce((n, a) => n + a.stats.length, 0);
+
+/** Stats au départ, et tous les points à retrouver dans les niveaux. Records, rangs et missions sont gardés. */
+export function remetStatsAZero(p: Progression): void {
+  p.stats = { ...STATS_DEPART };
+  p.libres = 0;
+  for (const a of Object.values(p.acquis)) a.stats = [];
+  enregistreProgression(p);
+}
+
 /** Enregistre tout de suite les missions réussies et les points de stats trouvés pendant la partie. */
 export function noteMissions(p: Progression, niveau: number, s: Suivi): void {
   const a = p.acquis[niveau] ?? acquisVide();

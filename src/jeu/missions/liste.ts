@@ -31,6 +31,9 @@ export function missionsDe(
   ];
 }
 
+/** Points de stats cachés dans tous les niveaux : exactement `POINTS_A_REMPLIR` (vérifié par un test). */
+export const POINTS_CACHES = Object.values(FICHES).reduce((n, f) => n + f.stats.length, 0);
+
 /** Paliers de score déjà atteints d'après le meilleur rang (parties d'avant les missions). */
 export const paliersDuRang = (rang: Rang | undefined): IdMission[] =>
   (['score1', 'score2', 'score3'] as const).slice(0, rang ? { C: 0, B: 1, A: 2, S: 3 }[rang] : 0);

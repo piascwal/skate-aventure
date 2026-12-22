@@ -158,11 +158,15 @@ personnages que MAT ne se chargent qu'en ouvrant « À plusieurs ».
 `src/jeu/missions/` : neuf par niveau (huit au hangar et au contest, qui n'ont pas d'arrivée). Trois paliers de score
 (ceux des rangs B, A, S, ou la note du jury), un gros combo, un chrono, les lettres S-K-A-T-E à prendre dans une même
 partie en changeant de ligne, la planche cachée, un grab précis à un endroit précis (un panneau l'annonce avant le
-saut), et un passage à réussir dans un combo. `fiches.ts` donne les valeurs et la place de chaque objet, `liste.ts` les
-textes, `suivi.ts` ce qui se passe pendant la partie (`Partie.missions`, absent à plusieurs).
+saut ; au hangar et au contest, un message au départ), et un passage à réussir dans un combo. `fiches.ts` donne les
+valeurs et la place de chaque objet, `liste.ts` les textes, `suivi.ts` ce qui se passe pendant la partie
+(`Partie.missions`, absent à plusieurs).
 
 - Une mission réussie ou un point de stats trouvé est enregistré tout de suite (`noteMissions` de `ui/preferences.ts`),
   même si l'on quitte ; ce qui est trouvé ne revient plus.
+- « Remettre à zéro » (écran Progression) rend les stats de départ et remet tous les points dans les niveaux ; records,
+  rangs et missions restent. Un niveau ou une stat de plus : les tests exigent que `POINTS_CACHES` reste égal à
+  `POINTS_A_REMPLIR` et que chaque niveau cache au moins un point.
 - **Points de stats** : 20 en tout, pile de quoi remplir les quatre stats ; les rangs n'en donnent plus. Les stats, records
   et rangs d'avant sont gardés, et un ancien rang valide ses paliers de score.
 - « Jouer » ouvre le choix du niveau (`ui/choix-niveau.ts`, `ui/solo.ts`), avec le niveau choisi derrière. La scène
@@ -230,9 +234,11 @@ Fond en code (`rendu/fond-fise.ts`) : fin d'après-midi, gradins pleins, écran 
 dos à dos (la « spine ramp ») sur une scène en hauteur. Règles dans `jeu/contest.ts` : deux runs de 45 secondes
 (`Niveau.contest`), chacun noté sur 100 par le jury (variété des figures posées, plus gros combo, hauteur,
 propreté), la meilleure note donne la place parmi les rivaux et le rang. Courbes marquées `coping`
-(`jeu/coping.ts`) : bas en descendant pour pomper (pas d'élan sur place), saut au bord comme sur toute rampe
-verticale, mais de hauteur plafonnée. Au-dessus de la crête (`transfert`), la flèche vers l'avant fait passer dans
-la courbe d'en face, trajectoire calculée. Décor en code d'après des photos : `rendu/scene-contest.ts` (rampe,
+(`jeu/coping.ts`) : bas pour pomper, et le lâcher sur le plat ou en
+descendant accélère (élan pris sans s'arrêter), saut au bord comme sur toute rampe
+verticale, mais de hauteur plafonnée. Au-dessus de chaque bord (`sorties`), la flèche vers l'avant pose
+dans la courbe d'en face (spine) ou sur le plateau, trajectoire calculée. En roulant sur un plateau, on s'arrête tout
+seul avant le panneau (`repos`) ; le wall ride s'y fait en l'air ou en manual. Décor en code d'après des photos : `rendu/scene-contest.ts` (rampe,
 plateaux, portique), `rendu/foule.ts` (public derrière et devant), `rendu/fond-contest.ts` (mairie, place, jury).
 
 **Murs** (`niveaux/murs.ts`) : la façade `<lieu>-mur` de la banque est dessinée derrière la piste ; son

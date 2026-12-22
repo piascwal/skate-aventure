@@ -1,7 +1,8 @@
 /* Le contest du FISE, le samedi soir devant la mairie de Montpellier : la « spine ramp », deux mini-rampes dos
    à dos (en W) sur une scène en hauteur, au milieu du public. Deux runs de 45 secondes notés par le jury, la
    meilleure note compte. Tout se joue dans les courbes : pomper pour monter, enchaîner les airs au coping,
-   passer le spine d'une rampe à l'autre. Un plateau à chaque bout, fermé par un panneau qui renvoie. */
+   passer le spine d'une rampe à l'autre. Un plateau à chaque bout, où l'on peut se
+   poser et repartir, fermé par un panneau (wall ride en l'air ou en manual). */
 import { type ReglesContest, paliersDe } from '../contest';
 import { Tortue } from '../geometrie/tortue';
 import { type Trace, pointA } from '../geometrie/trace';
@@ -41,6 +42,8 @@ const RENVOI = 30;
 const PLACE = 130;
 /** le transfert se pose dans la courbe d'en face, à cette distance de la crête (le long de la courbe) */
 const POSE_TRANSFERT = 45;
+/** en sortant d'une rampe, on se pose sur le plateau à cette distance du bord */
+const POSE_PLATEAU = 80;
 
 const bout = (t: Trace): Vec => t.points[t.points.length - 1]!;
 
@@ -70,10 +73,12 @@ function plateaux(k: Constructeur, gauche: Trace, droite: Trace): { depart: Trac
   );
   depart.ferme = true;
   depart.mur = true;
+  depart.repos = depart.longueur - PLATEAU;
   depart.liens.push({ s: depart.longueur, sens: 1, vers: gauche.id, sVers: 0 });
   const fin = k.ajoute(new Tortue(b.x, b.y).droit(PLATEAU).courbeVers(RENVOI, -90).droit(20), 'module');
   fin.ferme = true;
   fin.mur = true;
+  fin.repos = PLATEAU;
   fin.liens.push({ s: 0, sens: -1, vers: droite.id, sVers: droite.longueur });
   return { depart, fin };
 }
@@ -84,8 +89,15 @@ export function niveauContest(numero: number): Niveau {
   const droite = miniRampe(k, bout(gauche).x + SPINE, CRETE, [ANGLE_CRETE, 90]);
   const bordG = bout(gauche);
   const bordD = droite.points[0]!;
-  gauche.transfert = pointA(droite, POSE_TRANSFERT);
-  droite.transfert = pointA(gauche, gauche.longueur - POSE_TRANSFERT);
+  const plat = (x: number): Vec => ({ x, y: COPING });
+  gauche.sorties = {
+    debut: plat(gauche.points[0]!.x - POSE_PLATEAU),
+    fin: pointA(droite, POSE_TRANSFERT),
+  };
+  droite.sorties = {
+    debut: pointA(gauche, gauche.longueur - POSE_TRANSFERT),
+    fin: plat(bout(droite).x + POSE_PLATEAU),
+  };
   k.gaps.push({ nom: 'SPINE TRANSFER', x0: bordG.x, x1: bordD.x, points: 400, deuxSens: true });
   const { depart, fin } = plateaux(k, gauche, droite);
   // la scène dessine elle-même la rampe et ses plateaux

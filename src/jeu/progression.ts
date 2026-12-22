@@ -49,6 +49,10 @@ export const meilleurRang = (ancien: Rang | undefined, nouveau: Rang): Rang =>
 
 export const totalStats = (s: Stats): number => s.vitesse + s.pop + s.equilibre + s.style;
 
+/** Points qu'il faut pour remplir toutes les stats en partant de zéro. Un niveau ou une stat de plus change
+    l'équilibre avec les points cachés : ajuster `STAT_MAX` ou les points des fiches (`missions/fiches.ts`). */
+export const POINTS_A_REMPLIR = STATS.length * STAT_MAX - totalStats(STATS_DEPART);
+
 /** Points encore utiles : au-delà, toutes les stats seraient déjà au maximum. */
 export const placeStats = (s: Stats, libres: number): number =>
   Math.max(0, STATS.length * STAT_MAX - totalStats(s) - libres);

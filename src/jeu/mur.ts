@@ -53,6 +53,24 @@ export function suitMur(sk: Skateur, terrain: Terrain, venuDeLAir = false): void
   if (tricks.phase === 'sol' && tricks.combo.elements.length) tricks.attenteBanque = R.fenetreManual;
 }
 
+/** Plateau de repos : en roulant vers le mur, on ralentit et l'on s'arrête au pied, retourné, prêt à repartir
+    (vrai une fois arrêté : pousser vers le mur ne fait plus rien). */
+export function arretAuRepos(sk: Skateur, terrain: Terrain, dir: number): boolean {
+  const sol = sk.corps.sol;
+  const repos = sol ? traceDe(terrain, sol.trace).repos : undefined;
+  if (!sol || repos === undefined) return false;
+  // le mur est au-delà du repos : vers la fin du tracé, ou vers son début
+  const versMur = repos * 2 > traceDe(terrain, sol.trace).longueur ? 1 : -1;
+  const reste = (repos - sol.s) * versMur;
+  if (reste < 0 || sol.vitesse * versMur < 0) return false;
+  const max = Math.sqrt(2 * P.frein * Math.max(0, reste - 2));
+  sol.vitesse = versMur * Math.min(max, sol.vitesse * versMur);
+  if (max >= 40) return false;
+  sol.vitesse = 0;
+  sk.corps.sens = -versMur as 1 | -1;
+  return dir === versMur;
+}
+
 /** Repoussé du mur : on repart de l'autre côté avec l'élan qu'on avait, et le combo continue. */
 export function repousse(sk: Skateur): void {
   const m = sk.mur;

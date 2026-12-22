@@ -209,6 +209,7 @@ export function niveau1(): Niveau {
     ambiance: 'couchant',
     lieu: 'port',
     depart: sol,
+    deck: true,
     tempsReference: 420,
     paliers: [26000, 55000, 95000],
   });

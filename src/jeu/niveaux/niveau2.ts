@@ -130,6 +130,7 @@ export function niveau2(): Niveau {
     ambiance: 'jour',
     lieu: 'ville',
     depart: p.sol,
+    deck: true,
     tempsReference: 220,
     paliers: [18000, 38000, 65000],
   });

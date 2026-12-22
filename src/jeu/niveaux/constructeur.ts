@@ -4,6 +4,7 @@ import { type ReglesContest } from '../contest';
 import { Tortue } from '../geometrie/tortue';
 import { type GenreTrace, type Trace, creeTrace, normaleA, pointA } from '../geometrie/trace';
 import { type Vec } from '../geometrie/vecteur';
+import { deckDeDepart } from './depart';
 import {
   type Ambiance,
   type Decor,
@@ -254,7 +255,11 @@ export class Constructeur {
     scene?: Scene;
     /** abscisse de départ sur le premier tracé */
     departS?: number;
+    /** on part du haut d'un deck fermé par un mur (niveaux/depart.ts) */
+    deck?: boolean;
   }): Niveau {
+    const deck = infos.deck === true ? deckDeDepart(this, infos.depart) : undefined;
+    const depart = deck ?? { trace: infos.depart.id, s: infos.departS ?? DEPART };
     const xs = this.traces.flatMap((t) => t.points.map((p) => p.x));
     const ys = this.traces.flatMap((t) => t.points.map((p) => p.y));
     return {
@@ -272,7 +277,7 @@ export class Constructeur {
       illustres: this.illustres,
       gaps: this.gaps,
       publics: this.publics,
-      depart: { trace: infos.depart.id, s: infos.departS ?? DEPART },
+      depart,
       tempsReference: infos.tempsReference,
       paliers: infos.paliers,
       xMin: Math.min(...xs),

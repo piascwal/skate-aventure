@@ -130,6 +130,7 @@ export function niveauPlage(): Niveau {
     ambiance: 'plage',
     lieu: 'plage',
     depart,
+    deck: true,
     tempsReference: 85,
     paliers: [15000, 32000, 54000],
   });

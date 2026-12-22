@@ -101,6 +101,7 @@ export function niveau4(): Niveau {
     nom: 'LA STATION',
     ambiance: 'neige',
     depart: sol,
+    deck: true,
     tempsReference: 120,
     paliers: [15000, 32000, 53000],
   });

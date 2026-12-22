@@ -115,6 +115,7 @@ export function niveauFise(numero: number): Niveau {
     nom: 'LE FISE',
     ambiance: 'fise',
     depart: tour,
+    deck: true,
     tempsReference: 75,
     paliers: [17000, 34000, 55000],
   });

@@ -87,6 +87,7 @@ export function niveau3(): Niveau {
     nom: 'LE SKATEPARK',
     ambiance: 'nuit',
     depart: sol,
+    deck: true,
     tempsReference: 115,
     paliers: [14000, 30000, 50000],
   });

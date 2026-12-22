@@ -23,7 +23,8 @@ function mesure(): void {
   const hauteur = hauteurVisible({
     largeur: innerWidth,
     hauteur: innerHeight,
-    pleinEcran: document.fullscreenElement !== null,
+    // l'application installée (Android) est en plein écran sans passer par l'API
+    pleinEcran: document.fullscreenElement !== null || matchMedia('(display-mode: fullscreen)').matches,
     ecranLargeur: screen.width,
     ecranHauteur: screen.height,
   });

@@ -25,11 +25,12 @@ import { urlIcone } from './dom';
 import { Histoire } from './histoire';
 import { entreeVide } from '../jeu/entree';
 import { Commandes } from './manettes';
+import { menuInstallerIPhone } from './installer';
 import { menuFin, menuNiveaux, menuPause, menuRalenti, menuTitre, resultatDe } from './menus';
 import { JeuPlusieurs } from './jeu-plusieurs';
 import { chargePreferences, chargeProgression, noteResultat } from './preferences';
 import { menuProgres } from './progres';
-import { menuReglages, pleinEcranPaysage } from './reglages';
+import { menuReglages, orienteApp, pleinEcranPaysage } from './reglages';
 import { Musique } from './sons';
 import { type OptionsSession, Session } from './session';
 import { type Tactile, brancheTactile } from './tactile';
@@ -72,6 +73,7 @@ export class App {
     this.boutonPause.style.setProperty('--icone', `url("${urlIcone('pause')}")`);
     this.boutonPause.addEventListener('click', () => this.pause());
     window.addEventListener('pointerdown', () => this.audio.reveille());
+    orienteApp(this.prefs);
     this.session = this.vitrine();
     this.afficheTitre();
     surveilleArrierePlan(() => this.coupe());
@@ -135,6 +137,7 @@ export class App {
         plusieurs: () => this.plusieurs.ouvre(),
         progression: () => this.montre(menuProgres(this.progres, 0, titre)),
         reglages: () => this.montre(this.reglages(titre)),
+        aideInstaller: () => this.montre(menuInstallerIPhone(titre)),
       }),
     );
   }

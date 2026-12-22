@@ -3,8 +3,10 @@ import { textePixel } from './texte-pixel';
 import { type Contest, classementDe } from '../jeu/contest';
 import { NIVEAUX } from '../jeu/niveaux';
 import { type Partie, type bilan } from '../jeu/partie';
+import { appPleinEcran } from '../moteur/application';
 import { chrono } from '../rendu/hud';
 import { bouton, boutonIcone, el, urlIcone } from './dom';
+import { boutonInstaller, etatHorsLigne } from './installer';
 import { basculePleinEcran } from './reglages';
 
 export interface ActionsTitre {
@@ -13,6 +15,8 @@ export interface ActionsTitre {
   plusieurs: () => void;
   progression: () => void;
   reglages: () => void;
+  /** iPhone : comment installer le jeu à la main */
+  aideInstaller: () => void;
 }
 
 /** Écran titre : Jouer reprend l'histoire ; Niveaux lance directement le niveau voulu (pour tester). */
@@ -23,18 +27,19 @@ export function menuTitre(a: ActionsTitre) {
     el(
       'div',
       { class: 'panneau' },
-      el('h1', { class: 'titre' }, 'SKATE', el('br'), 'AVENTURE'),
+      el('h1', { class: 'titre' }, 'SKATE', el('br'), 'AND SON'),
       bouton('Jouer', a.jouer, 'bouton principal'),
-      bouton('Niveaux', a.niveaux),
+      el('div', { class: 'rangee' }, bouton('Niveaux', a.niveaux), boutonInstaller(a.aideInstaller)),
       el(
         'div',
         { class: 'rangee' },
         boutonIcone(urlIcone('trophee'), 'Progression', a.progression),
         boutonIcone(urlIcone('joueurs'), 'À plusieurs', a.plusieurs),
         boutonIcone(urlIcone('reglages'), 'Réglages', a.reglages),
-        boutonIcone(urlIcone('plein-ecran'), 'Plein écran', basculePleinEcran),
+        !appPleinEcran() && boutonIcone(urlIcone('plein-ecran'), 'Plein écran', basculePleinEcran),
       ),
     ),
+    etatHorsLigne(),
     el('div', { class: 'version' }, `v${__VERSION__}`),
   );
 }

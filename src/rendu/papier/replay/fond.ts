@@ -13,7 +13,7 @@ import { type Niveau } from '../../../jeu/niveaux/types';
 import { type Ressources } from '../../../moteur/banque';
 import { type ImageRognee } from '../../../moteur/images';
 import { dessineFond } from '../../fond';
-import { cielIllustre } from '../../fond-images';
+import { couchesIllustrees } from '../../fond-images';
 import { PALETTES } from '../../palette';
 import { UNITE_PAR_PIXEL } from '../../pixels';
 import { nuance } from '../../textures';
@@ -113,7 +113,7 @@ export class FondReplay {
       const cam = { x, y: sol - CODE.camera, regard: 0, secousse: 0 };
       const vue = { largeur: l / zoom, hauteur: h / zoom };
       const c: Cadre = { ctx, largeur: l, hauteur: h, zoom, cam, vue, temps: 0, sol };
-      dessineFond(c, PALETTES[ambiance], ambiance, () => cielIllustre(c, this.res, ambiance));
+      dessineFond(c, PALETTES[ambiance], ambiance, couchesIllustrees(c, this.res, ambiance));
       return toile;
     };
     const map = this.textures.dessin('replay-fond', dessine).texture.clone() as CanvasTexture;

@@ -3,6 +3,12 @@ import { ecrisTexte } from './police';
 import { nuance } from './textures';
 import { type Cadre } from './vue';
 
+/** Couches de la banque, à dessiner à la place de celles du code ; faux si l'image n'existe pas. */
+export interface CouchesIllustrees {
+  ciel: () => boolean;
+  lointain: () => boolean;
+}
+
 export const hasard = (n: number): number => {
   const x = Math.sin(n * 127.1 + 311.7) * 43758.5453;
   return x - Math.floor(x);

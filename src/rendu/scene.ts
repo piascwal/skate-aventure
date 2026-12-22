@@ -17,7 +17,7 @@ import { etalonneLieu, voileDuLieu } from './etalonnage-lieu';
 import { dessineBoule } from './boule';
 import { dessineRafale } from './rafale';
 import { dessineFond } from './fond';
-import { cielIllustre, dessineFondImages, dessinePremierPlan } from './fond-images';
+import { couchesIllustrees, dessineFondImages, dessinePremierPlan } from './fond-images';
 import { dessinePublicDevant } from './foule';
 import { dessineScene } from './scene-contest';
 import { dessineHud } from './hud';
@@ -103,7 +103,7 @@ export function dessineJeu(c0: Cadre, p: Partie, pose: Pose, lecteur: Lecteur, v
   choisitMateriau(lieu);
   const ambiance = p.niveau.ambiance;
   if (!lieu || !dessineFondImages(c, v.res, lieu))
-    dessineFond(c, palette, ambiance, () => cielIllustre(c, v.res, ambiance));
+    dessineFond(c, palette, ambiance, couchesIllustrees(c, v.res, ambiance));
   const pieces = piecesDuNiveau(p, v);
   // décors lointains, pieds des barres posées sur les murs (que la façade cache), façades, puis le public
   dessineDecors(c, p.niveau.decors, v.res, 'lointain');

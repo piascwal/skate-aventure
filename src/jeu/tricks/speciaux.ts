@@ -1,8 +1,8 @@
-/* Figures spéciales : quand le public est en feu (jauge pleine), le bouton Trick tapé en l'air fait une
-   figure exagérée au lieu d'un flip. Une seule pose clé (planche p8_skate_speciaux), tenue un instant ;
+/* Figures spéciales : quand le public est en feu (jauge pleine), le bouton Trick TENU en l'air fait une
+   figure exagérée au lieu d'un grab (tapé, il fait toujours des flips). La jauge retombe à zéro à la chute. Une seule pose clé (planche p8_skate_speciaux), tenue un instant ;
    tirée au hasard, jamais deux fois la même de suite. */
 import { TRICKS as R } from '../reglages';
-import { type Cap, type DefTrick, choisitFlip } from './catalogue';
+import { type Cap, type DefTrick, choisitFlip, choisitGrab } from './catalogue';
 import { type Combo } from './combo';
 import { composee } from './composees';
 import { type Hasard, varie } from './hasard';
@@ -38,11 +38,16 @@ function choisitSpecial(h: Hasard, precedente: string | null): DefTrick {
   return choix[Math.min(choix.length - 1, Math.floor(h.tire() * choix.length))]!;
 }
 
-/** Trick tapé en l'air : un flip (composé s'il n'est pas la première figure du saut), ou une figure
-    spéciale si le public est en feu. */
-export function figureCourte(h: Hasard, enFeu: number, cap: Cap, combo: Combo, dejaFigure = false): DefTrick {
+/** Trick tapé en l'air : un flip, composé s'il n'est pas la première figure du saut (même en feu : les
+    flips s'enchaînent toujours au tapé). */
+export function figureCourte(h: Hasard, cap: Cap, combo: Combo, dejaFigure = false): DefTrick {
   const precedente = combo.elements.at(-1)?.id ?? null;
-  if (enFeu > 0) return choisitSpecial(h, precedente);
   const flip = choisitFlip(varie(h, cap));
   return dejaFigure ? composee(h, flip, precedente) : flip;
+}
+
+/** Trick tenu en l'air : un grab, ou une figure spéciale si le public est en feu. */
+export function figureTenue(h: Hasard, enFeu: number, cap: Cap, combo: Combo): DefTrick {
+  if (enFeu > 0) return choisitSpecial(h, combo.elements.at(-1)?.id ?? null);
+  return choisitGrab(varie(h, cap));
 }

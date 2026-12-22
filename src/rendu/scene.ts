@@ -8,6 +8,7 @@ import { type Ressources } from '../moteur/banque';
 import { type Effets, etalonnage, lignesVitesse } from './effets';
 import { type Fantome, dessineFantomes } from './fantomes';
 import { dessineAiguillages } from './aiguillages';
+import { dessineAura } from './aura';
 import { dessineBoule } from './boule';
 import { dessineRafale } from './rafale';
 import { dessineFond, dessineNeige } from './fond';
@@ -43,6 +44,7 @@ export interface Extras {
 /** Le skateur de la partie, ou celui du ralenti à sa place. */
 function joueur(c: Cadre, p: Partie, pose: Pose, lecteur: Lecteur, v: Visuels, ralenti?: Fantome): void {
   if (ralenti) return dessineFantomes(c.ctx, [ralenti], v.res, true);
+  dessineAura(c, p);
   dessineSkateur(c.ctx, p.skateur, pose, lecteur, v.res, c.temps);
   dessineBoule(c, p);
   dessineRafale(c, p);

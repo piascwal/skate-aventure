@@ -20,6 +20,8 @@ export interface ImageRalenti {
   sol: number;
   /** durée de cette image (s) */
   dt: number;
+  /** figure qui commence à cette image (son nom) */
+  figure?: string;
 }
 
 /** élan gardé avant le combo, et réception gardée après (s) */
@@ -27,6 +29,13 @@ export const AVANT = 1;
 export const APRES = 1;
 /** au-delà, on oublie le début (un combo de plusieurs minutes ne remplit pas la mémoire) */
 export const DUREE_MAX = 60;
+
+/** L'image sans sa figure (pour l'élan et la réception, qui n'appartiennent pas au combo). */
+function sansFigure(i: ImageRalenti): ImageRalenti {
+  const copie = { ...i };
+  delete copie.figure;
+  return copie;
+}
 
 const duree = (images: readonly ImageRalenti[]) => images.reduce((t, i) => t + i.dt, 0);
 
@@ -47,11 +56,13 @@ export class Enregistreur {
       bat le meilleur de la partie. */
   enregistre(i: ImageRalenti, combo: boolean, record: boolean): void {
     if (this.reception > 0 && this.meilleur) {
-      this.meilleur.push(i);
+      // la réception montre la fin du combo, pas les figures du combo suivant
+      this.meilleur.push(sansFigure(i));
       this.reception -= i.dt;
     }
     if (combo) {
-      this.courant ??= [...this.avant];
+      // l'élan gardé avant le combo ne montre pas les figures du combo précédent
+      this.courant ??= this.avant.map(sansFigure);
       this.courant.push(i);
       coupe(this.courant, DUREE_MAX);
     } else if (this.courant) {

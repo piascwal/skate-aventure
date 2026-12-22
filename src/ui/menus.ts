@@ -1,4 +1,5 @@
 /* Écrans de menu : titre, pause, résultat de fin de niveau. Une action principale par écran. */
+import { textePixel } from './texte-pixel';
 import { type Partie, type bilan } from '../jeu/partie';
 import { chrono } from '../rendu/hud';
 import { bouton, boutonIcone, el, urlIcone } from './dom';
@@ -163,15 +164,15 @@ function principal(
 }
 
 /** Ralenti du plus gros combo : il passe en boucle derrière, son nom en entier en bas de l'écran. */
-export function menuRalenti(nom: string, retour: () => void): HTMLElement {
+/** Ralenti du meilleur combo : seulement deux petits boutons dans un coin (les noms des figures sont
+    dessinés en haut du jeu), pour ne jamais cacher le skateur. */
+export function menuRalenti(vitesse: () => number, retour: () => void): HTMLElement {
+  const libelle = (v: number) => `× ${String(v).replace('.', ',')}`;
+  const b = bouton(libelle(0.5), () => b.replaceChildren(textePixel(libelle(vitesse()))));
+  b.classList.add('vitesse-ralenti');
   return el(
     'div',
     { class: 'ecran-menu ralenti' },
-    el(
-      'div',
-      { class: 'bandeau-combo' },
-      el('div', { class: 'nom-combo-entier' }, nom),
-      bouton('Retour', retour),
-    ),
+    el('div', { class: 'coin-ralenti' }, b, bouton('Retour', retour)),
   );
 }

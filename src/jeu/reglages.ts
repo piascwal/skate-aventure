@@ -28,6 +28,8 @@ export const PHYSIQUE = {
   /** sol dont la normale monte au moins autant (pente jusqu'à 60°) : le saut part tout droit vers le haut,
       aussi haut que sur du plat, quelles que soient la vitesse et la pente (montées, barres en descente) */
   cosinusPopVertical: 0.5,
+  /** sol plus doux que ça (pente de moins de 25°) : le saut ne dépend que du bouton, jamais de la vitesse */
+  cosinusSolDoux: 0.906,
   /** après un décroché, on ignore ce tracé un court instant pour ne pas s'y recoller */
   delaiRecollage: 0.25,
   /** distance le long du tracé quitté sur laquelle on ne se repose pas tout de suite */
@@ -45,8 +47,14 @@ export const PHYSIQUE = {
   aimantHauteur: 320,
   aimantFrein: 6,
   aimantGravite: 1.6,
-  /** part de l'aimant gardée pendant la montée d'un saut voulu (ollie, pop) */
-  aimantSautVoulu: 0.3,
+  /** part de l'aimant gardée pendant la montée d'un saut voulu (ollie, pop) : aucune, pour qu'un même
+      saut monte toujours pareil ; l'aimant ne tire qu'à la descente */
+  aimantSautVoulu: 0,
+  /** saut depuis une barre (en plein slide) : toujours la même hauteur, quelles que soient la vitesse, la
+      pente de la barre et l'aimant, juste de quoi placer un flip et retomber sur la barre. Vitesse de montée
+      du saut tapé et du saut chargé (u/s) : environ 0,5 s et 0,65 s en l'air */
+  sautSlideMin: 290,
+  sautSlideMax: 380,
   /** Slide armé : on rattrape un rail même si les pieds sont passés jusqu'à cette distance dessous */
   rattrapageRail: 26,
   /** vitesse minimale sur une barre : on va toujours jusqu'au bout */

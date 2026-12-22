@@ -1,0 +1,72 @@
+/* Lecture du ralenti du meilleur combo : il avance à la vitesse choisie, chaque figure apparaît quand elle
+   commence (pour l'afficher en grand, l'une après l'autre), puis une pause laisse lire le combo en entier
+   avant de recommencer. Le temps des apparitions est celui de l'écran (pas celui du ralenti). */
+import { type ImageRalenti } from './ralenti';
+
+/** vitesses proposées, la deuxième par défaut */
+export const VITESSES = [0.25, 0.5, 1] as const;
+/** pause à la fin, le combo affiché en entier (s) */
+export const PAUSE_FIN = 3;
+
+export interface Apparition {
+  nom: string;
+  /** temps écoulé depuis son apparition (s, temps de l'écran) */
+  depuis: number;
+}
+
+export class LectureRalenti {
+  i = 0;
+  private t = 0;
+  vitesse: number = VITESSES[1];
+  /** temps passé dans la pause de fin (0 = on joue) */
+  private pause = 0;
+  noms: Apparition[] = [];
+
+  constructor(readonly images: readonly ImageRalenti[]) {
+    this.recommence();
+  }
+
+  get image(): ImageRalenti {
+    return this.images[this.i]!;
+  }
+
+  get enPause(): boolean {
+    return this.pause > 0;
+  }
+
+  avance(dt: number): void {
+    for (const n of this.noms) n.depuis += dt;
+    if (this.pause > 0) {
+      this.pause += dt;
+      if (this.pause >= PAUSE_FIN) this.recommence();
+      return;
+    }
+    this.t += dt * this.vitesse;
+    while (this.i < this.images.length - 1 && this.t >= this.image.dt) {
+      this.t -= this.image.dt;
+      this.i++;
+      this.apparait();
+    }
+    if (this.i >= this.images.length - 1) this.pause = Number.EPSILON;
+  }
+
+  /** Passe à la vitesse suivante (en boucle) et la rend. */
+  vitesseSuivante(): number {
+    const i = VITESSES.indexOf(this.vitesse as (typeof VITESSES)[number]);
+    this.vitesse = VITESSES[(i + 1) % VITESSES.length]!;
+    return this.vitesse;
+  }
+
+  private apparait(): void {
+    const f = this.image.figure;
+    if (f) this.noms.push({ nom: f, depuis: 0 });
+  }
+
+  private recommence(): void {
+    this.i = 0;
+    this.t = 0;
+    this.pause = 0;
+    this.noms = [];
+    this.apparait();
+  }
+}

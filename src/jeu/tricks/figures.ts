@@ -6,9 +6,9 @@
    La réception est jugée au bon moment, manual et grind prolongent le combo. */
 import { TALENTS_NEUTRES, type Talents } from '../progression';
 import { TRICKS as R } from '../reglages';
-import { type Cap, type DefTrick, GROS_AIR, MANUAL, choisitGrab, choisitGrind } from './catalogue';
+import { type Cap, type DefTrick, GROS_AIR, MANUAL, choisitGrind } from './catalogue';
 import { type Hasard, hasardDuJeu, varie } from './hasard';
-import { dureeCourte, estCourte, figureCourte } from './speciaux';
+import { dureeCourte, estCourte, figureCourte, figureTenue } from './speciaux';
 import { type Combo, ajoute, comboVide, libelle, multiplicateur, nomComplet, prolonge, total } from './combo';
 
 /** au-dessous, Manual a été appuyé pendant ce saut (le temps depuis l'appui repart de 99 au décollage) */
@@ -181,17 +181,17 @@ export function majAir(e: EtatTricks, entree: EntreeTricks, dt: number): void {
   if (e.figure) return;
   const s = e.suivante;
   e.suivante = null;
-  if (s)
-    commence(
-      e,
-      s.grab
-        ? choisitGrab(varie(e.hasard, s.cap))
-        : figureCourte(e.hasard, e.enFeu, s.cap, e.combo, e.pointsSaut > 0),
-      s.grab,
-    );
-  else if (entree.flip)
-    commence(e, figureCourte(e.hasard, e.enFeu, entree.cap, e.combo, e.pointsSaut > 0), false);
-  else if (entree.grabAppui || entree.grabTenu) commence(e, choisitGrab(varie(e.hasard, entree.cap)), true);
+  const pointsSaut = e.pointsSaut > 0;
+  if (s) commenceSelon(e, s.grab ? figureTenue(e.hasard, e.enFeu, s.cap, e.combo) : null, s.cap, pointsSaut);
+  else if (entree.flip) commenceSelon(e, null, entree.cap, pointsSaut);
+  else if (entree.grabAppui || entree.grabTenu)
+    commenceSelon(e, figureTenue(e.hasard, e.enFeu, entree.cap, e.combo), entree.cap, pointsSaut);
+}
+
+/** Commence la figure tenue donnée (grab, ou spéciale en feu), sinon un flip. */
+function commenceSelon(e: EtatTricks, tenue: DefTrick | null, cap: Cap, dejaFigure: boolean): void {
+  if (tenue) return commence(e, tenue, tenue.famille === 'grab');
+  commence(e, figureCourte(e.hasard, cap, e.combo, dejaFigure), false);
 }
 
 /** La figure en cours empêche-t-elle de se réceptionner ? */

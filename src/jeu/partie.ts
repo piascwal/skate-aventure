@@ -91,6 +91,11 @@ function traiteTricks(p: Partie): void {
   const sk = p.skateur;
   for (const ev of sk.tricks.evenements) {
     if (ev.type === 'trick') p.sons.push('trick');
+    // une chute calme le public : la jauge et le feu retombent à zéro
+    if (ev.type === 'chute') {
+      p.ferveur = 0;
+      sk.tricks.enFeu = 0;
+    }
     if (ev.type === 'parfait') {
       p.ferveur = Math.min(1, p.ferveur + 0.2);
       p.sons.push('parfait');

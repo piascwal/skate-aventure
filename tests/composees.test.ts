@@ -2,16 +2,16 @@ import { describe, expect, it } from 'vitest';
 import { MOUVEMENTS, PLANCHE_DE_BASE, mouvementDe, numeroMouvement } from '../src/jeu/planches';
 import { comboVide } from '../src/jeu/tricks/combo';
 import { POSES_CORPS } from '../src/jeu/tricks/composees';
-import { figureCourte } from '../src/jeu/tricks/speciaux';
+import { figureCourte, figureTenue } from '../src/jeu/tricks/speciaux';
 import { COTE, pixelsPlanche, rotationDe } from '../src/rendu/planche-pixels';
 
 const hasard = (v: number) => ({ tire: () => v, dernier: null });
 
 describe('figures composées', () => {
   it('le premier flip du saut garde son image, les suivants sont composés', () => {
-    const premier = figureCourte(hasard(0), 0, 'haut', comboVide(), false);
+    const premier = figureCourte(hasard(0), 'haut', comboVide(), false);
     expect(premier.mouvement).toBeUndefined();
-    const suivant = figureCourte(hasard(0), 0, 'haut', comboVide(), true);
+    const suivant = figureCourte(hasard(0), 'haut', comboVide(), true);
     expect(suivant.mouvement).toBe('impossible');
     expect(suivant.nom).toMatch(/^[A-Z ]+ IMPOSSIBLE$/);
     expect(POSES_CORPS.map((p) => p.anim)).toContain(suivant.anim);
@@ -21,11 +21,13 @@ describe('figures composées', () => {
   it('jamais deux fois la même pose de suite', () => {
     const combo = comboVide();
     combo.elements.push({ id: `${POSES_CORPS[0]!.id}-kickflip`, nom: '', points: 0 });
-    expect(figureCourte(hasard(0), 0, 'haut', combo, true).id.startsWith(POSES_CORPS[0]!.id)).toBe(false);
+    expect(figureCourte(hasard(0), 'haut', combo, true).id.startsWith(POSES_CORPS[0]!.id)).toBe(false);
   });
 
-  it('en feu, une figure spéciale passe avant', () => {
-    expect(figureCourte(hasard(0), 5, 'haut', comboVide(), true).famille).toBe('special');
+  it('en feu : tapé, toujours un flip ; tenu, une figure spéciale au lieu du grab', () => {
+    expect(figureCourte(hasard(0), 'haut', comboVide(), true).famille).toBe('flip');
+    expect(figureTenue(hasard(0), 5, 'haut', comboVide()).famille).toBe('special');
+    expect(figureTenue(hasard(0), 0, 'haut', comboVide()).famille).toBe('grab');
   });
 
   it('le mouvement passe en nombre et revient', () => {

@@ -28,8 +28,15 @@ un joystick (flèches, stick ou joystick tactile) et trois boutons : Saut, Trick
   figure au hasard (`tricks/hasard.ts`), haut, bas ou arrière : figure choisie.
 - **Manual** : un appui au sol pose le manual ; seul un saut le termine (le combo continue en l'air). Manual
   appuyé pendant le saut : on retombe en manual (juste avant le sol = manual parfait) ; sinon le combo est encaissé.
-- **Public en feu** (`src/jeu/tricks/speciaux.ts`) : jauge pleine = `JEU.dureeFeu` secondes où Trick tapé en
-  l'air fait une figure spéciale exagérée (planche `p8_skate_speciaux`), au hasard ; la jauge clignote.
+- **Public en feu** (`src/jeu/tricks/speciaux.ts`) : jauge pleine = `JEU.dureeFeu` secondes où Trick TENU en
+  l'air fait une figure spéciale exagérée (planche `p8_skate_speciaux`) au lieu d'un grab ; tapé, il fait
+  toujours des flips. Aura de flammes autour du skateur (`rendu/aura.ts`). Une chute remet la jauge à zéro.
+- **Sauts** (`ollie` dans `src/jeu/skateur.ts`) : sur sol presque plat (moins de 25°), la hauteur ne dépend que
+  du bouton (tapé ou chargé), jamais de la vitesse ; seuls les rampes et tremplins ajoutent leur élan (les
+  grands sauts sont voulus par le niveau). En plein slide, saut d'une hauteur fixe (`sautSlideMin/Max`), le
+  temps d'un flip. L'aimant à rail ne tire qu'à la descente.
+- **Ralenti du meilleur combo** (`jeu/ralenti-lecture.ts`, `rendu/combo-ralenti.ts`) : chaque figure tombe en
+  grand en haut quand elle commence, puis le combo s'affiche en entier ; bouton de vitesse (×0,25, ×0,5, ×1).
 - **Figures composées** (`src/jeu/tricks/composees.ts`) : le premier flip d'un saut garde son image ; les
   suivants du même saut combinent une pose du corps déjà dans la banque (victoire, panique, électrocuté…) et la
   planche dessinée en code qui fait le flip choisi au joystick, avec un nom anglais (« PANIC KICKFLIP »). La

@@ -44,6 +44,8 @@ export interface Skateur {
   propulse: boolean;
   /** en l'air après un saut voulu (ollie, pop de barre), jusqu'à la réception */
   sautVoulu: boolean;
+  /** en l'air après un saut depuis une barre (hauteur fixée d'avance) */
+  sautSlide: boolean;
   /** temps passé immobile sans rien toucher */
   arret: number;
   /** temps passé vite (pour souffler à l'arrêt) */
@@ -93,6 +95,7 @@ export function creeSkateur(
     sortieBarre: 0,
     propulse: false,
     sautVoulu: false,
+    sautSlide: false,
     arret: 0,
     tempsRapide: 0,
     essouffle: false,
@@ -121,6 +124,29 @@ const entreeTricks = (sk: Skateur, e: EntreeJeu): EntreeTricks => ({
   cap: capDe(e.dirX, e.dirY, sk.corps.sens),
 });
 
+/** Saut en plein slide : droit vers le haut, d'une hauteur fixée (la pente de la barre et l'aimant n'y
+    changent rien), en gardant la vitesse horizontale. */
+function sautDeBarre(sk: Skateur, vx: number, charge: number): void {
+  const sol = sk.corps.sol!;
+  sk.corps.vx = vx;
+  sk.corps.vy = -(P.sautSlideMin + (P.sautSlideMax - P.sautSlideMin) * charge) * sk.talents.ollie;
+  sk.corps.ignore = { trace: sol.trace, s: sol.s, temps: 0.08 };
+  sk.sautSlide = true;
+  decolleVolontairement(sk);
+}
+
+/** Ce qui suit tout saut voulu : en l'air, combo qui continue, son. */
+function decolleVolontairement(sk: Skateur): void {
+  sk.corps.sol = null;
+  sk.corps.rentree = null;
+  sk.charge = null;
+  sk.propulse = false;
+  sk.sautVoulu = true;
+  sk.depuisDecollage = 0;
+  decolle(sk.tricks);
+  sk.signaux.push('ollie');
+}
+
 /** Saut : le long de la normale du sol, plus haut si on a chargé longtemps. */
 export function ollie(sk: Skateur, terrain: Terrain): void {
   const sol = sk.corps.sol;
@@ -129,21 +155,23 @@ export function ollie(sk: Skateur, terrain: Terrain): void {
   const tan = direction(p.angle);
   const n = normaleDe(tan);
   const k = Math.min(1, (sk.charge ?? 0) / P.chargeMax);
+  const slide = traceDe(terrain, sol.trace).genre === 'rail';
+  if (slide) return sautDeBarre(sk, tan.x * sol.vitesse, k);
   const force = (P.ollieMin + (P.ollieMax - P.ollieMin) * k) * sk.talents.ollie;
-  // sol pas trop raide (montée, descente, barre) : le pop part droit vers le haut, et la pente ne le
-  // rabote jamais ; sur une paroi de rampe, il part le long de la normale (on se décolle du mur)
-  const pop = n.y < -P.cosinusPopVertical ? { x: 0, y: -1 } : n;
-  sk.corps.vx = tan.x * sol.vitesse + pop.x * force;
-  sk.corps.vy = Math.min(tan.y * sol.vitesse + pop.y * force, pop === n ? Infinity : -force);
-  sk.corps.sol = null;
-  sk.corps.rentree = null;
+  if (n.y < -P.cosinusSolDoux) {
+    // sol presque plat (bosses, montées, descentes) : toujours le même saut, seul le bouton décide de sa
+    // hauteur ; la vitesse ne fait qu'aller plus loin
+    sk.corps.vx = tan.x * sol.vitesse;
+    sk.corps.vy = -force;
+  } else {
+    // rampe ou tremplin (lancé voulu) : l'élan de la pente s'ajoute, le pop part droit vers le haut et la
+    // pente ne le rabote jamais ; sur une paroi, il part le long de la normale (on se décolle du mur)
+    const pop = n.y < -P.cosinusPopVertical ? { x: 0, y: -1 } : n;
+    sk.corps.vx = tan.x * sol.vitesse + pop.x * force;
+    sk.corps.vy = Math.min(tan.y * sol.vitesse + pop.y * force, pop === n ? Infinity : -force);
+  }
   sk.corps.ignore = { trace: sol.trace, s: sol.s, temps: 0.08 };
-  sk.charge = null;
-  sk.propulse = false;
-  sk.sautVoulu = true;
-  sk.depuisDecollage = 0;
-  decolle(sk.tricks);
-  sk.signaux.push('ollie');
+  decolleVolontairement(sk);
 }
 
 /** Bout de barre : on ne saute que si le joueur le décide (Saut tenu en arrivant, ou appuyé juste après). */
@@ -231,13 +259,14 @@ function majEnLAir(sk: Skateur, terrain: Terrain, e: EntreeJeu, dt: number): voi
     accroupi: false,
     pousseAutorisee: true,
     rails: sk.tricks.arme && e.dirY !== 1,
-    sautVoulu: sk.sautVoulu,
+    aimantMontee: sk.sautSlide ? 0 : sk.sautVoulu ? P.aimantSautVoulu : 1,
   };
   const impact = avanceAir(sk.corps, terrain, cmd, dt);
   if (!impact) return;
   sk.depuisReception = 0;
   sk.propulse = false;
   sk.sautVoulu = false;
+  sk.sautSlide = false;
   if (sk.chute > 0) return;
   const surRail = traceDe(terrain, impact.trace).genre === 'rail';
   const r = reception(sk.tricks, et, surRail);

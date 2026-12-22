@@ -96,7 +96,8 @@ function aimant(c: Corps, terrain: Terrain, cmd: Commande, dt: number): void {
   if (!cmd.rails || railSous(c, terrain) === null) return;
   // pendant la montée d'un saut voulu, l'aimant tire moins : assez pour rester près du niveau, pas au point
   // d'empêcher une figure
-  const k = c.vy < 0 && cmd.sautVoulu ? P.aimantSautVoulu : 1;
+  const k = c.vy < 0 ? (cmd.aimantMontee ?? 1) : 1;
+  if (k <= 0) return;
   if (c.vy < 0) c.vy *= 1 - Math.min(1, P.aimantFrein * k * dt);
   c.vy += P.gravite * P.aimantGravite * k * dt;
 }

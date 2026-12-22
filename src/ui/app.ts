@@ -263,19 +263,22 @@ export class App {
         () => this.lance(this.numero),
         () => this.afficheTitre(),
         null,
-        this.session.ralentiDisponible ? () => this.ralenti(p.nomMeilleurCombo) : null,
+        this.session.ralentiDisponible ? () => this.ralenti() : null,
       ),
     );
   }
 
   /** Le plus gros combo au ralenti, en boucle, jusqu'au retour au bilan. */
-  private ralenti(nom: string): void {
+  private ralenti(): void {
     this.session.lanceRalenti();
     this.montre(
-      menuRalenti(nom, () => {
-        this.session.arreteRalenti();
-        this.fin();
-      }),
+      menuRalenti(
+        () => this.session.vitesseRalentiSuivante(),
+        () => {
+          this.session.arreteRalenti();
+          this.fin();
+        },
+      ),
     );
   }
 

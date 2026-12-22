@@ -76,6 +76,11 @@ const THEMES: Record<Ambiance, { tempo: number; basse: number[]; melodie: number
     basse: [147, 0, 220, 0, 131, 0, 196, 0, 117, 0, 175, 0, 131, 0, 196, 0],
     melodie: [587, 659, 740, 0, 880, 0, 740, 659, 587, 0, 494, 0, 554, 587, 0, 0],
   },
+  hangar: {
+    tempo: 168,
+    basse: [98, 98, 0, 98, 117, 0, 98, 0, 87, 87, 0, 87, 131, 0, 117, 0],
+    melodie: [392, 0, 466, 523, 0, 466, 392, 0, 349, 392, 0, 466, 523, 587, 523, 0],
+  },
 };
 
 /** Petite musique en boucle, programmée un peu à l'avance. */

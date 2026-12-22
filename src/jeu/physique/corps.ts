@@ -18,6 +18,8 @@ export interface Rentree {
   s: number;
   /** côté du plateau, au-dessus du coping : la flèche de ce côté fait sortir de la rampe */
   cote: 1 | -1;
+  /** pas de plateau derrière ce bout (mur du bout du monde) : on ne peut pas sortir */
+  ferme?: boolean;
 }
 
 export interface Corps {

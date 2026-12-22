@@ -2,7 +2,7 @@
    grip tape scotché, la figure en cours sur un autocollant corné, l'excitation du public dans une
    petite planche qui se remplit. Le jeu écrit les textes avec sa police pixel. Les images sont posées
    à leur taille (ou au double), jamais étirées : pas de pixels cassés. */
-import { type Partie } from '../jeu/partie';
+import { type Partie, tempsAffiche } from '../jeu/partie';
 import { type Combo, base, libelle, multiplicateur } from '../jeu/tricks/combo';
 import { type Prop } from '../moteur/banque';
 import { type ImageRognee } from '../moteur/images';
@@ -65,7 +65,7 @@ function score(c: Cadre, kit: Prop, p: Partie, k: number): number {
   const taille = Math.max(1, Math.floor((t.l * PART_SCORE) / (texte.length * LARGEUR_GLYPHE)));
   const y = Math.round(m + t.h / 2 - (taille * HAUTEUR_GLYPHE) / 2);
   ecrisTexte(c.ctx, texte, m + t.l / 2, y, taille, CREME, 'centre', ENCRE);
-  const infos = `${p.etoiles}*  ${chrono(p.temps)}`;
+  const infos = `${p.etoiles}*  ${chrono(tempsAffiche(p))}`;
   ecrisTexte(c.ctx, infos, m + 3 * k, m + t.h + 3 * k, k, p.etoiles ? CREME : '#ff8a7a', 'gauche', ENCRE);
   return m + t.h + 3 * k + HAUTEUR_GLYPHE * k;
 }

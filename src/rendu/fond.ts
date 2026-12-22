@@ -88,7 +88,7 @@ export function dessineFond(c: Cadre, p: Palette, ambiance: Ambiance): void {
   c.ctx.setTransform(1, 0, 0, 1, 0, 0);
   ciel(c, p);
   if (p.nuit) etoilesCiel(c);
-  astre(c, p);
+  if (ambiance !== 'hangar') astre(c, p);
   if (p.nuages) nuages(c, p.nuages);
   COUCHES[ambiance](c, p);
 }

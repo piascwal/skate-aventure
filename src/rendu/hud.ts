@@ -1,6 +1,6 @@
 /* Ce qui sert à jouer, et rien d'autre : étoiles, score, chrono, combo en cours, équilibre du manual,
    et les messages qui s'envolent au-dessus du skateur. */
-import { type Partie } from '../jeu/partie';
+import { type Partie, tempsAffiche } from '../jeu/partie';
 import { base, libelle, multiplicateur } from '../jeu/tricks/combo';
 import { ecrisTexte, largeurTexte } from './police';
 import { type Cadre, repereEcran, repereMonde } from './vue';
@@ -27,7 +27,7 @@ function compteurs(c: Cadre, p: Partie, icones: Map<string, CanvasImageSource>):
   if (etoile) c.ctx.drawImage(etoile, marge, marge, icone, icone);
   ecrisTexte(c.ctx, String(p.etoiles), marge + icone + k * 3, marge + k / 2, k, p.etoiles ? OR : '#ff6a6a');
   if (horloge) c.ctx.drawImage(horloge, marge, marge + ligne, icone, icone);
-  ecrisTexte(c.ctx, chrono(p.temps), marge + icone + k * 3, marge + ligne + k / 2, k, BLANC);
+  ecrisTexte(c.ctx, chrono(tempsAffiche(p)), marge + icone + k * 3, marge + ligne + k / 2, k, BLANC);
   ecrisTexte(c.ctx, String(p.score).padStart(6, '0'), c.largeur / 2, marge, k * 1.5, BLANC, 'centre');
 }
 

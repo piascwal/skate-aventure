@@ -78,7 +78,7 @@ function balises(p: Partie): void {
     p.respawn = { trace: b.trace, s: b.s };
     p.sons.push('balise');
   }
-  if (p.arrivee === null && p.skateur.corps.x >= p.objets.arrivee.x) {
+  if (p.arrivee === null && p.niveau.chrono === undefined && p.skateur.corps.x >= p.objets.arrivee.x) {
     p.arrivee = 0;
     banque(p.skateur.tricks);
     p.sons.push('arrivee');

@@ -2,6 +2,7 @@
    grues, conteneurs, entrepôts), la ville (skyline, immeubles, panneaux, mur de briques), le skatepark
    de nuit (projecteurs, fanions, tribune) et la station (montagnes, sapins, chalets, palissade). */
 import { type Ambiance } from '../jeu/niveaux/types';
+import { hangar } from './fond-hangar';
 import { bloc, colonnes, fenetres, hasard, horizon, tag } from './fond-outils';
 import { type Palette } from './palette';
 import { nuance } from './textures';
@@ -213,4 +214,5 @@ export const COUCHES: Record<Ambiance, (c: Cadre, p: Palette) => void> = {
   couchant: ville,
   nuit: parc,
   neige: station,
+  hangar,
 };

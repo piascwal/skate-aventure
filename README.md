@@ -91,7 +91,7 @@ src/jeu/        règles pures et testées (sans DOM ni canvas)
   geometrie/    tracés (lignes brisées), tortue pour les écrire, grille de recherche
   physique/     au sol (pente, poussée, liens entre tracés, décroché) et en l'air (réception à sens unique)
   tricks/       catalogue, combo, figures (flip, grab, réception, manual, grind)
-  niveaux/      constructeur et les quatre niveaux (port, centre-ville, skatepark de nuit, station)
+  niveaux/      constructeur et les cinq niveaux (port, hangar, centre-ville, skatepark de nuit, station)
   histoire/     films entre les niveaux (clip : plans, acteurs, mots ; recits + chapitres-films : le récit avec
                 la bande, joué par le personnage choisi), ancien scénario en répliques ; progression.ts : stats
   skateur.ts    entrées → physique → tricks ; animation.ts et attente.ts choisissent l'animation
@@ -114,9 +114,15 @@ côté où l'on roule : c'est ce qui permet les boucles et les plateformes trave
 
 **Lieux illustrés** : un niveau qui a un `lieu` (`port`, `ville`) prend ses couches de fond, son sol, ses murs
 (`<lieu>-mur`), son public et la couleur des surfaces dessinées en code (`rendu/materiaux.ts`) dans la banque. Le
-centre-ville (niveau 2) est en plein jour ; son mobilier de rue illustré (banc, bac, barrière, tremplin, quarter,
+centre-ville (niveau 3) est en plein jour ; son mobilier de rue illustré (banc, bac, barrière, tremplin, quarter,
 escalier) est décrit dans `niveaux/modules-ville.ts` (profil relevé sur l'image, `pied` = ligne de roulage vue
 de trois quarts). « Jouer » reprend l'histoire au premier niveau pas encore terminé.
+
+**Hangar** (`niveaux/hangar.ts`, niveau 2) : skatepark couvert dessiné en code (`rendu/fond-hangar.ts`,
+verrières au coucher de soleil). Run chronométré (`chrono` : 2 minutes, pas d'arrivée ni de bonus de temps, le
+HUD décompte) dans une arène fermée par deux murs verticaux (`arene` : en l'air sous le haut des murs, on ne
+les traverse pas) ; les modules sont des morceaux du sol, pris dans les deux sens. Les bouts du monde (`ferme`)
+sont des murs dont la flèche ne fait jamais sortir.
 
 **Murs** (`niveaux/murs.ts`) : la façade `<lieu>-mur` de la banque est dessinée derrière la piste ; son
 couronnement est un sol dur. Un ressort au pied d'un mur pose le skateur dessus (trajectoire calculée d'avance) ;
@@ -134,7 +140,7 @@ du tampon). Chaque plan peut avoir un mouvement de caméra (`camera` : travellin
 entiers) ; le fond suit moins la caméra que les personnages, ce qui donne du relief.
 
 Les tests `tests/niveaux.test.ts` font jouer un joueur automatique qui tient la droite : chaque niveau doit
-pouvoir se finir.
+pouvoir se finir. `tests/hangar.test.ts` fait des allers-retours au hasard dans le hangar.
 
 ## Feuille de route
 
@@ -146,5 +152,6 @@ Idées validées pour plus tard (pas encore codées) :
 - **Boutique de planches** : chaque planche a sa couleur dominante (dessous et tranche), qu'on reconnaît
   pendant les flips des figures composées.
 - **Mode contre-la-montre** : seul le temps à l'arrivée compte, pas les combos.
-- Niveaux 2 à 4 dans la direction artistique du port ; passants et ennemis dans le même style ;
+- Plages de Californie, puis le FISE de Montpellier en niveau final ; niveaux 2 à 5 dans la direction
+  artistique du port ; passants et ennemis dans le même style ;
   loopings plus travaillés (structure, matière).

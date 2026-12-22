@@ -123,7 +123,7 @@ function rattrapeRail(c: Corps, terrain: Terrain, b: Vec): Impact | null {
 /** Au-dessus du coping, la flèche du côté du plateau fait sortir de la rampe : il se redresse et s'y pose. */
 function sortDeLaRampe(c: Corps, cmd: Commande): void {
   const r = c.rentree;
-  if (!r || cmd.dir !== r.cote || c.y > r.y) return;
+  if (!r || r.ferme || cmd.dir !== r.cote || c.y > r.y) return;
   c.rentree = null;
   c.vx = r.cote * P.sortieRampe;
 }

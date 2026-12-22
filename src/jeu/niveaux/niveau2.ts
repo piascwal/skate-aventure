@@ -1,4 +1,4 @@
-/* Niveau 2 : le centre-ville en plein jour. Descente et looping au départ, l'avenue et ses passerelles
+/* Niveau 3 : le centre-ville en plein jour. Descente et looping au départ, l'avenue et ses passerelles
    (deux étages), le parvis et ses trois volées de marches, les immeubles qu'on gravit de ressort en
    ressort (la rue continue dessous), la place du marché et son double looping, puis la demi-lune et
    l'arrivée. Mobilier de rue illustré (niveau2-rue.ts), murs d'immeubles (murs.ts). */
@@ -118,7 +118,7 @@ export function niveau2(): Niveau {
   immeubles(k, p.sol, p.immeubles);
   place(k, p.sol, p.place);
   return k.niveau({
-    numero: 2,
+    numero: 3,
     nom: 'CENTRE-VILLE',
     ambiance: 'jour',
     lieu: 'ville',

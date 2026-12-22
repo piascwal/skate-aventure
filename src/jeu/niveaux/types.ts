@@ -1,7 +1,7 @@
 /* Description d'un niveau : ses tracés, ses objets, son décor. Données pures, sans dessin. */
 import { type Trace } from '../geometrie/trace';
 
-export type Ambiance = 'jour' | 'couchant' | 'nuit' | 'neige';
+export type Ambiance = 'jour' | 'couchant' | 'nuit' | 'neige' | 'hangar';
 
 export type GenrePnj = 'trottinette' | 'roller' | 'skateur';
 
@@ -64,6 +64,10 @@ export interface Niveau {
   gaps: Gap[];
   publics: Public[];
   depart: { trace: number; s: number };
+  /** arène fermée par deux murs verticaux : en l'air sous le haut des murs (y), on reste entre x0 et x1 */
+  arene?: { x0: number; x1: number; y: number };
+  /** run chronométré (s) : la partie s'arrête au bout de ce temps, sans ligne d'arrivée ni bonus de temps */
+  chrono?: number;
   /** temps de référence (s) : en dessous, bonus de temps */
   tempsReference: number;
   /** totaux à atteindre pour les rangs B, A et S */

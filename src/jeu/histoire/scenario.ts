@@ -88,7 +88,20 @@ const CHAPITRES: readonly ((r: Rang | null) => Chapitre)[] = [
     ],
   }),
   (r) => ({
-    titre: 'CHAPITRE 2 : LE CENTRE-VILLE',
+    titre: 'CHAPITRE 2 : LE HANGAR',
+    scene: ['clem', 'mat', 'roro'],
+    foule: false,
+    repliques: [
+      bon(r)
+        ? { qui: 'roro', anim: 'p8_victoire', texte: 'Propre ! Le port n’avait jamais vu ça.' }
+        : { qui: 'mat', anim: 'p8_gratte_tete', texte: 'Bon… je peux faire mieux.' },
+      { qui: 'clem', anim: 'p8_saut', texte: 'Il pleut. On file au hangar : je tourne ta vidéo.' },
+      { qui: 'clem', anim: 'p8_repos', texte: 'Deux minutes de run. Le plus gros combo possible.' },
+      { qui: 'mat', anim: 'p8_fierte', texte: 'Deux minutes ? Je ne m’arrête pas.' },
+    ],
+  }),
+  (r) => ({
+    titre: 'CHAPITRE 3 : LE CENTRE-VILLE',
     scene: ['clem', 'mat', 'roro'],
     foule: false,
     repliques: [
@@ -96,7 +109,7 @@ const CHAPITRES: readonly ((r: Rang | null) => Chapitre)[] = [
         ? {
             qui: 'roro',
             anim: 'p8_victoire',
-            texte: 'Propre ! Le port n’avait jamais vu ça.',
+            texte: 'Quelle vidéo ! Le hangar en tremble encore.',
             autres: { mat: 'p8_joie' },
           }
         : {
@@ -112,7 +125,7 @@ const CHAPITRES: readonly ((r: Rang | null) => Chapitre)[] = [
     ],
   }),
   (r) => ({
-    titre: 'CHAPITRE 3 : LES QUALIFS',
+    titre: 'CHAPITRE 4 : LES QUALIFS',
     scene: ['clem', 'mat', 'roro'],
     foule: true,
     repliques: [
@@ -127,7 +140,7 @@ const CHAPITRES: readonly ((r: Rang | null) => Chapitre)[] = [
     ],
   }),
   (r) => ({
-    titre: 'CHAPITRE 4 : LA FINALE',
+    titre: 'CHAPITRE 5 : LA FINALE',
     scene: ['clem', 'mat', 'roro'],
     foule: true,
     repliques: [

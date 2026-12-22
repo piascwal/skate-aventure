@@ -11,6 +11,7 @@ type Couleurs = readonly [string, string, string];
 /** Couleurs de chaque niveau : fond, motif, accent (la dernière sert aussi au film final). */
 const TEINTES: readonly Couleurs[] = [
   ['#3b2a5e', '#f6965e', '#ffd84a'],
+  ['#2e1a34', '#ff8a3a', '#3ae0ff'],
   ['#1f4f8f', '#7dbcf6', '#ffd84a'],
   ['#0c1230', '#4ab0ff', '#ff5a4a'],
   ['#4a6a98', '#e8f4ff', '#ff5a4a'],
@@ -117,7 +118,7 @@ export function clipFinal(rang: Rang | null, nomJoueur = 'MAT'): Clip {
 
 /** Tous les films possibles (pour vérifier la banque). */
 export const CLIPS_POUR_TESTS = (): Clip[] => [
-  ...[1, 2, 3, 4].flatMap((n) => [
+  ...[1, 2, 3, 4, 5].flatMap((n) => [
     clipAvant(n, 'NIVEAU', null),
     clipAvant(n, 'NIVEAU', 'S'),
     clipAvant(n, 'NIVEAU', 'C'),

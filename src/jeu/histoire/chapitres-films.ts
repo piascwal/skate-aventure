@@ -69,9 +69,38 @@ const PORT_RATE: Moment = {
   legende: 'BON… JE PEUX FAIRE MIEUX.',
 };
 
-function avantVille(r: Rang | null): Moment[] {
+function avantHangar(r: Rang | null): Moment[] {
   return [
     bon(r) ? PORT_REUSSI : PORT_RATE,
+    {
+      duree: 2.6,
+      fond: 'vitesse',
+      roles: [
+        { qui: 'clem', anim: 'p8_saut', x: 60, arrive: 'droite' },
+        { qui: 'joueur', anim: 'p8_surprise', x: -40 },
+      ],
+      parle: 'clem',
+      legende: 'IL PLEUT ! ON FILE AU HANGAR, JE TOURNE TA VIDÉO.',
+    },
+    {
+      duree: 2.6,
+      fond: 'rayons',
+      roles: [
+        { qui: 'clem', anim: 'p8_repos', x: 70, sens: -1 },
+        { qui: 'joueur', anim: 'p8_fierte', x: -30 },
+      ],
+      parle: 'clem',
+      legende: 'DEUX MINUTES DE RUN. LE PLUS GROS COMBO.',
+      gros: '2:00 CHRONO',
+    },
+  ];
+}
+
+const HANGAR_REUSSI: Moment = { ...PORT_REUSSI, legende: 'LE HANGAR EN TREMBLE ENCORE !' };
+
+function avantVille(r: Rang | null): Moment[] {
+  return [
+    bon(r) ? HANGAR_REUSSI : PORT_RATE,
     {
       duree: 2.6,
       fond: 'vitesse',
@@ -163,8 +192,9 @@ function avantFinale(r: Rang | null): Moment[] {
 /** Récit joué avant le niveau `n` (1 = premier). */
 export function recitAvant(n: number, rangPrecedent: Rang | null): readonly Moment[] {
   if (n <= 1) return AVANT_PORT;
-  if (n === 2) return avantVille(rangPrecedent);
-  if (n === 3) return avantQualifs(rangPrecedent);
+  if (n === 2) return avantHangar(rangPrecedent);
+  if (n === 3) return avantVille(rangPrecedent);
+  if (n === 4) return avantQualifs(rangPrecedent);
   return avantFinale(rangPrecedent);
 }
 

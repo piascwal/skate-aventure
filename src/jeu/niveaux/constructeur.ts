@@ -236,6 +236,8 @@ export class Constructeur {
     tempsReference: number;
     paliers: [number, number, number];
     lieu?: string;
+    chrono?: number;
+    arene?: { x0: number; x1: number; y: number };
   }): Niveau {
     const xs = this.traces.flatMap((t) => t.points.map((p) => p.x));
     const ys = this.traces.flatMap((t) => t.points.map((p) => p.y));
@@ -244,6 +246,8 @@ export class Constructeur {
       nom: infos.nom,
       ambiance: infos.ambiance,
       ...(infos.lieu ? { lieu: infos.lieu } : {}),
+      ...(infos.chrono ? { chrono: infos.chrono } : {}),
+      ...(infos.arene ? { arene: infos.arene } : {}),
       traces: this.traces,
       objets: this.objets,
       decors: ordreDesDecors(this.decors),

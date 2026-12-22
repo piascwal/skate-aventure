@@ -10,6 +10,7 @@ import { TALENTS_NEUTRES, type Talents } from './progression';
 import { JEU, TRICKS } from './reglages';
 import { type Skateur, creeSkateur, majSkateur } from './skateur';
 import { type Combo } from './tricks/combo';
+import { banque } from './tricks/figures';
 
 export type Son =
   | 'ollie'
@@ -195,13 +196,46 @@ function majFeu(p: Partie, dt: number): void {
   p.ferveur = Math.max(0, p.ferveur - JEU.baisseFerveur * dt);
 }
 
+/** Temps affiché : ce qui reste d'un run chronométré, sinon le temps écoulé. */
+export const tempsAffiche = (p: Partie): number =>
+  p.niveau.chrono === undefined ? p.temps : Math.max(0, p.niveau.chrono - p.temps);
+
+/** marge gardée entre le skateur en l'air et les murs du bout du monde */
+const MARGE_MONDE = 30;
+
+/** En l'air, on ne passe jamais au-delà des bouts du monde, ni à travers les murs d'une arène : on y retombe. */
+function borneAuMonde(p: Partie): void {
+  const c = p.skateur.corps;
+  if (c.sol) return;
+  const a = p.niveau.arene;
+  const dedans = a && c.y > a.y + MARGE_MONDE;
+  const xMin = dedans ? a.x0 : p.niveau.xMin;
+  const xMax = dedans ? a.x1 : p.niveau.xMax;
+  const x = Math.min(xMax - MARGE_MONDE, Math.max(xMin + MARGE_MONDE, c.x));
+  if (x === c.x) return;
+  c.x = x;
+  c.vx = 0;
+}
+
+/** Run chronométré : au bout du temps, le combo en cours est encaissé et la partie se termine. */
+function finDuChrono(p: Partie): void {
+  const chrono = p.niveau.chrono;
+  if (chrono === undefined || p.arrivee !== null || p.temps < chrono) return;
+  p.temps = chrono;
+  p.arrivee = 0;
+  banque(p.skateur.tricks);
+  p.sons.push('arrivee');
+}
+
 export function majPartie(p: Partie, entree: EntreeJeu, dt: number): void {
   const finie = p.arrivee !== null;
   if (finie) p.arrivee! += dt;
   else p.temps += dt;
+  finDuChrono(p);
   const auSol = p.skateur.corps.sol !== null;
   majSkateur(p.skateur, p.terrain, finie ? entreeVide() : entree, dt);
   if (auSol && !p.skateur.corps.sol) p.decollage = p.skateur.corps.x;
+  borneAuMonde(p);
   boucle(p);
   if (finie) freine(p, dt);
   traiteSignaux(p);
@@ -215,6 +249,7 @@ export function majPartie(p: Partie, entree: EntreeJeu, dt: number): void {
 /** Total de fin de niveau : score, étoiles et bonus de temps. */
 export function bilan(p: Partie): { score: number; etoiles: number; temps: number; total: number } {
   const etoiles = p.etoiles * JEU.pointsEtoile;
-  const temps = Math.max(0, Math.round((p.niveau.tempsReference - p.temps) * JEU.bonusTempsParSeconde));
+  const avance = p.niveau.chrono === undefined ? p.niveau.tempsReference - p.temps : 0;
+  const temps = Math.max(0, Math.round(avance * JEU.bonusTempsParSeconde));
   return { score: p.score, etoiles, temps, total: p.score + etoiles + temps };
 }

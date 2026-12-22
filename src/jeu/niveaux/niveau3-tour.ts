@@ -17,7 +17,7 @@ export function tour(k: Constructeur, avant: Trace): Trace {
   k.balise(sol, p.x + 100);
   boucleVolante(k, tremplinDeVol(k, sol, p.x + 600, 150, 90), 0.32, 150);
   const b2 = boucleVolante(k, tremplinDeVol(k, sol, p.x + 2000, 170, 90), 0.36, 200);
-  const mezzanine = palier(k, b2, 0.32, 1700);
+  const mezzanine = palier(k, b2, 0.5, 1600);
   const d = mezzanine.points[0]!;
   k.rail(d.x + 560, d.y - 46, 380, 0);
   k.rail(d.x + 1080, d.y - 54, 380, 0);

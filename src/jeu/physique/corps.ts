@@ -20,6 +20,8 @@ export interface Rentree {
   cote: 1 | -1;
   /** pas de plateau derrière ce bout (mur du bout du monde) : on ne peut pas sortir */
   ferme?: boolean;
+  /** saut parti de plus bas dans la rampe : on monte encore vers le bord */
+  approche?: boolean;
 }
 
 export interface Corps {

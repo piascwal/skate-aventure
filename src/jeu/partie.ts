@@ -220,7 +220,8 @@ const MARGE_MONDE = 30;
 /** En l'air, on ne passe jamais au-delà des bouts du monde, ni à travers les murs d'une arène : on y retombe. */
 function borneAuMonde(p: Partie): void {
   const c = p.skateur.corps;
-  if (c.sol) return;
+  // au-dessus d'une rampe verticale, on monte et on retombe pile sur son bord
+  if (c.sol || (c.rentree && !c.rentree.ferme)) return;
   const a = p.niveau.arene;
   const dedans = a && c.y > a.y + MARGE_MONDE;
   const xMin = dedans ? a.x0 : p.niveau.xMin;

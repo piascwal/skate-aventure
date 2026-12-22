@@ -1,0 +1,102 @@
+/* Films « livre animé » : les personnages et les fonds du jeu sont des découpages de papier debout dans un
+   petit théâtre, filmé par une vraie caméra 3D. Description pure (aucun dessin) : ce qu'il y a dans chaque
+   plan, et quand. Unités du monde (MAT mesure 48), x vers la droite, y vers le haut, z vers le spectateur. */
+import { type Trace } from '../../geometrie/trace';
+import { type Son } from '../../partie';
+import { type Facile, type Mot } from '../clip';
+
+export type QuiPapier = 'mat' | 'mar-1';
+
+/** Lieu illustré du jeu (props « <lieu>-ciel », « -lointain », « -milieu », « -sol »…). */
+export type LieuPapier = 'port' | 'hangar' | 'ville' | 'plage';
+
+/** Position d'un acteur à l'instant t du plan. */
+export interface ClePapier {
+  t: number;
+  /** le long du parcours du plan (remplace x et y), pour un acteur « surPiste » */
+  s?: number;
+  x?: number;
+  y?: number;
+  z?: number;
+  /** angle en degrés (positif : penché vers l'arrière quand il va à droite) */
+  a?: number;
+  /** hauteur d'un saut en cloche entre la clé d'avant et celle-ci */
+  arc?: number;
+  f?: Facile;
+}
+
+export interface PistePapier {
+  qui: QuiPapier;
+  anim: string;
+  debut: number;
+  fin: number;
+  cles: readonly ClePapier[];
+  /** 1 : regarde à droite ; il se retourne comme une feuille de papier quand son sens change */
+  sens?: 1 | -1;
+  /** images de l'animation à montrer, dans cet ordre (toutes sinon) */
+  images?: readonly number[];
+  boucle?: boolean;
+  /** roule sur le parcours du plan (clés en `s`) */
+  surPiste?: boolean;
+}
+
+/** Morceau du monde occupé par un lieu : son sol va de x0 à x1 ; son décor se déplie à `ouvre` (s) et se
+    replie à `ferme`. Sans `ouvre`, il est déjà debout au début du plan. */
+export interface DecorPapier {
+  lieu: LieuPapier;
+  x0: number;
+  x1: number;
+  ouvre?: number;
+  ferme?: number;
+  /** durée du dépliage (s), s'il doit être plus lent que d'habitude */
+  lenteur?: number;
+  /** instant où le public se lève (déjà là si absent) ; null : personne */
+  foule?: number | null;
+}
+
+/** Caméra : elle tourne autour du point visé. `tour` : angle autour de la scène (0 : de face, positif : depuis
+    la droite) ; `haut` : angle au-dessus du sol ; en degrés. `suit` ajoute la position d'un acteur au point visé. */
+export interface PriseCamera {
+  t: number;
+  x: number;
+  y: number;
+  z?: number;
+  dist: number;
+  tour?: number;
+  haut?: number;
+  /** inclinaison de l'image (degrés) */
+  roulis?: number;
+  f?: Facile;
+}
+
+export interface Affiche {
+  debut: number;
+  x: number;
+  z: number;
+  lignes: readonly string[];
+}
+
+export interface PlanPapier {
+  duree: number;
+  decors: readonly DecorPapier[];
+  pistes: readonly PistePapier[];
+  camera: readonly PriseCamera[];
+  suit?: QuiPapier;
+  mots: readonly Mot[];
+  /** piste en ruban (tremplin, looping…) */
+  parcours?: Trace;
+  /** affiche de papier qui tombe du ciel */
+  affiche?: Affiche;
+  /** bruitages du jeu, à leur instant */
+  sons?: readonly (readonly [number, Son])[];
+  secousses?: readonly number[];
+  flashs?: readonly number[];
+  /** excitation du public (0 à 1) */
+  ferveur?: number;
+  /** le plan enchaîne sans volet avec le précédent */
+  raccord?: boolean;
+}
+
+export interface FilmPapier {
+  plans: readonly PlanPapier[];
+}

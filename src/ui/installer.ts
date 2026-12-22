@@ -14,8 +14,16 @@ const texteDe = (e: EtatHorsLigne): string => {
   return e.phase === 'pret' ? 'Jouable hors ligne' : `Téléchargement ${e.pourcent}%`;
 };
 
-export function boutonInstaller(aide: () => void): HTMLButtonElement {
-  const b = bouton('Installer', () => (installationManuelle() ? aide() : proposeInstallation()));
+/** Remplace l'écran du bouton par l'aide pour iPhone, et le remet au retour. */
+function montreAide(b: HTMLElement): void {
+  const titre = b.closest('.ecran-menu');
+  if (!titre) return;
+  const aide = menuInstallerIPhone(() => aide.replaceWith(titre));
+  titre.replaceWith(aide);
+}
+
+export function boutonInstaller(): HTMLButtonElement {
+  const b = bouton('Installer', () => (installationManuelle() ? montreAide(b) : proposeInstallation()));
   const maj = () => (b.hidden = !installable());
   surInstallable(maj);
   maj();
@@ -33,7 +41,7 @@ export function etatHorsLigne(): HTMLElement {
 }
 
 /** iPhone : les deux gestes à faire dans Safari. */
-export function menuInstallerIPhone(retour: () => void): HTMLElement {
+function menuInstallerIPhone(retour: () => void): HTMLElement {
   return el(
     'div',
     { class: 'ecran-menu voile' },

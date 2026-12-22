@@ -50,7 +50,7 @@ const HORS_CHAMP = 240;
 const DUREE_ENTREE = 0.7;
 const LARGEUR_GROS = 250;
 
-function decoupe(texte: string): string[] {
+export function decoupe(texte: string): string[] {
   const lignes: string[] = [];
   let ligne = '';
   for (const mot of texte.split(' ')) {

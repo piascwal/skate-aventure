@@ -15,8 +15,6 @@ export interface ActionsTitre {
   plusieurs: () => void;
   progression: () => void;
   reglages: () => void;
-  /** iPhone : comment installer le jeu à la main */
-  aideInstaller: () => void;
 }
 
 /** Écran titre : Jouer reprend l'histoire ; Niveaux lance directement le niveau voulu (pour tester). */
@@ -29,7 +27,7 @@ export function menuTitre(a: ActionsTitre) {
       { class: 'panneau' },
       el('h1', { class: 'titre' }, 'SKATE', el('br'), 'AND SON'),
       bouton('Jouer', a.jouer, 'bouton principal'),
-      el('div', { class: 'rangee' }, bouton('Niveaux', a.niveaux), boutonInstaller(a.aideInstaller)),
+      el('div', { class: 'rangee' }, bouton('Niveaux', a.niveaux), boutonInstaller()),
       el(
         'div',
         { class: 'rangee' },

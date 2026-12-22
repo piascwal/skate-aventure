@@ -7,6 +7,8 @@ import { surveilleVersion } from './moteur/mise-a-jour';
 import { surveilleTaille } from './moteur/taille-ecran';
 import { App } from './ui/app';
 import { installeHabillage } from './ui/habillage';
+import { chargePreferences } from './ui/preferences';
+import { orienteApp } from './ui/reglages';
 import { textePixel } from './ui/texte-pixel';
 import './ui/style.css';
 
@@ -43,6 +45,7 @@ async function demarre(): Promise<void> {
   const ecran = creeEcran(canvas);
   banniereMiseAJour();
   const res = await chargeRessources(PERSONNAGE, AMIS);
+  orienteApp(chargePreferences());
   const app = new App(ecran, res);
   (window as unknown as { app: App }).app = app;
   document.addEventListener('contextmenu', (e) => e.preventDefault());

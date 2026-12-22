@@ -1,8 +1,9 @@
 /* L'application : écrans (titre, histoire, jeu, pause, fin, progression), boucle, entrées, son, mise à jour. */
 import { niveauAJouer } from '../jeu/suite';
 import { type Action } from '../jeu/commandes';
-import { type Clip } from '../jeu/histoire/clip';
 import { clipAvant, clipFinal } from '../jeu/histoire/clips';
+import { filmPapierAvant } from '../jeu/histoire/papier/films';
+import { type FilmPapier } from '../jeu/histoire/papier/types';
 import { chapitreAvant, chapitreFinal } from '../jeu/histoire/scenario';
 import { NIVEAUX } from '../jeu/niveaux';
 import { type Ambiance, type Niveau } from '../jeu/niveaux/types';
@@ -25,13 +26,12 @@ import { urlIcone } from './dom';
 import { Histoire } from './histoire';
 import { entreeVide } from '../jeu/entree';
 import { Commandes } from './manettes';
-import { menuInstallerIPhone } from './installer';
 import { menuFin, menuNiveaux, menuPause, menuRalenti, menuTitre, resultatDe } from './menus';
 import { JeuPlusieurs } from './jeu-plusieurs';
 import { chargePreferences, chargeProgression, noteResultat } from './preferences';
 import { menuProgres } from './progres';
-import { menuReglages, orienteApp, pleinEcranPaysage } from './reglages';
-import { Musique } from './sons';
+import { menuReglages, pleinEcranPaysage } from './reglages';
+import { Musique, joueSon } from './sons';
 import { type OptionsSession, Session } from './session';
 import { type Tactile, brancheTactile } from './tactile';
 
@@ -73,7 +73,6 @@ export class App {
     this.boutonPause.style.setProperty('--icone', `url("${urlIcone('pause')}")`);
     this.boutonPause.addEventListener('click', () => this.pause());
     window.addEventListener('pointerdown', () => this.audio.reveille());
-    orienteApp(this.prefs);
     this.session = this.vitrine();
     this.afficheTitre();
     surveilleArrierePlan(() => this.coupe());
@@ -137,7 +136,6 @@ export class App {
         plusieurs: () => this.plusieurs.ouvre(),
         progression: () => this.montre(menuProgres(this.progres, 0, titre)),
         reglages: () => this.montre(this.reglages(titre)),
-        aideInstaller: () => this.montre(menuInstallerIPhone(titre)),
       }),
     );
   }
@@ -155,14 +153,15 @@ export class App {
     const rang = (this.progres.rangs[n - 1] as Rang | undefined) ?? null;
     const niveau = NIVEAUX[n - 1]!();
     const film = clipAvant(n, niveau.nom, rang);
-    this.joueChapitre(chapitreAvant(n, rang), niveau.ambiance, () => this.lance(n), film);
+    this.joueChapitre(chapitreAvant(n, rang), niveau.ambiance, () => this.lance(n), film, filmPapierAvant(n));
   }
 
   private joueChapitre(
     chapitre: ReturnType<typeof chapitreAvant>,
     ambiance: Ambiance,
     fin: () => void,
-    film: Clip,
+    film: ReturnType<typeof clipFinal>,
+    papier: FilmPapier | null = null,
   ): void {
     this.interface('histoire', false, false);
     this.musique.lance(ambiance);
@@ -174,6 +173,8 @@ export class App {
         fin();
       },
       film,
+      papier,
+      (s) => joueSon(this.audio, s),
     );
     this.montre(this.histoire.ecran);
   }

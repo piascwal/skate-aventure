@@ -6,7 +6,8 @@ import { type FilmPapier } from '../jeu/histoire/papier/types';
 import { MAT, persoDe } from '../jeu/persos';
 import { type Audio } from '../moteur/audio';
 import { type Ressources, preparePerso } from '../moteur/banque';
-import { type Toile, dessineHabillage } from '../rendu/clip';
+import { type Calque, type Toile, dessineHabillage } from '../rendu/clip';
+import { dessineVideo } from '../rendu/video';
 import type { Theatre } from '../rendu/papier/theatre';
 import { BandeSon } from './bande-son';
 import { Chargement, respiration } from './chargement';
@@ -91,7 +92,9 @@ export class ProjectionPapier {
     ctx.imageSmoothingEnabled = true;
     ctx.drawImage(toile, 0, 0, largeur, hauteur);
     ctx.imageSmoothingEnabled = false;
-    dessineHabillage(t, { mots: image.mots, bandeau: 'fin', flash: image.flash, volet: image.volet });
+    const { mots, flash, volet, plan } = image;
+    const dessus = (c: Calque) => dessineVideo(c, plan, image.t);
+    dessineHabillage(t, { mots, bandeau: 'fin', flash, volet, dessus });
   }
 
   libere(): void {

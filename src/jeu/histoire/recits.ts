@@ -50,11 +50,11 @@ const HORS_CHAMP = 240;
 const DUREE_ENTREE = 0.7;
 const LARGEUR_GROS = 250;
 
-export function decoupe(texte: string): string[] {
+export function decoupe(texte: string, parLigne = LETTRES_PAR_LIGNE): string[] {
   const lignes: string[] = [];
   let ligne = '';
   for (const mot of texte.split(' ')) {
-    if (ligne && `${ligne} ${mot}`.length > LETTRES_PAR_LIGNE) {
+    if (ligne && `${ligne} ${mot}`.length > parLigne) {
       lignes.push(ligne);
       ligne = mot;
     } else ligne = ligne ? `${ligne} ${mot}` : mot;

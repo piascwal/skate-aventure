@@ -36,7 +36,7 @@ export interface Progression {
   parcours: number;
 }
 
-/** ordre actuel des niveaux. 2 (v0.62) : l'ancien niveau 6 (San Francisco) passe avant l'ancien 5 (The Big One). */
+/** ordre actuel des niveaux. 2 (v0.64) : l'ancien niveau 6 (San Francisco) passe avant l'ancien 5 (The Big One). */
 export const PARCOURS = 2;
 
 /** numéro du hangar dans l'histoire */
@@ -72,7 +72,7 @@ function acquisAvec(acquis: Progression['acquis'], rangs: Progression['rangs']):
 const echange = <T>(r: Record<string, T> | undefined, a: string, b: string): Record<string, T> =>
   Object.fromEntries(Object.entries(r ?? {}).map(([n, v]) => [n === a ? b : n === b ? a : n, v]));
 
-/** Une progression d'avant la v0.62 suit ses niveaux : records, rangs, missions et points de stats des niveaux 5
+/** Une progression d'avant la v0.64 suit ses niveaux : records, rangs, missions et points de stats des niveaux 5
     et 6 changent de numéro avec eux, une seule fois. */
 function remetEnOrdre(p: Partial<Progression>): Partial<Progression> {
   if ((p.parcours ?? 1) >= PARCOURS) return p;

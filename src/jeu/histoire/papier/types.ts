@@ -91,6 +91,33 @@ export interface Affiche {
   lignes: readonly string[];
 }
 
+/** Un sticker par lieu, gagné quand son clip est tourné. */
+export type Sticker = LieuPapier;
+
+/** La planche de l'équipe, en très gros, face à la caméra : le dernier sticker vient s'y coller. */
+export interface PlancheStickers {
+  x: number;
+  y: number;
+  z: number;
+  /** dans l'ordre du voyage */
+  stickers: readonly Sticker[];
+  /** instant où le dernier claque sur la planche */
+  colle: number;
+}
+
+/** Le téléphone : les vues du clip précédent grimpent, les commentaires tombent. */
+export interface Telephone {
+  debut: number;
+  clip: number;
+  lieu: Sticker;
+  titre: string;
+  de: number;
+  vers: number;
+  /** les vues grimpent de `debut` à cet instant */
+  jusque: number;
+  commentaires: readonly { t: number; de: string; texte: string }[];
+}
+
 export interface PlanPapier {
   duree: number;
   decors: readonly DecorPapier[];
@@ -102,6 +129,10 @@ export interface PlanPapier {
   parcours?: Trace;
   /** affiche de papier qui tombe du ciel */
   affiche?: Affiche;
+  planche?: PlancheStickers;
+  telephone?: Telephone;
+  /** vu dans le viseur de leur caméra : numéro du clip qu'ils tournent */
+  viseur?: number;
   /** bruitages du jeu, à leur instant */
   sons?: readonly (readonly [number, Son])[];
   secousses?: readonly number[];

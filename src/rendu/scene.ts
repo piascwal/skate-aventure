@@ -9,6 +9,7 @@ import { type Effets, etalonnage, lignesVitesse } from './effets';
 import { type Fantome, dessineFantomes } from './fantomes';
 import { dessineAiguillages } from './aiguillages';
 import { dessineAura } from './aura';
+import { etalonneLieu } from './etalonnage-lieu';
 import { dessineBoule } from './boule';
 import { dessineRafale } from './rafale';
 import { dessineFond, dessineNeige } from './fond';
@@ -55,6 +56,7 @@ export function dessineJeu(c0: Cadre, p: Partie, pose: Pose, lecteur: Lecteur, v
   const s = decalageSecousse(c0.cam, c0.temps);
   const c = { ...c0, cam: { ...c0.cam, x: c0.cam.x + s.x, y: c0.cam.y + s.y } };
   const lieu = p.niveau.lieu;
+  etalonneLieu(v.res, lieu);
   choisitMateriau(lieu);
   if (!lieu || !dessineFondImages(c, v.res, lieu)) dessineFond(c, palette, p.niveau.ambiance);
   const pieces = {

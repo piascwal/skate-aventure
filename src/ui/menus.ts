@@ -1,5 +1,6 @@
 /* Écrans de menu : titre, pause, résultat de fin de niveau. Une action principale par écran. */
 import { textePixel } from './texte-pixel';
+import { NIVEAUX } from '../jeu/niveaux';
 import { type Partie, type bilan } from '../jeu/partie';
 import { chrono } from '../rendu/hud';
 import { bouton, boutonIcone, el, urlIcone } from './dom';
@@ -7,12 +8,13 @@ import { basculePleinEcran } from './reglages';
 
 export interface ActionsTitre {
   jouer: () => void;
+  niveaux: () => void;
   plusieurs: () => void;
   progression: () => void;
   reglages: () => void;
 }
 
-/** Écran titre. Seul le port a sa direction artistique finale : Jouer y mène (pas de choix de niveau). */
+/** Écran titre : Jouer reprend l'histoire ; Niveaux lance directement le niveau voulu (pour tester). */
 export function menuTitre(a: ActionsTitre) {
   return el(
     'div',
@@ -22,6 +24,7 @@ export function menuTitre(a: ActionsTitre) {
       { class: 'panneau' },
       el('h1', { class: 'titre' }, 'SKATE', el('br'), 'AVENTURE'),
       bouton('Jouer', a.jouer, 'bouton principal'),
+      bouton('Niveaux', a.niveaux),
       el(
         'div',
         { class: 'rangee' },
@@ -32,6 +35,26 @@ export function menuTitre(a: ActionsTitre) {
       ),
     ),
     el('div', { class: 'version' }, `v${__VERSION__}`),
+  );
+}
+
+/** Choix du niveau : un bouton par niveau, numéro et nom. */
+export function menuNiveaux(choisir: (n: number) => void, retour: () => void): HTMLElement {
+  const noms = NIVEAUX.map((creer) => creer().nom);
+  return el(
+    'div',
+    { class: 'ecran-menu voile' },
+    el(
+      'div',
+      { class: 'panneau' },
+      el('h2', { class: 'sous-titre' }, 'Niveaux'),
+      el(
+        'div',
+        { class: 'grille-niveaux' },
+        ...noms.map((nom, i) => bouton(nom, () => choisir(i + 1), 'bouton')),
+      ),
+      bouton('Retour', retour),
+    ),
   );
 }
 

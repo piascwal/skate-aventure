@@ -1,5 +1,5 @@
 /* Couleurs des surfaces dessinées en code (dessus du sol illustré, passerelles, loopings) selon le lieu :
-   violet du quai au coucher de soleil, pierre grise du trottoir en plein jour. La scène choisit le lieu
+   violet du quai au coucher de soleil, pierre du trottoir au coucher de soleil. La scène choisit le lieu
    avant de dessiner le terrain. */
 
 export interface Materiau {
@@ -33,16 +33,16 @@ const PORT: Materiau = {
 };
 
 const VILLE: Materiau = {
-  dessus: '#aaa8a1',
-  dessusFond: '#7c7a74',
-  lisere: '#d8d5cc',
-  tiret: '#8e8b84',
-  tranche: '#8a8780',
-  poutre: '#4f5965',
-  acier: '#2f3640',
-  reflet: '#a9c3d6',
-  rivet: '#7d8b99',
-  sous: '#2a2019',
+  dessus: '#b39a92',
+  dessusFond: '#86706e',
+  lisere: '#e6c8b4',
+  tiret: '#9a8078',
+  tranche: '#8e7672',
+  poutre: '#4f3e58',
+  acier: '#2f2438',
+  reflet: '#e0a080',
+  rivet: '#8a6a76',
+  sous: '#2a1a22',
 };
 
 const MATERIAUX: Record<string, Materiau> = { port: PORT, ville: VILLE };

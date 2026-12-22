@@ -22,7 +22,7 @@ import { type Multi } from '../reseau/multi';
 import { urlIcone } from './dom';
 import { Histoire } from './histoire';
 import { Commandes } from './manettes';
-import { menuFin, menuPause, menuRalenti, menuTitre, resultatDe } from './menus';
+import { menuFin, menuNiveaux, menuPause, menuRalenti, menuTitre, resultatDe } from './menus';
 import { menuPlusieurs, menuSalon, tableauClassement } from './plusieurs';
 import { chargePreferences, chargeProgression, noteResultat } from './preferences';
 import { menuProgres } from './progres';
@@ -105,15 +105,17 @@ export class App {
     this.histoire = null;
     this.musique.arrete();
     if (!this.session.vitrine) this.session = this.vitrine();
+    const titre = () => this.afficheTitre();
     this.montre(
       menuTitre({
         jouer: () => {
           pleinEcranPaysage(this.prefs);
           this.raconte(niveauAJouer(this.progres.rangs, NIVEAUX.length));
         },
+        niveaux: () => this.montre(menuNiveaux((n) => this.lance(n), titre)),
         plusieurs: () => this.plusieurs(),
-        progression: () => this.montre(menuProgres(this.progres, 0, () => this.afficheTitre())),
-        reglages: () => this.montre(this.reglages(() => this.afficheTitre())),
+        progression: () => this.montre(menuProgres(this.progres, 0, titre)),
+        reglages: () => this.montre(this.reglages(titre)),
       }),
     );
   }
@@ -189,6 +191,7 @@ export class App {
   }
 
   lance(numero: number): void {
+    pleinEcranPaysage(this.prefs);
     this.numero = numero;
     this.resultat = null;
     const niveau = NIVEAUX[numero - 1]!();

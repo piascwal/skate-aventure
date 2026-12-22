@@ -11,6 +11,7 @@ const TEINTES: Record<Ambiance, string | null> = {
   neige: '#dde6ff',
   hangar: '#f0a088',
   plage: '#fff4e4',
+  fise: '#ffe0c0',
 };
 
 const cache = new WeakMap<ImageRognee, Map<Ambiance, HTMLCanvasElement>>();

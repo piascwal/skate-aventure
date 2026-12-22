@@ -210,7 +210,7 @@ function avantFinale(r: Rang | null): Moment[] {
       ],
       parle: 'joueur',
       legende: 'POUR LE PORT. POUR LA BANDE.',
-      gros: 'LA FINALE',
+      gros: 'LA DEMI-FINALE',
     },
   ];
 }
@@ -222,7 +222,36 @@ export function recitAvant(n: number, rangPrecedent: Rang | null): readonly Mome
   if (n === 3) return avantVille(rangPrecedent);
   if (n === 4) return avantPlage(rangPrecedent);
   if (n === 5) return avantQualifs(rangPrecedent);
-  return avantFinale(rangPrecedent);
+  if (n === 6) return avantFinale(rangPrecedent);
+  return avantFise(rangPrecedent);
+}
+
+function avantFise(r: Rang | null): Moment[] {
+  return [
+    {
+      duree: 2.6,
+      fond: 'vitesse',
+      roles: [
+        { qui: 'clem', anim: bon(r) ? 'p8_victoire' : 'p8_repos', x: -70, arrive: 'gauche' },
+        { qui: 'joueur', anim: 'p8_surprise', x: 20 },
+        { qui: 'roro', anim: 'p8_victoire', x: 100, sens: -1 },
+      ],
+      parle: 'clem',
+      legende: 'LA FINALE DU GRAND CONTEST… AU FISE !',
+      gros: 'MONTPELLIER',
+    },
+    {
+      duree: 2.8,
+      fond: 'rayons',
+      roles: [
+        { qui: 'roro', anim: 'p8_repos', x: 80, sens: -1 },
+        { qui: 'joueur', anim: 'p8_fierte', x: -20 },
+      ],
+      parle: 'roro',
+      legende: 'TU PARS DU HAUT DE LA MÉGA-RAMPE. NE REGARDE PAS EN BAS.',
+      gros: 'LA FINALE',
+    },
+  ];
 }
 
 const FIN_GAGNEE: readonly Moment[] = [

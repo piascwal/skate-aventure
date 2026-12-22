@@ -1,0 +1,118 @@
+/* Le FISE de Montpellier, la grande finale (toujours le dernier niveau). On part du haut de la méga-rampe :
+   plongée, tremplin géant au-dessus de la table (le méga-gap), réception, puis le quarter géant : la flèche vers
+   l'avant au-dessus fait sortir sur le deck du parcours street, sinon on y retombe pour un autre air. Le street
+   course : escaliers et rampes, funbox, hubba, bowl, spine, et l'arrivée sous l'arche, devant les gradins. */
+import { Tortue } from '../geometrie/tortue';
+import { type Trace } from '../geometrie/trace';
+import { Constructeur } from './constructeur';
+import { type Niveau } from './types';
+
+/** hauteur du haut de la méga-rampe, puis du deck du street, au-dessus du bas de la méga-rampe */
+const TOUR = -700;
+const DECK = -460;
+const RAYON_QUARTER = 170;
+/** hauteur de la piste d'élan et de la table du méga-gap */
+const TABLE = -200;
+
+const bout = (t: Trace) => t.points[t.points.length - 1]!;
+
+/** La méga-rampe : tour de départ, plongée, tremplin géant, table, réception, puis le quarter géant. */
+function megaRampe(k: Constructeur): { tour: Trace; quarter: Trace } {
+  const t = new Tortue(-600, TOUR).droit(500).rejoint(900, TABLE, 260).droit(500);
+  const xTremplin = t.position.x;
+  t.droit(160)
+    .droit(520)
+    .rejoint(xTremplin + 1300, 0, 160)
+    .droit(700);
+  const sol = k.ajoute(t, 'sol');
+  k.tremplin(sol, xTremplin - 140, 140, 34);
+  k.gaps.push({ nom: 'LE MÉGA GAP', x0: xTremplin, x1: xTremplin + 700, vers: sol.id, points: 1500 });
+  k.etoilesArc(xTremplin, TABLE - 140, 9, 720, 260);
+  k.etoilesSol(sol, -400, 6);
+  k.boost(sol, bout(sol).x - 500);
+  const p = bout(sol);
+  const q = new Tortue(p.x, p.y).courbeVers(RAYON_QUARTER, -90).droit(-DECK - RAYON_QUARTER);
+  const quarter = k.ajoute(q, 'module');
+  k.relie(sol, quarter);
+  k.etoilesLigne(bout(quarter).x - 10, DECK - 120, 4, 0, 50);
+  k.public(sol, xTremplin + 1400, bout(sol).x - 100);
+  k.decor('enceinte-34', sol, 200, { profondeur: 0.7 });
+  return { tour: sol, quarter };
+}
+
+/** Une volée de marches qui descend de `chute`, avec sa rampe à slider et le gap par-dessus. */
+function marches(
+  k: Constructeur,
+  t: Tortue,
+  longueur: number,
+  chute: number,
+  nom: string,
+  points: number,
+): void {
+  const haut = { ...t.position };
+  t.rejoint(haut.x + longueur, haut.y + chute, 30);
+  k.rail(haut.x + 20, haut.y - 46, longueur - 40, chute);
+  k.etoilesLigne(haut.x + 30, haut.y - 90, 6, (longueur - 60) / 5, -chute / 5);
+  k.gaps.push({ nom, x0: haut.x, x1: haut.x + longueur + 20, vers: -1, points });
+}
+
+/** Le street course sur le deck : marches, funbox, hubba, bowl, spine, et l'arrivée sous l'arche. */
+function street(k: Constructeur, quarter: Trace): void {
+  const p = bout(quarter);
+  const t = new Tortue(p.x, p.y).droit(600);
+  marches(k, t, 300, 110, 'LES MARCHES DU FISE', 700);
+  const xFunbox = t.droit(500).position.x;
+  t.rejoint(xFunbox + 160, t.position.y - 90, 60)
+    .droit(380)
+    .rejoint(xFunbox + 700, t.position.y, 60);
+  t.droit(500);
+  const xHubba = t.position.x;
+  t.droit(700);
+  marches(k, t, 380, 150, 'LE GRAND ESCALIER DU FISE', 900);
+  t.droit(600);
+  const deck = k.ajoute(t, 'sol');
+  deck.liens.push({ s: 0, sens: -1, vers: quarter.id, sVers: quarter.longueur });
+  for (const g of k.gaps) if (g.vers === -1) g.vers = deck.id;
+  k.railSur(deck, xFunbox + 200, 40, 300);
+  k.etoilesAuDessus(deck, xFunbox + 220, 120, 7, 40);
+  k.railSur(deck, xHubba + 100, 50, 480, 60);
+  k.etoilesAuDessus(deck, xHubba + 120, 90, 9, 50);
+  k.balise(deck, p.x + 300);
+  k.public(deck, p.x + 100, bout(deck).x - 100);
+  k.decor('jury-break', deck, xHubba - 200, { profondeur: 0.7 });
+  k.decor('stand-skate', deck, xFunbox - 250, { profondeur: 0.6 });
+  final(k, deck);
+}
+
+/** Le bowl, le spine et l'arrivée sous l'arche. */
+function final(k: Constructeur, avant: Trace): void {
+  const { lip } = k.demiLune(avant, 220, 200, 360);
+  k.etoilesLigne(lip.x + 20, lip.y - 170, 5, 34);
+  const t = new Tortue(lip.x, lip.y).droit(500).bosse(400, 120, 130).droit(600);
+  const xKicker = t.position.x;
+  t.droit(2400);
+  const sol = k.ajoute(t, 'sol');
+  k.gaps.push({ nom: 'LE TRANSFERT DU SPINE', x0: lip.x + 520, x1: lip.x + 880, vers: sol.id, points: 600 });
+  k.etoilesArc(lip.x + 500, lip.y - 160, 6, 400, 80);
+  k.tremplin(sol, xKicker, 100, 30);
+  k.etoilesSaut(sol, xKicker + 100, 8, 460, 160);
+  k.public(sol, lip.x + 100, bout(sol).x - 200);
+  k.decor('portique-flat', sol, xKicker + 900, { profondeur: 0.95 });
+  k.decor('buvette', sol, xKicker + 1300, { profondeur: 0.6 });
+  k.arrivee(sol, xKicker + 1000);
+}
+
+/** Toujours le dernier niveau : son numéro suit le nombre de niveaux. */
+export function niveauFise(numero: number): Niveau {
+  const k = new Constructeur();
+  const { tour, quarter } = megaRampe(k);
+  street(k, quarter);
+  return k.niveau({
+    numero,
+    nom: 'LE FISE',
+    ambiance: 'fise',
+    depart: tour,
+    tempsReference: 45,
+    paliers: [10000, 20000, 32000],
+  });
+}

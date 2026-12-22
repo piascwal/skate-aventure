@@ -1,11 +1,13 @@
 /* Choisit l'animation du skateur (nom dans la banque) selon ce qu'il fait. Le dessin lit ensuite la
    planche correspondante ; ici, aucune image : seulement des noms et des numéros d'image. */
 import { poseAttente } from './attente';
+import { type Etape } from './tricks/catalogue';
 import { HANDPLANT, imageHandplant } from './handplant';
 import { type Ambiance } from './niveaux/types';
 import { type Mouvement } from './planches';
 import { TRICKS } from './reglages';
 import { type Skateur } from './skateur';
+import { etapeA } from './tricks/composees';
 import { dureeFlip } from './tricks/figures';
 
 export interface Pose {
@@ -37,6 +39,17 @@ const pose = (anim: string, boucle: boolean, extra: Partial<Pose> = {}): Pose =>
   ...extra,
 });
 
+/** Figure composée : la pose de l'étape en cours, et la planche en code dessous. */
+function poseComposee(etapes: readonly Etape[], t: number, cle: string): Pose {
+  const { etape, n, progres } = etapeA(etapes, t);
+  return pose(etape.anim, true, {
+    images: etape.images,
+    fps: FPS_POSE_COMPOSEE,
+    cle: `${cle}-${n}`,
+    planche: { mouvement: etape.mouvement, progres },
+  });
+}
+
 function poseEnLAir(sk: Skateur): Pose {
   if (sk.handplant > 0) {
     const image = imageHandplant(sk);
@@ -47,12 +60,12 @@ function poseEnLAir(sk: Skateur): Pose {
     if (f.def.famille === 'special')
       return pose(f.def.anim, false, { images: [0], cle: `special-${f.def.id}` });
     if (f.def.famille === 'flip') {
-      const m = f.def.mouvement;
-      return pose(f.def.anim, m !== undefined, {
+      const cle = `${f.def.id}-${sk.tricks.combo.elements.length}`;
+      if (f.def.etapes) return poseComposee(f.def.etapes, f.temps / dureeFlip(sk.tricks), cle);
+      return pose(f.def.anim, false, {
         images: f.def.images,
-        fps: m ? FPS_POSE_COMPOSEE : f.def.images.length / TRICKS.dureeFlip,
-        cle: `${f.def.id}-${sk.tricks.combo.elements.length}`,
-        ...(m ? { planche: { mouvement: m, progres: Math.min(1, f.temps / dureeFlip(sk.tricks)) } } : {}),
+        fps: f.def.images.length / TRICKS.dureeFlip,
+        cle,
       });
     }
     return pose(f.def.anim, false, { images: f.tenu ? f.def.images : [2], cle: `${f.def.id}-${f.tenu}` });

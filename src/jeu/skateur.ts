@@ -8,6 +8,7 @@ import { type EtatBoutonTrick, type IntentionTrick, boutonTrickLibre, decodeTric
 import { tenteHandplant, tientHandplant } from './handplant';
 import { avanceAir } from './physique/air';
 import { type Commande, type Corps, type Terrain, corpsAuRepos, traceDe } from './physique/corps';
+import { tempsEnLAir } from './physique/prevision';
 import { avanceSol } from './physique/sol';
 import { JEU, PHYSIQUE as P } from './reglages';
 import { TALENTS_NEUTRES, type Talents } from './progression';
@@ -251,9 +252,6 @@ function majEnLAir(sk: Skateur, terrain: Terrain, e: EntreeJeu, dt: number): voi
     sk.sortieBarre -= dt;
     if (e.saut.appui && sk.chute <= 0) popDeBarre(sk);
   }
-  const et = entreeTricks(sk, e);
-  if (sk.chute <= 0) majAir(sk.tricks, et, dt);
-  sk.depuisDecollage += dt;
   const cmd: Commande = {
     dir: sk.propulse ? 0 : e.dirX,
     accroupi: false,
@@ -261,6 +259,9 @@ function majEnLAir(sk: Skateur, terrain: Terrain, e: EntreeJeu, dt: number): voi
     rails: sk.tricks.arme && e.dirY !== 1,
     aimantMontee: sk.sautSlide ? 0 : sk.sautVoulu ? P.aimantSautVoulu : 1,
   };
+  const et = { ...entreeTricks(sk, e), resteEnLAir: () => tempsEnLAir(sk.corps, terrain, cmd) };
+  if (sk.chute <= 0) majAir(sk.tricks, et, dt);
+  sk.depuisDecollage += dt;
   const impact = avanceAir(sk.corps, terrain, cmd, dt);
   if (!impact) return;
   sk.depuisReception = 0;

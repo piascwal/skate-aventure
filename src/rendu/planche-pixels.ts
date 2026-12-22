@@ -35,15 +35,29 @@ export interface Rotation {
 
 const TOUR = Math.PI * 2;
 
+/** Tours complets de la planche pendant chaque mouvement : [roulis, lacet, tangage]. */
+const TOURS: Readonly<Record<Mouvement, readonly [number, number, number]>> = {
+  kickflip: [1, 0, 0],
+  heelflip: [-1, 0, 0],
+  shoveit: [0, 0.5, 0],
+  treflip: [1, 1, 0],
+  impossible: [0, 0, -1],
+  hardflip: [1, -0.5, 0],
+  varial: [1, 0.5, 0],
+  'varial-heelflip': [-1, -0.5, 0],
+  laser: [-1, -1, 0],
+  'shoveit-360': [0, 1, 0],
+  'shoveit-540': [0, 1.5, 0],
+  'flip-720': [2, 2, 0],
+  'double-kickflip': [2, 0, 0],
+  'double-heelflip': [-2, 0, 0],
+  'double-impossible': [0, 0, -2],
+};
+
 /** Rotation de la planche à un moment du flip (progrès de 0 à 1). */
 export function rotationDe(m: Mouvement, t: number): Rotation {
-  const r = { roulis: 0, lacet: 0, tangage: 0 };
-  if (m === 'kickflip') r.roulis = TOUR * t;
-  if (m === 'heelflip') r.roulis = -TOUR * t;
-  if (m === 'shoveit') r.lacet = Math.PI * t;
-  if (m === 'treflip') return { roulis: TOUR * t, lacet: TOUR * t, tangage: 0 };
-  if (m === 'impossible') r.tangage = -TOUR * t;
-  return r;
+  const [roulis, lacet, tangage] = TOURS[m];
+  return { roulis: TOUR * roulis * t, lacet: TOUR * lacet * t, tangage: TOUR * tangage * t };
 }
 
 const hauteurPlateau = (x: number) => Math.max(0, Math.abs(x) - DEBUT_BOUT) * PENTE_BOUT;

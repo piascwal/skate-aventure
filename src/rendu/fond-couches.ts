@@ -3,6 +3,7 @@
    de nuit (projecteurs, fanions, tribune) et la station (montagnes, sapins, chalets, palissade). */
 import { type Ambiance } from '../jeu/niveaux/types';
 import { hangar } from './fond-hangar';
+import { plage } from './fond-plage';
 import { bloc, colonnes, fenetres, hasard, horizon, tag } from './fond-outils';
 import { type Palette } from './palette';
 import { nuance } from './textures';
@@ -215,4 +216,5 @@ export const COUCHES: Record<Ambiance, (c: Cadre, p: Palette) => void> = {
   nuit: parc,
   neige: station,
   hangar,
+  plage,
 };

@@ -13,6 +13,7 @@ const TEINTES: readonly Couleurs[] = [
   ['#3b2a5e', '#f6965e', '#ffd84a'],
   ['#2e1a34', '#ff8a3a', '#3ae0ff'],
   ['#1f4f8f', '#7dbcf6', '#ffd84a'],
+  ['#1c86c0', '#ffe08a', '#ff5a8a'],
   ['#0c1230', '#4ab0ff', '#ff5a4a'],
   ['#4a6a98', '#e8f4ff', '#ff5a4a'],
 ];
@@ -118,7 +119,7 @@ export function clipFinal(rang: Rang | null, nomJoueur = 'MAT'): Clip {
 
 /** Tous les films possibles (pour vérifier la banque). */
 export const CLIPS_POUR_TESTS = (): Clip[] => [
-  ...[1, 2, 3, 4, 5].flatMap((n) => [
+  ...[1, 2, 3, 4, 5, 6].flatMap((n) => [
     clipAvant(n, 'NIVEAU', null),
     clipAvant(n, 'NIVEAU', 'S'),
     clipAvant(n, 'NIVEAU', 'C'),

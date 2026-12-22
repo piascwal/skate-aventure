@@ -1,4 +1,4 @@
-/* Niveau 5 : la station de neige, la finale du Grand Contest. Une longue descente : grande vitesse, boucles,
+/* Niveau 6 : la station de neige, la finale du Grand Contest. Une longue descente : grande vitesse, boucles,
    trous, rails en pente, demi-lune, et un dernier grand saut avant l'arrivée. */
 import { Tortue } from '../geometrie/tortue';
 import { type Trace } from '../geometrie/trace';
@@ -94,7 +94,7 @@ export function niveau4(): Niveau {
   hauteurs(k, piste);
   finale(k, piste);
   return k.niveau({
-    numero: 5,
+    numero: 6,
     nom: 'LA STATION',
     ambiance: 'neige',
     depart: sol,

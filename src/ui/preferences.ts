@@ -13,8 +13,10 @@ export interface Preferences {
   pseudo: string;
   /** personnage choisi dans le jeu à plusieurs */
   perso: string;
-  /** l'histoire entre les niveaux */
+  /** les vidéos de l'histoire avant les niveaux */
   histoire: boolean;
+  /** les vidéos en 3D (Three.js) ; sinon en 2D, pour ménager la batterie */
+  troisD: boolean;
   /** plein écran et écran à l'horizontale en lançant une partie (désactivable pour jouer en portrait) */
   paysage: boolean;
 }
@@ -44,6 +46,7 @@ export const chargePreferences = (): Preferences => {
     pseudo: '',
     perso: 'mat',
     histoire: true,
+    troisD: true,
     paysage: true,
     ...lis<Partial<Preferences>>(CLE_PREFS, {}),
   };
@@ -96,11 +99,9 @@ export function noteResultat(
 export const pointsRamasses = (p: Progression): number =>
   Object.values(p.acquis).reduce((n, a) => n + a.stats.length, 0);
 
-/** Stats au départ, et tous les points à retrouver dans les niveaux. Records, rangs et missions sont gardés. */
-export function remetStatsAZero(p: Progression): void {
-  p.stats = { ...STATS_DEPART };
-  p.libres = 0;
-  for (const a of Object.values(p.acquis)) a.stats = [];
+/** L'histoire, les défis et les stats repartent de zéro (les points sont à retrouver). Les records restent. */
+export function reinitialise(p: Progression): void {
+  Object.assign(p, { debloque: 1, rangs: {}, stats: { ...STATS_DEPART }, libres: 0, acquis: {} });
   enregistreProgression(p);
 }
 

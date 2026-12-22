@@ -70,19 +70,9 @@ function score(c: Cadre, kit: Prop, p: Partie, k: number): number {
   const y = Math.round(m + t.h / 2 - (taille * HAUTEUR_GLYPHE) / 2);
   ecrisTexte(c.ctx, texte, m + t.l / 2, y, taille, CREME, 'centre', ENCRE);
   const contest = p.contest;
-  const debut =
-    contest && contest.regles.runs > 1 ? `RUN ${contest.run + 1}/${contest.regles.runs}` : `${p.etoiles}*`;
-  const infos = `${debut}  ${chrono(tempsAffiche(p))}`;
-  ecrisTexte(
-    c.ctx,
-    infos,
-    m + 3 * k,
-    m + t.h + 3 * k,
-    k,
-    p.etoiles || contest ? CREME : '#ff8a7a',
-    'gauche',
-    ENCRE,
-  );
+  const debut = contest && contest.regles.runs > 1 ? `RUN ${contest.run + 1}/${contest.regles.runs}  ` : '';
+  const infos = debut + chrono(tempsAffiche(p));
+  ecrisTexte(c.ctx, infos, m + 3 * k, m + t.h + 3 * k, k, CREME, 'gauche', ENCRE);
   return m + t.h + 3 * k + HAUTEUR_GLYPHE * k;
 }
 
@@ -137,7 +127,8 @@ function figure(c: Cadre, kit: Prop, p: Partie, k: number): void {
 /** Sous le score, à gauche : le coin droit est pris par le bouton Pause. */
 function public_(c: Cadre, kit: Prop, p: Partie, k: number, y: number): void {
   const vide = kit.images[JAUGE_VIDE];
-  if (!vide) return;
+  // vide, elle n'apprend rien : elle n'apparaît qu'en se remplissant
+  if (!vide || (p.ferveur <= 0 && p.skateur.tricks.enFeu <= 0)) return;
   const x = 4 * k;
   couchee(c, vide, x, y);
   couchee(c, kit.images[JAUGE_PLEINE], x, y, p.ferveur);

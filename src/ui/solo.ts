@@ -5,7 +5,7 @@ import { type Niveau } from '../jeu/niveaux/types';
 import { niveauAJouer } from '../jeu/suite';
 import { type Rang } from '../jeu/sequences';
 import { menuChoixNiveau } from './choix-niveau';
-import { type Preferences, type Progression, noteMissions, noteResultat } from './preferences';
+import { type Progression, noteMissions, noteResultat } from './preferences';
 import { menuProgres } from './progres';
 import { type Session } from './session';
 
@@ -20,14 +20,14 @@ export interface SuiteDuChoix {
   montre: (ecran: HTMLElement) => void;
   /** le niveau choisi, montré derrière le menu */
   vitrine: (niveau: Niveau) => void;
-  lance: (n: number) => void;
-  /** la scène d'avant le niveau, puis le niveau */
+  vignette: (niveau: Niveau) => HTMLElement;
+  /** la vidéo d'avant le niveau (sauf si elle est coupée), puis le niveau */
   raconte: (n: number) => void;
   retour: () => void;
 }
 
-/** Choix du niveau et de ses missions. La scène d'avant un niveau ne passe d'elle-même que s'il n'a jamais été fini. */
-export function ouvreChoix(p: Progression, prefs: Preferences, depart: number | null, a: SuiteDuChoix): void {
+/** Choix du niveau et de ses missions. Par défaut, le prochain de l'histoire. */
+export function ouvreChoix(p: Progression, depart: number | null, a: SuiteDuChoix): void {
   let choisi = depart ?? niveauAJouer(p.rangs, NIVEAUX.length);
   a.montre(
     menuChoixNiveau(p, choisi, {
@@ -35,9 +35,9 @@ export function ouvreChoix(p: Progression, prefs: Preferences, depart: number | 
         choisi = niveau.numero;
         a.vitrine(niveau);
       },
-      jouer: (n) => (p.rangs[n] ? a.lance(n) : a.raconte(n)),
-      scene: prefs.histoire ? a.raconte : null,
-      stats: () => a.montre(menuProgres(p, 0, () => ouvreChoix(p, prefs, choisi, a))),
+      jouer: a.raconte,
+      vignette: a.vignette,
+      stats: () => a.montre(menuProgres(p, 0, () => ouvreChoix(p, choisi, a))),
       retour: a.retour,
     }),
   );

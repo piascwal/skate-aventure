@@ -109,6 +109,13 @@ La version (`package.json`) et le commit sont injectés au build et affichés su
 Réglages. Le jeu relit `version.json` au lancement, au retour au premier plan et toutes les 10 minutes : si une
 version plus récente est en ligne, un bandeau « Mettre à jour » s'affiche (jamais pendant une course).
 
+### Zoom de Safari
+
+`moteur/zoom.ts` empêche l'iPad et l'iPhone de zoomer au double appui ou au pincement, sans perdre d'appui (Safari ignore
+`user-scalable=no`, et `touch-action` n'y suffit pas). Les commandes tactiles n'écoutent que les Pointer Events, qui
+partent toujours ; dans les menus, à partir du 2e appui rapproché, le clic annulé est refait par le code. Un bouton
+de jeu ne doit donc jamais dépendre de `click`.
+
 ### Application installable, jouable hors ligne
 
 - **Installer** : `public/manifest.webmanifest` (plein écran, paysage) ; le bouton « Installer » du titre

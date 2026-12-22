@@ -15,6 +15,8 @@
 
 * {
   box-sizing: border-box;
+  /* pas de zoom au double appui, défilement des menus permis ; Safari en demande plus (moteur/zoom.ts) */
+  touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -39,6 +41,12 @@ body {
   position: fixed;
   inset: 0;
   height: var(--hauteur, 100dvh);
+}
+
+#ecran,
+#tactile,
+#tactile * {
+  touch-action: none;
 }
 
 #ecran {

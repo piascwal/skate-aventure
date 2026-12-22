@@ -2,6 +2,7 @@
    tant que le joystick reste vers le haut, en équilibre la tête en bas (jauge comme le manual, corrigée
    avant/arrière, plus stable avec la stat Équilibre), et rapporte des points tant qu'il tient. Lâcher le haut :
    il retombe dans la rampe, le combo continue. Perdre l'équilibre : chute. Un seul handplant par saut. */
+import { repousse } from './mur';
 import { capDe } from './tricks/catalogue';
 import { type EntreeJeu } from './entree';
 import { TRICKS as R } from './reglages';
@@ -36,9 +37,12 @@ export function tenteHandplant(sk: Skateur, demande: boolean): boolean {
   return true;
 }
 
-/** Fin du handplant : il retombe tout droit dans la rampe (la physique le reprend par la « rentrée »). */
+/** Fin du handplant : il retombe tout droit dans la rampe (la physique le reprend par la « rentrée »), ou, contre
+    un mur, il se repousse vers l'autre côté. */
 function lache(sk: Skateur): void {
   sk.handplant = 0;
+  sk.depuisDecollage = 0;
+  if (sk.mur) return repousse(sk);
   sk.corps.vy = R.relanceHandplant;
 }
 

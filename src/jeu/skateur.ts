@@ -3,9 +3,11 @@
 import { type Trace, pointA } from './geometrie/trace';
 import { direction, normaleDe } from './geometrie/vecteur';
 import { bordVise, sauteDuBord, vitesseAuBord } from './coping';
+import { majAttente } from './attente';
 import { majElan } from './elan';
-import { type EntreeJeu, actif } from './entree';
+import { type EntreeJeu } from './entree';
 import { type EtatBoutonTrick, type IntentionTrick, boutonTrickLibre, decodeTrick } from './bouton-trick';
+import { type AuMur, poseLaMain, repousse, suitMur } from './mur';
 import { tenteHandplant, tientHandplant } from './handplant';
 import { avanceAir } from './physique/air';
 import { type Commande, type Corps, type Terrain, corpsAuRepos, traceDe } from './physique/corps';
@@ -70,6 +72,8 @@ export interface Skateur {
   handplant: number;
   /** handplant déjà fait pendant ce saut (un seul par saut) */
   handplantFait: boolean;
+  /** sur un mur (ou juste au-dessus de son bout) : wall ride en cours */
+  mur: AuMur | null;
   /** bouton Trick : appui en cours, et ce qu'il veut dire à cette image */
   boutonTrick: EtatBoutonTrick;
   intention: IntentionTrick;
@@ -116,6 +120,7 @@ export function creeSkateur(
     depart: 0,
     handplant: 0,
     handplantFait: false,
+    mur: null,
     boutonTrick: boutonTrickLibre(),
     intention: { tape: false, long: false, tenuLong: false, appui: false },
     talents,
@@ -168,18 +173,24 @@ function passeLeBord(sk: Skateur, rampe: Trace, charge: number | null): void {
   sk.signaux.push('ollie');
 }
 
+function sauteDuMur(sk: Skateur): void {
+  repousse(sk);
+  decolleVolontairement(sk);
+}
+
 /** Saut : le long de la normale du sol, plus haut si on a chargé longtemps. */
 export function ollie(sk: Skateur, terrain: Terrain): void {
   const sol = sk.corps.sol;
   if (!sol) return;
   const pouce = Math.min(1, (sk.charge ?? 0) / P.chargeMax);
-  const bord = bordVise(sk.corps, terrain);
+  const bord = sk.mur?.ride ? null : bordVise(sk.corps, terrain);
   if (bord && sauteDuBord(sk.corps, bord, sautAuBord(sk, pouce))) {
     const rentree = sk.corps.rentree;
     decolleVolontairement(sk);
     sk.corps.rentree = rentree;
     return;
   }
+  if (sk.mur) return sauteDuMur(sk);
   const p = pointA(traceDe(terrain, sol.trace), sol.s);
   const tan = direction(p.angle);
   const n = normaleDe(tan);
@@ -232,7 +243,8 @@ function quitteLeSol(sk: Skateur, depuis?: Trace): void {
   const charge = sk.charge;
   sk.charge = null;
   // d'une piste de voltige à l'autre, le combo en attente continue
-  if (sk.corps.salto) sk.tricks.attenteBanque = null;
+  // (et par-dessus le bout d'un mur aussi)
+  if (sk.corps.salto || sk.mur?.ride) sk.tricks.attenteBanque = null;
   if (sk.chute <= 0) decolle(sk.tricks);
   if (sk.corps.salto) {
     sk.propulse = sk.corps.guide === true;
@@ -278,7 +290,10 @@ function majSurSol(sk: Skateur, terrain: Terrain, e: EntreeJeu, dt: number): voi
   if (issue !== 'roule') return quitteLeSol(sk, avant === undefined ? undefined : traceDe(terrain, avant));
   if (sol && sk.chute <= 0)
     suitRail(sk.tricks, traceDe(terrain, sol.trace).genre === 'rail', entreeTricks(sk, e));
-  if (libre) majSol(sk.tricks, entreeTricks(sk, e), dt);
+  suitMur(sk, terrain);
+  if (libre && poseLaMain(sk, e.dirY === -1)) return;
+  // en manual contre un mur, l'équilibre attend qu'on soit redescendu
+  if (libre && !(sk.mur && phase === 'manual')) majSol(sk.tricks, entreeTricks(sk, e), dt);
   // la tête en bas, le combo n'est pas encaissé : il continue au vol suivant
   if (sol && sk.tricks.attenteBanque !== null && traceDe(terrain, sol.trace).envol)
     sk.tricks.attenteBanque = TRICKS.fenetreManual;
@@ -290,6 +305,8 @@ function majEnLAir(sk: Skateur, terrain: Terrain, e: EntreeJeu, dt: number): voi
   if (hp === 'chute') faitChuter(sk);
   if (hp === 'tient') return;
   if (tenteHandplant(sk, e.dirY === -1)) return;
+  if (!sk.corps.rentree?.ferme) sk.mur = null;
+  if (sk.mur && sk.chute <= 0 && (e.saut.appui || e.saut.relache)) sauteDuMur(sk);
   if (sk.sortieBarre > 0) {
     sk.sortieBarre -= dt;
     if (e.saut.appui && sk.chute <= 0) popDeBarre(sk);
@@ -304,6 +321,7 @@ function majEnLAir(sk: Skateur, terrain: Terrain, e: EntreeJeu, dt: number): voi
   const et = { ...entreeTricks(sk, e), resteEnLAir: () => tempsEnLAir(sk.corps, terrain, cmd) };
   if (sk.chute <= 0) majAir(sk.tricks, et, dt);
   sk.depuisDecollage += dt;
+  const venuDeLAir = sk.corps.rentree === null;
   const impact = avanceAir(sk.corps, terrain, cmd, dt);
   if (!impact) return;
   sk.depuisReception = 0;
@@ -315,22 +333,8 @@ function majEnLAir(sk: Skateur, terrain: Terrain, e: EntreeJeu, dt: number): voi
   const r = reception(sk.tricks, et, surRail);
   if (r === 'chute') return faitChuter(sk, surRail);
   sk.signaux.push('reception');
+  suitMur(sk, terrain, venuDeLAir);
   if (e.saut.tenu) sk.charge = 0;
-}
-
-function majAttente(sk: Skateur, e: EntreeJeu, dt: number): void {
-  const vitesse = sk.corps.sol ? Math.abs(sk.corps.sol.vitesse) : 99;
-  const immobile = vitesse < 4 && sk.chute <= 0 && sk.tricks.phase === 'sol';
-  if (actif(e) && sk.arret > 5.5) sk.reprise = 0.4;
-  if (!immobile || actif(e)) {
-    sk.arret = 0;
-    if (vitesse > P.vitessePousseeMax) sk.tempsRapide += dt;
-    if (vitesse < 60) sk.essouffle = sk.tempsRapide > 8;
-    if (vitesse < 60 && !sk.essouffle) sk.tempsRapide = 0;
-    return;
-  }
-  sk.arret += dt;
-  if (sk.arret > 6) sk.tempsRapide = 0;
 }
 
 export function majSkateur(sk: Skateur, terrain: Terrain, e: EntreeJeu, dt: number): void {

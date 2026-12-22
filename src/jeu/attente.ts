@@ -1,6 +1,9 @@
 /* La vie du skateur quand on ne touche à rien : il tape sa planche, descend, regarde autour, se gratte
    la tête, s'étire, bâille, s'assoit… et finit par s'endormir. Après une longue course, il souffle ;
    dans la neige, il a froid. */
+import { type EntreeJeu, actif } from './entree';
+import { PHYSIQUE as P } from './reglages';
+import { type Skateur } from './skateur';
 import { type Ambiance } from './niveaux/types';
 
 export interface PoseAttente {
@@ -60,3 +63,19 @@ export function poseAttente(arret: number, ambiance: Ambiance, essouffle: boolea
 /** Le skateur dort-il ? (il se réveille avant de remonter sur sa planche) */
 export const dort = (arret: number, ambiance: Ambiance, essouffle: boolean): boolean =>
   poseAttente(arret, ambiance, essouffle).anim === DORT.anim;
+
+/** Depuis combien de temps il est immobile, et s'il doit souffler après avoir roulé vite. */
+export function majAttente(sk: Skateur, e: EntreeJeu, dt: number): void {
+  const vitesse = sk.corps.sol ? Math.abs(sk.corps.sol.vitesse) : 99;
+  const immobile = vitesse < 4 && sk.chute <= 0 && sk.tricks.phase === 'sol';
+  if (actif(e) && sk.arret > 5.5) sk.reprise = 0.4;
+  if (!immobile || actif(e)) {
+    sk.arret = 0;
+    if (vitesse > P.vitessePousseeMax) sk.tempsRapide += dt;
+    if (vitesse < 60) sk.essouffle = sk.tempsRapide > 8;
+    if (vitesse < 60 && !sk.essouffle) sk.tempsRapide = 0;
+    return;
+  }
+  sk.arret += dt;
+  if (sk.arret > 6) sk.tempsRapide = 0;
+}

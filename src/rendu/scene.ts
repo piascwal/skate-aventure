@@ -112,7 +112,7 @@ export function dessineJeu(c0: Cadre, p: Partie, pose: Pose, lecteur: Lecteur, v
   repereMonde(c);
   dessineAiguillages(c, traces);
   dessineDecors(c, p.niveau.decors, v.res, 'devant');
-  dessineObjets(c, p.objets, v.res, v.icones.get('etoile') ?? null, chrono === undefined || boucle);
+  dessineObjets(c, p.objets, v.res, v.icones.get('etoile') ?? null, chrono === undefined || boucle === true);
   dessineFantomes(c.ctx, x.fantomes, v.res);
   joueur(c, p, pose, lecteur, v, x);
   x.effets?.dessine(c);

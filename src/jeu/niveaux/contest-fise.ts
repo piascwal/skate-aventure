@@ -69,9 +69,11 @@ function plateaux(k: Constructeur, gauche: Trace, droite: Trace): { depart: Trac
     'module',
   );
   depart.ferme = true;
+  depart.mur = true;
   depart.liens.push({ s: depart.longueur, sens: 1, vers: gauche.id, sVers: 0 });
   const fin = k.ajoute(new Tortue(b.x, b.y).droit(PLATEAU).courbeVers(RENVOI, -90).droit(20), 'module');
   fin.ferme = true;
+  fin.mur = true;
   fin.liens.push({ s: 0, sens: -1, vers: droite.id, sVers: droite.longueur });
   return { depart, fin };
 }

@@ -72,6 +72,7 @@ function deckGauche(k: Constructeur): { deck: Trace; mur: Trace } {
     'sol',
   );
   deck.ferme = true;
+  deck.mur = true;
   sousLeDeck(k, deck, -760, 760, -760 - LARGEUR_BOUT);
   const mur = k.ajoute(new Tortue(0, DECK, 90).droit(-DECK - RAYON_MUR).courbeVers(RAYON_MUR, 0), 'module');
   deck.liens.push({ s: deck.longueur, sens: 1, vers: mur.id, sVers: 0 });
@@ -149,6 +150,7 @@ function deckDroite(k: Constructeur, mur: Trace): void {
     'sol',
   );
   deck.ferme = true;
+  deck.mur = true;
   sousLeDeck(k, deck, p.x, 860, p.x + 860);
   deck.liens.push({ s: 0, sens: -1, vers: mur.id, sVers: mur.longueur });
   k.railSur(deck, p.x + 240, 46, 380);
@@ -164,6 +166,8 @@ export function niveauHangar(): Niveau {
   const sols = arene(k, mur);
   garnit(k, sols);
   const murDroit = sols[sols.length - 1]!;
+  mur.mur = true;
+  murDroit.mur = true;
   deckDroite(k, murDroit);
   return k.niveau({
     numero: 2,

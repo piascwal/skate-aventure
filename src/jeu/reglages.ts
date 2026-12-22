@@ -45,6 +45,16 @@ export const PHYSIQUE = {
   toleranceRentree: 22,
   /** vitesse donnée vers le plateau quand on sort d'une rampe par le haut (flèche de ce côté) */
   sortieRampe: 160,
+  /** wall ride : pente à partir de laquelle une paroi est un mur, vitesse de montée minimale, part de l'élan
+      horizontal gardée en s'y accrochant en l'air (si l'on arrive au moins à cette vitesse) */
+  sinusMur: 0.9,
+  vitesseWallride: 120,
+  accrocheMur: 0.85,
+  accrocheMini: 100,
+  /** repoussé du mur : vitesse vers l'autre côté (celle de l'arrivée, entre ces bornes), et vers le haut */
+  renvoiMin: 420,
+  renvoiMax: 800,
+  sautDuMur: 430,
   /** saut vers le bord d'une rampe verticale : part de la rampe (depuis le haut) où il part vers le haut, sinus de
       la pente où commence la rampe, vitesse de redescente encore pardonnée tout en haut de la course */
   partHauteRampe: 0.7,
@@ -128,6 +138,7 @@ export const TRICKS = {
   deriveHandplant: 0.7,
   deriveHandplantCroissance: 0.35,
   relanceHandplant: 40,
+  pointsWallride: 150,
 } as const;
 
 export const JEU = {

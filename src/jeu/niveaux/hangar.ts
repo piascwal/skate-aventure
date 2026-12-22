@@ -1,7 +1,9 @@
-/* Le skatepark couvert (niveau 2). Deux minutes de run filmées par Clem, sans ligne d'arrivée : une arène
+/* Le skatepark couvert (niveau 2). Deux minutes de run filmées par Clem et notées par le jury, sans
+   ligne d'arrivée : une arène
    fermée par deux murs verticaux (on y monte, on retombe dedans et on repart dans l'autre sens) ; entre
    les deux, des modules symétriques qui se prennent dans les deux sens (funbox, spine, bowl, pyramide),
    une barre au-dessus du bowl, une mezzanine sur ressort et un deck en haut de chaque mur. */
+import { type ReglesContest, paliersDe } from '../contest';
 import { Tortue } from '../geometrie/tortue';
 import { type GenreTrace, type Trace } from '../geometrie/trace';
 import { Constructeur } from './constructeur';
@@ -12,6 +14,22 @@ import { type Niveau } from './types';
 const DECK = -260;
 const RAYON_MUR = 110;
 const DUREE_RUN = 120;
+/** Un seul run, long : le jury demande plus de figures différentes qu'à la mini-rampe. Clem filme, il ne court pas. */
+const REGLES: ReglesContest = {
+  runs: 1,
+  duree: DUREE_RUN,
+  coping: DECK,
+  objectifs: { variete: 36, combo: 50000, hauteur: 260, posees: 20 },
+  rivaux: [
+    { nom: 'JADE', note: 80 },
+    { nom: 'TAO', note: 71 },
+    { nom: 'NINO', note: 62 },
+    { nom: 'RORO', note: 53 },
+    { nom: 'LOU', note: 44 },
+    { nom: 'SACHA', note: 35 },
+    { nom: 'MAX', note: 24 },
+  ],
+};
 
 const bout = (t: Trace) => t.points[t.points.length - 1]!;
 
@@ -155,7 +173,8 @@ export function niveauHangar(): Niveau {
     depart: deck,
     tempsReference: DUREE_RUN,
     chrono: DUREE_RUN,
-    paliers: [10000, 22000, 36000],
+    contest: REGLES,
+    paliers: paliersDe(REGLES.rivaux),
     arene: { x0: mur.points[0]!.x, x1: bout(murDroit).x, y: DECK },
   });
 }

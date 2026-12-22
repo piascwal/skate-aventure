@@ -9,6 +9,23 @@ export interface ReglesContest {
   duree: number;
   /** hauteur du coping dans le monde : les sauts se mesurent à partir de là */
   coping: number;
+  /** ce qu'il faut faire pour avoir le maximum de chaque critère */
+  objectifs: Objectifs;
+  /** les adversaires, du plus fort au plus faible */
+  rivaux: readonly Rival[];
+}
+
+/** Figures différentes, points du plus gros combo, hauteur au-dessus du coping, figures posées. */
+export interface Objectifs {
+  variete: number;
+  combo: number;
+  hauteur: number;
+  posees: number;
+}
+
+export interface Rival {
+  nom: string;
+  note: number;
 }
 
 export interface Note {
@@ -19,13 +36,9 @@ export interface Note {
   total: number;
 }
 
-/** Réglages du jury : maximum de chaque critère, et ce qu'il faut faire pour l'atteindre. */
-export const JURY = {
-  variete: { max: 35, figures: 16 },
-  combo: { max: 35, points: 50000 },
-  hauteur: { max: 15, unites: 200 },
-  proprete: { max: 15, figures: 8, parChute: 5 },
-} as const;
+/** Maximum de chaque critère du jury, et ce que coûte une chute. */
+export const JURY = { variete: 35, combo: 35, hauteur: 15, proprete: 15 } as const;
+export const COUT_CHUTE = 5;
 
 /** temps laissé pour lire la note entre deux runs (s) */
 export const PAUSE_NOTE = 4.5;
@@ -41,6 +54,8 @@ export interface Contest {
   /** plus haut saut posé, et hauteur du saut en cours */
   hauteur: number;
   saut: number;
+  /** hauteur (y) d'où l'on a décollé : au-dessus du coping, le saut se mesure à partir de là */
+  appel: number;
   chutes: number;
   /** score du run en cours (celui de la partie repart de zéro à chaque run) */
   scores: number[];
@@ -57,6 +72,7 @@ export const creeContest = (regles: ReglesContest): Contest => ({
   plusGrosCombo: 0,
   hauteur: 0,
   saut: 0,
+  appel: 0,
   chutes: 0,
   scores: [],
   notes: [],
@@ -67,12 +83,13 @@ const part = (valeur: number, cible: number): number => Math.min(1, Math.max(0, 
 
 /** Note du run en cours, telle que le jury la donnerait maintenant. */
 export function noteDe(c: Contest): Note {
-  const variete = Math.round(JURY.variete.max * part(c.figures.size, JURY.variete.figures));
+  const vise = c.regles.objectifs;
+  const variete = Math.round(JURY.variete * part(c.figures.size, vise.variete));
   // racine : un combo moyen compte déjà, le maximum demande un très gros combo
-  const combo = Math.round(JURY.combo.max * Math.sqrt(part(c.plusGrosCombo, JURY.combo.points)));
-  const hauteur = Math.round(JURY.hauteur.max * part(c.hauteur, JURY.hauteur.unites));
-  const propre = JURY.proprete.max * part(c.posees, JURY.proprete.figures);
-  const proprete = Math.max(0, Math.round(propre) - JURY.proprete.parChute * c.chutes);
+  const combo = Math.round(JURY.combo * Math.sqrt(part(c.plusGrosCombo, vise.combo)));
+  const hauteur = Math.round(JURY.hauteur * part(c.hauteur, vise.hauteur));
+  const propre = JURY.proprete * part(c.posees, vise.posees);
+  const proprete = Math.max(0, Math.round(propre) - COUT_CHUTE * c.chutes);
   return { variete, combo, hauteur, proprete, total: variete + combo + hauteur + proprete };
 }
 
@@ -86,9 +103,10 @@ export function noteCombo(c: Contest, ids: readonly string[], points: number): v
 /** Suit la hauteur du saut ; elle ne compte qu'une fois posé, sans tomber. */
 export function suitHauteur(c: Contest, y: number, enLAir: boolean, tombe: boolean): void {
   if (enLAir) {
-    c.saut = Math.max(c.saut, c.regles.coping - y);
+    c.saut = Math.max(c.saut, Math.min(c.regles.coping, c.appel) - y);
     return;
   }
+  c.appel = y;
   if (!tombe) c.hauteur = Math.max(c.hauteur, c.saut);
   c.saut = 0;
 }
@@ -114,19 +132,20 @@ export function runSuivant(c: Contest): void {
 
 export const meilleureNote = (c: Contest): number => Math.max(0, ...c.notes.map((n) => n.total));
 
-/** Les adversaires (inventés) et leur note : la dernière à battre est celle du champion en titre. */
-export const RIVAUX: readonly { nom: string; note: number }[] = [
-  { nom: 'NINO', note: 86 },
-  { nom: 'JADE', note: 79 },
-  { nom: 'CLEM', note: 72 },
-  { nom: 'TAO', note: 64 },
-  { nom: 'RORO', note: 55 },
-  { nom: 'LOU', note: 46 },
-  { nom: 'SACHA', note: 35 },
-];
-
 /** Place au classement (1 = premier) ; à égalité, le joueur passe devant. */
-export const placeDe = (note: number): number => 1 + RIVAUX.filter((r) => r.note > note).length;
+export const placeDe = (note: number, rivaux: readonly Rival[]): number =>
+  1 + rivaux.filter((r) => r.note > note).length;
+
+/** Le classement complet, le joueur à sa place. */
+export function classementDe(note: number, rivaux: readonly Rival[]): (Rival & { joueur: boolean })[] {
+  const lignes = rivaux.map((r) => ({ ...r, joueur: false }));
+  lignes.splice(placeDe(note, rivaux) - 1, 0, { nom: 'TOI', note, joueur: true });
+  return lignes;
+}
 
 /** Totaux des rangs B (moitié du classement), A (podium) et S (victoire). */
-export const PALIERS_CONTEST: [number, number, number] = [RIVAUX[4]!.note, RIVAUX[2]!.note, RIVAUX[0]!.note];
+export const paliersDe = (rivaux: readonly Rival[]): [number, number, number] => [
+  rivaux[4]!.note,
+  rivaux[2]!.note,
+  rivaux[0]!.note,
+];

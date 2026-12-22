@@ -319,6 +319,31 @@ button {
   color: var(--orange);
 }
 
+/* bilan d'un contest : rang plus petit, pour laisser la place au classement */
+.panneau.contest .rang {
+  --n: 2;
+  width: calc(var(--pixel) * 36);
+  height: calc(var(--pixel) * 30);
+}
+
+.panneau.contest .colonne {
+  gap: calc(var(--pixel) * 4);
+}
+
+.panneau.contest .sous-titre {
+  font-size: 0.85em;
+}
+
+/* classement d'un contest en solo : serré sous le rang, la ligne du joueur ressort */
+.tableau.rivaux {
+  gap: calc(var(--pixel) * 2) calc(var(--pixel) * 8);
+  font-size: 0.7em;
+}
+
+.tableau.rivaux > .joueur {
+  color: var(--jaune, var(--orange));
+}
+
 /* bilan : le nom du plus gros combo s'intercale sous sa ligne, sur toute la largeur */
 .tableau.bilan > * {
   justify-self: start;

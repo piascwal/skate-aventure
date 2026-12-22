@@ -1,6 +1,6 @@
 /* Déplacement en l'air : gravité, léger contrôle, puis réception sur le premier segment traversé
    par les pieds du skateur, du côté où l'on roule (les tracés sont « à sens unique »). */
-import { type Trace, angleSegment, segmentDe } from '../geometrie/trace';
+import { type Trace, angleSegment, pointA, segmentDe } from '../geometrie/trace';
 import { type Vec, direction, normaleDe, rapprocheAngle, scalaire } from '../geometrie/vecteur';
 import { PHYSIQUE as P } from '../reglages';
 import { type Commande, type Corps, type Terrain, traceDe } from './corps';
@@ -16,7 +16,7 @@ export interface Impact {
 
 function controleAir(c: Corps, cmd: Commande, dt: number): void {
   c.vy += P.gravite * dt;
-  if (cmd.dir === 0 || c.guide) return;
+  if (cmd.dir === 0 || c.guide || c.rentree?.approche) return;
   const memeSens = Math.sign(c.vx) === cmd.dir;
   if (!memeSens || Math.abs(c.vx) < P.airVitesseControleMax) c.vx += cmd.dir * P.airControle * dt;
 }
@@ -171,11 +171,32 @@ function sortDeLaRampe(c: Corps, terrain: Terrain, cmd: Commande): void {
   c.vx = r.cote * P.sortieRampe;
 }
 
+/** Saut parti de plus bas dans la rampe : une fois à la hauteur du bord, on y est, et l'on monte tout droit. */
+function arriveAuBord(c: Corps, terrain: Terrain, dt: number): void {
+  const r = c.rentree;
+  if (!r?.approche) return;
+  c.angle = rapprocheAngle(c.angle, pointA(traceDe(terrain, r.trace), r.s).angle, P.redressement * dt);
+  if (c.y > r.y && c.vy < 0) return;
+  c.x = r.x;
+  c.vx = 0;
+  c.rentree = { trace: r.trace, x: r.x, y: r.y, s: r.s, cote: r.cote };
+}
+
+/** Au-dessus du bord d'une rampe verticale (n'importe où sur une mini-rampe), on va retomber dans la courbe :
+    aucune barre n'attire, le saut dure toujours pareil. */
+function surUneRampe(c: Corps, terrain: Terrain): boolean {
+  const r = c.rentree;
+  if (!r) return false;
+  return (
+    r.approche === true || Math.abs(c.x - r.x) <= P.toleranceRentree || !!traceDe(terrain, r.trace).coping
+  );
+}
+
 export function avanceAir(c: Corps, terrain: Terrain, cmd: Commande, dt: number): Impact | null {
+  arriveAuBord(c, terrain, dt);
   sortDeLaRampe(c, terrain, cmd);
   controleAir(c, cmd, dt);
-  // au-dessus d'une mini-rampe (ou pendant un transfert), on retombe dans la courbe : aucune barre n'attire
-  const libre = !c.guide && !(c.rentree && traceDe(terrain, c.rentree.trace).coping);
+  const libre = !c.guide && !surUneRampe(c, terrain);
   if (libre) aimant(c, terrain, cmd, dt);
   if (libre) viseLaBarre(c, terrain, cmd);
   if (c.ignore) {

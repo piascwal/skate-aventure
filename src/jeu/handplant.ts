@@ -18,7 +18,8 @@ export const HANDPLANT = { id: 'handplant', nom: 'Handplant', anim: 'p8_sk_handp
 /** Commence un handplant si l'on vient de sortir d'une rampe à la verticale ; vrai s'il commence. */
 export function tenteHandplant(sk: Skateur, demande: boolean): boolean {
   const c = sk.corps;
-  if (!demande || !c.rentree || sk.handplant > 0 || sk.handplantFait || sk.chute > 0) return false;
+  if (!demande || !c.rentree || c.rentree.approche || sk.handplant > 0 || sk.handplantFait || sk.chute > 0)
+    return false;
   // seulement près du coping : pas de retour en arrière si l'on a filé loin de la rampe
   if (Math.hypot(c.x - c.rentree.x, c.y - c.rentree.y) > PORTEE_HANDPLANT) return false;
   sk.handplant = Number.EPSILON;

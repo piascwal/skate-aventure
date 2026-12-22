@@ -51,6 +51,9 @@ un joystick (flèches, stick ou joystick tactile) et trois boutons : Saut, Trick
 - Demi-lunes (`Constructeur.demiLune`) : les deux parois finissent à la verticale, on saute des deux côtés ;
   au-dessus du coping, la flèche du côté du plateau fait sortir. Un looping bouclé sur la piste compte comme
   une figure (« LOOPING ») : en manual, il multiplie le combo.
+- Rampes verticales (`src/jeu/coping.ts`, réglages `sautBord*`) : lâché dans les 70 % du haut en montant (ou tenu
+  jusqu'au bord), le saut monte jusqu'au bord et le dépasse, avec au moins 0,8 s en l'air ; lâché plus bas, il écarte
+  de la paroi. `tests/rampe.test.ts` le vérifie sur toutes les rampes de tous les niveaux.
 - Lancé assez vite (`JEU.vitesseDegomme`) ou en boule, on renverse les passants au lieu de tomber.
 - **Sauts spéciaux** (`src/jeu/gaps.ts`) : passages nommés du niveau (escalier, funbox, transfert depuis le
   quarter, trou de la passerelle), franchis d'un seul saut : ils comptent comme une figure du combo.
@@ -141,6 +144,8 @@ sur les lèvres) ; sous les decks, le mur `hangar-mur` (`facadeDeMur` de `niveau
 HUD décompte) dans une arène fermée par deux murs verticaux (`arene` : en l'air sous le haut des murs, on ne
 les traverse pas) ; les modules sont des morceaux du sol, pris dans les deux sens. Les bouts du monde (`ferme`)
 sont des murs dont la flèche ne fait jamais sortir.
+Le run est noté par le jury comme au contest (`jeu/contest.ts` : un seul run, ses propres objectifs et rivaux) ; en
+solo, le bilan montre le classement complet. Les étoiles n'y rapportent pas de points : elles chauffent le public.
 
 **Plage** (`niveaux/plage.ts`, niveau 4) : Californie en plein midi, dessinée en code (`rendu/fond-plage.ts`).
 Snake run, puis deux lignes : les piscines vides en bas (combos), la jetée en haut (barres, trous) ; le pipe
@@ -155,8 +160,8 @@ Fond en code (`rendu/fond-fise.ts`) : fin d'après-midi, gradins pleins, écran 
 dos à dos (la « spine ramp ») sur une scène en hauteur. Règles dans `jeu/contest.ts` : deux runs de 45 secondes
 (`Niveau.contest`), chacun noté sur 100 par le jury (variété des figures posées, plus gros combo, hauteur,
 propreté), la meilleure note donne la place parmi les rivaux et le rang. Courbes marquées `coping`
-(`jeu/coping.ts`) : bas en descendant pour pomper (pas d'élan sur place), Saut lâché en haut ou tenu jusqu'au bord part
-toujours à la verticale, hauteur plafonnée. Au-dessus de la crête (`transfert`), la flèche vers l'avant fait passer dans
+(`jeu/coping.ts`) : bas en descendant pour pomper (pas d'élan sur place), saut au bord comme sur toute rampe
+verticale, mais de hauteur plafonnée. Au-dessus de la crête (`transfert`), la flèche vers l'avant fait passer dans
 la courbe d'en face, trajectoire calculée. Décor en code d'après des photos : `rendu/scene-contest.ts` (rampe,
 plateaux, portique), `rendu/foule.ts` (public derrière et devant), `rendu/fond-contest.ts` (mairie, place, jury).
 

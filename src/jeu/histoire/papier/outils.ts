@@ -2,7 +2,7 @@
    claque, une légende. */
 import { type Mot } from '../clip';
 import { decoupe } from '../recits';
-import { type ClePapier, type PistePapier, type QuiPapier } from './types';
+import { type ClePapier, type PistePapier, type QuiPapier, type Saut } from './types';
 
 const ENCRE = '#1a1a24';
 const COULEURS: Record<QuiPapier | 'recit', string> = {
@@ -92,14 +92,6 @@ export const bouge = (
   extra: Partial<PistePapier> = {},
 ): PistePapier => ({ qui, anim, debut, fin, cles, ...extra });
 
-export interface Saut {
-  /** instant du saut */
-  t: number;
-  duree: number;
-  hauteur: number;
-  anim: string;
-}
-
 /** Un acteur roule vers la droite à vitesse constante, et saute aux instants donnés. */
 export function roule(
   qui: QuiPapier,
@@ -110,7 +102,8 @@ export function roule(
   const xA = (t: number) => x + (t - debut) * vitesse;
   const pistes: PistePapier[] = [];
   let t = debut;
-  const avance = (anim: string, vers: number, arc = 0) => {
+  const avance = (anim: string, jusque: number, arc = 0) => {
+    const vers = Math.min(jusque, fin);
     if (vers <= t) return;
     pistes.push(
       bouge(

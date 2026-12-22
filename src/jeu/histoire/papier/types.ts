@@ -70,6 +70,20 @@ export interface PriseCamera {
   f?: Facile;
 }
 
+/** Sauts du père et du fils pendant qu'ils roulent ensemble. */
+export interface PisteDuo {
+  mat: readonly Saut[];
+  mar1: readonly Saut[];
+}
+
+export interface Saut {
+  /** instant du saut */
+  t: number;
+  duree: number;
+  hauteur: number;
+  anim: string;
+}
+
 export interface Affiche {
   debut: number;
   x: number;

@@ -260,7 +260,7 @@ filmés par une vraie caméra (`PriseCamera` : point visé, distance, tour, haut
 déplient (`DecorPapier.ouvre` / `ferme`), un `parcours` écrit à la tortue devient un ruban (looping). La description des
 plans est pure et testée (`etat.ts`). Three.js est un fichier à part, téléchargé au premier film seulement
 (`ui/projection-papier.ts`), et toute sa mémoire est rendue à la fin ; sans 3D, le film en 2D du niveau prend la suite.
-Niveaux faits : le port (`film-port.ts`) ; les autres gardent leur film en 2D (`papier/films.ts` fait le choix).
+Niveaux faits : le port, le hangar, la ville et la plage (`film-<lieu>.ts`, scènes communes dans `scenes.ts`) ; les autres gardent leur film en 2D (`papier/films.ts` fait le choix).
 
 **Bande son des films** (`jeu/musique/partition.ts`, `moteur/orchestre/`, `ui/bande-son.ts`) : un morceau punk rock à
 cuivres, original, écrit en notes et synthétisé par le téléphone (aucun fichier audio, donc rien de plus à garder hors

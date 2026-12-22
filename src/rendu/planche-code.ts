@@ -9,7 +9,7 @@ import { COTE, pixelsPlanche, rotationDe } from './planche-pixels';
 import { type Placement } from './sprite';
 
 /** étapes d'un flip (une grille en cache par étape) */
-const ETAPES = 24;
+const ETAPES = 32;
 /** la planche s'écarte des pieds pendant le flip (unités), puis revient */
 const ECART_FLIP = 6;
 /** du dessous des semelles au centre de la grille de la planche (unités) */
@@ -17,8 +17,13 @@ const SOUS_SEMELLE = 2;
 /** rangées du bas de l'image où l'on cherche les pieds (pixels de la planche d'animation) */
 const BANDE_PIEDS = 14;
 
+/** poses qui tiennent la planche à bout de bras : elle est au-dessus des mains, pas sous les pieds */
+const PLANCHE_EN_HAUT = new Set(['p8_suspendu']);
+/** des mains au centre de la planche tenue en l'air (unités) */
+const SUR_LES_MAINS = 3;
+
 const grilles = new Map<string, HTMLCanvasElement>();
-const pieds = new Map<string, { x: number; bas: number }>();
+const pieds = new Map<string, { x: number; bas: number; haut: number }>();
 
 function grilleCanvas(p: Planche, m: Mouvement, etape: number): HTMLCanvasElement {
   const cle = `${p.id}-${m}-${etape}`;
@@ -37,7 +42,7 @@ function grilleCanvas(p: Planche, m: Mouvement, etape: number): HTMLCanvasElemen
 }
 
 /** Pied le plus bas et milieu des pieds d'une image (en pixels de la case), lus une fois. */
-function piedsDe(a: Anim, image: number): { x: number; bas: number } {
+function piedsDe(a: Anim, image: number): { x: number; bas: number; haut: number } {
   const cle = `${a.name}-${image}`;
   const deja = pieds.get(cle);
   if (deja) return deja;
@@ -58,8 +63,12 @@ function piedsDe(a: Anim, image: number): { x: number; bas: number } {
   );
   const d = ctx.getImageData(0, 0, a.largeur, a.hauteur).data;
   const opaque = (i: number, j: number) => d[(j * a.largeur + i) * 4 + 3]! > 128;
+  const colonnes = Array.from({ length: a.largeur }, (_, i) => i);
+  const vide = (j: number) => !colonnes.some((i) => opaque(i, j));
   let bas = a.sol;
-  while (bas > 0 && !Array.from({ length: a.largeur }, (_, i) => i).some((i) => opaque(i, bas - 1))) bas--;
+  while (bas > 0 && vide(bas - 1)) bas--;
+  let haut = 0;
+  while (haut < bas && vide(haut)) haut++;
   let somme = 0;
   let n = 0;
   for (let j = Math.max(0, bas - BANDE_PIEDS); j < bas; j++)
@@ -68,7 +77,7 @@ function piedsDe(a: Anim, image: number): { x: number; bas: number } {
         somme += i;
         n++;
       }
-  const r = { x: n ? somme / n : a.largeur / 2, bas };
+  const r = { x: n ? somme / n : a.largeur / 2, bas, haut };
   pieds.set(cle, r);
   return r;
 }
@@ -93,7 +102,10 @@ export function dessinePlancheCode(
   if (p.alpha !== undefined) ctx.globalAlpha = p.alpha;
   ctx.imageSmoothingEnabled = false;
   const x = (pi.x - a.largeur / 2) * k;
-  const y = -(a.sol - pi.bas) * k + SOUS_SEMELLE + ECART_FLIP * Math.sin(Math.PI * progres);
+  const ecart = ECART_FLIP * Math.sin(Math.PI * progres);
+  const y = PLANCHE_EN_HAUT.has(a.name)
+    ? -(a.sol - pi.haut) * k - SUR_LES_MAINS - ecart
+    : -(a.sol - pi.bas) * k + SOUS_SEMELLE + ecart;
   ctx.drawImage(grilleCanvas(planche, m, etape), Math.round(x - COTE / 2), Math.round(y - COTE / 2));
   ctx.restore();
 }

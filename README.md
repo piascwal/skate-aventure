@@ -277,7 +277,14 @@ filmés par une vraie caméra (`PriseCamera` : point visé, distance, tour, haut
 déplient (`DecorPapier.ouvre` / `ferme`), un `parcours` écrit à la tortue devient un ruban (looping). La description des
 plans est pure et testée (`etat.ts`). Three.js est un fichier à part, téléchargé au premier film seulement
 (`ui/projection-papier.ts`), et toute sa mémoire est rendue à la fin ; sans 3D, le film en 2D du niveau prend la suite.
-Niveaux faits : le port (`film-port.ts`) ; les autres gardent leur film en 2D (`papier/films.ts` fait le choix).
+Niveaux faits : le port, le hangar, la ville et la plage (`film-<lieu>.ts`, scènes communes dans `scenes.ts`) ; les autres gardent leur film en 2D (`papier/films.ts` fait le choix).
+
+**Bande son des films** (`jeu/musique/partition.ts`, `moteur/orchestre/`, `ui/bande-son.ts`) : un morceau punk rock à
+cuivres, original, écrit en notes et synthétisé par le téléphone (aucun fichier audio, donc rien de plus à garder hors
+ligne). Chaque plan dit quel genre il veut (`musique: [{ genre: 'refrain', mesures: 8 }]`) et sa durée s'écrit en
+`mesures(n)` : la musique change avec l'image. Elle est enregistrée une fois pendant le chargement, puis c'est elle qui
+donne l'heure au film. `FilmPapier.ton` décale tout le morceau. Les légendes (`dit`) passent sur un deuxième carton
+au-delà de deux lignes ; `tests/papier.test.ts` vérifie qu'elles tiennent dans la bande et restent lisibles.
 
 **Films en 2D** : dessinés dans le même tampon en vrais pixels que le jeu (pixels de MAT en nombre entier de pixels
 du tampon). Chaque plan peut avoir un mouvement de caméra (`camera` : travelling, coup de zoom en paliers
@@ -312,7 +319,7 @@ Idées validées pour plus tard (pas encore codées) :
 - Riders du public (`public-rider-*`, skate, rollers, trottinettes) : environ 30 % des spectateurs, dans tous les lieux
   (`RIDERS` de `rendu/public.ts`).
 
-### Missions par niveau (v0.53.0)
+### Missions par niveau (v0.56.0)
 
 - Voir « Les missions ». L'interface en grip tape sert maintenant dans tous les niveaux.
 - Un ressort lance toujours aussi haut : l'aimant des barres freinait la montée, et l'on n'arrivait plus sur certains

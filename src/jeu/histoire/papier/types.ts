@@ -3,6 +3,7 @@
    plan, et quand. Unités du monde (MAT mesure 48), x vers la droite, y vers le haut, z vers le spectateur. */
 import { type Trace } from '../../geometrie/trace';
 import { type Son } from '../../partie';
+import { type Section } from '../../musique/partition';
 import { type Facile, type Mot } from '../clip';
 
 export type QuiPapier = 'mat' | 'mar-1';
@@ -69,6 +70,20 @@ export interface PriseCamera {
   f?: Facile;
 }
 
+/** Sauts du père et du fils pendant qu'ils roulent ensemble. */
+export interface PisteDuo {
+  mat: readonly Saut[];
+  mar1: readonly Saut[];
+}
+
+export interface Saut {
+  /** instant du saut */
+  t: number;
+  duree: number;
+  hauteur: number;
+  anim: string;
+}
+
 export interface Affiche {
   debut: number;
   x: number;
@@ -91,6 +106,8 @@ export interface PlanPapier {
   sons?: readonly (readonly [number, Son])[];
   secousses?: readonly number[];
   flashs?: readonly number[];
+  /** ce que joue l'orchestre pendant le plan : autant de mesures que dure le plan */
+  musique: readonly Section[];
   /** excitation du public (0 à 1) */
   ferveur?: number;
   /** le plan enchaîne sans volet avec le précédent */
@@ -98,5 +115,7 @@ export interface PlanPapier {
 }
 
 export interface FilmPapier {
+  /** décalage de la musique, en demi-tons : chaque film a sa couleur */
+  ton?: number;
   plans: readonly PlanPapier[];
 }

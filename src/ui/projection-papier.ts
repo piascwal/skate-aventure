@@ -3,45 +3,62 @@
    prêt ; si la 3D ne marche pas sur cet appareil, `echec` est appelé et le film en 2D prend la suite. */
 import { dureeFilm, imagePapier, planPapierSuivant, sonsEntre } from '../jeu/histoire/papier/etat';
 import { type FilmPapier } from '../jeu/histoire/papier/types';
-import { type Son } from '../jeu/partie';
 import { MAT, persoDe } from '../jeu/persos';
+import { type Audio } from '../moteur/audio';
 import { type Ressources, preparePerso } from '../moteur/banque';
 import { type Toile, dessineHabillage } from '../rendu/clip';
 import type { Theatre } from '../rendu/papier/theatre';
+import { BandeSon } from './bande-son';
+import { joueSon } from './sons';
+
+/** le film n'attend pas la musique plus longtemps que cela, une fois l'image prête (ms) */
+const PATIENCE = 4000;
 
 export class ProjectionPapier {
   temps = 0;
   theatre: Theatre | null = null;
+  private readonly bande: BandeSon;
   private demande = false;
   private arrete = false;
 
   constructor(
     private readonly film: FilmPapier,
     private readonly echec: () => void,
-    private readonly bruite: (s: Son) => void,
-  ) {}
+    private readonly audio: Audio,
+  ) {
+    this.bande = new BandeSon(audio, film);
+  }
 
   private async prepare(res: Ressources): Promise<void> {
+    const musique = this.bande.prepare();
     try {
       const [{ Theatre }] = await Promise.all([
         import('../rendu/papier/theatre'),
         preparePerso(res, persoDe('mar-1'), MAT.id),
       ]);
-      if (!this.arrete) this.theatre = new Theatre(res, this.film);
+      if (this.arrete) return;
+      const theatre = new Theatre(res, this.film);
+      await Promise.race([musique, new Promise((r) => setTimeout(r, PATIENCE))]);
+      if (this.arrete) theatre.libere();
+      else this.theatre = theatre;
     } catch {
       if (!this.arrete) this.echec();
     }
   }
 
   suivant(): void {
-    if (this.theatre) this.temps = planPapierSuivant(this.film, this.temps);
+    if (!this.theatre) return;
+    this.temps = planPapierSuivant(this.film, this.temps);
+    this.bande.coupe();
   }
 
   /** Avance le film ; vrai quand il est fini. */
   maj(dt: number): boolean {
     if (this.theatre) {
-      for (const s of sonsEntre(this.film, this.temps, this.temps + dt)) this.bruite(s);
-      this.temps += dt;
+      // jamais de retour en arrière : un bruitage serait joué deux fois
+      const apres = Math.max(this.temps, this.bande.cale(this.temps + dt, dt));
+      for (const s of sonsEntre(this.film, this.temps, apres)) joueSon(this.audio, s);
+      this.temps = apres;
     }
     return this.temps >= dureeFilm(this.film);
   }
@@ -68,6 +85,7 @@ export class ProjectionPapier {
 
   libere(): void {
     this.arrete = true;
+    this.bande.libere();
     this.theatre?.libere();
     this.theatre = null;
   }

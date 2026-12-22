@@ -25,7 +25,7 @@ const ENTREE_CASE = 0.28;
 const BANDE_HAUT = 80;
 const BANDE_BAS = 60;
 /** bandes fines des films en 3D : épaisseur, juste de quoi écrire deux lignes en bas */
-const BANDE_FINE = { haut: 8, bas: 30 };
+const BANDE_FINE = { haut: 8, bas: 32 };
 
 export interface Toile {
   ctx: CanvasRenderingContext2D;

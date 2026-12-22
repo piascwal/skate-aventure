@@ -47,6 +47,8 @@ export interface Mot {
   ombre: string;
   /** y compté depuis le bas de l'image (négatif : au-dessus), au lieu de son centre */
   enBas?: boolean;
+  /** entrée « machine » : lettres écrites par seconde */
+  cadence?: number;
 }
 
 export type GenreFond = 'vitesse' | 'rayons' | 'trame' | 'uni';
@@ -211,7 +213,7 @@ function etatMot(m: Mot, t: number): EtatMot {
     const u = facile('rebond', d / DUREE_GLISSE);
     return { ...base, x: m.x + (1 - u) * RECUL_GLISSE, alpha: Math.min(sortie, d / 0.1), lettres };
   }
-  return { ...base, lettres: Math.min(lettres, Math.floor(d * LETTRES_PAR_SECONDE)) };
+  return { ...base, lettres: Math.min(lettres, Math.floor(d * (m.cadence ?? LETTRES_PAR_SECONDE))) };
 }
 
 /** Les mots présents à l'instant t. */

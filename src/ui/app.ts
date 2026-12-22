@@ -11,7 +11,7 @@ import { regleNiveau } from '../jeu/modes';
 import { type Rang } from '../jeu/sequences';
 import { Audio } from '../moteur/audio';
 import { type Ressources } from '../moteur/banque';
-import { surveilleArrierePlan } from '../moteur/arriere-plan';
+import { surveilleArrierePlan, surveilleSon } from '../moteur/arriere-plan';
 import { lanceBoucle } from '../moteur/boucle';
 import { type Ecran } from '../moteur/ecran';
 import { vuePour } from '../jeu/camera';
@@ -28,7 +28,7 @@ import { chargePreferences, chargeProgression } from './preferences';
 import * as solo from './solo';
 import { menuProgres } from './progres';
 import { menuReglages, pleinEcranPaysage } from './reglages';
-import { Musique, joueSon } from './sons';
+import { Musique } from './sons';
 import { type OptionsSession, Session } from './session';
 import { optionsCourse, optionsSolo } from './options-partie';
 import { type Tactile, brancheBoutonPause, brancheTactile } from './tactile';
@@ -69,7 +69,7 @@ export class App {
     this.commandes.entrees.surAppui = (a) => this.surAppui(a);
     this.tactile = brancheTactile(this.commandes.entrees);
     brancheBoutonPause(this.boutonPause, () => this.pause());
-    window.addEventListener('pointerdown', () => this.audio.reveille());
+    surveilleSon(this.audio, () => this.etat === 'pause');
     this.session = this.vitrine();
     this.afficheTitre();
     surveilleArrierePlan(() => this.coupe());
@@ -173,7 +173,7 @@ export class App {
     papier: FilmPapier | null = null,
   ): void {
     this.interface('histoire', false, false);
-    this.musique.lance(ambiance);
+    this.musique.arrete();
     this.histoire = new Histoire(
       chapitre,
       ambiance,
@@ -183,7 +183,7 @@ export class App {
       },
       film,
       papier,
-      (s) => joueSon(this.audio, s),
+      { audio: this.audio, enPlat: () => this.musique.lance(ambiance) },
     );
     this.montre(this.histoire.ecran);
   }

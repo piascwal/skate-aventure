@@ -2,7 +2,7 @@
    claque, une légende. */
 import { type Mot } from '../clip';
 import { decoupe } from '../recits';
-import { type ClePapier, type PistePapier, type QuiPapier } from './types';
+import { type ClePapier, type PistePapier, type QuiPapier, type Saut } from './types';
 
 const ENCRE = '#1a1a24';
 const COULEURS: Record<QuiPapier | 'recit', string> = {
@@ -13,19 +13,21 @@ const COULEURS: Record<QuiPapier | 'recit', string> = {
 const NOMS: Record<QuiPapier, string> = { mat: 'MAT', 'mar-1': 'MAR-1' };
 const TAILLE = 1.6;
 /** hauteur des deux lignes, depuis le bas de l'image */
-const Y_LEGENDE = { seule: -15, premiere: -21.5 };
+const Y_LEGENDE = { seule: -17, premiere: -23.5 };
 const INTERLIGNE = 13;
-/** la deuxième ligne attend que la première soit écrite */
-const LETTRES_PAR_SECONDE = 28;
+/** la bande du bas tient deux lignes : au-delà, la réplique continue sur un deuxième carton */
+const LIGNES_PAR_CARTON = 2;
+const LETTRES_PAR_SECONDE = 45;
+/** même un carton très court reste un moment à l'écran : comme s'il avait ces lettres en plus */
+const LETTRES_DE_BASE = 25;
 const LARGEUR_GROS = 280;
 
-/** Légende en bas de l'image, écrite lettre à lettre. */
-export function dit(qui: QuiPapier | 'recit', texte: string, debut: number, fin: number): Mot[] {
-  const lignes = decoupe(qui === 'recit' ? texte : `${NOMS[qui]} : ${texte}`);
+/** Un carton : une ou deux lignes, écrites lettre à lettre l'une après l'autre. */
+function carton(lignes: readonly string[], couleur: string, debut: number, fin: number): Mot[] {
   let t = debut;
-  return lignes.map((l, i) => {
+  return lignes.map((texte, i) => {
     const mot: Mot = {
-      texte: l,
+      texte,
       debut: t,
       fin,
       x: 0,
@@ -33,11 +35,28 @@ export function dit(qui: QuiPapier | 'recit', texte: string, debut: number, fin:
       enBas: true,
       taille: TAILLE,
       entree: 'machine',
-      couleur: COULEURS[qui],
+      cadence: LETTRES_PAR_SECONDE,
+      couleur,
       ombre: ENCRE,
     };
-    t += l.length / LETTRES_PAR_SECONDE;
+    t += texte.length / LETTRES_PAR_SECONDE;
     return mot;
+  });
+}
+
+/** Légende en bas de l'image. Trop longue, elle se partage le temps en plusieurs cartons, selon leur longueur. */
+export function dit(qui: QuiPapier | 'recit', texte: string, debut: number, fin: number): Mot[] {
+  const lignes = decoupe(qui === 'recit' ? texte : `${NOMS[qui]} : ${texte}`);
+  const cartons: string[][] = [];
+  for (let i = 0; i < lignes.length; i += LIGNES_PAR_CARTON)
+    cartons.push(lignes.slice(i, i + LIGNES_PAR_CARTON));
+  const poids = cartons.map((c) => c.join('').length + LETTRES_DE_BASE);
+  const total = poids.reduce((a, b) => a + b, 0);
+  let t = debut;
+  return cartons.flatMap((c, i) => {
+    const de = t;
+    t += ((fin - debut) * poids[i]!) / total;
+    return carton(c, COULEURS[qui], de, t);
   });
 }
 
@@ -73,14 +92,6 @@ export const bouge = (
   extra: Partial<PistePapier> = {},
 ): PistePapier => ({ qui, anim, debut, fin, cles, ...extra });
 
-export interface Saut {
-  /** instant du saut */
-  t: number;
-  duree: number;
-  hauteur: number;
-  anim: string;
-}
-
 /** Un acteur roule vers la droite à vitesse constante, et saute aux instants donnés. */
 export function roule(
   qui: QuiPapier,
@@ -91,7 +102,8 @@ export function roule(
   const xA = (t: number) => x + (t - debut) * vitesse;
   const pistes: PistePapier[] = [];
   let t = debut;
-  const avance = (anim: string, vers: number, arc = 0) => {
+  const avance = (anim: string, jusque: number, arc = 0) => {
+    const vers = Math.min(jusque, fin);
     if (vers <= t) return;
     pistes.push(
       bouge(

@@ -1,6 +1,7 @@
 /* Ce qu'il y a à l'image à un instant d'un film « livre animé » : où est chaque acteur, où est la caméra, à quel
    point chaque décor est déplié. Calcul pur, à partir de la description du plan (types.ts). */
 import { type Trace, pointA } from '../../geometrie/trace';
+import { type Section } from '../../musique/partition';
 import { type Son } from '../../partie';
 import { DUREE_VOLET, type EtatMot, etatsDesMots, facile, impulsion } from '../clip';
 import {
@@ -180,6 +181,18 @@ export function imagePapier(f: FilmPapier, temps: number): ImagePapier | null {
     };
   }
   return null;
+}
+
+/** La musique du film : les sections de chaque plan, celles du même genre qui se suivent n'en font qu'une. */
+export function sectionsDuFilm(f: FilmPapier): Section[] {
+  const sections: Section[] = [];
+  for (const s of f.plans.flatMap((p) => p.musique)) {
+    const avant = sections.at(-1);
+    if (avant?.genre === s.genre)
+      sections[sections.length - 1] = { ...s, mesures: avant.mesures + s.mesures };
+    else sections.push(s);
+  }
+  return sections;
 }
 
 /** Les bruitages du film entre deux instants. */

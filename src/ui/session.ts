@@ -65,7 +65,7 @@ export class Session {
     this.partie = creePartie(niveau, talents);
     const c = this.partie.skateur.corps;
     this.cam = creeCamera(c.x + 60, c.y - 40);
-    this.sol = c.y;
+    this.sol = niveau.scene?.plancher ?? c.y;
     this.pose = poseDe(this.partie.skateur, niveau.ambiance);
     if (vitrine) this.temps = dureeIntro;
   }
@@ -145,7 +145,7 @@ export class Session {
       this.sol += (c.y - this.sol) * Math.min(1, SUIVI_SOL * dt);
     // au sol, la vitesse le long de la piste : elle ne s'inverse pas en haut d'une boucle
     const avance = sol ? Math.abs(sol.vitesse) * c.sens : c.vx;
-    const limites = { xMin: p.niveau.xMin, xMax: p.niveau.xMax };
+    const limites = { xMin: p.niveau.xMin, xMax: p.niveau.xMax, public: p.niveau.scene !== undefined };
     const decalage = this.vitrine ? vue.largeur * 0.22 : 0;
     majCamera(
       this.cam,

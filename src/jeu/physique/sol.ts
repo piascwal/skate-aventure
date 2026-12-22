@@ -55,6 +55,8 @@ function decolleDuBout(c: Corps, t: Trace, sol: AuSol): void {
   const ferme = t.ferme ? { ferme: true } : {};
   c.rentree = Math.abs(tan.y) > P.sinusVert ? { trace: t.id, x: p.x, y: p.y, s: bout, cote, ...ferme } : null;
   if (c.rentree) c.vx = 0;
+  // mini-rampe : tout l'élan part vers le haut, même si la crête n'est pas tout à fait verticale
+  if (c.rentree && t.coping) c.vy = -Math.abs(sol.vitesse);
 }
 
 /** Décroche d'un mur ou d'un plafond : on tombe, légèrement écarté de la surface. */

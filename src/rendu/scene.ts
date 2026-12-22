@@ -3,6 +3,7 @@
 import { decalageSecousse } from '../jeu/camera';
 import { type Pose } from '../jeu/animation';
 import { type Partie } from '../jeu/partie';
+import { vitesseDe } from '../jeu/physique/corps';
 import { PHYSIQUE } from '../jeu/reglages';
 import { type Ressources } from '../moteur/banque';
 import { type Effets, etalonnage, lignesVitesse } from './effets';
@@ -14,7 +15,10 @@ import { dessineBoule } from './boule';
 import { dessineRafale } from './rafale';
 import { dessineFond, dessineNeige } from './fond';
 import { dessineFondImages, dessinePremierPlan } from './fond-images';
+import { dessinePublicDevant } from './foule';
+import { dessineScene } from './scene-contest';
 import { dessineHud } from './hud';
+import { dessineContest } from './hud-contest';
 import { dessineHudKit } from './hud-kit';
 import { type Lecteur } from './lecteur';
 import { dessineDecors, dessineObjets } from './objets';
@@ -52,11 +56,18 @@ function joueur(c: Cadre, p: Partie, pose: Pose, lecteur: Lecteur, v: Visuels, r
   dessineRafale(c, p);
 }
 
+/** Score, chrono, combo et, pour un contest, la note du jury. */
+function interfaceDuJeu(c: Cadre, p: Partie, v: Visuels): void {
+  const kit = p.niveau.lieu || p.contest ? v.res.props.get('hud-skate') : undefined;
+  dessineHud(c, p, v.icones, kit ? (cc, pp) => dessineHudKit(cc, pp, kit) : undefined);
+  if (p.contest) dessineContest(c, p.contest);
+}
+
 export function dessineJeu(c0: Cadre, p: Partie, pose: Pose, lecteur: Lecteur, v: Visuels, x: Extras): void {
   const palette = PALETTES[p.niveau.ambiance];
   const s = decalageSecousse(c0.cam, c0.temps);
   const c = { ...c0, cam: { ...c0.cam, x: c0.cam.x + s.x, y: c0.cam.y + s.y } };
-  const lieu = p.niveau.lieu;
+  const { lieu, scene, chrono } = p.niveau;
   etalonneLieu(v.res, lieu);
   choisitMateriau(lieu);
   if (!lieu || !dessineFondImages(c, v.res, lieu)) dessineFond(c, palette, p.niveau.ambiance);
@@ -76,20 +87,20 @@ export function dessineJeu(c0: Cadre, p: Partie, pose: Pose, lecteur: Lecteur, v
   repereMonde(c);
   const traces = p.niveau.traces.filter((t) => !p.niveau.illustres.includes(t.id));
   const sol = lieu ? v.res.props.get(`${lieu}-sol`)?.images[0] : undefined;
+  if (scene) dessineScene(c, p.niveau.traces, scene, v.res, x.ferveur);
   dessineTerrain(c, traces, palette, sol, pieces);
   repereMonde(c);
   dessineAiguillages(c, traces);
   dessineDecors(c, p.niveau.decors, v.res, 'devant');
-  dessineObjets(c, p.objets, v.res, v.icones.get('etoile') ?? null);
+  dessineObjets(c, p.objets, v.res, v.icones.get('etoile') ?? null, chrono === undefined);
   dessineFantomes(c.ctx, x.fantomes, v.res);
   joueur(c, p, pose, lecteur, v, x.ralenti);
   x.effets?.dessine(c);
   if (lieu) dessinePremierPlan(c, v.res, lieu);
+  if (scene) dessinePublicDevant(c, scene, x.ferveur);
   if (palette.neige) dessineNeige(c);
   const corps = p.skateur.corps;
-  const vitesse = corps.sol ? Math.abs(corps.sol.vitesse) : Math.hypot(corps.vx, corps.vy);
-  if (x.hud && !lieu) lignesVitesse(c, vitesse / PHYSIQUE.vitesseMax, corps.sens);
+  if (x.hud && !lieu) lignesVitesse(c, vitesseDe(corps) / PHYSIQUE.vitesseMax, corps.sens);
   etalonnage(c, { ...palette, voile: voileDuLieu(lieu) ?? palette.voile }, x.effets?.eclair ?? 0, !lieu);
-  const kit = lieu ? v.res.props.get('hud-skate') : undefined;
-  if (x.hud) dessineHud(c, p, v.icones, kit ? (cc, pp) => dessineHudKit(cc, pp, kit) : undefined);
+  if (x.hud) interfaceDuJeu(c, p, v);
 }

@@ -1,5 +1,6 @@
 /* Écrans de menu : titre, pause, résultat de fin de niveau. Une action principale par écran. */
 import { textePixel } from './texte-pixel';
+import { type Contest, RIVAUX, meilleureNote, placeDe } from '../jeu/contest';
 import { NIVEAUX } from '../jeu/niveaux';
 import { type Partie, type bilan } from '../jeu/partie';
 import { chrono } from '../rendu/hud';
@@ -84,6 +85,8 @@ export interface Resultat {
   nomMeilleurCombo: string;
   total: number;
   record: boolean;
+  /** contest : les notes du jury remplacent étoiles et temps */
+  contest: Contest | null;
 }
 
 /** Le résultat d'une partie, tel que le bilan l'affiche. */
@@ -99,6 +102,7 @@ export function resultatDe(p: Partie, b: ReturnType<typeof bilan>, rang: string,
     nomMeilleurCombo: p.nomMeilleurCombo,
     total: b.total,
     record,
+    contest: p.contest,
   };
 }
 
@@ -110,13 +114,15 @@ export function menuFin(
   classement: HTMLElement | null = null,
   revoir: (() => void) | null = null,
 ) {
-  const lignes: [string, string][] = [
-    ['Tricks', String(r.score)],
-    ['* Étoiles', String(r.etoiles)],
-    [`Temps ${chrono(r.temps)}`, String(r.bonusTemps)],
-    ['Plus gros combo', String(r.meilleurCombo)],
-    [r.record ? 'Total · record !' : 'Total', String(r.total)],
-  ];
+  const lignes: [string, string][] = r.contest
+    ? lignesContest(r, r.contest)
+    : [
+        ['Tricks', String(r.score)],
+        ['* Étoiles', String(r.etoiles)],
+        [`Temps ${chrono(r.temps)}`, String(r.bonusTemps)],
+        ['Plus gros combo', String(r.meilleurCombo)],
+        [r.record ? 'Total · record !' : 'Total', String(r.total)],
+      ];
   return el(
     'div',
     { class: 'ecran-menu voile' },
@@ -133,6 +139,17 @@ export function menuFin(
     ),
     el('div', { class: 'version' }, `v${__VERSION__}`),
   );
+}
+
+/** Bilan d'un contest : la note de chaque run, la place obtenue avec la meilleure. */
+function lignesContest(r: Resultat, c: Contest): [string, string][] {
+  const place = placeDe(meilleureNote(c));
+  return [
+    ...c.notes.map((n, i): [string, string] => [`Run ${i + 1}`, `${n.total}/100`]),
+    ['Plus gros combo', String(r.meilleurCombo)],
+    [r.record ? 'Note · record !' : 'Meilleure note', `${r.total}/100`],
+    ['Classement', `${place === 1 ? '1er' : `${place}e`} sur ${RIVAUX.length + 1}`],
+  ];
 }
 
 /** Sous la ligne du plus gros combo : le bouton qui le montre au ralenti avec son nom en entier, ou, sans

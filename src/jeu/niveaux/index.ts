@@ -1,4 +1,5 @@
 /* Les niveaux, dans l'ordre de l'histoire. */
+import { niveauContest } from './contest-fise';
 import { niveauFise } from './fise';
 import { niveauHangar } from './hangar';
 import { niveau1 } from './niveau1';
@@ -17,8 +18,10 @@ const AVANT_LA_FINALE: readonly (() => Niveau)[] = [
   niveau4,
 ];
 
-/** Le FISE est toujours la finale, quel que soit le nombre de niveaux avant lui. */
+/** Le FISE est toujours la finale, quel que soit le nombre de niveaux avant lui : le parcours l'après-midi,
+    puis le contest de tricks le soir, devant la mairie. */
 export const NIVEAUX: readonly (() => Niveau)[] = [
   ...AVANT_LA_FINALE,
   () => niveauFise(AVANT_LA_FINALE.length + 1),
+  () => niveauContest(AVANT_LA_FINALE.length + 2),
 ];

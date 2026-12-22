@@ -34,6 +34,8 @@ export interface Corps {
   /** on ne se repose pas tout de suite sur le tracé quitté, près de l'endroit quitté (abscisse s) */
   ignore: { trace: number; s: number; temps: number } | null;
   rentree: Rentree | null;
+  /** saut guidé (transfert de spine) : la trajectoire est fixée, la flèche n'y change rien */
+  guide?: boolean;
 }
 
 export interface Terrain {

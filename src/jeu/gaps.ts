@@ -18,7 +18,10 @@ export function gapFranchi(gaps: readonly Gap[], depart: number, arrivee: number
         depart >= g.x0 - ELAN_MAX &&
         arrivee >= g.x1 &&
         (g.vers === undefined || g.vers === trace),
-    ) ?? null
+    ) ??
+    // un transfert se prend aussi dans l'autre sens
+    gaps.find((g) => g.deuxSens && depart >= g.x1 && depart <= g.x1 + ELAN_MAX && arrivee <= g.x0) ??
+    null
   );
 }
 

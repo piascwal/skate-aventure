@@ -4,6 +4,7 @@
 import { type Ambiance } from '../jeu/niveaux/types';
 import { hangar } from './fond-hangar';
 import { plage } from './fond-plage';
+import { contest } from './fond-contest';
 import { fise } from './fond-fise';
 import { bloc, colonnes, fenetres, hasard, horizon, tag } from './fond-outils';
 import { type Palette } from './palette';
@@ -219,4 +220,5 @@ export const COUCHES: Record<Ambiance, (c: Cadre, p: Palette) => void> = {
   hangar,
   plage,
   fise,
+  contest,
 };

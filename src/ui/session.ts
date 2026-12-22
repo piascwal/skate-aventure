@@ -18,6 +18,7 @@ import { animsDe } from '../moteur/banque';
 import { solSous } from '../rendu/kit-rampe';
 import { dessineComboRalenti } from '../rendu/combo-ralenti';
 import { Effets } from '../rendu/effets';
+import { xDessin } from '../rendu/skateur';
 import { type Fantome } from '../rendu/fantomes';
 import { type Concurrent } from '../rendu/hud-course';
 import { Lecteur } from '../rendu/lecteur';
@@ -29,6 +30,8 @@ import { joueSon } from './sons';
 export const DELAI_RESULTAT = 2;
 /** vitesse à laquelle le fond rattrape la hauteur du sol (par seconde) */
 const SUIVI_SOL = 3;
+/** ce qu'on voit au-delà du mur qui ferme un niveau à gauche */
+const VUE_DU_MUR = 90;
 
 export interface EtatVisible {
   x: number;
@@ -175,7 +178,9 @@ export class Session {
     // au sol, la vitesse le long de la piste : elle ne s'inverse pas en haut d'une boucle
     // (une voûte se parcourt vers l'avant, à l'envers de son tracé)
     const avance = sol ? Math.abs(sol.vitesse) * (genre === 'voute' ? 1 : c.sens) : c.vx;
-    const limites = { xMin: p.niveau.xMin, xMax: p.niveau.xMax, public: p.niveau.scene !== undefined };
+    // un mur ferme le niveau à gauche : on en montre un bout, sinon le wall ride se ferait au ras de l'écran
+    const mur = p.niveau.traces[p.niveau.depart.trace]?.mur ? VUE_DU_MUR : 0;
+    const limites = { xMin: p.niveau.xMin - mur, xMax: p.niveau.xMax, public: p.niveau.scene !== undefined };
     const decalage = this.vitrine ? vue.largeur * 0.22 : 0;
     majCamera(
       this.cam,
@@ -274,9 +279,9 @@ export class Session {
     const c = this.partie.skateur.corps;
     const a = this.visuels && animsDe(this.visuels.res, this.perso.id).get(this.pose.anim);
     return {
-      x: c.x - (poseIntro(this.temps)?.recul ?? 0),
+      x: xDessin(c, this.pose) - (poseIntro(this.temps)?.recul ?? 0),
       y: c.y,
-      angle: c.angle,
+      angle: this.pose.droite ? 0 : c.angle,
       sens: c.sens,
       anim: this.pose.anim,
       image: a ? this.lecteur.image(this.pose, a) : 0,

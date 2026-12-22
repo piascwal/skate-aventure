@@ -55,6 +55,9 @@ un joystick (flèches, stick ou joystick tactile) et trois boutons : Saut, Trick
 - Rampes verticales (`src/jeu/coping.ts`, réglages `sautBord*`) : lâché dans les 70 % du haut en montant (ou tenu
   jusqu'au bord), le saut monte jusqu'au bord et le dépasse, avec au moins 0,8 s en l'air ; lâché plus bas, il écarte
   de la paroi. `tests/rampe.test.ts` le vérifie sur toutes les rampes de tous les niveaux.
+- **Murs** (`src/jeu/mur.ts`, tracés `mur` : bouts du hangar et du contest, murs de l'arène) : y arriver en l'air, ou
+  rouler contre le mur du bout, fait un WALL RIDE ; Saut repousse de l'autre côté avec l'élan d'arrivée, haut fait un
+  handplant contre le mur (lâcher repousse aussi). Le combo y est gardé, et l'équilibre du manual attend.
 - Lancé assez vite (`JEU.vitesseDegomme`) ou en boule, on renverse les passants au lieu de tomber.
 - **Sauts spéciaux** (`src/jeu/gaps.ts`) : passages nommés du niveau (escalier, funbox, transfert depuis le
   quarter, trou de la passerelle), franchis d'un seul saut : ils comptent comme une figure du combo.

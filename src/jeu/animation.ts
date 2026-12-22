@@ -2,6 +2,7 @@
    planche correspondante ; ici, aucune image : seulement des noms et des numéros d'image. */
 import { poseAttente } from './attente';
 import { type DefTrick, type Etape } from './tricks/catalogue';
+import { WALLRIDE } from './mur';
 import { HANDPLANT, imageHandplant } from './handplant';
 import { type Ambiance } from './niveaux/types';
 import { type Mouvement } from './planches';
@@ -21,6 +22,8 @@ export interface Pose {
   boucle: boolean;
   /** planche posée au sol à côté du skateur */
   horsPlanche: boolean;
+  /** l'image se dessine droite contre le mur (sa planche y est déjà collée), sans suivre la pente */
+  droite?: boolean;
   /** planche dessinée en code sous les pieds (figure composée), et où en est son mouvement (0 à 1) */
   planche?: { mouvement: Mouvement; progres: number };
 }
@@ -93,6 +96,9 @@ function poseElan(sk: Skateur): Pose {
 function poseAuSol(sk: Skateur, ambiance: Ambiance): Pose {
   const t = sk.tricks;
   if (t.phase === 'grind' && t.grind) return pose(t.grind.anim, true);
+  // en montant ; en redescendant, il roule normalement
+  if (sk.mur?.ride && sk.corps.sens !== sk.mur.loin)
+    return pose(WALLRIDE.anim, false, { images: [2], droite: true });
   if (t.phase === 'manual') return pose('p8_sk_manual', true);
   if (sk.reprise > 0) return pose('p8_sk_kickup', false, { images: [2, 1, 0], fps: 8, cle: 'reprise' });
   if (sk.elan !== null) return poseElan(sk);
@@ -127,6 +133,7 @@ export const ANIMS_SKATEUR: readonly string[] = [
   'p8_sk_drop',
   'p8_sk_porte',
   'p8_sk_handplant',
+  'p8_sk_wallride',
   'p8_sk_elan_debut',
   'p8_sk_elan',
   'p8_sk_depart',

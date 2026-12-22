@@ -52,6 +52,7 @@ export const REPLIS_MAR1: Readonly<Record<string, Repli>> = {
   p8_sk_crooked: repli('p8_sk_manual', [0, 0]),
   // la main sur la planche, tête en bas : un invert
   p8_sk_handplant: repli('p8_sk_melon', [1, 1, 1, 1], true),
+  p8_sk_wallride: repli('p8_sk_ollie', [1, 1, 1, 1]),
   p8_sk_gamelle_rail: repli('p8_sk_chute', [0, 1, 2, 3]),
   p8_sk_boneless: repli('p8_sk_ollie', [0, 1, 2, 3]),
   p8_sk_kickup: repli('p8_sk_ollie', [0, 0, 0]),

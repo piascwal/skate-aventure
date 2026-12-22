@@ -50,6 +50,8 @@ export interface Trace {
   ferme?: boolean;
   /** ligne haute (niveaux/lignes.ts) : portée par des mâts espacés, plantés dans le sol tout en bas */
   haute?: boolean;
+  /** mur où l'on fait des wall rides : on s'y accroche en l'air, et l'on en repart dans l'autre sens */
+  mur?: boolean;
   /** passerelle qui part du dessus d'un mur : son dessus s'élargit depuis l'épaisseur du couronnement */
   depuisMur?: boolean;
   /** courbe de mini-rampe : au bord, le saut part toujours tout droit, d'une hauteur plafonnée */

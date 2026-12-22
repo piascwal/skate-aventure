@@ -7,6 +7,11 @@ import { type Lecteur } from './lecteur';
 import { dessinePlancheCode } from './planche-code';
 import { dessineImageAnim, dessinePlancheAuSol } from './sprite';
 
+/** Droit contre un mur, le corps est à côté : c'est la planche, au bord de l'image, qui touche le mur. */
+const ECART_MUR = 14;
+export const xDessin = (c: { x: number; sens: 1 | -1 }, pose: Pose): number =>
+  pose.droite ? c.x - c.sens * ECART_MUR : c.x;
+
 export function dessineSkateur(
   ctx: CanvasRenderingContext2D,
   sk: Skateur,
@@ -25,9 +30,9 @@ export function dessineSkateur(
   if (pose.horsPlanche) dessinePlancheAuSol(ctx, c.x, c.y, c.sens);
   const image = lecteur.image(pose, a);
   const place = {
-    x: c.x,
+    x: xDessin(c, pose),
     y: c.y,
-    angle: auSol || c.rentree || c.salto || c.guide ? c.angle : c.angle * 0.5,
+    angle: pose.droite ? 0 : auSol || c.rentree || c.salto || c.guide ? c.angle : c.angle * 0.5,
     sens: c.sens,
   };
   const { planche } = pose;

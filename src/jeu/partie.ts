@@ -260,11 +260,13 @@ function borneAuMonde(p: Partie): void {
   const c = p.skateur.corps;
   // au-dessus d'une rampe verticale, on monte et on retombe pile sur son bord
   if (c.sol || (c.rentree && !c.rentree.ferme)) return;
+  // des murs où l'on s'accroche ferment le niveau : on va jusqu'à eux
+  const marge = p.niveau.traces.some((t) => t.mur) ? 0 : MARGE_MONDE;
   const a = p.niveau.arene;
   const dedans = a && c.y > a.y + MARGE_MONDE;
   const xMin = dedans ? a.x0 : p.niveau.xMin;
   const xMax = dedans ? a.x1 : p.niveau.xMax;
-  const x = Math.min(xMax - MARGE_MONDE, Math.max(xMin + MARGE_MONDE, c.x));
+  const x = Math.min(xMax - marge, Math.max(xMin + marge, c.x));
   if (x === c.x) return;
   c.x = x;
   c.vx = 0;

@@ -235,11 +235,19 @@ export function avanceAir(c: Corps, terrain: Terrain, cmd: Commande, dt: number)
   return atterrit(c, terrain, impact);
 }
 
+/** Arrivé en l'air contre un mur : l'élan horizontal devient de la montée (wall ride). */
+function accroche(tan: Vec, vx: number, vitesse: number): number {
+  if (Math.abs(tan.y) < P.sinusMur || Math.abs(vx) < P.accrocheMini) return vitesse;
+  const monte = tan.y < 0 ? 1 : -1;
+  return monte * Math.max(monte * vitesse, Math.abs(vx) * P.accrocheMur);
+}
+
 function atterrit(c: Corps, terrain: Terrain, impact: Impact): Impact {
   const t = traceDe(terrain, impact.trace);
   const angle = angleSegment(t, segmentDe(t, impact.s));
   const tan = direction(angle);
-  pose(c, impact.trace, impact.s, c.vx * tan.x + c.vy * tan.y);
+  const vitesse = c.vx * tan.x + c.vy * tan.y;
+  pose(c, impact.trace, impact.s, t.mur ? accroche(tan, c.vx, vitesse) : vitesse);
   c.x = impact.x;
   c.y = impact.y;
   c.angle = angle;

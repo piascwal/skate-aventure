@@ -7,7 +7,7 @@ import { PERSOS } from '../jeu/persos';
 import { MOUVEMENTS } from '../jeu/planches';
 
 /** Changer `version` quand le protocole change : deux versions incompatibles ne se voient pas. */
-export const APP: AppLan = { id: 'skate-aventure', version: 5 };
+export const APP: AppLan = { id: 'skate-aventure', version: 6 };
 
 export const JOUEURS_MAX = 6;
 export const NIVEAU_MAX = 9;

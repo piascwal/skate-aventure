@@ -105,7 +105,7 @@ export class Theatre {
   }
 
   private creeAffiche(a: Affiche): Mesh<PlaneGeometry, MeshLambertMaterial> {
-    const d = this.textures.dessin(`affiche-${a.lignes.join()}`, () => dessineAffiche(a.lignes), 3);
+    const d = this.textures.dessin(`affiche-${a.lignes.join()}`, () => dessineAffiche(a.lignes));
     const mesh = new Mesh(
       new PlaneGeometry(d.largeur * 0.5, d.hauteur * 0.5),
       new MeshLambertMaterial({ map: d.texture, alphaTest: 0.5 }),

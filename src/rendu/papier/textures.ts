@@ -1,5 +1,5 @@
-/* Découpages de papier : textures Three.js tirées des images du jeu. Un personnage ou un spectateur reçoit un
-   liseré blanc, comme découpé aux ciseaux ; les fonds gardent leurs pixels nets. Tout est créé une fois par
+/* Découpages de papier : textures Three.js tirées des images du jeu. Tout garde
+   ses pixels nets, sans contour ajouté. Tout est créé une fois par
    film, puis rendu à la carte graphique d'un coup (`libere`). */
 import {
   CanvasTexture,
@@ -13,11 +13,6 @@ import { type Anim } from '../../moteur/banque';
 import { type ImageRognee } from '../../moteur/images';
 import { caseDe } from '../sprite';
 
-const PAPIER = '#fff8ea';
-/** épaisseur du liseré, en parts de la hauteur d'un personnage debout */
-const LISERE = 1 / 41;
-const DIRECTIONS = Array.from({ length: 12 }, (_, i) => (i * Math.PI) / 6);
-
 function toile(l: number, h: number): [HTMLCanvasElement, CanvasRenderingContext2D] {
   const c = document.createElement('canvas');
   c.width = Math.max(1, Math.round(l));
@@ -27,62 +22,48 @@ function toile(l: number, h: number): [HTMLCanvasElement, CanvasRenderingContext
   return [c, ctx];
 }
 
-/** Le dessin entouré d'un liseré de papier d'épaisseur `e` (pixels), sur une toile agrandie d'autant. */
-function avecLisere(dessin: HTMLCanvasElement, e: number): HTMLCanvasElement {
-  const [blanc, cb] = toile(dessin.width, dessin.height);
-  cb.drawImage(dessin, 0, 0);
-  cb.globalCompositeOperation = 'source-in';
-  cb.fillStyle = PAPIER;
-  cb.fillRect(0, 0, blanc.width, blanc.height);
-  const [c, ctx] = toile(dessin.width + 2 * e, dessin.height + 2 * e);
-  for (const a of DIRECTIONS) ctx.drawImage(blanc, e + Math.cos(a) * e, e + Math.sin(a) * e);
-  ctx.drawImage(dessin, e, e);
-  return c;
-}
-
-/** Une image prête à poser : sa texture, et la marge ajoutée tout autour (pixels). */
+/** Une image prête à poser : sa texture et sa taille (pixels). */
 export interface Decoupage {
   texture: Texture;
   largeur: number;
   hauteur: number;
-  marge: number;
 }
 
 export class Textures {
   private readonly faites = new Map<unknown, Map<string, Decoupage>>();
 
-  private une(cle: unknown, detail: string, cree: () => [HTMLCanvasElement, number]): Decoupage {
+  private une(cle: unknown, detail: string, cree: () => HTMLCanvasElement): Decoupage {
     let parCle = this.faites.get(cle);
     if (!parCle) this.faites.set(cle, (parCle = new Map()));
     const deja = parCle.get(detail);
     if (deja) return deja;
-    const [c, marge] = cree();
+    const c = cree();
     const texture = new CanvasTexture(c);
     texture.colorSpace = SRGBColorSpace;
     texture.magFilter = NearestFilter;
     texture.minFilter = LinearMipmapLinearFilter;
     texture.wrapS = MirroredRepeatWrapping;
     texture.wrapT = MirroredRepeatWrapping;
-    const d = { texture, largeur: c.width, hauteur: c.height, marge };
+    const d = { texture, largeur: c.width, hauteur: c.height };
     parCle.set(detail, d);
     return d;
   }
 
-  /** Une image de la banque ; `lisere` : épaisseur du bord de papier, en pixels de l'image. */
-  image(img: ImageRognee, lisere = 0): Decoupage {
-    return this.une(img, `${lisere}`, () => {
+  /** Une image de la banque. */
+  image(img: ImageRognee): Decoupage {
+    return this.une(img, '', () => {
       const [c, ctx] = toile(img.largeur, img.hauteur);
       ctx.drawImage(img.source, img.sx, img.sy, img.largeur, img.hauteur, 0, 0, img.largeur, img.hauteur);
-      return [lisere ? avecLisere(c, lisere) : c, lisere];
+      return c;
     });
   }
 
   /** Une toile dessinée en code. */
-  dessin(cle: string, cree: () => HTMLCanvasElement, lisere = 0): Decoupage {
-    return this.une('dessin', cle, () => [lisere ? avecLisere(cree(), lisere) : cree(), lisere]);
+  dessin(cle: string, cree: () => HTMLCanvasElement): Decoupage {
+    return this.une('dessin', cle, cree);
   }
 
-  /** Une case d'une planche d'animation, avec son liseré. */
+  /** Une case d'une planche d'animation. */
   case(a: Anim, image: number): Decoupage {
     const n = caseDe(a, image);
     return this.une(a.image, `${a.row}-${n}-${a.renverse ?? false}`, () => {
@@ -98,8 +79,7 @@ export class Textures {
         a.largeur,
         a.hauteur,
       );
-      const marge = Math.round(a.hauteurDebout * LISERE);
-      return [avecLisere(c, marge), marge];
+      return c;
     });
   }
 

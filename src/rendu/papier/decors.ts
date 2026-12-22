@@ -40,7 +40,6 @@ const RETARD_PUBLIC = 0.2;
 const DUREE_LEVER = 0.5;
 /** on parcourt la liste des spectateurs par bonds : jamais deux fois le même côte à côte */
 const PAS_PUBLIC = 5;
-const LISERE = 2;
 const DECOUPE = 0.5;
 
 /** Objets posés sur le plateau : [prop, abscisse (part de la largeur), profondeur, hauteur en unités]. */
@@ -210,7 +209,7 @@ export class DecorDeLieu {
     OBJETS[this.fiche.lieu].forEach(([nom, part, z, h]) => {
       const img = this.image(nom);
       if (!img) return;
-      const d = this.textures.image(img, LISERE);
+      const d = this.textures.image(img);
       const matiere = new MeshLambertMaterial({ map: d.texture, alphaTest: DECOUPE, side: DoubleSide });
       const l = (h * d.largeur) / d.hauteur;
       const mesh = this.feuille(matiere, l, h, [this.fiche.x0 + this.l * part, 0, z], 0.05);
@@ -237,8 +236,8 @@ export class DecorDeLieu {
   }
 
   private spectateur(a: ImageRognee, b: ImageRognee, x: number, z: number, graine: number): void {
-    const regarde = this.textures.image(a, LISERE);
-    const crie = this.textures.image(b, LISERE);
+    const regarde = this.textures.image(a);
+    const crie = this.textures.image(b);
     const matiere = new MeshLambertMaterial({ map: regarde.texture, alphaTest: DECOUPE, side: DoubleSide });
     const retard = RETARD_PUBLIC + hasard(graine + 2) * 0.25;
     const mesh = this.feuille(matiere, 1, 1, [x, 0, z], retard, true) as Spectateur['mesh'];
@@ -253,7 +252,7 @@ export class DecorDeLieu {
     s.mesh.material.map = d.texture;
     s.mesh.scale.set(d.largeur * UNITE_PAR_PIXEL, d.hauteur * UNITE_PAR_PIXEL, 1);
     const saut = crie ? Math.max(0, Math.sin(temps * (8 + hasard(s.graine) * 3) + s.graine)) * 9 * envie : 0;
-    s.mesh.position.y = (d.hauteur / 2 - d.marge) * UNITE_PAR_PIXEL + saut;
+    s.mesh.position.y = (d.hauteur / 2) * UNITE_PAR_PIXEL + saut;
   }
 
   /** `t` : temps dans le plan ; `temps` : horloge du film (le public s'agite). */

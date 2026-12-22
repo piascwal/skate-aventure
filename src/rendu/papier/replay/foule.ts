@@ -7,7 +7,6 @@ import { type Decoupage, type Textures } from '../textures';
 
 const Z = -60;
 const ECART_RANG = 20;
-const LISERE = 2;
 /** on ne montre que ceux qui peuvent être à l'image */
 const VOIT = 620;
 
@@ -26,8 +25,8 @@ export class FouleReplay {
 
   constructor(places: readonly PlacePublic[], textures: Textures) {
     this.gens = places.map((place) => {
-      const regarde = textures.image(place.regarde, LISERE);
-      const crie = textures.image(place.crie, LISERE);
+      const regarde = textures.image(place.regarde);
+      const crie = textures.image(place.crie);
       const mesh = new Mesh(this.forme, this.matiere(regarde));
       mesh.castShadow = true;
       this.groupe.add(mesh);
@@ -58,7 +57,7 @@ export class FouleReplay {
       mesh.scale.set(d.largeur * place.unite, d.hauteur * place.unite, 1);
       mesh.position.set(
         place.x,
-        -place.y + (d.hauteur / 2 - d.marge) * place.unite + saut,
+        -place.y + (d.hauteur / 2) * place.unite + saut,
         Z - place.rang * ECART_RANG,
       );
       mesh.rotation.y = tour * 0.5;

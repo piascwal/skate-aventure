@@ -1,5 +1,5 @@
 /* Les personnages du théâtre de papier : une feuille découpée, debout, qui se tourne un peu vers la caméra et
-   se retourne sur sa tranche quand le personnage change de sens. Une seconde feuille, blanche, juste derrière,
+   se retourne sur sa tranche quand le personnage change de sens. Une seconde feuille, sombre, juste derrière,
    lui donne une épaisseur. */
 import { DoubleSide, Group, Mesh, MeshBasicMaterial, MeshLambertMaterial, PlaneGeometry } from 'three';
 import { type EtatActeurPapier } from '../../jeu/histoire/papier/etat';
@@ -39,7 +39,7 @@ export class ActeurPapier {
     this.feuille = new Mesh(forme, new MeshLambertMaterial({ alphaTest: DECOUPE, side: DoubleSide }));
     this.dos = new Mesh(
       forme,
-      new MeshBasicMaterial({ alphaTest: DECOUPE, side: DoubleSide, color: '#cfc4b0' }),
+      new MeshBasicMaterial({ alphaTest: DECOUPE, side: DoubleSide, color: '#241a2c' }),
     );
     this.dos.position.z = -EPAISSEUR;
     this.feuille.castShadow = true;
@@ -56,7 +56,7 @@ export class ActeurPapier {
         if (neuf) m.material.needsUpdate = true;
       }
       m.scale.set(d.largeur * k, d.hauteur * k, 1);
-      m.position.y = (a.sol + d.marge - d.hauteur / 2) * k;
+      m.position.y = (a.sol - d.hauteur / 2) * k;
     }
   }
 
@@ -74,7 +74,7 @@ export class ActeurPapier {
     this.groupe.rotation.set(0, 0, 0);
     this.groupe.rotateZ((e.angle * Math.PI) / 180);
     this.groupe.rotateY(tour * VERS_CAMERA + this.lacet);
-    // la feuille blanche reste derrière, quel que soit le côté montré
+    // la feuille sombre reste derrière, quel que soit le côté montré
     this.dos.position.z = Math.cos(this.lacet) >= 0 ? -EPAISSEUR : EPAISSEUR;
   }
 

@@ -24,6 +24,8 @@ const ENTREE_CASE = 0.28;
 /** bords des bandes de cinéma, en unités de scène */
 const BANDE_HAUT = 80;
 const BANDE_BAS = 60;
+/** bandes fines des films en 3D : épaisseur, juste de quoi écrire deux lignes en bas */
+const BANDE_FINE = { haut: 8, bas: 30 };
 
 export interface Toile {
   ctx: CanvasRenderingContext2D;
@@ -161,20 +163,31 @@ function dessineCases(ctx: CanvasRenderingContext2D, img: ImageClip, res: Ressou
   });
 }
 
-function dessineMot(ctx: CanvasRenderingContext2D, m: EtatMot, z: number): void {
+function dessineMot(ctx: CanvasRenderingContext2D, m: EtatMot, z: number, bas: number): void {
   const k = Math.max(1, Math.round(m.taille * m.echelle * z)) / z;
   const texte = m.texte.slice(0, m.lettres);
   ctx.globalAlpha = Math.max(0, Math.min(1, m.alpha));
   const l = largeurTexte(m.texte, k);
-  ecrisTexte(ctx, texte, m.x - l / 2, m.y - (7 * k) / 2, k, m.couleur, 'gauche', m.ombre);
+  ecrisTexte(
+    ctx,
+    texte,
+    m.x - l / 2,
+    (m.enBas ? bas : 0) + m.y - (7 * k) / 2,
+    k,
+    m.couleur,
+    'gauche',
+    m.ombre,
+  );
   ctx.globalAlpha = 1;
 }
 
 /** Bandes noires de cinéma : la légende s'écrit dans celle du bas. */
-function bandeau(ctx: CanvasRenderingContext2D, l: number, h: number): void {
+function bandeau(ctx: CanvasRenderingContext2D, l: number, h: number, fin: boolean): void {
+  const haut = fin ? h - BANDE_FINE.haut : BANDE_HAUT;
+  const bas = fin ? h - BANDE_FINE.bas : BANDE_BAS;
   ctx.fillStyle = '#000';
-  ctx.fillRect(-l - 10, -h - 10, 2 * l + 20, h - BANDE_HAUT + 10);
-  ctx.fillRect(-l - 10, BANDE_BAS, 2 * l + 20, h - BANDE_BAS + 10);
+  ctx.fillRect(-l - 10, -h - 10, 2 * l + 20, h - haut + 10);
+  ctx.fillRect(-l - 10, bas, 2 * l + 20, h - bas + 10);
 }
 
 function volet(t: Toile, v: number): void {
@@ -208,15 +221,32 @@ export function dessineClip(t: Toile, img: ImageClip, res: Ressources): void {
   z = repere(t, n, cam, 1, img.secousse);
   dessineCases(ctx, img, res, z);
   for (const a of img.acteurs) if (a.cadre === undefined) dessineActeur(ctx, a, res, 0, z);
-  // l'écran : bandes de cinéma et mots ne bougent pas avec la caméra
-  z = repere(t, n, PRISE_FIXE, 1);
+  dessineHabillage(t, {
+    mots: img.mots,
+    bandeau: img.plan.bandeau ? 'large' : null,
+    flash: img.flash,
+    volet: img.volet,
+  });
+}
+
+export interface Habillage {
+  mots: readonly EtatMot[];
+  bandeau: 'large' | 'fin' | null;
+  flash: number;
+  volet: number;
+}
+
+/** Ce qui se pose sur l'image du film sans bouger avec la caméra : bandes de cinéma, mots, éclair, volet. */
+export function dessineHabillage(t: Toile, x: Habillage): void {
+  const ctx = t.ctx;
+  const z = repere(t, pixelsParMat(t), PRISE_FIXE, 1);
   const { l, h } = bords(t, z);
-  if (img.plan.bandeau) bandeau(ctx, l, h);
-  for (const m of img.mots) dessineMot(ctx, m, z);
+  if (x.bandeau) bandeau(ctx, l, h, x.bandeau === 'fin');
+  for (const m of x.mots) dessineMot(ctx, m, z, h);
   ctx.setTransform(1, 0, 0, 1, 0, 0);
-  if (img.flash > 0) {
-    ctx.fillStyle = `rgba(255,255,255,${(img.flash * 0.8).toFixed(3)})`;
+  if (x.flash > 0) {
+    ctx.fillStyle = `rgba(255,255,255,${(x.flash * 0.8).toFixed(3)})`;
     ctx.fillRect(0, 0, t.largeur, t.hauteur);
   }
-  volet(t, img.volet);
+  volet(t, x.volet);
 }

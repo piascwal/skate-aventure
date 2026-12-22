@@ -1,8 +1,9 @@
 /* L'application : écrans (titre, histoire, jeu, pause, fin, progression), boucle, entrées, son, mise à jour. */
 import { niveauAJouer } from '../jeu/suite';
 import { type Action } from '../jeu/commandes';
-import { type Clip } from '../jeu/histoire/clip';
 import { clipAvant, clipFinal } from '../jeu/histoire/clips';
+import { filmPapierAvant } from '../jeu/histoire/papier/films';
+import { type FilmPapier } from '../jeu/histoire/papier/types';
 import { chapitreAvant, chapitreFinal } from '../jeu/histoire/scenario';
 import { NIVEAUX } from '../jeu/niveaux';
 import { type Ambiance, type Niveau } from '../jeu/niveaux/types';
@@ -30,7 +31,7 @@ import { JeuPlusieurs } from './jeu-plusieurs';
 import { chargePreferences, chargeProgression, noteResultat } from './preferences';
 import { menuProgres } from './progres';
 import { menuReglages, pleinEcranPaysage } from './reglages';
-import { Musique } from './sons';
+import { Musique, joueSon } from './sons';
 import { type OptionsSession, Session } from './session';
 import { type Tactile, brancheTactile } from './tactile';
 
@@ -152,14 +153,15 @@ export class App {
     const rang = (this.progres.rangs[n - 1] as Rang | undefined) ?? null;
     const niveau = NIVEAUX[n - 1]!();
     const film = clipAvant(n, niveau.nom, rang);
-    this.joueChapitre(chapitreAvant(n, rang), niveau.ambiance, () => this.lance(n), film);
+    this.joueChapitre(chapitreAvant(n, rang), niveau.ambiance, () => this.lance(n), film, filmPapierAvant(n));
   }
 
   private joueChapitre(
     chapitre: ReturnType<typeof chapitreAvant>,
     ambiance: Ambiance,
     fin: () => void,
-    film: Clip,
+    film: ReturnType<typeof clipFinal>,
+    papier: FilmPapier | null = null,
   ): void {
     this.interface('histoire', false, false);
     this.musique.lance(ambiance);
@@ -171,6 +173,8 @@ export class App {
         fin();
       },
       film,
+      papier,
+      (s) => joueSon(this.audio, s),
     );
     this.montre(this.histoire.ecran);
   }

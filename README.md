@@ -236,7 +236,15 @@ skatepark (`niveau3-tour.ts`), station (`niveau4-corniche.ts`), FISE (`fise-ciel
 colliers, poteaux étirés jusqu'au support donné par `appui`). Les pièces neutres sont teintées selon l'ambiance
 (`rendu/teinte.ts`) : les prochains assets se font en lumière de jour neutre.
 
-**Films** : dessinés dans le même tampon en vrais pixels que le jeu (pixels de MAT en nombre entier de pixels
+**Films « livre animé »** (`jeu/histoire/papier/`, dessin `rendu/papier/`) : MAT est le père, MAR-1 le fils. Les couches
+de fond des niveaux, le public et les personnages sont des découpages de papier debout dans un théâtre en 3D (Three.js),
+filmés par une vraie caméra (`PriseCamera` : point visé, distance, tour, hauteur, roulis) ; les décors se plient et se
+déplient (`DecorPapier.ouvre` / `ferme`), un `parcours` écrit à la tortue devient un ruban (looping). La description des
+plans est pure et testée (`etat.ts`). Three.js est un fichier à part, téléchargé au premier film seulement
+(`ui/projection-papier.ts`), et toute sa mémoire est rendue à la fin ; sans 3D, le film en 2D du niveau prend la suite.
+Niveaux faits : le port (`film-port.ts`) ; les autres gardent leur film en 2D (`papier/films.ts` fait le choix).
+
+**Films en 2D** : dessinés dans le même tampon en vrais pixels que le jeu (pixels de MAT en nombre entier de pixels
 du tampon). Chaque plan peut avoir un mouvement de caméra (`camera` : travelling, coup de zoom en paliers
 entiers) ; le fond suit moins la caméra que les personnages, ce qui donne du relief.
 

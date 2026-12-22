@@ -55,6 +55,9 @@ export const PHYSIQUE = {
       du saut tapé et du saut chargé (u/s) : environ 0,5 s et 0,65 s en l'air */
   sautSlideMin: 290,
   sautSlideMax: 380,
+  /** barre qu'on allait survoler : on vise ce point avant son bout, sans retenir l'élan sous cette part */
+  marqueBarre: 24,
+  retenueBarre: 0.45,
   /** Slide armé : on rattrape un rail même si les pieds sont passés jusqu'à cette distance dessous */
   rattrapageRail: 26,
   /** vitesse minimale sur une barre : on va toujours jusqu'au bout */

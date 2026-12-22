@@ -102,6 +102,38 @@ function aimant(c: Corps, terrain: Terrain, cmd: Commande, dt: number): void {
   c.vy += P.gravite * P.aimantGravite * k * dt;
 }
 
+/** Temps pour arriver `dy` plus bas en partant à la vitesse verticale `vy` : montée sans aimant, puis
+    descente avec l'aimant. */
+function tempsDeChute(vy: number, dy: number): number {
+  const g = P.gravite * (1 + P.aimantGravite);
+  if (vy >= 0) return (-vy + Math.sqrt(vy * vy + 2 * g * dy)) / g;
+  const montee = -vy / P.gravite;
+  return montee + Math.sqrt((2 * (dy + (vy * vy) / (2 * P.gravite))) / g);
+}
+
+/** Slide armé, en l'air au-dessus d'une barre qu'on allait survoler sans s'y poser (main courante courte,
+    saut pris de trop loin) : on retient l'élan juste ce qu'il faut pour retomber dessus avant son bout. */
+function viseLaBarre(c: Corps, terrain: Terrain, cmd: Commande): void {
+  if (!cmd.rails || c.vx === 0) return;
+  const sens = Math.sign(c.vx);
+  for (const t of terrain.traces) {
+    if (t.genre !== 'rail' || (c.ignore && c.ignore.trace === t.id)) continue;
+    const a = t.points[0]!;
+    const z = t.points[t.points.length - 1]!;
+    const [debut, fin] =
+      sens > 0 ? [Math.min(a.x, z.x), Math.max(a.x, z.x)] : [Math.max(a.x, z.x), Math.min(a.x, z.x)];
+    const vise = fin - sens * P.marqueBarre;
+    if ((c.x - (debut - sens * P.aimantAvant)) * sens < 0 || (vise - c.x) * sens <= 0) continue;
+    const yVise = a.y + ((z.y - a.y) * (vise - a.x)) / (z.x - a.x || 1);
+    if (yVise <= c.y || yVise - c.y > P.aimantHauteur) continue;
+    const duree = tempsDeChute(c.vy, yVise - c.y);
+    const vx = (vise - c.x) / duree;
+    if (Math.abs(vx) >= Math.abs(c.vx) || Math.abs(vx) < Math.abs(c.vx) * P.retenueBarre) continue;
+    c.vx = vx;
+    return;
+  }
+}
+
 /** Pieds un peu sous un rail (arrivé trop bas ou trop tard), Slide armé : on se remet dessus. */
 function rattrapeRail(c: Corps, terrain: Terrain, b: Vec): Impact | null {
   for (const t of terrain.traces) {
@@ -132,6 +164,7 @@ export function avanceAir(c: Corps, terrain: Terrain, cmd: Commande, dt: number)
   sortDeLaRampe(c, cmd);
   controleAir(c, cmd, dt);
   aimant(c, terrain, cmd, dt);
+  viseLaBarre(c, terrain, cmd);
   if (c.ignore) {
     c.ignore.temps -= dt;
     if (c.ignore.temps <= 0) c.ignore = null;

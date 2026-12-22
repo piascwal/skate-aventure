@@ -30,10 +30,11 @@ un joystick (flèches, stick ou joystick tactile) et trois boutons : Saut, Trick
   appuyé pendant le saut : on retombe en manual (juste avant le sol = manual parfait) ; sinon le combo est encaissé.
 - **Public en feu** (`src/jeu/tricks/speciaux.ts`) : jauge pleine = `JEU.dureeFeu` secondes où Trick TENU en
   l'air fait une figure spéciale exagérée (planche `p8_skate_speciaux`) au lieu d'un grab ; tapé, il fait
-  toujours des flips. Aura de flammes autour du skateur (`rendu/aura.ts`). Une chute remet la jauge à zéro.
+  toujours des flips. Halo doré autour du skateur (`rendu/aura.ts`). Une chute remet la jauge à zéro.
 - **Sauts** (`ollie` dans `src/jeu/skateur.ts`) : sur sol presque plat (moins de 25°), la hauteur ne dépend que
   du bouton (tapé ou chargé), jamais de la vitesse ; seuls les rampes et tremplins ajoutent leur élan (les
-  grands sauts sont voulus par le niveau). En plein slide, saut d'une hauteur fixe (`sautSlideMin/Max`), le
+  grands sauts sont voulus par le niveau). Slide armé, un saut qui allait survoler une barre courte (main
+  courante) est retenu juste assez pour s'y poser (`viseLaBarre`). En plein slide, saut d'une hauteur fixe (`sautSlideMin/Max`), le
   temps d'un flip. L'aimant à rail ne tire qu'à la descente.
 - **Ralenti du meilleur combo** (`jeu/ralenti-lecture.ts`, `rendu/combo-ralenti.ts`) : chaque figure tombe en
   grand en haut quand elle commence, puis le combo s'affiche en entier ; bouton de vitesse (×0,25, ×0,5, ×1).

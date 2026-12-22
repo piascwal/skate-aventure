@@ -1,22 +1,8 @@
 /* Le théâtre de papier : une vraie scène 3D (Three.js) où les découpages du jeu sont éclairés, projettent leur
    ombre et sont filmés par une caméra qui tourne et zoome. Ce fichier n'est téléchargé qu'au premier film
    (import à part) ; tout ce qu'il occupe sur la carte graphique est rendu à la fin du film. */
-import {
-  AmbientLight,
-  Color,
-  DirectionalLight,
-  type Group,
-  Mesh,
-  MeshLambertMaterial,
-  type Object3D,
-  PCFShadowMap,
-  PerspectiveCamera,
-  PlaneGeometry,
-  Scene,
-  Vector3,
-  WebGLRenderer,
-} from 'three';
-import { type EtatCamera, type ImagePapier } from '../../jeu/histoire/papier/etat';
+import { type Group, Mesh, MeshLambertMaterial, type Object3D, PlaneGeometry } from 'three';
+import { type ImagePapier } from '../../jeu/histoire/papier/etat';
 import {
   type Affiche,
   type DecorPapier,
@@ -29,22 +15,17 @@ import { ecrisTexte, largeurTexte } from '../police';
 import { ActeurPapier } from './acteurs';
 import { DecorDeLieu } from './decors';
 import { ruban } from './piste';
+import { Studio } from './studio';
 import { Textures } from './textures';
 
-const CHAMP = 30;
 /** hauteur de l'image 3D, en pixels : assez fine pour les découpages, légère pour un téléphone */
 const HAUTEUR_IMAGE = 720;
 const FOND = '#2a1c33';
 const DEGRE = Math.PI / 180;
-const OMBRES = { taille: 1024, demi: 330 };
-const SOLEIL = new Vector3(-170, 330, 260);
 const CHUTE_AFFICHE = 0.5;
 
 export class Theatre {
-  private readonly rendu: WebGLRenderer;
-  private readonly scene = new Scene();
-  private readonly camera = new PerspectiveCamera(CHAMP, 1, 10, 4000);
-  private readonly soleil = new DirectionalLight('#fff1dc', Math.PI * 0.62);
+  private readonly studio = new Studio(FOND);
   private readonly textures = new Textures();
   private readonly acteurs = new Map<QuiPapier, ActeurPapier>();
   private readonly decors = new Map<string, DecorDeLieu>();
@@ -58,21 +39,10 @@ export class Theatre {
     private readonly res: Ressources,
     film: FilmPapier,
   ) {
-    this.rendu = new WebGLRenderer({ antialias: true, powerPreference: 'low-power' });
-    this.rendu.shadowMap.enabled = true;
-    this.rendu.shadowMap.type = PCFShadowMap;
-    this.scene.background = new Color(FOND);
-    this.scene.add(new AmbientLight('#e8dcff', Math.PI * 0.52), this.soleil, this.soleil.target);
-    this.soleil.castShadow = true;
-    this.soleil.shadow.mapSize.set(OMBRES.taille, OMBRES.taille);
-    this.soleil.shadow.bias = -0.002;
-    const vue = this.soleil.shadow.camera;
-    Object.assign(vue, { left: -OMBRES.demi, right: OMBRES.demi, top: OMBRES.demi, bottom: -OMBRES.demi });
-    Object.assign(vue, { near: 10, far: 1200 });
     for (const qui of ['mat', 'mar-1'] as const) {
       const a = new ActeurPapier(qui, res, this.textures);
       this.acteurs.set(qui, a);
-      this.scene.add(a.groupe);
+      this.studio.scene.add(a.groupe);
     }
     this.prepare(film);
   }
@@ -88,27 +58,27 @@ export class Theatre {
         for (let i = 0; i < a.frames; i++) if (!p.images || p.images.includes(i)) this.textures.case(a, i);
       }
     }
-    for (const t of this.textures.toutes) this.rendu.initTexture(t);
+    for (const t of this.textures.toutes) this.studio.rendu.initTexture(t);
     this.chauffe();
   }
 
   /** Une image à blanc avec tout en scène : la carte graphique compile et reçoit tout avant le premier plan. */
   private chauffe(): void {
     const pistes = [...this.rubans.values()];
-    if (pistes.length) this.scene.add(...pistes);
+    if (pistes.length) this.studio.scene.add(...pistes);
     const caches: Object3D[] = [];
-    this.scene.traverse((o) => {
+    this.studio.scene.traverse((o) => {
       if (!o.visible) caches.push(o);
       o.visible = true;
     });
-    this.rendu.render(this.scene, this.camera);
+    this.studio.image();
     for (const o of caches) o.visible = false;
-    if (pistes.length) this.scene.remove(...pistes);
+    if (pistes.length) this.studio.scene.remove(...pistes);
   }
 
   /** Chiffres pour mesurer ce que coûte une image. */
   get mesures(): { appels: number; triangles: number; textures: number; megaoctets: number } {
-    const { render, memory } = this.rendu.info;
+    const { render, memory } = this.studio.rendu.info;
     const megaoctets = Math.round(this.textures.octets / 1e5) / 10;
     return { appels: render.calls, triangles: render.triangles, textures: memory.textures, megaoctets };
   }
@@ -119,19 +89,19 @@ export class Theatre {
     if (deja) return deja;
     const neuf = new DecorDeLieu(d, this.res, this.textures, this.decors.size);
     this.decors.set(cle, neuf);
-    this.scene.add(neuf.groupe);
+    this.studio.scene.add(neuf.groupe);
     return neuf;
   }
 
   private installe(plan: PlanPapier): void {
     this.plan = plan;
     if (!plan.raccord) for (const a of this.acteurs.values()) a.coupe();
-    if (this.piste) this.scene.remove(this.piste);
+    if (this.piste) this.studio.scene.remove(this.piste);
     this.piste = this.rubans.get(plan) ?? null;
-    if (this.piste) this.scene.add(this.piste);
-    if (this.affiche) this.scene.remove(this.affiche);
+    if (this.piste) this.studio.scene.add(this.piste);
+    if (this.affiche) this.studio.scene.remove(this.affiche);
     this.affiche = plan.affiche ? this.creeAffiche(plan.affiche) : null;
-    if (this.affiche) this.scene.add(this.affiche);
+    if (this.affiche) this.studio.scene.add(this.affiche);
   }
 
   private creeAffiche(a: Affiche): Mesh<PlaneGeometry, MeshLambertMaterial> {
@@ -155,26 +125,6 @@ export class Theatre {
       -0.05 + (1 - u) * 0.6 + (u >= 1 ? Math.exp(-(t - a.debut) * 5) * Math.sin(t * 26) * 0.12 : 0);
   }
 
-  private cadre(c: EtatCamera, secousse: number, t: number): void {
-    const tour = c.tour * DEGRE;
-    const haut = c.haut * DEGRE;
-    // écran étroit (portrait) : on recule pour garder la même largeur de scène
-    const recul = Math.max(1, 1.35 / this.camera.aspect);
-    const d = c.dist * recul;
-    const vise = new Vector3(c.x, c.y, c.z);
-    this.camera.position.set(
-      vise.x + Math.sin(tour) * Math.cos(haut) * d,
-      vise.y + Math.sin(haut) * d,
-      vise.z + Math.cos(tour) * Math.cos(haut) * d,
-    );
-    this.camera.position.x += Math.sin(t * 91) * secousse;
-    this.camera.position.y += Math.cos(t * 77) * secousse;
-    this.camera.lookAt(vise);
-    this.camera.rotateZ(c.roulis * DEGRE);
-    this.soleil.target.position.set(c.x, 0, -40);
-    this.soleil.position.copy(this.soleil.target.position).add(SOLEIL);
-  }
-
   /** Une image du film ; rend la toile où elle est dessinée. */
   dessine(img: ImagePapier, temps: number, proportion: number): HTMLCanvasElement {
     const dt = Math.max(0, Math.min(0.1, temps - this.avant));
@@ -194,20 +144,15 @@ export class Theatre {
       a.maj(e, img.camera.tour * DEGRE, dt);
     }
     if (img.plan.affiche) this.majAffiche(img.plan.affiche, img.t);
-    this.cadre(img.camera, img.secousse, img.t);
-    this.rendu.render(this.scene, this.camera);
-    return this.rendu.domElement;
+    this.studio.cadre(img.camera, 0, img.secousse, img.t);
+    return this.studio.image();
   }
 
   private taille(proportion: number): void {
     const petit = HAUTEUR_IMAGE;
     const l = Math.round(proportion >= 1 ? petit * proportion : petit);
     const h = Math.round(proportion >= 1 ? petit : petit / proportion);
-    const c = this.rendu.domElement;
-    if (c.width === l && c.height === h) return;
-    this.rendu.setSize(l, h, false);
-    this.camera.aspect = l / h;
-    this.camera.updateProjectionMatrix();
+    this.studio.taille(l, h);
   }
 
   libere(): void {
@@ -218,8 +163,7 @@ export class Theatre {
         if (o instanceof Mesh) (o as Mesh<PlaneGeometry, MeshLambertMaterial>).geometry.dispose();
       });
     this.textures.libere();
-    this.rendu.dispose();
-    this.rendu.forceContextLoss();
+    this.studio.libere();
   }
 }
 

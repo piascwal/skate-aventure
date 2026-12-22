@@ -42,6 +42,13 @@ un joystick (flèches, stick ou joystick tactile) et trois boutons : Saut, Trick
   temps d'un flip. L'aimant à rail ne tire qu'à la descente.
 - **Ralenti du meilleur combo** (`jeu/ralenti-lecture.ts`, `rendu/combo-ralenti.ts`) : chaque figure tombe en
   grand en haut quand elle commence, puis le combo s'affiche en entier ; bouton de vitesse (×0,25, ×0,5, ×1).
+- **Replay en 3D** (`ui/replay.ts`, `rendu/papier/replay/`, règles pures dans `jeu/replay/`) : le ralenti du meilleur
+  combo est filmé en 3D dans le vrai niveau en papier. Le sol et les pistes ont un volume (`terrain.ts`), le reste est
+  peint par le dessin du jeu sur des dalles transparentes (`dalles.ts`, 26 au plus sur la carte graphique). La caméra
+  part du cadrage du jeu, change de prise à chaque figure, tourne autour des plus grands sauts (super ralenti,
+  `rythme.ts`) et se remet de face sur une paroi. Ce qui passerait devant le skateur est percé (`percee.ts`).
+  Three.js n'est chargé qu'à l'ouverture ; tout est rendu au retour. Sans WebGL, si ça rame (`fluidite.ts`) ou avec le
+  réglage `troisD` coupé, c'est le ralenti dessiné par le jeu.
 - **Figures composées** (`src/jeu/tricks/composees.ts`) : le premier flip d'un saut est un flip de base, parfois
   (`chanceInventeeAuPremier`) une figure inventée ; les suivants du même saut combinent des poses du corps déjà
   dans la banque (`tricks/poses.ts` : sommeil, course, salto…) et la planche dessinée en code. Le joystick

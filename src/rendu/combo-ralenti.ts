@@ -13,6 +13,8 @@ const CYAN = '#9ff0ff';
 const IMPACT = 0.16;
 /** figures précédentes encore visibles au-dessus de la dernière */
 const PRECEDENTES = 3;
+/** combo entier : au-delà, il s'écrit plus petit */
+const LIGNES_EN_GRAND = 3;
 
 /** Coupe le texte en lignes qui tiennent dans `largeur` (au mot près, sans jamais couper un mot). */
 export function enLignes(texte: string, taille: number, largeur: number): string[] {
@@ -63,9 +65,13 @@ function figures(c: Cadre, noms: readonly Apparition[], k: number): void {
   });
 }
 
-function comboEntier(c: Cadre, nom: string, k: number): void {
-  const taille = k * 2;
-  const lignes = enLignes(nom, taille, c.largeur * 0.88);
+/** Toutes les figures du combo ; un très long combo s'écrit plus petit, pour laisser le skateur visible. */
+function comboEntier(c: Cadre, noms: readonly Apparition[], k: number): void {
+  const nom = noms.map((n) => n.nom).join(' + ');
+  const large = c.largeur * 0.88;
+  const grand = enLignes(nom, k * 2, large).length <= LIGNES_EN_GRAND;
+  const taille = grand ? k * 2 : k * 1.25;
+  const lignes = enLignes(nom, taille, large);
   const pas = taille * 10;
   const haut = k * 16 + lignes.length * pas;
   c.ctx.fillStyle = '#0b0b18d0';
@@ -74,14 +80,9 @@ function comboEntier(c: Cadre, nom: string, k: number): void {
   lignes.forEach((l, i) => ecrisTexte(c.ctx, l, c.largeur / 2, k * 17 + i * pas, taille, OR, 'centre'));
 }
 
-export function dessineComboRalenti(
-  c: Cadre,
-  noms: readonly Apparition[],
-  enPause: boolean,
-  nom: string,
-): void {
+export function dessineComboRalenti(c: Cadre, noms: readonly Apparition[], enPause: boolean): void {
   repereEcran(c);
   const k = pixelTexte(c);
-  if (enPause) comboEntier(c, nom, k);
+  if (enPause) comboEntier(c, noms, k);
   else figures(c, noms, k);
 }

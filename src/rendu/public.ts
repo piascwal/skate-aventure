@@ -200,3 +200,53 @@ export function dessinePublic(
     barriere(c, zone, p, vrais.length > 0);
   }
 }
+
+/** Un spectateur pour le replay en 3D : ses pieds, son rang (0 : devant), ses deux images et sa taille. */
+export interface PlacePublic {
+  x: number;
+  y: number;
+  rang: number;
+  regarde: ImageRognee;
+  crie: ImageRognee;
+  /** taille d'un pixel de l'image, en unités */
+  unite: number;
+  graine: number;
+}
+
+const enImage = (c: HTMLCanvasElement): ImageRognee => ({
+  source: c,
+  sx: 0,
+  sy: 0,
+  largeur: c.width,
+  hauteur: c.height,
+});
+
+/** Les spectateurs entre x0 et x1, aux mêmes places et avec les mêmes têtes que dans le jeu. */
+export function placesDuPublic(
+  publics: readonly Public[],
+  res: Ressources,
+  p: Palette,
+  lieu: string | undefined,
+  [x0, x1]: readonly [number, number],
+): PlacePublic[] {
+  const lieux = illustres(res, lieu ?? 'port');
+  const riders = spectateurs(res, RIDERS);
+  const gens = lieux.length ? [] : silhouettes(res, p);
+  if (!gens.length && !lieux.length) return [];
+  return publics.flatMap((zone) =>
+    [0, 1].flatMap((rang) =>
+      zone.ys.flatMap((y, i): PlacePublic[] => {
+        const x = zone.x0 + i * zone.pas + rang * (lieux.length ? 9 : 7);
+        if (x < x0 || x > x1) return [];
+        const graine = Math.floor(hasard(x * 0.37 + rang) * 1000);
+        if (!lieux.length) {
+          if (i % 2) return [];
+          const img = enImage(gens[graine % gens.length]!);
+          return [{ x, y, rang, regarde: img, crie: img, unite: HAUTEUR / img.hauteur, graine }];
+        }
+        if ((i + rang * 2) % ECART_ILLUSTRE) return [];
+        return [{ x, y, rang, ...choisit({ lieu: lieux, riders }, graine), unite: UNITE_PAR_PIXEL, graine }];
+      }),
+    ),
+  );
+}

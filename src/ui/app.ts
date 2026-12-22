@@ -272,7 +272,7 @@ export class App {
 
   /** Le plus gros combo au ralenti, en boucle, jusqu'au retour au bilan. */
   private ralenti(): void {
-    this.session.lanceRalenti();
+    this.session.lanceRalenti(this.prefs.troisD);
     this.montre(
       menuRalenti(
         () => this.session.vitesseRalentiSuivante(),

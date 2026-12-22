@@ -46,8 +46,8 @@ export const chargePreferences = (): Preferences => {
     pseudo: '',
     perso: 'mat',
     histoire: true,
-    troisD: true,
     paysage: true,
+    troisD: true,
     ...lis<Partial<Preferences>>(CLE_PREFS, {}),
   };
   return { ...p, perso: persoDe(p.perso).id };

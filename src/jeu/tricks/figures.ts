@@ -8,6 +8,7 @@ import { TALENTS_NEUTRES, type Talents } from '../progression';
 import { TRICKS as R } from '../reglages';
 import { type Cap, type DefTrick, GROS_AIR, MANUAL, choisitGrind } from './catalogue';
 import { type Hasard, hasardDuJeu, varie } from './hasard';
+import { etapeA } from './composees';
 import { dureeCourte, estCourte, figureCourte, figureTenue } from './speciaux';
 import { type Combo, ajoute, comboVide, libelle, multiplicateur, nomComplet, prolonge, total } from './combo';
 
@@ -24,6 +25,8 @@ export interface EntreeTricks {
   /** Manual tenu : à la réception, on enchaîne en manual (pas de timing à viser) */
   manualTenu: boolean;
   cap: Cap;
+  /** temps qui reste en l'air (calculé seulement quand une figure commence) ; absent : on n'en sait rien */
+  resteEnLAir?: () => number;
 }
 
 export const ENTREE_TRICKS_VIDE: EntreeTricks = {
@@ -97,6 +100,14 @@ export const etatTricks = (talents: Talents = TALENTS_NEUTRES): EtatTricks => ({
 
 export const dureeFlip = (e: EtatTricks): number => R.dureeFlip * e.talents.dureeFlip;
 
+/** Ce que montre la dernière figure du combo : ses poses l'une après l'autre, puis la dernière et le flip. */
+export function nomEnCours(e: EtatTricks, combo: Combo): string {
+  const f = e.figure;
+  if (f?.def.etapes) return etapeA(f.def.etapes, f.temps / dureeFlip(e)).etape.nom;
+  const dernier = combo.elements.at(-1);
+  return dernier?.fin ?? dernier?.nom ?? '';
+}
+
 export function banque(e: EtatTricks): void {
   e.attenteBanque = null;
   if (!e.combo.elements.length) return;
@@ -137,7 +148,8 @@ export function decolle(e: EtatTricks): void {
 }
 
 function commence(e: EtatTricks, def: DefTrick, tenu: boolean): void {
-  const el = ajoute(e.combo, def.id, def.nom, def.points * e.talents.points);
+  const plus = def.etapes ? { poids: def.etapes.length, fin: def.etapes.at(-1)!.nom } : {};
+  const el = ajoute(e.combo, def.id, def.nom, def.points * e.talents.points, plus);
   e.pointsSaut += el.points;
   e.figure = { def, temps: 0, tenu, lache: 0 };
   e.evenements.push({ type: 'trick', nom: def.nom });
@@ -181,17 +193,21 @@ export function majAir(e: EtatTricks, entree: EntreeTricks, dt: number): void {
   if (e.figure) return;
   const s = e.suivante;
   e.suivante = null;
-  const pointsSaut = e.pointsSaut > 0;
-  if (s) commenceSelon(e, s.grab ? figureTenue(e.hasard, e.enFeu, s.cap, e.combo) : null, s.cap, pointsSaut);
-  else if (entree.flip) commenceSelon(e, null, entree.cap, pointsSaut);
+  if (s) commenceSelon(e, s.grab ? figureTenue(e.hasard, e.enFeu, s.cap, e.combo) : null, s.cap, entree);
+  else if (entree.flip) commenceSelon(e, null, entree.cap, entree);
   else if (entree.grabAppui || entree.grabTenu)
-    commenceSelon(e, figureTenue(e.hasard, e.enFeu, entree.cap, e.combo), entree.cap, pointsSaut);
+    commenceSelon(e, figureTenue(e.hasard, e.enFeu, entree.cap, e.combo), entree.cap, entree);
 }
 
 /** Commence la figure tenue donnée (grab, ou spéciale en feu), sinon un flip. */
-function commenceSelon(e: EtatTricks, tenue: DefTrick | null, cap: Cap, dejaFigure: boolean): void {
+function commenceSelon(e: EtatTricks, tenue: DefTrick | null, cap: Cap, entree: EntreeTricks): void {
   if (tenue) return commence(e, tenue, tenue.famille === 'grab');
-  commence(e, figureCourte(e.hasard, cap, e.combo, dejaFigure), false);
+  const saut = {
+    dejaFigure: e.pointsSaut > 0,
+    reste: entree.resteEnLAir?.() ?? 0,
+    dureeFlip: dureeFlip(e),
+  };
+  commence(e, figureCourte(e.hasard, cap, e.combo, saut), false);
 }
 
 /** La figure en cours empêche-t-elle de se réceptionner ? */

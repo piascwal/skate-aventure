@@ -48,7 +48,7 @@ function figures(c: Cadre, noms: readonly Apparition[], k: number): void {
   ecrisTexte(c.ctx, derniere.nom, c.largeur / 2, y, taille, couleur, 'centre');
   ecrisTexte(
     c.ctx,
-    `× ${noms.length}`,
+    `× ${noms.reduce((n, a) => n + a.poids, 0)}`,
     c.largeur / 2,
     haut + pose * HAUTEUR_GLYPHE + k * 4,
     k * 2,

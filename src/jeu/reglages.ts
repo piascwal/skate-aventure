@@ -66,6 +66,12 @@ export const PHYSIQUE = {
 
 export const TRICKS = {
   dureeFlip: 0.32,
+  /** figures composées : durée d'un flip double (en flips simples), temps gardé libre avant la réception,
+      chance de prendre une forme longue quand elle tient, chance d'inventer dès le premier flip */
+  dureeGrandFlip: 1.4,
+  margeFigureLongue: 0.14,
+  chanceFigureLongue: 0.6,
+  chanceInventeeAuPremier: 0.2,
   /** pose tenue d'une figure spéciale (public en feu) */
   dureeSpecial: 0.5,
   recuperationGrab: 0.05,

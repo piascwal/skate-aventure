@@ -2,10 +2,10 @@
    figure exagérée au lieu d'un grab (tapé, il fait toujours des flips). La jauge retombe à zéro à la chute. Une seule pose clé (planche p8_skate_speciaux), tenue un instant ;
    tirée au hasard, jamais deux fois la même de suite. */
 import { TRICKS as R } from '../reglages';
-import { type Cap, type DefTrick, choisitFlip, choisitGrab } from './catalogue';
+import { type Cap, type DefTrick, HARDFLIP, choisitFlip, choisitGrab } from './catalogue';
 import { type Combo } from './combo';
-import { composee } from './composees';
-import { type Hasard, varie } from './hasard';
+import { composee, dureeEnFlips } from './composees';
+import { type Hasard, estVariable, varie } from './hasard';
 
 const special = (id: string, nom: string, points: number): DefTrick => ({
   id,
@@ -17,12 +17,12 @@ const special = (id: string, nom: string, points: number): DefTrick => ({
 });
 
 export const SPECIAUX: readonly DefTrick[] = [
-  special('etoile', "L'ÉTOILE", 500),
+  special('etoile', 'STARFISH', 500),
   special('superman', 'SUPERMAN', 450),
   special('christ', 'CHRIST AIR', 500),
-  special('helico', "L'HÉLICO", 550),
-  special('ange', "SAUT DE L'ANGE", 600),
-  special('pogo', 'POGO FOU', 450),
+  special('helico', 'HELICOPTER', 550),
+  special('ange', 'SWAN DIVE', 600),
+  special('pogo', 'CRAZY POGO', 450),
 ];
 
 /** Figure courte (jouée d'un bloc, sans tenir) : flip ou figure spéciale. */
@@ -30,7 +30,7 @@ export const estCourte = (d: DefTrick): boolean => d.famille === 'flip' || d.fam
 
 /** Durée d'une figure courte. */
 export const dureeCourte = (d: DefTrick, dureeFlip: number): number =>
-  d.famille === 'special' ? R.dureeSpecial : dureeFlip;
+  d.famille === 'special' ? R.dureeSpecial : dureeFlip * dureeEnFlips(d);
 
 /** Une figure spéciale au hasard, différente de la précédente. */
 function choisitSpecial(h: Hasard, precedente: string | null): DefTrick {
@@ -38,12 +38,20 @@ function choisitSpecial(h: Hasard, precedente: string | null): DefTrick {
   return choix[Math.min(choix.length - 1, Math.floor(h.tire() * choix.length))]!;
 }
 
-/** Trick tapé en l'air : un flip, composé s'il n'est pas la première figure du saut (même en feu : les
-    flips s'enchaînent toujours au tapé). */
-export function figureCourte(h: Hasard, cap: Cap, combo: Combo, dejaFigure = false): DefTrick {
-  const precedente = combo.elements.at(-1)?.id ?? null;
+/** Le saut où l'on tape Trick : a-t-on déjà fait une figure, combien de temps reste-t-il en l'air ? */
+export interface Saut {
+  dejaFigure: boolean;
+  reste: number;
+  dureeFlip: number;
+}
+
+/** Trick tapé en l'air : la première figure du saut est un flip de base, parfois une figure composée ; les
+    suivantes sont toujours composées (même en feu : les flips s'enchaînent toujours au tapé). */
+export function figureCourte(h: Hasard, cap: Cap, combo: Combo, saut: Saut): DefTrick {
   const flip = choisitFlip(varie(h, cap));
-  return dejaFigure ? composee(h, flip, precedente) : flip;
+  if (saut.dejaFigure || h.tire() >= 1 - R.chanceInventeeAuPremier)
+    return composee(h, flip, combo.elements.at(-1)?.id ?? null, saut.reste, saut.dureeFlip);
+  return estVariable(cap) && flip.id === 'kickflip' && h.tire() >= 0.5 ? HARDFLIP : flip;
 }
 
 /** Trick tenu en l'air : un grab, ou une figure spéciale si le public est en feu. */

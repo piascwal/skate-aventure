@@ -1,18 +1,23 @@
 import { describe, expect, it } from 'vitest';
 import { MOUVEMENTS, PLANCHE_DE_BASE, mouvementDe, numeroMouvement } from '../src/jeu/planches';
-import { comboVide } from '../src/jeu/tricks/combo';
-import { POSES_CORPS } from '../src/jeu/tricks/composees';
-import { figureCourte, figureTenue } from '../src/jeu/tricks/speciaux';
+import { TRICKS } from '../src/jeu/reglages';
+import { ajoute, comboVide, multiplicateur } from '../src/jeu/tricks/combo';
+import { composee, etapeA } from '../src/jeu/tricks/composees';
+import { choisitFlip } from '../src/jeu/tricks/catalogue';
+import { POSES_CORPS } from '../src/jeu/tricks/poses';
+import { dureeFlip, etatTricks } from '../src/jeu/tricks/figures';
+import { dureeCourte, figureCourte, figureTenue } from '../src/jeu/tricks/speciaux';
 import { COTE, pixelsPlanche, rotationDe } from '../src/rendu/planche-pixels';
 
 const hasard = (v: number) => ({ tire: () => v, dernier: null });
+const saut = (dejaFigure: boolean, reste = 0) => ({ dejaFigure, reste, dureeFlip: TRICKS.dureeFlip });
 
 describe('figures composées', () => {
   it('le premier flip du saut garde son image, les suivants sont composés', () => {
-    const premier = figureCourte(hasard(0), 'haut', comboVide(), false);
-    expect(premier.mouvement).toBeUndefined();
-    const suivant = figureCourte(hasard(0), 'haut', comboVide(), true);
-    expect(suivant.mouvement).toBe('impossible');
+    const premier = figureCourte(hasard(0), 'haut', comboVide(), saut(false));
+    expect(premier.etapes).toBeUndefined();
+    const suivant = figureCourte(hasard(0), 'haut', comboVide(), saut(true));
+    expect(suivant.etapes?.map((e) => e.mouvement)).toEqual(['impossible']);
     expect(suivant.nom).toMatch(/^[A-Z ]+ IMPOSSIBLE$/);
     expect(POSES_CORPS.map((p) => p.anim)).toContain(suivant.anim);
     expect(suivant.points).toBeGreaterThan(premier.points);
@@ -20,12 +25,42 @@ describe('figures composées', () => {
 
   it('jamais deux fois la même pose de suite', () => {
     const combo = comboVide();
-    combo.elements.push({ id: `${POSES_CORPS[0]!.id}-kickflip`, nom: '', points: 0 });
-    expect(figureCourte(hasard(0), 'haut', combo, true).id.startsWith(POSES_CORPS[0]!.id)).toBe(false);
+    combo.elements.push({ id: `${POSES_CORPS[0]!.id}:kickflip`, nom: '', points: 0 });
+    expect(figureCourte(hasard(0), 'haut', combo, saut(true)).id.startsWith(POSES_CORPS[0]!.id)).toBe(false);
+  });
+
+  it('un premier flip est parfois inventé', () => {
+    expect(figureCourte(hasard(0.99), 'haut', comboVide(), saut(false)).etapes).toBeDefined();
+  });
+
+  it('plus il reste de temps en l’air, plus la figure est longue, et elle a toujours le temps de finir', () => {
+    const e = etatTricks();
+    const nombres = [0.3, 0.7, 1, 1.5].map((reste) => {
+      const d = composee(hasard(0), choisitFlip('arriere'), null, reste);
+      if (reste > 0.5) expect(dureeCourte(d, dureeFlip(e))).toBeLessThan(reste);
+      return d.etapes!.length;
+    });
+    expect(nombres).toEqual([1, 1, 2, 3]);
+    const longue = composee(hasard(0), choisitFlip('arriere'), null, 1.5);
+    expect(longue.nom).toBe('VICTORY FIST PUMP SHOCKED DOUBLE HEELFLIP');
+  });
+
+  it('les poses s’enchaînent, puis restent sur la dernière', () => {
+    const { etapes } = composee(hasard(0), choisitFlip('haut'), null, 1.5);
+    expect(etapeA(etapes!, 0).n).toBe(0);
+    expect(etapeA(etapes!, 1.5)).toMatchObject({ n: 1, progres: 0.5 });
+    expect(etapeA(etapes!, 99)).toMatchObject({ n: 2, progres: 1 });
+  });
+
+  it('une figure à trois poses compte pour trois dans le multiplicateur', () => {
+    const combo = comboVide();
+    ajoute(combo, 'a', 'A', 100, { poids: 3 });
+    ajoute(combo, 'b', 'B', 100);
+    expect(multiplicateur(combo)).toBe(4);
   });
 
   it('en feu : tapé, toujours un flip ; tenu, une figure spéciale au lieu du grab', () => {
-    expect(figureCourte(hasard(0), 'haut', comboVide(), true).famille).toBe('flip');
+    expect(figureCourte(hasard(0), 'haut', comboVide(), saut(true)).famille).toBe('flip');
     expect(figureTenue(hasard(0), 5, 'haut', comboVide()).famille).toBe('special');
     expect(figureTenue(hasard(0), 0, 'haut', comboVide()).famille).toBe('grab');
   });

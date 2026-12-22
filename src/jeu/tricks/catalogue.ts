@@ -4,6 +4,17 @@ import { type Mouvement } from '../planches';
 
 export type Famille = 'flip' | 'grab' | 'grind' | 'manual' | 'air' | 'special';
 
+/** Un morceau de figure composée : une pose du corps, et la planche dessinée en code dessous. */
+export interface Etape {
+  /** affiché pendant l'étape : la pose, et le flip avec la dernière */
+  nom: string;
+  anim: string;
+  images: readonly number[];
+  mouvement: Mouvement;
+  /** en nombre de flips simples */
+  duree: number;
+}
+
 export interface DefTrick {
   id: string;
   nom: string;
@@ -13,8 +24,8 @@ export interface DefTrick {
   anim: string;
   /** images de l'animation à montrer (dans l'ordre) */
   images: readonly number[];
-  /** planche dessinée en code sous une pose sans planche (figure composée) */
-  mouvement?: Mouvement;
+  /** figure composée : ses poses, l'une après l'autre */
+  etapes?: readonly Etape[];
 }
 
 /** Direction du joystick par rapport au sens du skateur (la verticale l'emporte en diagonale). */
@@ -57,6 +68,9 @@ export const FLIPS: Table = {
   bas: flip('shoveit', 'POP SHOVE-IT', 80),
 };
 
+/** Flip de plus, sans direction à lui : il remplace parfois le kickflip tiré au hasard. */
+export const HARDFLIP: DefTrick = flip('hardflip', 'HARDFLIP', 200);
+
 export const GRABS: Table = {
   neutre: grab('indy', 'INDY', 80),
   avant: grab('melon', 'MELON', 90),
@@ -97,7 +111,9 @@ export const choisitGrind = (cap: Cap): DefTrick => GRINDS[cap];
 
 /** Toutes les animations de tricks (pour vérifier que la banque les fournit). */
 export const ANIMS_TRICKS: readonly string[] = [
-  ...new Set([...[FLIPS, GRABS, GRINDS].flatMap((t) => Object.values(t)), MANUAL].map((d) => d.anim)),
+  ...new Set(
+    [...[FLIPS, GRABS, GRINDS].flatMap((t) => Object.values(t)), HARDFLIP, MANUAL].map((d) => d.anim),
+  ),
 ];
 
 export function capDe(dirX: -1 | 0 | 1, dirY: -1 | 0 | 1, sens: 1 | -1): Cap {

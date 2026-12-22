@@ -26,10 +26,12 @@ const grab: EntreeTricks = { ...repos, grabAppui: true, grabTenu: true };
 describe('figures en l’air', () => {
   it('Flip + direction choisit le flip', () => {
     const e = etatTricks();
+    e.hasard.tire = () => 0; // le premier flip reste un flip de base
     decolle(e);
     flip(e, 'haut');
     expect(e.figure?.def.nom).toBe('IMPOSSIBLE');
     const f = etatTricks();
+    f.hasard.tire = () => 0;
     decolle(f);
     flip(f, 'bas');
     expect(f.figure?.def.nom).toBe('POP SHOVE-IT');
@@ -67,6 +69,7 @@ describe('figures en l’air', () => {
 
   it('deux flips enchaînés puis réception : combo ×2 encaissé après la fenêtre du manual', () => {
     const e = etatTricks();
+    e.hasard.tire = () => 0; // première variante de chaque famille
     decolle(e);
     flip(e, 'bas');
     attends(e, TRICKS.dureeFlip);
@@ -83,6 +86,7 @@ describe('figures en l’air', () => {
 
   it('le même trick répété rapporte moins', () => {
     const e = etatTricks();
+    e.hasard.tire = () => 0; // que des flips de base au premier
     decolle(e);
     flip(e, 'bas');
     attends(e, TRICKS.dureeFlip);
@@ -210,7 +214,8 @@ describe('figures au hasard', () => {
 
   it('un tirage fixé donne la figure attendue', () => {
     const e = etatTricks();
-    e.hasard.tire = () => 0.99;
+    const tirages = [0.99, 0];
+    e.hasard.tire = () => tirages.shift()!;
     decolle(e);
     flip(e, 'avant');
     expect(e.figure?.def.nom).toBe('POP SHOVE-IT');

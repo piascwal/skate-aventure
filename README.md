@@ -125,6 +125,10 @@ escalier) est décrit dans `niveaux/modules-ville.ts` (profil relevé sur l'imag
 de trois quarts). « Jouer » reprend l'histoire au premier niveau pas encore terminé ; « Niveaux » lance directement
 un niveau, sans l'histoire.
 
+**Barres** (`rendu/rails.ts`, `rendu/rails-profil.ts`) : un mélange voulu. Les barres posées sur une route vue
+en profondeur gardent le kit un peu décalé (`kit-rail`) ; celles posées sur un module, une mezzanine, ou très
+hautes, sont de profil (`kit-rail-profil` : fût à fourche, tour en treillis au-delà de 160).
+
 **Pesanteur sur les murs et les plafonds** (`physique/sol.ts`) : on ne pousse plus en surplomb ; au plafond ou en haut
 d'un looping, on tient seulement si la vitesse bat la pesanteur dans la courbe (`tenueCourbe`), sinon on
 décroche et on tombe. Un looping précédé d'un long plat a donc un booster.

@@ -2,7 +2,7 @@
    à dos (en W) sur une scène en hauteur, au milieu du public. Deux runs de 45 secondes notés par le jury, la
    meilleure note compte. Tout se joue dans les courbes : pomper pour monter, enchaîner les airs au coping,
    passer le spine d'une rampe à l'autre. Un plateau à chaque bout, fermé par un panneau qui renvoie. */
-import { PALIERS_CONTEST } from '../contest';
+import { type ReglesContest, paliersDe } from '../contest';
 import { Tortue } from '../geometrie/tortue';
 import { type Trace, pointA } from '../geometrie/trace';
 import { type Vec } from '../geometrie/vecteur';
@@ -10,7 +10,6 @@ import { Constructeur } from './constructeur';
 import { type Niveau } from './types';
 
 const DUREE_RUN = 45;
-const RUNS = 2;
 
 /** hauteur du coping (et des plateaux) au-dessus du fond plat : trois fois le skateur */
 const COPING = -140;
@@ -20,6 +19,22 @@ const FOND = 250;
 /** épaisseur du spine entre ses deux copings */
 const SPINE = 10;
 const PLATEAU = 260;
+/** Les adversaires (inventés) : la première note est celle du champion en titre. */
+const REGLES: ReglesContest = {
+  runs: 2,
+  duree: DUREE_RUN,
+  coping: COPING,
+  objectifs: { variete: 16, combo: 50000, hauteur: 200, posees: 8 },
+  rivaux: [
+    { nom: 'NINO', note: 86 },
+    { nom: 'JADE', note: 79 },
+    { nom: 'CLEM', note: 72 },
+    { nom: 'TAO', note: 64 },
+    { nom: 'RORO', note: 55 },
+    { nom: 'LOU', note: 46 },
+    { nom: 'SACHA', note: 35 },
+  ],
+};
 /** petite courbe au pied du panneau qui ferme chaque plateau : on y rebondit vers la rampe */
 const RENVOI = 30;
 /** hauteur du sol de la place sous le plancher de la scène */
@@ -81,8 +96,8 @@ export function niveauContest(numero: number): Niveau {
     departS: depart.longueur - 90,
     tempsReference: DUREE_RUN,
     chrono: DUREE_RUN,
-    contest: { runs: RUNS, duree: DUREE_RUN, coping: COPING },
-    paliers: PALIERS_CONTEST,
+    contest: REGLES,
+    paliers: paliersDe(REGLES.rivaux),
     scene: {
       x0: depart.points[0]!.x,
       x1: bout(fin).x,

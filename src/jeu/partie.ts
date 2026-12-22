@@ -261,6 +261,9 @@ function entreDeuxRuns(p: Partie, c: Contest, dt: number): void {
   p.looping = null;
 }
 
+/** En l'air par son propre saut : un envol sur ressort n'impressionne pas le jury. */
+const enSaut = (sk: Skateur): boolean => !sk.corps.sol && !sk.propulse;
+
 export function majPartie(p: Partie, entree: EntreeJeu, dt: number): void {
   const pause = p.contest !== null && p.contest.pause !== null;
   const finie = p.arrivee !== null || pause;
@@ -277,8 +280,7 @@ export function majPartie(p: Partie, entree: EntreeJeu, dt: number): void {
   traiteSignaux(p);
   interagit(p);
   traiteTricks(p);
-  if (p.contest && !finie)
-    suitHauteur(p.contest, p.skateur.corps.y, !p.skateur.corps.sol, p.skateur.chute > 0);
+  if (p.contest && !finie) suitHauteur(p.contest, p.skateur.corps.y, enSaut(p.skateur), p.skateur.chute > 0);
   majObjets(p, dt);
   majFeu(p, dt);
   if (p.skateur.corps.y > p.niveau.yChute) repart(p);

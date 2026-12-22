@@ -166,5 +166,7 @@ export const JEU = {
   /** jauge pleine : le public reste en feu ce temps-là (figures spéciales débloquées) */
   dureeFeu: 8,
   /** jauge après le feu */
+  /** étoile ramassée pendant un contest : part de la jauge du public */
+  ferveurEtoile: 0.03,
   ferveurApresFeu: 0.5,
 } as const;

@@ -1,6 +1,6 @@
 /* Écrans de menu : titre, pause, résultat de fin de niveau. Une action principale par écran. */
 import { textePixel } from './texte-pixel';
-import { type Contest, RIVAUX, meilleureNote, placeDe } from '../jeu/contest';
+import { type Contest, classementDe } from '../jeu/contest';
 import { NIVEAUX } from '../jeu/niveaux';
 import { type Partie, type bilan } from '../jeu/partie';
 import { chrono } from '../rendu/hud';
@@ -128,12 +128,13 @@ export function menuFin(
     { class: 'ecran-menu voile' },
     el(
       'div',
-      { class: 'panneau large' },
+      { class: `panneau large${r.contest ? ' contest' : ''}` },
       el(
         'div',
         { class: 'colonne' },
         el('h2', { class: 'sous-titre' }, r.niveau),
         el('div', { class: 'rang' }, r.rang),
+        r.contest && !classement && tableauRivaux(r.contest, r.total),
       ),
       actions(lignes, classement, { suivant, rejouer, quitter }, comboDe(r.nomMeilleurCombo, revoir)),
     ),
@@ -141,15 +142,34 @@ export function menuFin(
   );
 }
 
-/** Bilan d'un contest : la note de chaque run, la place obtenue avec la meilleure. */
+/** Bilan d'un contest : la note de chaque run (ou le détail d'un run unique), puis la meilleure. */
 function lignesContest(r: Resultat, c: Contest): [string, string][] {
-  const place = placeDe(meilleureNote(c));
+  const seul = c.notes.length === 1 ? c.notes[0] : undefined;
+  const notes: [string, string][] = seul
+    ? [
+        ['Variété', String(seul.variete)],
+        ['Combo', String(seul.combo)],
+        ['Hauteur', String(seul.hauteur)],
+        ['Propreté', String(seul.proprete)],
+      ]
+    : c.notes.map((n, i) => [`Run ${i + 1}`, `${n.total}/100`]);
   return [
-    ...c.notes.map((n, i): [string, string] => [`Run ${i + 1}`, `${n.total}/100`]),
+    ...notes,
+    [r.record ? 'Note · record !' : 'Note du jury', `${r.total}/100`],
     ['Plus gros combo', String(r.meilleurCombo)],
-    [r.record ? 'Note · record !' : 'Meilleure note', `${r.total}/100`],
-    ['Classement', `${place === 1 ? '1er' : `${place}e`} sur ${RIVAUX.length + 1}`],
   ];
+}
+
+/** Le classement du contest en solo : les rivaux et le joueur, à sa place. */
+function tableauRivaux(c: Contest, note: number): HTMLElement {
+  return el(
+    'div',
+    { class: 'tableau rivaux' },
+    ...classementDe(note, c.regles.rivaux).flatMap((l, i) => {
+      const classe = { class: l.joueur ? 'joueur' : '' };
+      return [el('span', classe, `${i + 1}. ${l.nom}`), el('span', classe, String(l.note))];
+    }),
+  );
 }
 
 /** Sous la ligne du plus gros combo : le bouton qui le montre au ralenti avec son nom en entier, ou, sans

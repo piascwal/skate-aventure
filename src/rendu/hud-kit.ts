@@ -70,7 +70,8 @@ function score(c: Cadre, kit: Prop, p: Partie, k: number): number {
   const y = Math.round(m + t.h / 2 - (taille * HAUTEUR_GLYPHE) / 2);
   ecrisTexte(c.ctx, texte, m + t.l / 2, y, taille, CREME, 'centre', ENCRE);
   const contest = p.contest;
-  const debut = contest ? `RUN ${contest.run + 1}/${contest.regles.runs}` : `${p.etoiles}*`;
+  const debut =
+    contest && contest.regles.runs > 1 ? `RUN ${contest.run + 1}/${contest.regles.runs}` : `${p.etoiles}*`;
   const infos = `${debut}  ${chrono(tempsAffiche(p))}`;
   ecrisTexte(
     c.ctx,

@@ -20,7 +20,9 @@ const LARGEUR_CARTE = 150;
 const HAUTEUR_CARTE = 82;
 const LARGEUR_BARRE = 60;
 
-/** À gauche pendant le run : la note en direct et la variété. */
+const ordinal = (place: number): string => (place === 1 ? '1ER' : `${place}E`);
+
+/** À gauche pendant le run : la note en direct, la place qu'elle donnerait et la variété. */
 function enDirect(c: Cadre, contest: Contest, k: number): void {
   const n = noteDe(contest);
   const x = 7 * k;
@@ -28,13 +30,15 @@ function enDirect(c: Cadre, contest: Contest, k: number): void {
   const y = 106 * k;
   ecrisTexte(c.ctx, `NOTE ${n.total}`, x, y, k, OR, 'gauche', ENCRE);
   ecrisTexte(c.ctx, `FIGURES ${contest.figures.size}`, x, y + 10 * k, k, CREME, 'gauche', ENCRE);
+  const place = placeDe(Math.max(n.total, meilleureNote(contest)), contest.regles.rivaux);
+  ecrisTexte(c.ctx, ordinal(place), x + 60 * k, y, k, CYAN, 'gauche', ENCRE);
   if (contest.notes.length)
     ecrisTexte(c.ctx, `À BATTRE ${meilleureNote(contest)}`, x, y + 20 * k, k, CYAN, 'gauche', ENCRE);
 }
 
 function critere(c: Cadre, n: Note, i: number, x: number, y: number, k: number): void {
   const { cle, nom } = CRITERES[i]!;
-  const max = JURY[cle].max;
+  const max = JURY[cle];
   ecrisTexte(c.ctx, nom, x, y, k, CREME, 'gauche', null);
   const bx = x + 54 * k;
   c.ctx.fillStyle = '#4a3a5e';
@@ -55,11 +59,19 @@ function carte(c: Cadre, contest: Contest, n: Note, k: number): void {
   c.ctx.fillRect(x, y, l, HAUTEUR_CARTE * k);
   c.ctx.fillStyle = '#ff3a6a';
   c.ctx.fillRect(x, y, l, 2 * k);
-  ecrisTexte(c.ctx, `RUN ${contest.notes.length}`, x + 8 * k, y + 9 * k, k, CREME, 'gauche', null);
+  ecrisTexte(
+    c.ctx,
+    contest.regles.runs > 1 ? `RUN ${contest.notes.length}` : 'LE JURY',
+    x + 8 * k,
+    y + 9 * k,
+    k,
+    CREME,
+    'gauche',
+    null,
+  );
   ecrisTexte(c.ctx, `${n.total}/100`, x + l - 8 * k, y + 6 * k, 2 * k, OR, 'droite', ENCRE);
   CRITERES.forEach((_, i) => critere(c, n, i, x + 8 * k, y + (26 + i * 10) * k, k));
-  const place = placeDe(meilleureNote(contest));
-  const rang = `${place === 1 ? '1ER' : `${place}E`} AU CLASSEMENT`;
+  const rang = `${ordinal(placeDe(meilleureNote(contest), contest.regles.rivaux))} AU CLASSEMENT`;
   ecrisTexte(c.ctx, rang, c.largeur / 2, y + 70 * k, k, CYAN, 'centre', null);
 }
 

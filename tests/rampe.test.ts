@@ -64,22 +64,25 @@ describe('saut vers le haut d’une rampe verticale', () => {
     expect(RAMPES.length).toBeGreaterThan(18);
   });
 
-  it.each(RAMPES)('$nom, rampe $trace ($cote) : on monte, le temps d’un grab, et l’on retombe dedans', (r) => {
-    for (const reste of [2, 30, 60])
-      for (const vitesse of [150, 420, 700]) {
-        const p = creePartie(NIVEAUX[r.n]!());
-        const bord = lache(p, r.trace, r.cote, reste, vitesse);
-        const { haut, recul, duree, saute } = vol(p, bord, r.cote);
-        const cas = `reste ${reste}, vitesse ${vitesse}`;
-        expect(haut, cas).toBeGreaterThan(65);
-        expect(recul, cas).toBeLessThan(1);
-        expect(saute, cas).toBeLessThan(8);
-        // lancé à fond, on peut monter jusque sur une passerelle au-dessus de la rampe
-        if (vitesse < 700) expect(duree, cas).toBeGreaterThan(0.75);
-        if (vitesse < 700) expect(p.skateur.corps.sol?.trace, cas).toBe(r.trace);
-        expect(p.skateur.chute, cas).toBeLessThanOrEqual(0);
-      }
-  });
+  it.each(RAMPES)(
+    '$nom, rampe $trace ($cote) : on monte, le temps d’un grab, et l’on retombe dedans',
+    (r) => {
+      for (const reste of [2, 30, 60])
+        for (const vitesse of [150, 420, 700]) {
+          const p = creePartie(NIVEAUX[r.n]!());
+          const bord = lache(p, r.trace, r.cote, reste, vitesse);
+          const { haut, recul, duree, saute } = vol(p, bord, r.cote);
+          const cas = `reste ${reste}, vitesse ${vitesse}`;
+          expect(haut, cas).toBeGreaterThan(65);
+          expect(recul, cas).toBeLessThan(1);
+          expect(saute, cas).toBeLessThan(8);
+          // lancé à fond, on peut monter jusque sur une passerelle au-dessus de la rampe
+          if (vitesse < 700) expect(duree, cas).toBeGreaterThan(0.75);
+          if (vitesse < 700) expect(p.skateur.corps.sol?.trace, cas).toBe(r.trace);
+          expect(p.skateur.chute, cas).toBeLessThanOrEqual(0);
+        }
+    },
+  );
 
   it('avec la flèche du côté du plateau, on se pose sur le plat', () => {
     for (const reste of [2, 60, 120]) {

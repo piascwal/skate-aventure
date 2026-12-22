@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
-  JURY,
-  RIVAUX,
+  COUT_CHUTE,
+  classementDe,
   creeContest,
   finDeRun,
   noteCombo,
@@ -26,14 +26,15 @@ const pose = (p: Partie, trace: number, part: number, vitesse: number) => {
 const sensDuRoulis = (p: Partie) => Math.sign(p.skateur.corps.sol?.vitesse ?? 0) as -1 | 0 | 1;
 
 describe('jury', () => {
-  const regles = { runs: 2, duree: 45, coping: -140 };
+  const regles = niveauContest(8).contest!;
+  const { objectifs, rivaux } = regles;
 
   it('ne rien faire vaut zéro, tout réussir vaut cent', () => {
     const c = creeContest(regles);
     expect(noteDe(c).total).toBe(0);
-    const ids = Array.from({ length: JURY.variete.figures }, (_, i) => `figure-${i}`);
-    noteCombo(c, ids, JURY.combo.points);
-    c.hauteur = JURY.hauteur.unites;
+    const ids = Array.from({ length: objectifs.variete }, (_, i) => `figure-${i}`);
+    noteCombo(c, ids, objectifs.combo);
+    c.hauteur = objectifs.hauteur;
     expect(noteDe(c).total).toBe(100);
   });
 
@@ -43,7 +44,7 @@ describe('jury', () => {
     const avant = noteDe(c);
     expect(avant.variete).toBeLessThan(5);
     c.chutes = 1;
-    expect(noteDe(c).total).toBe(avant.total - JURY.proprete.parChute);
+    expect(noteDe(c).total).toBe(avant.total - COUT_CHUTE);
   });
 
   it('un saut raté ne compte pas pour la hauteur', () => {
@@ -57,8 +58,11 @@ describe('jury', () => {
   });
 
   it('classement : premier au-dessus de tous les rivaux, dernier sans note', () => {
-    expect(placeDe(100)).toBe(1);
-    expect(placeDe(0)).toBe(RIVAUX.length + 1);
+    expect(placeDe(100, rivaux)).toBe(1);
+    expect(placeDe(0, rivaux)).toBe(rivaux.length + 1);
+    const lignes = classementDe(rivaux[1]!.note, rivaux);
+    expect(lignes[1]).toMatchObject({ joueur: true });
+    expect(lignes.map((l) => l.note)).toEqual(lignes.map((l) => l.note).sort((a, b) => b - a));
     expect(finDeRun(creeContest(regles), 0)).toBe(true);
   });
 });

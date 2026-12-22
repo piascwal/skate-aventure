@@ -65,8 +65,19 @@ function score(c: Cadre, kit: Prop, p: Partie, k: number): number {
   const taille = Math.max(1, Math.floor((t.l * PART_SCORE) / (texte.length * LARGEUR_GLYPHE)));
   const y = Math.round(m + t.h / 2 - (taille * HAUTEUR_GLYPHE) / 2);
   ecrisTexte(c.ctx, texte, m + t.l / 2, y, taille, CREME, 'centre', ENCRE);
-  const infos = `${p.etoiles}*  ${chrono(tempsAffiche(p))}`;
-  ecrisTexte(c.ctx, infos, m + 3 * k, m + t.h + 3 * k, k, p.etoiles ? CREME : '#ff8a7a', 'gauche', ENCRE);
+  const contest = p.contest;
+  const debut = contest ? `RUN ${contest.run + 1}/${contest.regles.runs}` : `${p.etoiles}*`;
+  const infos = `${debut}  ${chrono(tempsAffiche(p))}`;
+  ecrisTexte(
+    c.ctx,
+    infos,
+    m + 3 * k,
+    m + t.h + 3 * k,
+    k,
+    p.etoiles || contest ? CREME : '#ff8a7a',
+    'gauche',
+    ENCRE,
+  );
   return m + t.h + 3 * k + HAUTEUR_GLYPHE * k;
 }
 

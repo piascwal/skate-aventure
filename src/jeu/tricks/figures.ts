@@ -38,7 +38,7 @@ export const ENTREE_TRICKS_VIDE: EntreeTricks = {
 export type Evenement =
   | { type: 'trick'; nom: string }
   | { type: 'parfait'; manual?: boolean }
-  | { type: 'banque'; points: number; libelle: string; nom: string; multiplicateur: number }
+  | { type: 'banque'; points: number; libelle: string; nom: string; multiplicateur: number; ids: string[] }
   | { type: 'chute' };
 
 export interface Figure {
@@ -106,6 +106,7 @@ export function banque(e: EtatTricks): void {
     libelle: libelle(e.combo),
     nom: nomComplet(e.combo),
     multiplicateur: multiplicateur(e.combo),
+    ids: e.combo.elements.map((x) => x.id),
   });
   e.combo = comboVide();
 }

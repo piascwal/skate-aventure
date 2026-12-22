@@ -180,7 +180,7 @@ const CHAPITRES: readonly ((r: Rang | null) => Chapitre)[] = [
     ],
   }),
   (r) => ({
-    titre: 'CHAPITRE 7 : LA FINALE AU FISE',
+    titre: 'CHAPITRE 7 : LE FISE',
     scene: ['clem', 'mat', 'roro'],
     foule: true,
     repliques: [
@@ -195,6 +195,25 @@ const CHAPITRES: readonly ((r: Rang | null) => Chapitre)[] = [
       { qui: 'mat', anim: 'p8_peur', texte: 'On part du haut de la méga-rampe ?', public: true },
       { qui: 'clem', anim: 'p8_victoire', texte: 'Tout le monde est là. Je filme tout !' },
       { qui: 'mat', anim: 'p8_sk_tape_planche', texte: 'Pour la bande. On y va.' },
+    ],
+  }),
+  (r) => ({
+    titre: 'CHAPITRE 8 : LE CONTEST DU SAMEDI SOIR',
+    scene: ['clem', 'mat', 'roro'],
+    foule: true,
+    repliques: [
+      bon(r)
+        ? {
+            qui: 'roro',
+            anim: 'p8_victoire',
+            texte: 'Quel parcours ! Toute la place t’attend.',
+            public: true,
+          }
+        : { qui: 'roro', anim: 'p8_repos', texte: 'Il te reste le contest de ce soir pour les convaincre.' },
+      { qui: 'mat', anim: 'p8_peur', texte: 'La mini-rampe, là-haut, devant la mairie ?', public: true },
+      { qui: 'clem', anim: 'p8_repos', texte: 'Deux runs de 45 secondes. Le jury garde le meilleur.' },
+      { qui: 'roro', anim: 'p8_repos', texte: 'Varie tes figures, et passe le spine.' },
+      { qui: 'mat', anim: 'p8_sk_tape_planche', texte: 'Deux runs. Un seul suffira.' },
     ],
   }),
 ];

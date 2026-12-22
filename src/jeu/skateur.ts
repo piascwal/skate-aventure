@@ -1,7 +1,8 @@
 /* Le skateur : corps physique + figures + saut chargé + chute + attente. Relie les entrées du joueur
    à la physique et au système de tricks. */
-import { pointA } from './geometrie/trace';
+import { type Trace, pointA } from './geometrie/trace';
 import { direction, normaleDe } from './geometrie/vecteur';
+import { presDuCoping, sauteDuCoping, vitesseAuCoping } from './coping';
 import { majElan } from './elan';
 import { type EntreeJeu, actif } from './entree';
 import { type EtatBoutonTrick, type IntentionTrick, boutonTrickLibre, decodeTrick } from './bouton-trick';
@@ -147,17 +148,38 @@ function decolleVolontairement(sk: Skateur): void {
   sk.signaux.push('ollie');
 }
 
+/** Coup de pouce du saut au coping d'une mini-rampe. */
+const sautAuCoping = (sk: Skateur, charge: number): number =>
+  (P.sautCopingMin + (P.sautCopingMax - P.sautCopingMin) * charge) * sk.talents.ollie;
+
+/** Bord d'une mini-rampe atteint en roulant : hauteur plafonnée, et le saut s'ajoute s'il est tenu. */
+function passeLeCoping(sk: Skateur, charge: number | null): void {
+  const saut = charge === null ? 0 : sautAuCoping(sk, Math.min(1, charge / P.chargeMax));
+  sk.corps.vy = -vitesseAuCoping(-sk.corps.vy, saut);
+  if (saut === 0) return;
+  sk.sautVoulu = true;
+  sk.signaux.push('ollie');
+}
+
 /** Saut : le long de la normale du sol, plus haut si on a chargé longtemps. */
 export function ollie(sk: Skateur, terrain: Terrain): void {
   const sol = sk.corps.sol;
   if (!sol) return;
+  const pouce = Math.min(1, (sk.charge ?? 0) / P.chargeMax);
+  if (presDuCoping(sk.corps, terrain)) {
+    const bord = sk.corps;
+    sauteDuCoping(bord, terrain, sautAuCoping(sk, pouce));
+    const rentree = bord.rentree;
+    decolleVolontairement(sk);
+    bord.rentree = rentree;
+    return;
+  }
   const p = pointA(traceDe(terrain, sol.trace), sol.s);
   const tan = direction(p.angle);
   const n = normaleDe(tan);
-  const k = Math.min(1, (sk.charge ?? 0) / P.chargeMax);
   const slide = traceDe(terrain, sol.trace).genre === 'rail';
-  if (slide) return sautDeBarre(sk, tan.x * sol.vitesse, k);
-  const force = (P.ollieMin + (P.ollieMax - P.ollieMin) * k) * sk.talents.ollie;
+  if (slide) return sautDeBarre(sk, tan.x * sol.vitesse, pouce);
+  const force = (P.ollieMin + (P.ollieMax - P.ollieMin) * pouce) * sk.talents.ollie;
   if (n.y < -P.cosinusSolDoux) {
     // sol presque plat (bosses, montées, descentes) : toujours le même saut, seul le bouton décide de sa
     // hauteur ; la vitesse ne fait qu'aller plus loin
@@ -198,18 +220,21 @@ export function faitChuter(sk: Skateur, surRail = false): void {
 }
 
 /** On quitte le sol en roulant (bout de tracé, décroché) : en l'air, sans saut sauf en bout de barre. */
-function quitteLeSol(sk: Skateur, depuisBarre: boolean): void {
+function quitteLeSol(sk: Skateur, depuis?: Trace): void {
   sk.boule = false;
   sk.depuisDecollage = 0;
-  const sautTenu = sk.charge !== null;
+  const charge = sk.charge;
   sk.charge = null;
   if (sk.chute <= 0) decolle(sk.tricks);
-  if (depuisBarre) sortDeBarre(sk, sautTenu);
+  if (depuis?.genre === 'rail') sortDeBarre(sk, charge !== null);
+  if (depuis?.coping && sk.corps.rentree) passeLeCoping(sk, sk.chute > 0 ? null : charge);
 }
 
 function majSurSol(sk: Skateur, terrain: Terrain, e: EntreeJeu, dt: number): void {
   const libre = sk.chute <= 0 && sk.reprise <= 0;
-  if (libre && majElan(sk, e, dt)) return;
+  // dans une mini-rampe, bas sert à pomper : pas d'élan sur place au milieu d'une courbe
+  const pompe = sk.corps.sol !== null && traceDe(terrain, sk.corps.sol.trace).coping;
+  if (libre && !pompe && majElan(sk, e, dt)) return;
   if (libre && e.saut.appui) sk.charge = 0;
   if (sk.charge !== null) sk.charge += dt;
   if (libre && sk.charge !== null && !e.saut.tenu) return ollie(sk, terrain);
@@ -234,8 +259,7 @@ function majSurSol(sk: Skateur, terrain: Terrain, e: EntreeJeu, dt: number): voi
     !cmd.accroupi;
   sk.boule =
     sol !== null && libre && sk.charge === null && e.dirY === 1 && Math.abs(sol.vitesse) >= JEU.vitesseBoule;
-  if (issue !== 'roule')
-    return quitteLeSol(sk, avant !== undefined && traceDe(terrain, avant).genre === 'rail');
+  if (issue !== 'roule') return quitteLeSol(sk, avant === undefined ? undefined : traceDe(terrain, avant));
   if (sol && sk.chute <= 0)
     suitRail(sk.tricks, traceDe(terrain, sol.trace).genre === 'rail', entreeTricks(sk, e));
   if (libre) majSol(sk.tricks, entreeTricks(sk, e), dt);

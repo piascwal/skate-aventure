@@ -16,7 +16,7 @@ export interface Impact {
 
 function controleAir(c: Corps, cmd: Commande, dt: number): void {
   c.vy += P.gravite * dt;
-  if (cmd.dir === 0) return;
+  if (cmd.dir === 0 || c.guide) return;
   const memeSens = Math.sign(c.vx) === cmd.dir;
   if (!memeSens || Math.abs(c.vx) < P.airVitesseControleMax) c.vx += cmd.dir * P.airControle * dt;
 }
@@ -58,6 +58,7 @@ function premierContact(c: Corps, terrain: Terrain, b: Vec, rails: boolean): Imp
 function pose(c: Corps, trace: number, s: number, vitesse: number): void {
   c.sol = { trace, s, vitesse };
   c.rentree = null;
+  c.guide = false;
   c.vx = 0;
   c.vy = 0;
 }
@@ -152,19 +153,31 @@ function rattrapeRail(c: Corps, terrain: Terrain, b: Vec): Impact | null {
   return null;
 }
 
+/** Transfert de spine : l'élan juste qu'il faut pour se poser en haut de la courbe d'en face. */
+function transfere(c: Corps, cible: Vec): void {
+  // montée (vy négatif) puis descente jusqu'au point visé
+  const temps = (-c.vy + Math.sqrt(c.vy * c.vy + 2 * P.gravite * (cible.y - c.y))) / P.gravite;
+  c.vx = (cible.x - c.x) / temps;
+  c.guide = true;
+}
+
 /** Au-dessus du coping, la flèche du côté du plateau fait sortir de la rampe : il se redresse et s'y pose. */
-function sortDeLaRampe(c: Corps, cmd: Commande): void {
+function sortDeLaRampe(c: Corps, terrain: Terrain, cmd: Commande): void {
   const r = c.rentree;
   if (!r || r.ferme || cmd.dir !== r.cote || c.y > r.y) return;
   c.rentree = null;
+  const cible = traceDe(terrain, r.trace).transfert;
+  if (cible) return transfere(c, cible);
   c.vx = r.cote * P.sortieRampe;
 }
 
 export function avanceAir(c: Corps, terrain: Terrain, cmd: Commande, dt: number): Impact | null {
-  sortDeLaRampe(c, cmd);
+  sortDeLaRampe(c, terrain, cmd);
   controleAir(c, cmd, dt);
-  aimant(c, terrain, cmd, dt);
-  viseLaBarre(c, terrain, cmd);
+  // au-dessus d'une mini-rampe (ou pendant un transfert), on retombe dans la courbe : aucune barre n'attire
+  const libre = !c.guide && !(c.rentree && traceDe(terrain, c.rentree.trace).coping);
+  if (libre) aimant(c, terrain, cmd, dt);
+  if (libre) viseLaBarre(c, terrain, cmd);
   if (c.ignore) {
     c.ignore.temps -= dt;
     if (c.ignore.temps <= 0) c.ignore = null;

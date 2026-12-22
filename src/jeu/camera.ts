@@ -33,6 +33,8 @@ const DOUCEUR_X = 9;
 const DOUCEUR_Y = 3.2;
 /** le skateur est un peu sous le centre de l'écran */
 const DECALAGE_BAS = 0.26;
+/** scène avec du public devant : le cadre descend pour le montrer sous la rampe */
+const DECALAGE_PUBLIC = 0.15;
 /** hauteur (fraction de la vue) où le skateur peut bouger sans que la caméra suive */
 const ZONE_MORTE = 0.12;
 const AMORTI_SECOUSSE = 7;
@@ -49,13 +51,16 @@ export function majCamera(
   cam: Camera,
   cible: Cible,
   vue: Vue,
-  limites: { xMin: number; xMax: number },
+  limites: { xMin: number; xMax: number; public?: boolean },
   dt: number,
 ): void {
   const devant = borne(cible.avance * REGARD_DEVANT, -vue.largeur * 0.22, vue.largeur * 0.22);
   cam.regard = lisse(cam.regard, devant, DOUCEUR_REGARD, dt);
   cam.x = lisse(cam.x, cible.x + cam.regard, DOUCEUR_X, dt);
-  const centre = cible.y - vue.hauteur * DECALAGE_BAS + borne(cible.chute * 0.12, 0, 80);
+  const centre =
+    cible.y -
+    vue.hauteur * (limites.public ? DECALAGE_PUBLIC : DECALAGE_BAS) +
+    borne(cible.chute * 0.12, 0, 80);
   const zone = vue.hauteur * ZONE_MORTE;
   const ecart = centre - cam.y;
   const hors = Math.abs(ecart) > zone ? ecart - Math.sign(ecart) * zone : 0;

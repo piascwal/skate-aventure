@@ -147,10 +147,12 @@ export function dessineObjets(
   o: Objets,
   res: Ressources,
   etoileDoree: CanvasImageSource | null,
+  /** un run chronométré n'a pas de ligne d'arrivée */
+  avecArrivee = true,
 ): void {
   repereMonde(c);
   const arche = res.props.get('arche-fise')?.images[0];
-  if (arche) posee(c.ctx, arche, o.arrivee.x, o.arrivee.y, 100 * ECHELLE_BANQUE * 0.8);
+  if (arche && avecArrivee) posee(c.ctx, arche, o.arrivee.x, o.arrivee.y, 100 * ECHELLE_BANQUE * 0.8);
   boosts(c, o);
   balises(c, o, res);
   ressorts(c, o, res);

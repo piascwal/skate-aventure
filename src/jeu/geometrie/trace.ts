@@ -31,6 +31,10 @@ export interface Trace {
   ferme?: boolean;
   /** passerelle qui part du dessus d'un mur : son dessus s'élargit depuis l'épaisseur du couronnement */
   depuisMur?: boolean;
+  /** courbe de mini-rampe : au bord, le saut part toujours tout droit, d'une hauteur plafonnée */
+  coping?: boolean;
+  /** spine : au-dessus du bout, la flèche vers l'avant fait passer dans la courbe d'en face, en ce point */
+  transfert?: Vec;
 }
 
 export interface PointTrace {

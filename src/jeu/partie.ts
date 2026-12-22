@@ -1,4 +1,13 @@
 /* Une partie sur un niveau : le skateur, les objets, le score, le chrono, les messages à l'écran. */
+import {
+  type Contest,
+  creeContest,
+  finDeRun,
+  meilleureNote,
+  noteCombo,
+  runSuivant,
+  suitHauteur,
+} from './contest';
 import { Grille } from './geometrie/grille';
 import { type EntreeJeu, entreeVide } from './entree';
 import { type SuiviLooping, compteGap, compteLooping, gapFranchi, suitLooping } from './gaps';
@@ -58,6 +67,8 @@ export interface Partie {
   /** abscisse du dernier décollage (pour les sauts spéciaux), null au sol */
   decollage: number | null;
   looping: SuiviLooping | null;
+  /** contest de tricks : runs et notes du jury */
+  contest: Contest | null;
 }
 
 export function creePartie(niveau: Niveau, talents: Talents = TALENTS_NEUTRES): Partie {
@@ -80,6 +91,7 @@ export function creePartie(niveau: Niveau, talents: Talents = TALENTS_NEUTRES): 
     ferveur: 0,
     decollage: null,
     looping: null,
+    contest: niveau.contest ? creeContest(niveau.contest) : null,
   };
 }
 
@@ -96,6 +108,7 @@ function traiteTricks(p: Partie): void {
     if (ev.type === 'chute') {
       p.ferveur = 0;
       sk.tricks.enFeu = 0;
+      if (p.contest) p.contest.chutes++;
     }
     if (ev.type === 'parfait') {
       p.ferveur = Math.min(1, p.ferveur + 0.2);
@@ -104,6 +117,7 @@ function traiteTricks(p: Partie): void {
     }
     if (ev.type === 'banque') {
       p.score += ev.points;
+      if (p.contest) noteCombo(p.contest, ev.ids, ev.points);
       if (ev.points > p.meilleurCombo) {
         p.meilleurCombo = ev.points;
         p.nomMeilleurCombo = ev.nom;
@@ -222,16 +236,37 @@ function finDuChrono(p: Partie): void {
   const chrono = p.niveau.chrono;
   if (chrono === undefined || p.arrivee !== null || p.temps < chrono) return;
   p.temps = chrono;
-  p.arrivee = 0;
   banque(p.skateur.tricks);
   p.sons.push('arrivee');
+  if (!p.contest) {
+    p.arrivee = 0;
+    return;
+  }
+  // la note tient compte du combo qu'on vient d'encaisser
+  traiteTricks(p);
+  if (!finDeRun(p.contest, p.score)) p.arrivee = 0;
+}
+
+/** Entre deux runs, le skateur freine et la note s'affiche ; puis il repart du plateau, compteurs à zéro. */
+function entreDeuxRuns(p: Partie, c: Contest, dt: number): void {
+  c.pause = (c.pause ?? 0) - dt;
+  if (c.pause > 0 || p.arrivee !== null) return;
+  runSuivant(c);
+  p.skateur = creeSkateur(p.terrain, p.respawn.trace, p.respawn.s, p.skateur.talents);
+  p.temps = 0;
+  p.score = 0;
+  p.ferveur = 0;
+  p.decollage = null;
+  p.looping = null;
 }
 
 export function majPartie(p: Partie, entree: EntreeJeu, dt: number): void {
-  const finie = p.arrivee !== null;
-  if (finie) p.arrivee! += dt;
-  else p.temps += dt;
-  finDuChrono(p);
+  const pause = p.contest !== null && p.contest.pause !== null;
+  const finie = p.arrivee !== null || pause;
+  if (pause) entreDeuxRuns(p, p.contest!, dt);
+  if (p.arrivee !== null) p.arrivee += dt;
+  else if (!finie) p.temps += dt;
+  if (!finie) finDuChrono(p);
   const auSol = p.skateur.corps.sol !== null;
   majSkateur(p.skateur, p.terrain, finie ? entreeVide() : entree, dt);
   if (auSol && !p.skateur.corps.sol) p.decollage = p.skateur.corps.x;
@@ -241,6 +276,8 @@ export function majPartie(p: Partie, entree: EntreeJeu, dt: number): void {
   traiteSignaux(p);
   interagit(p);
   traiteTricks(p);
+  if (p.contest && !finie)
+    suitHauteur(p.contest, p.skateur.corps.y, !p.skateur.corps.sol, p.skateur.chute > 0);
   majObjets(p, dt);
   majFeu(p, dt);
   if (p.skateur.corps.y > p.niveau.yChute) repart(p);
@@ -248,6 +285,10 @@ export function majPartie(p: Partie, entree: EntreeJeu, dt: number): void {
 
 /** Total de fin de niveau : score, étoiles et bonus de temps. */
 export function bilan(p: Partie): { score: number; etoiles: number; temps: number; total: number } {
+  if (p.contest) {
+    const score = Math.max(0, ...p.contest.scores);
+    return { score, etoiles: 0, temps: 0, total: meilleureNote(p.contest) };
+  }
   const etoiles = p.etoiles * JEU.pointsEtoile;
   const avance = p.niveau.chrono === undefined ? p.niveau.tempsReference - p.temps : 0;
   const temps = Math.max(0, Math.round(avance * JEU.bonusTempsParSeconde));

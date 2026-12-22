@@ -1,5 +1,6 @@
 /* Aide à l'écriture des niveaux : enchaîne les tracés du sol, pose les modules (tremplins, rampes),
    plateformes, rails et objets, en créant les liens entre tracés. */
+import { type ReglesContest } from '../contest';
 import { Tortue } from '../geometrie/tortue';
 import { type GenreTrace, type Trace, creeTrace, normaleA, pointA } from '../geometrie/trace';
 import { type Vec } from '../geometrie/vecteur';
@@ -11,6 +12,7 @@ import {
   type Niveau,
   type ObjetNiveau,
   type Public,
+  type Scene,
 } from './types';
 
 const DEGRE = Math.PI / 180;
@@ -238,6 +240,10 @@ export class Constructeur {
     lieu?: string;
     chrono?: number;
     arene?: { x0: number; x1: number; y: number };
+    contest?: ReglesContest;
+    scene?: Scene;
+    /** abscisse de départ sur le premier tracé */
+    departS?: number;
   }): Niveau {
     const xs = this.traces.flatMap((t) => t.points.map((p) => p.x));
     const ys = this.traces.flatMap((t) => t.points.map((p) => p.y));
@@ -248,13 +254,15 @@ export class Constructeur {
       ...(infos.lieu ? { lieu: infos.lieu } : {}),
       ...(infos.chrono ? { chrono: infos.chrono } : {}),
       ...(infos.arene ? { arene: infos.arene } : {}),
+      ...(infos.contest ? { contest: infos.contest } : {}),
+      ...(infos.scene ? { scene: infos.scene } : {}),
       traces: this.traces,
       objets: this.objets,
       decors: ordreDesDecors(this.decors),
       illustres: this.illustres,
       gaps: this.gaps,
       publics: this.publics,
-      depart: { trace: infos.depart.id, s: DEPART },
+      depart: { trace: infos.depart.id, s: infos.departS ?? DEPART },
       tempsReference: infos.tempsReference,
       paliers: infos.paliers,
       xMin: Math.min(...xs),

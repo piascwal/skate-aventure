@@ -38,6 +38,12 @@ export const PHYSIQUE = {
   toleranceRentree: 22,
   /** vitesse donnée vers le plateau quand on sort d'une rampe par le haut (flèche de ce côté) */
   sortieRampe: 160,
+  /** mini-rampe : distance au coping (le long de la courbe) d'où un saut part du bord, coup de pouce du saut
+      tapé puis chargé, et vitesse de montée maximale (hauteur plafonnée) */
+  zoneCoping: 120,
+  sautCopingMin: 70,
+  sautCopingMax: 130,
+  vitesseCopingMax: 640,
   /** tangente presque verticale en bout de tracé : sortie « vert » (on retombera dans la rampe) */
   sinusVert: 0.9,
   /** vitesse de redressement du skateur en l'air (radians par seconde) */

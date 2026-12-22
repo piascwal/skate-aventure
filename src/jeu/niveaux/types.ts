@@ -1,7 +1,8 @@
 /* Description d'un niveau : ses tracés, ses objets, son décor. Données pures, sans dessin. */
+import { type ReglesContest } from '../contest';
 import { type Trace } from '../geometrie/trace';
 
-export type Ambiance = 'jour' | 'couchant' | 'nuit' | 'neige' | 'hangar' | 'plage' | 'fise';
+export type Ambiance = 'jour' | 'couchant' | 'nuit' | 'neige' | 'hangar' | 'plage' | 'fise' | 'contest';
 
 export type GenrePnj = 'trottinette' | 'roller' | 'skateur';
 
@@ -39,6 +40,8 @@ export interface Gap {
   x1: number;
   vers?: number;
   points: number;
+  /** compte aussi de droite à gauche (transfert de spine) */
+  deuxSens?: boolean;
 }
 
 /** Zone de public derrière une barrière, au bord de la piste (décor). */
@@ -48,6 +51,18 @@ export interface Public {
   pas: number;
   /** hauteur du sol sous chaque spectateur */
   ys: number[];
+}
+
+/** Scène sur échafaudage qui porte une rampe : ses bords, son plancher, le sol de la place en dessous. */
+export interface Scene {
+  x0: number;
+  x1: number;
+  plancher: number;
+  place: number;
+  /** plateaux portés par l'échafaudage, au-dessus du plancher */
+  plateaux: { x0: number; x1: number; y: number }[];
+  /** arête pleine entre deux courbes dos à dos */
+  spine: { x0: number; x1: number; y: number };
 }
 
 export interface Niveau {
@@ -68,6 +83,10 @@ export interface Niveau {
   arene?: { x0: number; x1: number; y: number };
   /** run chronométré (s) : la partie s'arrête au bout de ce temps, sans ligne d'arrivée ni bonus de temps */
   chrono?: number;
+  /** contest de tricks : plusieurs runs notés par le jury (la note remplace le total) */
+  contest?: ReglesContest;
+  /** scène en hauteur dessinée sous les tracés, avec le public devant (contest) */
+  scene?: Scene;
   /** temps de référence (s) : en dessous, bonus de temps */
   tempsReference: number;
   /** totaux à atteindre pour les rangs B, A et S */

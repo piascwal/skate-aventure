@@ -22,6 +22,8 @@ export interface ImageRalenti {
   dt: number;
   /** figure qui commence à cette image (son nom) */
   figure?: string;
+  /** ce que cette figure ajoute au multiplicateur (1 si absent) */
+  poids?: number;
 }
 
 /** élan gardé avant le combo, et réception gardée après (s) */
@@ -34,6 +36,7 @@ export const DUREE_MAX = 60;
 function sansFigure(i: ImageRalenti): ImageRalenti {
   const copie = { ...i };
   delete copie.figure;
+  delete copie.poids;
   return copie;
 }
 

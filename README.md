@@ -38,9 +38,12 @@ un joystick (flèches, stick ou joystick tactile) et trois boutons : Saut, Trick
   temps d'un flip. L'aimant à rail ne tire qu'à la descente.
 - **Ralenti du meilleur combo** (`jeu/ralenti-lecture.ts`, `rendu/combo-ralenti.ts`) : chaque figure tombe en
   grand en haut quand elle commence, puis le combo s'affiche en entier ; bouton de vitesse (×0,25, ×0,5, ×1).
-- **Figures composées** (`src/jeu/tricks/composees.ts`) : le premier flip d'un saut garde son image ; les
-  suivants du même saut combinent une pose du corps déjà dans la banque (victoire, panique, électrocuté…) et la
-  planche dessinée en code qui fait le flip choisi au joystick, avec un nom anglais (« PANIC KICKFLIP »). La
+- **Figures composées** (`src/jeu/tricks/composees.ts`) : le premier flip d'un saut est un flip de base, parfois
+  (`chanceInventeeAuPremier`) une figure inventée ; les suivants du même saut combinent des poses du corps déjà
+  dans la banque (`tricks/poses.ts` : sommeil, course, salto…) et la planche dessinée en code. Le joystick
+  choisit la famille du flip, le hasard sa variante (hardflip, varial, laser…). S'il reste assez de temps en
+  l'air (`physique/prevision.ts` rejoue le saut d'avance), la figure s'allonge : flip double, puis deux ou trois
+  poses d'affilée (« CANNONBALL SLEEP DOUBLE HEELFLIP »), qui comptent chacune dans le multiplicateur. La
   planche (`src/jeu/planches.ts`, dessin `rendu/planche-pixels.ts` et `rendu/planche-code.ts`) est un petit
   modèle en volume posé sur la grille des gros pixels de MAT, avec une couleur dominante par planche.
 - Joystick vers le haut en sortant tout droit d'une rampe : handplant (`src/jeu/handplant.ts`), tenu tant que le

@@ -108,7 +108,7 @@ export class Session {
     const record = p.meilleurCombo > this.recordCombo;
     this.recordCombo = p.meilleurCombo;
     const elements = p.skateur.tricks.combo.elements;
-    const nouvelle = elements.length > this.figuresVues ? elements.at(-1)?.nom : undefined;
+    const nouvelle = elements.length > this.figuresVues ? elements.at(-1) : undefined;
     this.figuresVues = elements.length;
     this.enregistreur.enregistre(
       {
@@ -117,7 +117,7 @@ export class Session {
         camY: this.cam.y,
         sol: this.sol,
         dt,
-        ...(nouvelle ? { figure: nouvelle } : {}),
+        ...(nouvelle ? { figure: nouvelle.nom, poids: nouvelle.poids ?? 1 } : {}),
       },
       elements.length > 0,
       record,

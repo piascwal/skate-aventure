@@ -30,11 +30,25 @@ export const PLANCHES: readonly Planche[] = [
 
 export const PLANCHE_DE_BASE: Planche = PLANCHES[0]!;
 
-/** Mouvements de la planche dessinés en code (un par flip du catalogue). */
-export const MOUVEMENTS = ['kickflip', 'heelflip', 'shoveit', 'treflip', 'impossible'] as const;
+/** Mouvements de la planche dessinés en code : les flips du catalogue, puis leurs variantes. */
+export const MOUVEMENTS = [
+  'kickflip',
+  'heelflip',
+  'shoveit',
+  'treflip',
+  'impossible',
+  'hardflip',
+  'varial',
+  'varial-heelflip',
+  'laser',
+  'shoveit-360',
+  'shoveit-540',
+  'flip-720',
+  'double-kickflip',
+  'double-heelflip',
+  'double-impossible',
+] as const;
 export type Mouvement = (typeof MOUVEMENTS)[number];
-
-export const estMouvement = (id: string): id is Mouvement => (MOUVEMENTS as readonly string[]).includes(id);
 
 /** Mouvement en nombre (0 = pas de planche dessinée en code), pour le ralenti et le réseau. */
 export const numeroMouvement = (m: Mouvement | undefined): number => (m ? MOUVEMENTS.indexOf(m) + 1 : 0);

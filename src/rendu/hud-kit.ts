@@ -4,11 +4,13 @@
    à leur taille (ou au double), jamais étirées : pas de pixels cassés. */
 import { type Partie, tempsAffiche } from '../jeu/partie';
 import { type Combo, base, libelle, multiplicateur } from '../jeu/tricks/combo';
+import { nomEnCours } from '../jeu/tricks/figures';
 import { type Prop } from '../moteur/banque';
 import { type ImageRognee } from '../moteur/images';
+import { enLignes } from './combo-ralenti';
 import { chrono } from './hud';
 import { echelleInterface } from './pixels';
-import { ecrisTexte, HAUTEUR_GLYPHE, LARGEUR_GLYPHE } from './police';
+import { ecrisTexte, HAUTEUR_GLYPHE, LARGEUR_GLYPHE, largeurTexte } from './police';
 import { type Cadre } from './vue';
 
 const CREME = '#ffecb2';
@@ -21,6 +23,8 @@ const JAUGE_VIDE = 2;
 const JAUGE_PLEINE = 3;
 /** la jauge (planche couchée) mesure cette fraction de sa taille dans la banque */
 const REDUCTION_JAUGE = 2;
+/** largeur des noms de figures par rapport à l'autocollant */
+const PART_NOMS = 0.9;
 /** largeur du score par rapport au grip */
 const PART_SCORE = 0.78;
 /** clignotements par seconde de la jauge en feu */
@@ -108,7 +112,13 @@ function figure(c: Cadre, kit: Prop, p: Partie, k: number): void {
   const y = 4 * k - rebond;
   pose(c, img, x, y, 1);
   const centre = c.largeur / 2;
-  ecrisTexte(c.ctx, libelle(cb), centre, y + img.hauteur * 0.22, k, ENCRE, 'centre', null);
+  const place = img.largeur * PART_NOMS;
+  // le combo s'il tient ; sinon la figure en cours, pose après pose, sur trois lignes au plus
+  const nom = [3, 2, 1].map((n) => libelle(cb, n)).find((t) => largeurTexte(t, k) <= place);
+  const lignes = nom ? [nom] : enLignes(nomEnCours(p.skateur.tricks, cb), k, place).slice(0, 3);
+  const pas = (HAUTEUR_GLYPHE + 1) * k;
+  const haut = y + img.hauteur * 0.28 - (lignes.length * pas) / 2;
+  lignes.forEach((l, i) => ecrisTexte(c.ctx, l, centre, haut + i * pas, k, ENCRE, 'centre', null));
   const gros = multiplicateur(cb) >= 2 && f < 1 ? k : 0;
   const taille = k * 2 + gros;
   ecrisTexte(

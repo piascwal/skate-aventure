@@ -10,6 +10,8 @@ export const PAUSE_FIN = 3;
 
 export interface Apparition {
   nom: string;
+  /** ce qu'elle ajoute au multiplicateur */
+  poids: number;
   /** temps écoulé depuis son apparition (s, temps de l'écran) */
   depuis: number;
 }
@@ -59,7 +61,7 @@ export class LectureRalenti {
 
   private apparait(): void {
     const f = this.image.figure;
-    if (f) this.noms.push({ nom: f, depuis: 0 });
+    if (f) this.noms.push({ nom: f, poids: this.image.poids ?? 1, depuis: 0 });
   }
 
   private recommence(): void {

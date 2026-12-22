@@ -9,6 +9,10 @@ export interface ElementCombo {
   id: string;
   nom: string;
   points: number;
+  /** ce qu'il compte dans le multiplicateur (1 si absent) : une figure à trois poses vaut trois figures */
+  poids?: number;
+  /** fin d'une longue figure (dernière pose et flip), quand le nom entier ne tient pas */
+  fin?: string;
 }
 
 export interface Combo {
@@ -25,8 +29,14 @@ export function pointsAvecRepetition(combo: Combo, id: string, points: number): 
   return Math.round(points * R.facteurRepetition ** fois);
 }
 
-export function ajoute(combo: Combo, id: string, nom: string, points: number): ElementCombo {
-  const e = { id, nom, points: pointsAvecRepetition(combo, id, points) };
+export function ajoute(
+  combo: Combo,
+  id: string,
+  nom: string,
+  points: number,
+  plus: Pick<ElementCombo, 'poids' | 'fin'> = {},
+): ElementCombo {
+  const e: ElementCombo = { id, nom, points: pointsAvecRepetition(combo, id, points), ...plus };
   combo.elements.push(e);
   return e;
 }
@@ -37,7 +47,8 @@ export function prolonge(combo: Combo, points: number): void {
   if (dernier) dernier.points += points;
 }
 
-export const multiplicateur = (combo: Combo): number => combo.elements.length;
+export const multiplicateur = (combo: Combo): number =>
+  combo.elements.reduce((n, e) => n + (e.poids ?? 1), 0);
 
 export const base = (combo: Combo): number =>
   combo.elements.reduce((somme, e) => somme + Math.round(e.points), 0) + Math.round(combo.bonus);

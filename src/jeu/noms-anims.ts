@@ -2,7 +2,7 @@
    une animation par son numéro sur le réseau. */
 import { ANIMS_SKATEUR } from './animation';
 import { ANIMS_TRICKS } from './tricks/catalogue';
-import { POSES_CORPS } from './tricks/composees';
+import { POSES_CORPS } from './tricks/poses';
 import { SPECIAUX } from './tricks/speciaux';
 
 export const ANIMS_ATTENTE: readonly string[] = [

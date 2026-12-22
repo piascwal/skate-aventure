@@ -12,6 +12,7 @@ import {
   type PlanPapier,
   type PriseCamera,
   type QuiPapier,
+  type Telephone,
 } from './types';
 
 export interface EtatActeurPapier {
@@ -125,19 +126,28 @@ function acteurs(plan: PlanPapier, t: number): EtatActeurPapier[] {
     }));
 }
 
+/** Caméra tenue à la main, quand ils se filment : elle respire. */
+const alaMain = (t: number) => ({
+  x: 3 * Math.sin(t * 1.7),
+  y: 1.8 * Math.sin(t * 2.9 + 1),
+  roulis: 1.3 * Math.sin(t * 2.1 + 2),
+});
+const SUR_PIED = { x: 0, y: 0, roulis: 0 };
+
 function camera(plan: PlanPapier, t: number, presents: readonly EtatActeurPapier[]): EtatCamera {
   const [a, b, brut] = encadre<PriseCamera>(plan.camera, t);
   const u = facile(b.f ?? 'douce', brut);
+  const main = plan.viseur ? alaMain(t) : SUR_PIED;
   const suivi = presents.find((x) => x.qui === plan.suit);
   return {
-    x: mele(a.x, b.x, u) + (suivi?.x ?? 0),
+    x: mele(a.x, b.x, u) + (suivi?.x ?? 0) + main.x,
     // un saut fait monter la caméra, mais moins que le skateur
-    y: mele(a.y, b.y, u) + (suivi?.y ?? 0) * 0.6,
+    y: mele(a.y, b.y, u) + (suivi?.y ?? 0) * 0.6 + main.y,
     z: mele(a.z ?? 0, b.z ?? 0, u),
     dist: mele(a.dist, b.dist, u),
     tour: mele(a.tour ?? 0, b.tour ?? 0, u),
     haut: mele(a.haut ?? 0, b.haut ?? 0, u),
-    roulis: mele(a.roulis ?? 0, b.roulis ?? 0, u),
+    roulis: mele(a.roulis ?? 0, b.roulis ?? 0, u) + main.roulis,
   };
 }
 
@@ -193,6 +203,12 @@ export function sectionsDuFilm(f: FilmPapier): Section[] {
     else sections.push(s);
   }
   return sections;
+}
+
+/** Vues affichées à l'instant t : elles partent doucement, puis s'emballent. */
+export function vuesA(tel: Telephone, t: number): number {
+  const u = Math.max(0, Math.min(1, (t - tel.debut) / (tel.jusque - tel.debut)));
+  return Math.round(tel.de + (tel.vers - tel.de) * u ** 3);
 }
 
 /** Les bruitages du film entre deux instants. */

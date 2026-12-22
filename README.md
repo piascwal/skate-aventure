@@ -301,7 +301,13 @@ filmés par une vraie caméra (`PriseCamera` : point visé, distance, tour, haut
 déplient (`DecorPapier.ouvre` / `ferme`), un `parcours` écrit à la tortue devient un ruban (looping). La description des
 plans est pure et testée (`etat.ts`). Three.js est un fichier à part, téléchargé au premier film seulement
 (`ui/projection-papier.ts`), et toute sa mémoire est rendue à la fin ; sans 3D, le film en 2D du niveau prend la suite.
-Niveaux faits : le port, le hangar, la ville et la plage (`film-<lieu>.ts`, scènes communes dans `scenes.ts`) ; les autres gardent leur film en 2D (`papier/films.ts` fait le choix).
+Niveaux faits : 1 à 4 (`film-<ville>.ts`) ; les autres gardent leur film en 2D (`papier/films.ts` fait le choix).
+
+**L'histoire** : un père et son fils, déjà bons tous les deux, filment leur vidéo de skate pour être invités au FISE : un
+lieu, un clip. Ils se chambrent, rien n'est jamais expliqué. Quatre fils se retrouvent dans chaque film (15 à 23 s) : les
+vues du clip d'avant et ses commentaires (`bilan.ts`, téléphone dessiné par `rendu/video.ts`, réseau inventé), le sticker
+du lieu qui claque sur la planche (`rendu/stickers.ts`), le clip vu dans le viseur (`PlanPapier.viseur`) et le check, qui
+gagne un geste par lieu (`check.ts`).
 
 **Bande son des films** (`jeu/musique/partition.ts`, `moteur/orchestre/`, `ui/bande-son.ts`) : un morceau punk rock à
 cuivres, original, écrit en notes et synthétisé par le téléphone (aucun fichier audio, donc rien de plus à garder hors

@@ -15,6 +15,7 @@ import { ecrisTexte, largeurTexte } from '../police';
 import { ActeurPapier } from './acteurs';
 import { DecorDeLieu } from './decors';
 import { ruban } from './piste';
+import { PlanchePapier } from './planche';
 import { Studio } from './studio';
 import { Textures } from './textures';
 
@@ -30,6 +31,7 @@ export class Theatre {
   private readonly acteurs = new Map<QuiPapier, ActeurPapier>();
   private readonly decors = new Map<string, DecorDeLieu>();
   private readonly rubans = new Map<PlanPapier, Group>();
+  private readonly planches = new Map<PlanPapier, PlanchePapier>();
   private piste: Group | null = null;
   private affiche: Mesh<PlaneGeometry, MeshLambertMaterial> | null = null;
   private plan: PlanPapier | null = null;
@@ -55,6 +57,11 @@ export class Theatre {
         await souffle();
       }
       if (plan.parcours) this.rubans.set(plan, ruban(plan.parcours, plan.decors[0]!.lieu, this.textures));
+      if (plan.planche) {
+        const p = new PlanchePapier(plan.planche, this.textures);
+        this.planches.set(plan, p);
+        this.studio.scene.add(p.groupe);
+      }
       for (const p of plan.pistes) {
         const a = animsDe(this.res, p.qui).get(p.anim);
         if (!a) continue;
@@ -150,6 +157,7 @@ export class Theatre {
       a.groupe.visible = true;
       a.maj(e, img.camera.tour * DEGRE, dt);
     }
+    for (const [plan, p] of this.planches) p.maj(plan === img.plan ? img.t : null);
     if (img.plan.affiche) this.majAffiche(img.plan.affiche, img.t);
     this.studio.cadre(img.camera, 0, img.secousse, img.t);
     return this.studio.image();
@@ -165,6 +173,7 @@ export class Theatre {
   libere(): void {
     for (const d of this.decors.values()) d.libere();
     for (const a of this.acteurs.values()) a.libere();
+    for (const p of this.planches.values()) p.libere();
     for (const r of this.rubans.values())
       r.traverse((o) => {
         if (o instanceof Mesh) (o as Mesh<PlaneGeometry, MeshLambertMaterial>).geometry.dispose();

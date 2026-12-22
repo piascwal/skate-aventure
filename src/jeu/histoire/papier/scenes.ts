@@ -1,8 +1,7 @@
-/* Scènes qui reviennent d'un film à l'autre : rouler d'un lieu au suivant, une ligne pleine de figures, et le rituel
-   du poing contre poing avant de jouer. */
+/* Scènes qui reviennent d'un film à l'autre : rouler d'un lieu au suivant, et une ligne pleine de figures. */
 import { type GenreMusique, mesures } from '../../musique/partition';
 import { type Mot } from '../clip';
-import { bouge, claque, joue, roule } from './outils';
+import { roule } from './outils';
 import {
   type DecorPapier,
   type LieuPapier,
@@ -80,66 +79,31 @@ export interface Ligne {
   mots: readonly Mot[];
   sauts: PisteDuo;
   camera: readonly PriseCamera[];
+  /** numéro du clip qu'ils tournent : on voit alors dans leur viseur */
+  viseur?: number;
+  /** course : avance du fils sur son père, au départ et à l'arrivée (derrière, sinon) */
+  avance?: readonly [number, number];
 }
 
 /** Une ligne pleine de figures dans un seul lieu, devant le public. */
 export function ligne(x: Ligne): PlanPapier {
   const duree = mesures(x.mesures);
+  const [de, a] = x.avance ?? [-ECART, -ECART];
+  const mat = { x: DEPART + ECART / 2, z: 4, vitesse: VITESSE };
+  const mar1 = { x: mat.x + de, z: 26, vitesse: VITESSE + (a - de) / duree };
   return {
     duree,
     musique: [{ genre: 'refrain', mesures: x.mesures }],
     ferveur: 1,
     decors: [{ lieu: x.lieu, x0: -MARGE, x1: DEPART + duree * VITESSE + MARGE }],
     pistes: [
-      ...roule('mat', [0, duree], { x: DEPART + ECART / 2, z: 4, vitesse: VITESSE }, x.sauts.mat),
-      ...roule('mar-1', [0, duree], { x: DEPART - ECART / 2, z: 26, vitesse: VITESSE }, x.sauts.mar1),
+      ...roule('mat', [0, duree], mat, x.sauts.mat),
+      ...roule('mar-1', [0, duree], mar1, x.sauts.mar1),
     ],
     suit: 'mat',
     camera: x.camera,
     sons: sonsDesSauts([...x.sauts.mat, ...x.sauts.mar1]),
     mots: x.mots,
-  };
-}
-
-const ELAN = 0.12;
-
-/** Le rituel : poing contre poing sur le dernier accord, puis à toi de jouer. */
-export function poings(lieu: LieuPapier, gros: string, legende: readonly Mot[], n = 3): PlanPapier {
-  const choc = mesures(n - 2);
-  const fin = mesures(n);
-  return {
-    duree: fin,
-    musique: [{ genre: 'final', mesures: n }],
-    decors: [scene(lieu, choc)],
-    ferveur: 1,
-    pistes: [
-      joue('mat', 'p8_fierte', [0, choc - ELAN], { x: 26, z: 8 }, { sens: -1 }),
-      joue('mat', 'p8_coup', [choc - ELAN, fin], { x: 16, z: 8 }, { sens: -1, images: [0, 1, 1, 1] }),
-      joue('mar-1', 'p8_repos', [0, choc - ELAN], { x: -26, z: 8 }),
-      bouge(
-        'mar-1',
-        'p8_coup',
-        [choc - ELAN, fin],
-        [
-          { t: choc - ELAN, x: -15, z: 8 },
-          { t: choc, x: -15, y: 5, z: 8 },
-        ],
-        { images: [0, 1, 1, 1] },
-      ),
-    ],
-    camera: [
-      { t: 0, x: 0, y: 30, dist: 200, tour: 18, haut: 5 },
-      { t: choc - ELAN, x: 0, y: 27, dist: 160, tour: 8, haut: 3 },
-      { t: choc + 0.04, x: 0, y: 26, dist: 88, tour: 0, haut: 1, f: 'sortie' },
-      { t: choc + 0.9, x: 0, y: 27, dist: 96, tour: -6, haut: 1, roulis: -2, f: 'lineaire' },
-      { t: fin, x: 0, y: 66, dist: 400, tour: -14, haut: 7 },
-    ],
-    secousses: [choc],
-    flashs: [choc],
-    sons: [
-      [choc, 'paf'],
-      [choc + 0.18, 'acclamation'],
-    ],
-    mots: [...legende, claque(gros, choc + 0.9, fin)],
+    ...(x.viseur ? { viseur: x.viseur } : {}),
   };
 }

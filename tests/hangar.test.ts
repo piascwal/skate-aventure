@@ -56,5 +56,8 @@ describe('le hangar : deux minutes de run en allers-retours', () => {
     expect(tempsAffiche(fin)).toBe(0);
     expect(fin.arrivee).not.toBeNull();
     expect(bilan(fin).temps).toBe(0);
+    // un seul run : la note du jury est le total
+    expect(fin.contest!.notes).toHaveLength(1);
+    expect(bilan(fin).total).toBe(fin.contest!.notes[0]!.total);
   });
 });

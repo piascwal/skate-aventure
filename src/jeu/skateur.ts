@@ -2,7 +2,7 @@
    à la physique et au système de tricks. */
 import { type Trace, pointA } from './geometrie/trace';
 import { direction, normaleDe } from './geometrie/vecteur';
-import { presDuCoping, sauteDuCoping, vitesseAuCoping } from './coping';
+import { bordVise, sauteDuBord, vitesseAuBord } from './coping';
 import { majElan } from './elan';
 import { type EntreeJeu, actif } from './entree';
 import { type EtatBoutonTrick, type IntentionTrick, boutonTrickLibre, decodeTrick } from './bouton-trick';
@@ -149,14 +149,14 @@ function decolleVolontairement(sk: Skateur): void {
   sk.signaux.push('ollie');
 }
 
-/** Coup de pouce du saut au coping d'une mini-rampe. */
-const sautAuCoping = (sk: Skateur, charge: number): number =>
+/** Coup de pouce du saut au bord d'une rampe verticale. */
+const sautAuBord = (sk: Skateur, charge: number): number =>
   (P.sautCopingMin + (P.sautCopingMax - P.sautCopingMin) * charge) * sk.talents.ollie;
 
-/** Bord d'une mini-rampe atteint en roulant : hauteur plafonnée, et le saut s'ajoute s'il est tenu. */
-function passeLeCoping(sk: Skateur, charge: number | null): void {
-  const saut = charge === null ? 0 : sautAuCoping(sk, Math.min(1, charge / P.chargeMax));
-  sk.corps.vy = -vitesseAuCoping(-sk.corps.vy, saut);
+/** Bord d'une rampe verticale atteint en roulant : le saut s'ajoute s'il est tenu (mini-rampe : hauteur plafonnée). */
+function passeLeBord(sk: Skateur, rampe: Trace, charge: number | null): void {
+  const saut = charge === null ? 0 : sautAuBord(sk, Math.min(1, charge / P.chargeMax));
+  sk.corps.vy = -vitesseAuBord(rampe, -sk.corps.vy, saut);
   if (saut === 0) return;
   sk.sautVoulu = true;
   sk.signaux.push('ollie');
@@ -167,12 +167,11 @@ export function ollie(sk: Skateur, terrain: Terrain): void {
   const sol = sk.corps.sol;
   if (!sol) return;
   const pouce = Math.min(1, (sk.charge ?? 0) / P.chargeMax);
-  if (presDuCoping(sk.corps, terrain)) {
-    const bord = sk.corps;
-    sauteDuCoping(bord, terrain, sautAuCoping(sk, pouce));
-    const rentree = bord.rentree;
+  const bord = bordVise(sk.corps, terrain);
+  if (bord && sauteDuBord(sk.corps, bord, sautAuBord(sk, pouce))) {
+    const rentree = sk.corps.rentree;
     decolleVolontairement(sk);
-    bord.rentree = rentree;
+    sk.corps.rentree = rentree;
     return;
   }
   const p = pointA(traceDe(terrain, sol.trace), sol.s);
@@ -235,7 +234,7 @@ function quitteLeSol(sk: Skateur, depuis?: Trace): void {
     return;
   }
   if (depuis?.genre === 'rail') sortDeBarre(sk, charge !== null);
-  if (depuis?.coping && sk.corps.rentree) passeLeCoping(sk, sk.chute > 0 ? null : charge);
+  if (depuis && !depuis.ferme && sk.corps.rentree) passeLeBord(sk, depuis, sk.chute > 0 ? null : charge);
 }
 
 function majSurSol(sk: Skateur, terrain: Terrain, e: EntreeJeu, dt: number): void {

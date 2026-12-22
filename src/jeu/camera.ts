@@ -68,7 +68,8 @@ export function majCamera(
   // longue descente ou ressort : le skateur ne sort jamais de l'écran
   cam.y = borne(cam.y, cible.y - vue.hauteur * BORD_BAS, cible.y + vue.hauteur * BORD_HAUT);
   const demi = vue.largeur / 2;
-  cam.x = borne(cam.x, limites.xMin + demi - 200, Math.max(limites.xMin + demi, limites.xMax - demi + 200));
+  // jamais au-delà du début du monde (on y verrait le vide), un peu de marge après la fin
+  cam.x = borne(cam.x, limites.xMin + demi, Math.max(limites.xMin + demi, limites.xMax - demi + 200));
   cam.secousse = Math.max(0, cam.secousse - cam.secousse * AMORTI_SECOUSSE * dt - dt);
 }
 

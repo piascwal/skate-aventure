@@ -45,11 +45,17 @@ export const PHYSIQUE = {
   toleranceRentree: 22,
   /** vitesse donnée vers le plateau quand on sort d'une rampe par le haut (flèche de ce côté) */
   sortieRampe: 160,
-  /** mini-rampe : distance au coping (le long de la courbe) d'où un saut part du bord, coup de pouce du saut
-      tapé puis chargé, et vitesse de montée maximale (hauteur plafonnée) */
-  zoneCoping: 120,
+  /** saut vers le bord d'une rampe verticale : part de la rampe (depuis le haut) où il part vers le haut, sinus de
+      la pente où commence la rampe, vitesse de redescente encore pardonnée tout en haut de la course */
+  partHauteRampe: 0.7,
+  sinusPied: 0.42,
+  retardBord: 150,
+  /** coup de pouce du saut tapé puis chargé, vitesse au bord d'au moins ça (0,8 s en l'air : de quoi faire un
+      grab), et vitesse au-delà de laquelle le saut n'ajoute plus rien (plafond strict sur une mini-rampe) */
   sautCopingMin: 70,
   sautCopingMax: 130,
+  sautBordMin: 380,
+  vitesseBordMax: 800,
   vitesseCopingMax: 640,
   /** voltige : distance au bord du tremplin où le saut attend le bord pour partir */
   zoneEnvol: 260,
@@ -162,5 +168,7 @@ export const JEU = {
   /** jauge pleine : le public reste en feu ce temps-là (figures spéciales débloquées) */
   dureeFeu: 8,
   /** jauge après le feu */
+  /** étoile ramassée pendant un contest : part de la jauge du public */
+  ferveurEtoile: 0.03,
   ferveurApresFeu: 0.5,
 } as const;

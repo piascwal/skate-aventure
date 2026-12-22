@@ -19,19 +19,24 @@ export function centre(p: Partie): { x: number; y: number } {
 const proche = (a: { x: number; y: number }, b: { x: number; y: number }, r: number) =>
   (a.x - b.x) ** 2 + (a.y - b.y) ** 2 < r * r;
 
+/** Une étoile de plus ; dans un contest, où elle ne rapporte pas de points, elle chauffe le public. */
+function gagneEtoile(p: Partie): void {
+  p.etoiles++;
+  p.sons.push('etoile');
+  if (p.contest) p.ferveur = Math.min(1, p.ferveur + JEU.ferveurEtoile);
+}
+
 function ramasse(p: Partie): void {
   const m = centre(p);
   for (const e of p.objets.etoiles) {
     if (e.prise || !proche(m, e, RAYON_SKATEUR + JEU.rayonEtoile)) continue;
     e.prise = true;
-    p.etoiles++;
-    p.sons.push('etoile');
+    gagneEtoile(p);
   }
   for (const e of p.objets.perdues) {
     if (e.vie > 2 || !proche(m, e, RAYON_SKATEUR + JEU.rayonEtoile)) continue;
     e.vie = 0;
-    p.etoiles++;
-    p.sons.push('etoile');
+    gagneEtoile(p);
   }
 }
 

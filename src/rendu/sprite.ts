@@ -4,6 +4,7 @@ import { FLIPS, GRABS, HARDFLIP } from '../jeu/tricks/catalogue';
 import { SPECIAUX } from '../jeu/tricks/speciaux';
 import { type Anim } from '../moteur/banque';
 import { echelleGabarit } from './gabarits';
+import { DENSITE, PIXELS_SKATEUR } from './pixels';
 
 export interface Placement {
   x: number;
@@ -19,28 +20,68 @@ const FINES = new Set(
   [...Object.values(FLIPS), ...Object.values(GRABS), ...SPECIAUX, HARDFLIP].map((d) => d.anim),
 );
 
+/** taille de MAT debout dans le tampon, en pixels ; les planches (cases de 256) sont réduites une fois à peine
+    plus que cette échelle : cinq fois moins de mémoire d'image (le téléphone ramait en enchaînant les niveaux) */
+const PIXELS_DEBOUT = PIXELS_SKATEUR * DENSITE;
+const MARGE_REDUCTION = 1.05;
+
+interface Reduite {
+  toile: CanvasImageSource;
+  /** rapport case réduite / case de la planche, en x et en y */
+  rx: number;
+  ry: number;
+}
+
+const reduites = new WeakMap<CanvasImageSource, Map<string, Reduite>>();
+
+/** La planche de l'animation réduite à l'échelle d'affichage (lissée pour les figures fines), créée une fois. */
+function reduite(a: Anim, lisse: boolean): Reduite {
+  let parCase = reduites.get(a.image);
+  if (!parCase) reduites.set(a.image, (parCase = new Map()));
+  const cle = `${a.largeur}x${a.hauteur}-${lisse}`;
+  const deja = parCase.get(cle);
+  if (deja) return deja;
+  const cible = Math.min(1, (PIXELS_DEBOUT / a.hauteurDebout) * MARGE_REDUCTION);
+  const cl = Math.ceil(a.largeur * cible);
+  const ch = Math.ceil(a.hauteur * cible);
+  const cols = Math.round(largeurDe(a.image) / a.largeur);
+  const lignes = Math.round(hauteurDe(a.image) / a.hauteur);
+  const toile = document.createElement('canvas');
+  toile.width = cols * cl;
+  toile.height = lignes * ch;
+  const ctx = toile.getContext('2d');
+  let r: Reduite = { toile: a.image, rx: 1, ry: 1 };
+  if (ctx && cible < 1) {
+    ctx.imageSmoothingEnabled = lisse;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(a.image, 0, 0, toile.width, toile.height);
+    r = { toile, rx: cl / a.largeur, ry: ch / a.hauteur };
+  }
+  parCase.set(cle, r);
+  return r;
+}
+
+const largeurDe = (i: CanvasImageSource): number =>
+  i instanceof HTMLImageElement ? i.naturalWidth : (i as HTMLCanvasElement).width;
+const hauteurDe = (i: CanvasImageSource): number =>
+  i instanceof HTMLImageElement ? i.naturalHeight : (i as HTMLCanvasElement).height;
+
 export function dessineImageAnim(ctx: CanvasRenderingContext2D, a: Anim, image: number, p: Placement): void {
   const k = (HAUTEUR_SKATEUR / a.hauteurDebout) * echelleGabarit(a.name);
+  const fine = FINES.has(a.name);
+  const { toile, rx, ry } = reduite(a, fine);
   ctx.save();
   ctx.translate(p.x, p.y);
   ctx.rotate(p.angle);
-  ctx.scale(p.sens * k, k);
+  ctx.scale((p.sens * k) / rx, k / ry);
   if (p.alpha !== undefined) ctx.globalAlpha = p.alpha;
-  if (FINES.has(a.name)) {
+  if (fine) {
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
   }
-  ctx.drawImage(
-    a.image,
-    image * a.largeur,
-    a.row * a.hauteur,
-    a.largeur,
-    a.hauteur,
-    -a.largeur / 2,
-    -a.sol,
-    a.largeur,
-    a.hauteur,
-  );
+  const l = a.largeur * rx;
+  const h = a.hauteur * ry;
+  ctx.drawImage(toile, image * l, a.row * h, l, h, -l / 2, -a.sol * ry, l, h);
   ctx.restore();
 }
 

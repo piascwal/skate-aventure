@@ -26,6 +26,8 @@ export interface Progression {
   libres: number;
 }
 
+/** numéro du hangar dans l'histoire */
+const HANGAR = '2';
 const CLE_PREFS = 'skate-aventure:preferences';
 const CLE_PROGRES = 'skate-aventure:progression';
 
@@ -42,6 +44,8 @@ export const enregistrePreferences = (p: Preferences): void => ecris(CLE_PREFS, 
 
 export const chargeProgression = (): Progression => {
   const p = lis<Partial<Progression>>(CLE_PROGRES, {});
+  // le hangar est noté sur 100 depuis la v0.38 : un ancien record en points serait imbattable
+  if ((p.records?.[HANGAR] ?? 0) > 100) delete p.records![HANGAR];
   return {
     debloque: p.debloque ?? 1,
     records: p.records ?? {},

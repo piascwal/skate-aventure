@@ -84,12 +84,14 @@ function nuages(c: Cadre, couleur: string): void {
   }
 }
 
-export function dessineFond(c: Cadre, p: Palette, ambiance: Ambiance): void {
+/** `cielIllustre` peint le ciel de la banque s'il existe (il remplace alors le dégradé, les étoiles et les nuages). */
+export function dessineFond(c: Cadre, p: Palette, ambiance: Ambiance, cielIllustre?: () => boolean): void {
   c.ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ciel(c, p);
-  if (p.nuit) etoilesCiel(c);
+  const illustre = cielIllustre?.() ?? false;
+  if (!illustre) ciel(c, p);
+  if (p.nuit && !illustre) etoilesCiel(c);
   if (ambiance !== 'hangar') astre(c, p);
-  if (p.nuages) nuages(c, p.nuages);
+  if (p.nuages && !illustre) nuages(c, p.nuages);
   COUCHES[ambiance](c, p);
 }
 

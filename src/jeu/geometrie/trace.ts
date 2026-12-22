@@ -44,8 +44,11 @@ export interface Trace {
   boucles: [number, number][];
   /** rail : hauteur au-dessus de son support à son début (les poteaux descendent jusque-là) */
   appui?: number;
-  /** rail dessiné par une pièce de décor du lieu (garde-corps de la jetée) plutôt que par le kit de barres */
-  habillage?: 'garde-corps';
+  /** rail dessiné par une pièce du lieu (garde-corps de la jetée, banc du kit béton) ou par une image de décor
+      (main courante de la tour du sauveteur) plutôt que par le kit de barres */
+  habillage?: 'garde-corps' | 'banc' | 'image';
+  /** fond de piscine vide : on voit la paroi d'en face entre les deux lèvres (kit béton du lieu) */
+  piscine?: boolean;
   /** mur du bout du monde : on y monte et on retombe dedans, la flèche ne fait jamais sortir par le haut */
   ferme?: boolean;
   /** ligne haute (niveaux/lignes.ts) : portée par des mâts espacés, plantés dans le sol tout en bas */

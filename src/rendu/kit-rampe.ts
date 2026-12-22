@@ -29,7 +29,9 @@ const ECART_POTEAUX = 180;
 const LEVRE = 2;
 
 export function kitRampe(res: Ressources, lieu: string | undefined): KitRampe | undefined {
-  const images = lieu ? res.props.get(`${lieu}-kit-rampe`)?.images : undefined;
+  // le kit béton d'un lieu sert aussi de kit de rampe (mêmes pièces aux mêmes rangs)
+  const fiche = lieu ? (res.props.get(`${lieu}-kit-rampe`) ?? res.props.get(`${lieu}-kit-beton`)) : undefined;
+  const images = fiche?.images;
   if (!images) return undefined;
   const kit: Partial<KitRampe> = {};
   for (const [nom, i] of Object.entries(IMAGES)) {

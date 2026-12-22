@@ -12,6 +12,7 @@ import { type KitRail, railDuKit } from './rails';
 import { matsDeVoute, pisteDeVoute } from './voutes';
 import { type KitRampe, mezzanineDuKit, moduleDuKit } from './kit-rampe';
 import { type KitJetee, gardeCorps, jeteeDuKit } from './jetee';
+import { type KitBeton, bancDuKit, fondDePiscine } from './beton';
 
 /** pièces de la banque pour les barres et les loopings, et tous les tracés du niveau (les poteaux
     descendent jusqu'à ce qui porte la barre) */
@@ -20,6 +21,7 @@ export interface KitDessin {
   looping?: KitLooping | undefined;
   rampe?: KitRampe | undefined;
   jetee?: KitJetee | undefined;
+  beton?: KitBeton | undefined;
   supports: readonly Trace[];
   /** tracés dessinés par une image (dessus des murs) : les pieds des barres s'y enfoncent */
   illustres: readonly number[];
@@ -251,6 +253,8 @@ function signaleRail(ctx: CanvasRenderingContext2D, a: Vec, temps: number): void
 function rail(c: Cadre, t: Trace, p: Palette, kit?: KitDessin): void {
   const ctx = c.ctx;
   if (t.habillage === 'garde-corps' && kit?.jetee) return gardeCorps(c, t, kit.jetee);
+  if (t.habillage === 'banc' && kit?.beton) return bancDuKit(c, t, kit.beton);
+  if (t.habillage === 'image') return;
   if (kit?.rail) {
     const [x0, x1] = visibleX(c);
     const fin = t.points[t.points.length - 1]!;
@@ -301,6 +305,7 @@ export function dessineTerrain(
   if (!kit?.rail) for (const t of traces) if (t.genre === 'rail') poteaux(c.ctx, t, p);
   for (const t of traces) if (t.genre === 'voute') matsDeVoute(c, t, kit?.supports ?? traces, kit?.looping);
   for (const t of traces) if (t.genre === 'sol') boucles(c, t, p, img, kit?.looping);
+  for (const t of traces) if (t.piscine && kit?.beton) fondDePiscine(c, t, kit.beton);
   for (const t of traces) if (t.genre === 'sol') sol(c, t, p, img);
   for (const t of traces) {
     if (t.genre === 'module' && kit?.rampe) moduleDuKit(c, t, kit.rampe);

@@ -132,6 +132,15 @@ function ciel(c: Cadre, img: ImageRognee, horizon: number): void {
 }
 
 /** Dessine ciel, lointain et milieu ; faux si le lieu n'a pas d'illustrations dans la banque. */
+/** Le ciel illustré seul (« <id>-ciel »), pour un niveau dont les autres couches sont encore dessinées en code. */
+export function cielIllustre(c: Cadre, res: Ressources, id: string): boolean {
+  const fond = image(res, `${id}-ciel`);
+  if (!fond) return false;
+  c.ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ciel(c, fond, ligneSol(c, VERTICAL.lointain) + ENFONCE.lointain + 6);
+  return true;
+}
+
 export function dessineFondImages(c: Cadre, res: Ressources, lieu: string): boolean {
   const fond = image(res, `${lieu}-ciel`);
   if (!fond) return false;

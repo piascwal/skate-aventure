@@ -49,7 +49,8 @@ export function bassins(k: Constructeur, avant: Trace): Trace {
     [210, 340],
     [260, 460],
   ] as const) {
-    const { lip } = k.demiLune(sol, 200, profondeur, fond);
+    const { lip, creux: bassin } = k.demiLune(sol, 200, profondeur, fond);
+    bassin.piscine = true;
     k.etoilesLigne(lip.x + 20, lip.y - 160, 4, 34);
     sol = k.ajoute(new Tortue(lip.x, lip.y).droit(420), 'sol');
   }

@@ -116,24 +116,56 @@ const PUBLIC_ILLUSTRE: Record<string, readonly string[]> = {
   plage: ['public-surfeuse', 'public-sauveteur', 'public-glacier', 'public-touriste'],
 };
 
+/** riders du public (skate, rollers, trottinettes), venus voir le skateur dans tous les lieux */
+const RIDERS = [
+  'public-rider-skate-bleu',
+  'public-rider-skate-dreads',
+  'public-rider-skate-casquette',
+  'public-rider-skate-bonnet',
+  'public-rider-roller-patineuse',
+  'public-rider-roller-chemise',
+  'public-rider-roller-casque',
+  'public-rider-roller-sac',
+  'public-rider-trottinette-turquoise',
+  'public-rider-trottinette-rouge',
+];
+/** part des places du public prises par les riders */
+const PART_RIDERS = 0.3;
+
 type Spectateur = { regarde: ImageRognee; crie: ImageRognee };
 /** un spectateur illustré tous les ECART_ILLUSTRE emplacements (ils sont plus larges que les silhouettes) */
 const ECART_ILLUSTRE = 4;
 
-function illustres(res: Ressources, lieu: string): Spectateur[] {
-  return (PUBLIC_ILLUSTRE[lieu] ?? PUBLIC_ILLUSTRE.port!).flatMap((id) => {
+function spectateurs(res: Ressources, ids: readonly string[]): Spectateur[] {
+  return ids.flatMap((id) => {
     const [regarde, crie] = res.pnjs.get(id)?.images ?? [];
     return regarde && crie ? [{ regarde, crie }] : [];
   });
 }
 
+const illustres = (res: Ressources, lieu: string): Spectateur[] =>
+  spectateurs(res, PUBLIC_ILLUSTRE[lieu] ?? PUBLIC_ILLUSTRE.port!);
+
 /** Un spectateur illustré, au pixel près ; il crie et saute quand le public s'enflamme. */
-function rangeeIllustree(c: Cadre, zone: Public, gens: Spectateur[], ferveur: number, rang: number): void {
+/** Les gens du lieu, et de temps en temps un rider. */
+function choisit(gens: { lieu: Spectateur[]; riders: Spectateur[] }, n: number): Spectateur {
+  const riders = gens.riders.length > 0 && hasard(n + 7) < PART_RIDERS;
+  const liste = riders ? gens.riders : gens.lieu;
+  return liste[n % liste.length]!;
+}
+
+function rangeeIllustree(
+  c: Cadre,
+  zone: Public,
+  gens: { lieu: Spectateur[]; riders: Spectateur[] },
+  ferveur: number,
+  rang: number,
+): void {
   zone.ys.forEach((y0, i) => {
     if ((i + rang * 2) % ECART_ILLUSTRE) return;
     const x = zone.x0 + i * zone.pas + rang * 9;
     const n = Math.floor(hasard(x * 0.37 + rang) * 1000);
-    const g = gens[n % gens.length]!;
+    const g = choisit(gens, n);
     const envie = ferveur * (0.5 + hasard(n + 3) * 0.8);
     const crie = envie > 0.35 || Math.sin(c.temps * 0.7 + n) > 0.93;
     const img = crie ? g.crie : g.regarde;
@@ -155,6 +187,7 @@ export function dessinePublic(
   lieu = 'port',
 ): void {
   const vrais = illustres(res, lieu);
+  const riders = spectateurs(res, RIDERS);
   const gens = vrais.length ? [] : silhouettes(res, p);
   if ((!gens.length && !vrais.length) || !publics.length) return;
   repereMonde(c);
@@ -162,7 +195,7 @@ export function dessinePublic(
   for (const zone of publics) {
     if (zone.x0 + zone.ys.length * zone.pas < x0 || zone.x0 > x1) continue;
     for (let rang = 1; rang >= 0; rang--)
-      if (vrais.length) rangeeIllustree(c, zone, vrais, ferveur, rang);
+      if (vrais.length) rangeeIllustree(c, zone, { lieu: vrais, riders }, ferveur, rang);
       else rangee(c, zone, gens, p, ferveur, rang);
     barriere(c, zone, p, vrais.length > 0);
   }

@@ -256,3 +256,16 @@ Idées validées pour plus tard (pas encore codées) :
 - Niveaux 2 à 7 illustrés dans la direction
   artistique du port ; passants et ennemis dans le même style ;
   loopings plus travaillés (structure, matière).
+
+### Plage illustrée en entier, ciel du FISE, riders du public (v0.50.0)
+
+- Kit béton de la plage (`plage-kit-beton`) : il sert de kit de rampe (bande, flanc), habille le fond des piscines
+  vides (`Trace.piscine` : paroi d'en face et margelle carrelée, `rendu/beton.ts`) et les bancs à slider
+  (`habillage: 'banc'`). `plage-mur` habille le mur du deck de départ (`MURS.plage`).
+- Modules (`niveaux/plage-beton.ts`) : tremplin à la vague, tour du sauveteur dont on slide la main courante
+  (`habillage: 'image'` : barre dessinée par l'image), présentoir de surfs ; l'arche d'arrivée d'un lieu
+  (`<lieu>-arche`) remplace l'arche par défaut (`rendu/objets.ts`).
+- Un niveau dessiné en code prend le ciel illustré de son ambiance s'il existe (`<ambiance>-ciel`, `cielIllustre`) :
+  le FISE a le sien.
+- Riders du public (`public-rider-*`, skate, rollers, trottinettes) : environ 30 % des spectateurs, dans tous les lieux
+  (`RIDERS` de `rendu/public.ts`).

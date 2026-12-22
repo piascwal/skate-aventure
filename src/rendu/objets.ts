@@ -1,6 +1,7 @@
 /* Dessin des objets du niveau : décors de la banque, étoiles, ressorts, boosters, balises, arrivée,
    passants et pigeons. */
 import { huitBits } from './huit-bits';
+import { UNITE_PAR_PIXEL } from './pixels';
 import { type Decor } from '../jeu/niveaux/types';
 import { type Objets } from '../jeu/objets';
 import { type Ressources } from '../moteur/banque';
@@ -149,10 +150,14 @@ export function dessineObjets(
   etoileDoree: CanvasImageSource | null,
   /** un run chronométré n'a pas de ligne d'arrivée */
   avecArrivee = true,
+  /** un lieu qui a son arche (« <lieu>-arche », à sa taille d'illustration) la met à l'arrivée */
+  lieu?: string,
 ): void {
   repereMonde(c);
-  const arche = res.props.get('arche-fise')?.images[0];
-  if (arche && avecArrivee) posee(c.ctx, arche, o.arrivee.x, o.arrivee.y, 100 * ECHELLE_BANQUE * 0.8);
+  const archeDuLieu = lieu ? res.props.get(`${lieu}-arche`)?.images[0] : undefined;
+  const arche = archeDuLieu ?? res.props.get('arche-fise')?.images[0];
+  const largeur = archeDuLieu ? archeDuLieu.largeur * UNITE_PAR_PIXEL : 100 * ECHELLE_BANQUE * 0.8;
+  if (arche && avecArrivee) posee(c.ctx, arche, o.arrivee.x, o.arrivee.y, largeur);
   boosts(c, o);
   balises(c, o, res);
   ressorts(c, o, res);

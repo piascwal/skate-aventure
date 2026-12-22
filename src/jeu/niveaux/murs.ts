@@ -20,6 +20,8 @@ const MURS: Record<string, ImageMur> = {
   port: { prop: 'port-mur', largeur: 1050, hauteur: 258, corps: 226, couronnement: 3 },
   ville: { prop: 'ville-mur', largeur: 1050, hauteur: 208, corps: 168, couronnement: 3 },
   // même densité que le port (0,586 unité par pixel), le dessus en bois vu de haut fait 20 pixels
+  // béton du bord de mer : 468 × 84 pixels, tranche de 52 pixels à empiler, roulage sur le bord du haut
+  plage: { prop: 'plage-mur', largeur: 274, hauteur: 49, corps: 30, couronnement: 2 },
   hangar: { prop: 'hangar-mur', largeur: 437, hauteur: 188, corps: 151, couronnement: 12 },
 };
 

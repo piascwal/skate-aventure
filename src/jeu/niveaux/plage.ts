@@ -7,6 +7,7 @@ import { Tortue } from '../geometrie/tortue';
 import { type Trace } from '../geometrie/trace';
 import { Constructeur } from './constructeur';
 import { bassins, grandHuit } from './plage-grand-huit';
+import { banc, surfs, tourDuSauveteur, tremplinPlage } from './plage-beton';
 import { lignesDeLaPlage } from './plage-lignes';
 import { type Niveau } from './types';
 
@@ -24,22 +25,25 @@ function promenade(k: Constructeur): Trace {
   k.etoilesSol(sol, 300, 5);
   const s = k.sA(sol, 1350);
   k.etoilesSur(sol, s, s + 1300, 20);
-  k.railSur(sol, bout(sol).x - 420, 40, 300);
+  banc(k, sol, bout(sol).x - 420, 300);
   k.etoilesAuDessus(sol, bout(sol).x - 400, 80, 7, 40);
   k.public(sol, 200, 1100);
   k.decor('food-glace', sol, 700, { profondeur: 0.6 });
   k.decor('enceinte-rose', sol, 1000, { profondeur: 0.7 });
+  surfs(k, sol, 420);
   return sol;
 }
 
 /** Les piscines vides : deux bowls à murs verticaux (on sort en tenant la flèche vers l'avant). */
 function piscines(k: Constructeur, avant: Trace): Trace {
   const p1 = k.demiLune(avant, 260, 170, 420);
+  p1.creux.piscine = true;
   k.etoilesLigne(p1.lip.x + 20, p1.lip.y - 150, 4, 34);
   const entre = k.ajoute(new Tortue(p1.lip.x, p1.lip.y).droit(500), 'sol');
   k.etoilesSol(entre, p1.lip.x + 100, 6);
   k.pnj('roller', entre, p1.lip.x + 80, p1.lip.x + 420);
   const p2 = k.demiLune(entre, 200, 220, 520);
+  p2.creux.piscine = true;
   k.etoilesLigne(p2.lip.x + 20, p2.lip.y - 180, 5, 34);
   const apres = new Tortue(p2.lip.x, p2.lip.y).droit(700).bosse(300, 50).droit(600);
   const sol = k.ajoute(apres, 'sol');
@@ -107,11 +111,12 @@ function vaguesEtArrivee(k: Constructeur, avant: Trace): void {
   k.etoilesLigne(xt, k.yA(sol, xt) - 140, 5, 0, 40);
   k.rail(xt + 300, tour.points[0]!.y - 40, 520, 160);
   k.etoilesLigne(xt + 320, tour.points[0]!.y - 80, 9, 56, -18);
-  k.tremplin(sol, xt + 900, 90, 30);
+  tremplinPlage(k, sol, xt + 860);
+  // la tour du sauveteur, après le tremplin : on se pose en slide sur sa main courante
+  tourDuSauveteur(k, sol, xt + 1180);
   k.etoilesSaut(sol, xt + 990, 7, 420, 140);
   const fin = bout(sol).x;
   k.public(sol, fin - 1900, fin - 200);
-  k.decor('portique-flat', sol, fin - 700, { profondeur: 0.95 });
   k.decor('stand-bmx', sol, fin - 1300, { profondeur: 0.6 });
   k.arrivee(sol, fin - 700);
 }

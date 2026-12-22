@@ -17,7 +17,7 @@ import { etalonneLieu, voileDuLieu } from './etalonnage-lieu';
 import { dessineBoule } from './boule';
 import { dessineRafale } from './rafale';
 import { dessineFond, dessineNeige } from './fond';
-import { dessineFondImages, dessinePremierPlan } from './fond-images';
+import { cielIllustre, dessineFondImages, dessinePremierPlan } from './fond-images';
 import { dessinePublicDevant } from './foule';
 import { dessineScene } from './scene-contest';
 import { dessineHud } from './hud';
@@ -32,6 +32,7 @@ import { dessineMassifs } from './massifs';
 import { kitLooping } from './loopings';
 import { kitRampe } from './kit-rampe';
 import { kitJetee } from './jetee';
+import { kitBeton } from './beton';
 import { kitRail, poteauxDansLesMurs } from './rails';
 import { dessineSkateur } from './skateur';
 import { type KitDessin, dessineTerrain } from './terrain';
@@ -86,6 +87,7 @@ const piecesDuNiveau = (p: Partie, v: Visuels): KitDessin => ({
   looping: kitLooping(v.res, p.niveau.ambiance),
   rampe: kitRampe(v.res, p.niveau.lieu),
   jetee: kitJetee(v.res, p.niveau.lieu),
+  beton: kitBeton(v.res, p.niveau.lieu),
   supports: p.niveau.traces,
   illustres: p.niveau.illustres,
 });
@@ -97,7 +99,9 @@ export function dessineJeu(c0: Cadre, p: Partie, pose: Pose, lecteur: Lecteur, v
   const { lieu, scene, chrono, boucle } = p.niveau;
   etalonneLieu(v.res, lieu);
   choisitMateriau(lieu);
-  if (!lieu || !dessineFondImages(c, v.res, lieu)) dessineFond(c, palette, p.niveau.ambiance);
+  const ambiance = p.niveau.ambiance;
+  if (!lieu || !dessineFondImages(c, v.res, lieu))
+    dessineFond(c, palette, ambiance, () => cielIllustre(c, v.res, ambiance));
   const pieces = piecesDuNiveau(p, v);
   // décors lointains, pieds des barres posées sur les murs (que la façade cache), façades, puis le public
   dessineDecors(c, p.niveau.decors, v.res, 'lointain');
@@ -114,7 +118,8 @@ export function dessineJeu(c0: Cadre, p: Partie, pose: Pose, lecteur: Lecteur, v
   repereMonde(c);
   dessineAiguillages(c, traces);
   dessineDecors(c, p.niveau.decors, v.res, 'devant');
-  dessineObjets(c, p.objets, v.res, v.icones.get('etoile') ?? null, chrono === undefined || boucle === true);
+  const arrivee = chrono === undefined || boucle === true;
+  dessineObjets(c, p.objets, v.res, v.icones.get('etoile') ?? null, arrivee, lieu);
   dessineFantomes(c.ctx, x.fantomes, v.res);
   joueur(c, p, pose, lecteur, v, x);
   x.effets?.dessine(c);

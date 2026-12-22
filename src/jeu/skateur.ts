@@ -259,6 +259,7 @@ function majSurSol(sk: Skateur, terrain: Terrain, e: EntreeJeu, dt: number): voi
     accroupi: sk.charge !== null || (libre && e.dirY === 1),
     pousseAutorisee: phase !== 'manual' && phase !== 'grind',
     resteEnBas: e.dirY === 1,
+    monte: e.dirY === -1,
     pousse: sk.talents.pousse,
   };
   const avant = sk.corps.sol?.trace;

@@ -104,7 +104,7 @@ function dessusTablier(ctx: CanvasRenderingContext2D, t: Trace): void {
 export function passerelle(c: Cadre, t: Trace): void {
   const ctx = c.ctx;
   const pts = t.points;
-  piliers(ctx, t);
+  if (!t.haute) piliers(ctx, t);
   treillis(ctx, t);
   bande(ctx, pts, TABLIER, POUTRE_BAS, m().poutre);
   ctx.fillStyle = m().rivet;

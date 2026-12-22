@@ -37,7 +37,7 @@ export const COMMANDES: readonly Commande[] = [
   },
   {
     action: 'haut',
-    libelle: 'Haut : handplant en haut d’une rampe (et choix de la figure)',
+    libelle: 'Haut : monter sur la ligne du dessus, handplant en haut d’une rampe',
     touches: ['ArrowUp', 'KeyW', 'KeyZ'],
     touchesAffichees: '↑ ou Z',
     manette: [12],

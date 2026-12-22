@@ -276,6 +276,8 @@ export function dessineTerrain(
   img?: ImageRognee,
   kit?: KitDessin,
 ): void {
+  // les mâts des lignes hautes sont derrière tout ce qui se roule
+  for (const t of traces) if (t.haute) matsDeVoute(c, t, kit?.supports ?? traces, kit?.looping);
   // les passerelles d'abord : le quai cache le pied de leurs piliers
   for (const t of traces)
     if (t.genre === 'plateforme' && kit?.jetee) jeteeDuKit(c, t, kit.jetee, kit.supports);

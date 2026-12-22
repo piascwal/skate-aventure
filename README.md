@@ -59,6 +59,8 @@ un joystick (flèches, stick ou joystick tactile) et trois boutons : Saut, Trick
 - **Sauts spéciaux** (`src/jeu/gaps.ts`) : passages nommés du niveau (escalier, funbox, transfert depuis le
   quarter, trou de la passerelle), franchis d'un seul saut : ils comptent comme une figure du combo.
 - Tomber sur une barre fait toujours un slide ; pour en changer, sauter et retomber dessus (le combo continue).
+- Lignes hautes : joystick vers le haut à un embranchement = on prend la montée ; vers le bas sur une ligne haute =
+  on redescend ; sans rien tenir, on reste sur sa ligne. Sur le panneau, la flèche blanche qui bouge est celle à tenir.
 - Joystick vers le bas à un embranchement : on reste en bas (sous la barre ou la rampe qui monte). Un panneau
   (`src/rendu/aiguillages.ts`) l'annonce : flèche jaune vers le haut, flèche blanche vers le bas. Les chemins du
   bas ont leurs propres modules (`niveaux/niveau1-bas.ts`).
@@ -198,6 +200,14 @@ les murs s'enchaînent en escalier ou de l'un à l'autre (gap nommé). Rater le 
 
 **Loopings** (`rendu/loopings.ts`) : kit `kit-looping` de la banque (bande de piste pliée le long du cercle,
 piliers en treillis sur socles, roue géante au centre), teinté comme les rails.
+
+**Lignes** (`niveaux/lignes.ts`, puis un fichier `<niveau>-lignes.ts` par niveau) : chaque niveau à traverser a
+plusieurs lignes, reliées tout du long. `ligne` écrit une piste en hauteur morceau par morceau (plat, barre, bosse,
+pente, trou, boost) ; `monte` et `descend` la relient à une autre piste (`Lien.choix` : prise seulement joystick vers
+le haut ou le bas) ; `finitSur` la termine sur une autre ; `sautEnBoucle` et `sautEnVoute` lancent vers la ligne du
+dessus par la voltige. Rater un trou n'arrête rien : on continue sur la ligne du dessous. Ces pistes ont
+`Trace.haute` (mâts espacés jusqu'au sol, dans `rendu/voutes.ts`) et le fond suit le sol qui passe dessous. Le
+chemin sans rien tenir reste celui du niveau d'origine. Vérifié par `tests/lignes.test.ts`.
 
 **Voltige** (`niveaux/voltige.ts`, dessin `rendu/voutes.ts`) : les phases à grande vitesse. Un booster lance sur
 un tremplin, on s'envole, et l'on se pose sur une piste suspendue où l'on roule la tête en bas. Trois pièces à

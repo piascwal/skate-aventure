@@ -31,6 +31,7 @@ function accelere(sol: AuSol, angle: number, cmd: Commande, dt: number): void {
 function suitLien(sol: AuSol, t: Trace, ancien: number, cmd: Commande): boolean {
   for (const l of t.liens) {
     if (l.aiguillage && cmd.resteEnBas) continue;
+    if (l.choix && l.choix !== (cmd.resteEnBas ? 'bas' : cmd.monte ? 'haut' : null)) continue;
     const franchi = l.sens === 1 ? ancien < l.s && sol.s >= l.s : ancien > l.s && sol.s <= l.s;
     if (!franchi) continue;
     sol.s = l.sVers + (sol.s - l.s);

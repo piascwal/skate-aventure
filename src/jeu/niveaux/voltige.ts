@@ -83,8 +83,16 @@ function pisteEn(a: Vec, cap: number): Tortue {
   return new Tortue(a.x - cx * EVASEMENT, a.y - cy * EVASEMENT, cap).droit(EVASEMENT);
 }
 
-/** Tremplin posé sur le sol en x, avec le booster qui y lance : monte jusqu'à `degres`. */
-export function tremplinDeVol(k: Constructeur, sol: Trace, x: number, rayon: number, degres: number): Piste {
+/** Tremplin posé sur le sol en x, avec le booster qui y lance : monte jusqu'à `degres`. Avec `choix`, on ne le
+    prend que joystick vers le haut. */
+export function tremplinDeVol(
+  k: Constructeur,
+  sol: Trace,
+  x: number,
+  rayon: number,
+  degres: number,
+  choix?: 'haut',
+): Piste {
   // deux boosters : on a l'élan même si l'on retombe d'un saut entre les deux
   k.boost(sol, x - ELAN);
   k.boost(sol, x - ELAN_COURT);
@@ -92,7 +100,7 @@ export function tremplinDeVol(k: Constructeur, sol: Trace, x: number, rayon: num
   const t = new Tortue(x, k.yA(sol, x)).courbe(rayon, degres);
   if (degres >= 90) t.droit(30);
   const trace = k.ajoute(t, 'module');
-  k.embranche(sol, trace, x);
+  k.embranche(sol, trace, x, choix);
   return { trace, cote: 1, bout: t.position, cap: -degres };
 }
 

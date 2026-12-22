@@ -7,6 +7,7 @@ import { Tortue } from '../geometrie/tortue';
 import { type Trace } from '../geometrie/trace';
 import { Constructeur } from './constructeur';
 import { bassins, grandHuit } from './plage-grand-huit';
+import { lignesDeLaPlage } from './plage-lignes';
 import { type Niveau } from './types';
 
 /** hauteur de la jetée au-dessus de la promenade */
@@ -117,10 +118,12 @@ function vaguesEtArrivee(k: Constructeur, avant: Trace): void {
 
 export function niveauPlage(): Niveau {
   const k = new Constructeur();
+  k.lieu = 'plage';
   const depart = promenade(k);
   const apresPiscines = piscines(k, depart);
   jetee(k, depart, apresPiscines);
   vaguesEtArrivee(k, bassins(k, grandHuit(k, pipe(k, apresPiscines))));
+  lignesDeLaPlage(k);
   return k.niveau({
     numero: 4,
     nom: 'LA PLAGE',

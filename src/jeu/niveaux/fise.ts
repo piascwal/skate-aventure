@@ -6,6 +6,7 @@ import { Tortue } from '../geometrie/tortue';
 import { type Trace } from '../geometrie/trace';
 import { Constructeur } from './constructeur';
 import { moduleGeant } from './fise-ciel';
+import { lignesDuFise } from './fise-lignes';
 import { type Niveau } from './types';
 
 /** hauteur du haut de la méga-rampe, puis du deck du street, au-dessus du bas de la méga-rampe */
@@ -108,6 +109,7 @@ export function niveauFise(numero: number): Niveau {
   const k = new Constructeur();
   const { tour, quarter } = megaRampe(k);
   street(k, quarter);
+  lignesDuFise(k);
   return k.niveau({
     numero,
     nom: 'LE FISE',

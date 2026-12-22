@@ -4,6 +4,7 @@ import { Tortue } from '../geometrie/tortue';
 import { type Trace } from '../geometrie/trace';
 import { Constructeur } from './constructeur';
 import { grandeVoute, tour } from './niveau3-tour';
+import { lignesDuSkatepark } from './skatepark-lignes';
 import { type Niveau } from './types';
 
 const bout = (t: Trace) => t.points[t.points.length - 1]!;
@@ -80,6 +81,7 @@ export function niveau3(): Niveau {
   const k = new Constructeur();
   const sol = entree(k);
   bowlEtFin(k, grandeVoute(k, tour(k, funbox(k, sol))));
+  lignesDuSkatepark(k);
   return k.niveau({
     numero: 5,
     nom: 'LE SKATEPARK',

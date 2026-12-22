@@ -57,6 +57,8 @@ export interface Commande {
   rails?: boolean;
   /** joystick vers le bas : on ne prend pas les embranchements qui montent (on reste en bas) */
   resteEnBas?: boolean;
+  /** joystick vers le haut : on prend la montée vers la ligne du dessus */
+  monte?: boolean;
   /** multiplicateur de la poussée (stat Vitesse) */
   pousse?: number;
   /** part de l'aimant à rail pendant la montée (1 si absent) : moins après un saut voulu, rien après un saut

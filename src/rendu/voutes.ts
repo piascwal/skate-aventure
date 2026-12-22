@@ -15,6 +15,10 @@ const EPAISSEUR = 12;
 /** le haut du mât se cherche sur sa demi-largeur : il touche toujours la bande */
 const DEMI_MAT = 16;
 
+/** ligne haute : écart visé entre deux mâts, et distance du premier à son bout */
+const ECART_MATS = 520;
+const BOUT = 60;
+
 interface Appui extends Vec {
   bas: number;
 }
@@ -22,6 +26,12 @@ interface Mesure {
   x0: number;
   x1: number;
   appuis: Appui[];
+}
+
+/** Mâts d'une ligne haute : régulièrement espacés, un près de chaque bout. */
+function matsDeLigne(x0: number, x1: number): number[] {
+  const n = Math.max(1, Math.round((x1 - x0 - 2 * BOUT) / ECART_MATS));
+  return Array.from({ length: n + 1 }, (_, i) => x0 + BOUT + ((x1 - x0 - 2 * BOUT) * i) / n);
 }
 
 const mesures = new WeakMap<Trace, Mesure>();
@@ -33,8 +43,8 @@ function mesure(t: Trace, supports: readonly Trace[]): Mesure {
   const xs = t.points.map((p) => p.x);
   const x0 = Math.min(...xs);
   const x1 = Math.max(...xs);
-  const appuis = MATS.flatMap((k) => {
-    const x = x0 + (x1 - x0) * k;
+  const xsMats = t.haute ? matsDeLigne(x0, x1) : MATS.map((k) => x0 + (x1 - x0) * k);
+  const appuis = xsMats.flatMap((x) => {
     const y = Math.min(...t.points.filter((p) => Math.abs(p.x - x) < DEMI_MAT).map((p) => p.y));
     const bas = solSous(supports, x, y);
     return bas === undefined || !Number.isFinite(y) ? [] : [{ x, y, bas }];
@@ -64,6 +74,7 @@ export function matsDeVoute(c: Cadre, t: Trace, supports: readonly Trace[], kit?
   const [x0, x1] = visibleX(c);
   if (m.x1 < x0 || m.x0 > x1) return;
   for (const a of m.appuis) {
+    if (a.x < x0 - 60 || a.x > x1 + 60) continue;
     if (kit) mat(c.ctx, kit, a.x, a.y, a.bas);
     else {
       c.ctx.fillStyle = ENCRE;

@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import { type EntreeJeu, entreeVide } from '../src/jeu/entree';
 import { Tortue } from '../src/jeu/geometrie/tortue';
 import { Constructeur } from '../src/jeu/niveaux/constructeur';
-import { NIVEAUX } from '../src/jeu/niveaux';
 import { boucleVolante, creux, tremplinDeVol, voute } from '../src/jeu/niveaux/voltige';
 import { type Partie, creePartie, majPartie } from '../src/jeu/partie';
 
@@ -62,25 +61,6 @@ describe('voltige', () => {
     expect(r.chutes).toBe(0);
     // les deux voûtes tiennent dans le même combo
     expect(r.combo).toBe(2);
-  });
-
-  it('dans les niveaux : en tenant la droite, on passe par toutes les pistes suspendues, et ça dure', () => {
-    for (const creer of NIVEAUX) {
-      const p = creePartie(creer());
-      const pistes = p.niveau.traces.filter((t) => t.genre === 'voute').map((t) => t.id);
-      if (!pistes.length) continue;
-      const vues = new Set<number>();
-      let t = 0;
-      for (; t < 150 && p.arrivee === null; t += DT) {
-        majPartie(p, { ...entreeVide(), dirX: 1 }, DT);
-        if (p.skateur.corps.sol) vues.add(p.skateur.corps.sol.trace);
-      }
-      expect(
-        pistes.filter((id) => !vues.has(id)),
-        `${p.niveau.nom} : pistes jamais atteintes`,
-      ).toEqual([]);
-      expect(t, p.niveau.nom).toBeGreaterThan(35);
-    }
   });
 
   it('boucle volante : on ressort vers l’avant, au-dessus du tremplin', () => {

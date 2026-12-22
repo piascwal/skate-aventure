@@ -77,10 +77,11 @@ export class Constructeur {
   }
 
   /** Embranchement : en roulant sur `sol` en x, on prend `branche` (une montée, une barre), sauf
-      joystick vers le bas. La branche doit commencer au niveau du sol en x. */
-  embranche(sol: Trace, branche: Trace, x: number): void {
+      joystick vers le bas, ou seulement joystick vers le haut (ou le bas) avec `choix`. La branche doit commencer au niveau du sol en x. */
+  embranche(sol: Trace, branche: Trace, x: number, choix?: 'haut' | 'bas'): void {
     const s = this.sA(sol, x);
-    sol.liens.push({ s, sens: 1, vers: branche.id, sVers: 0, aiguillage: true });
+    const prise = choix ? { choix } : { aiguillage: true };
+    sol.liens.push({ s, sens: 1, vers: branche.id, sVers: 0, ...prise });
     branche.liens.push({ s: 0, sens: -1, vers: sol.id, sVers: s });
   }
 

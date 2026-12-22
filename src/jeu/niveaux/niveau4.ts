@@ -4,6 +4,7 @@ import { Tortue } from '../geometrie/tortue';
 import { type Trace } from '../geometrie/trace';
 import { Constructeur } from './constructeur';
 import { bordDuVide, cascade } from './niveau4-corniche';
+import { lignesDeLaStation } from './station-lignes';
 import { type Niveau } from './types';
 
 const bout = (t: Trace) => t.points[t.points.length - 1]!;
@@ -94,6 +95,7 @@ export function niveau4(): Niveau {
   const piste = pistes(k, sol);
   hauteurs(k, piste);
   finale(k, bordDuVide(k, cascade(k, piste)));
+  lignesDeLaStation(k);
   return k.niveau({
     numero: 6,
     nom: 'LA STATION',

@@ -28,6 +28,8 @@ export interface Lien {
   sVers: number;
   /** embranchement : on le prend sauf si le joueur tient le joystick vers le bas */
   aiguillage?: boolean;
+  /** montée ou descente au choix : on ne la prend que si le joueur tient le joystick de ce côté */
+  choix?: 'haut' | 'bas';
 }
 
 export interface Trace {
@@ -46,6 +48,8 @@ export interface Trace {
   habillage?: 'garde-corps';
   /** mur du bout du monde : on y monte et on retombe dedans, la flèche ne fait jamais sortir par le haut */
   ferme?: boolean;
+  /** ligne haute (niveaux/lignes.ts) : portée par des mâts espacés, plantés dans le sol tout en bas */
+  haute?: boolean;
   /** passerelle qui part du dessus d'un mur : son dessus s'élargit depuis l'épaisseur du couronnement */
   depuisMur?: boolean;
   /** courbe de mini-rampe : au bord, le saut part toujours tout droit, d'une hauteur plafonnée */

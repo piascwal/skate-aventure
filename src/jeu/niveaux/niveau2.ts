@@ -10,6 +10,7 @@ import { poseModule } from './modules-illustres';
 import { ESCALIER_VILLE, MAIN_COURANTE } from './modules-ville';
 import { immeubles, place } from './niveau2-quartiers';
 import { rue } from './niveau2-rue';
+import { lignesDeLaVille } from './ville-lignes';
 import { type Niveau } from './types';
 import { tremplinDeVol, voute } from './voltige';
 
@@ -122,6 +123,7 @@ export function niveau2(): Niveau {
   parvis(k, p.sol, p.marches);
   immeubles(k, p.sol, p.immeubles);
   place(k, p.sol, p.place);
+  lignesDeLaVille(k);
   return k.niveau({
     numero: 3,
     nom: 'CENTRE-VILLE',

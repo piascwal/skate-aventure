@@ -12,6 +12,7 @@ import { jetee } from './niveau1-jetee';
 import { cheminsDuBas } from './niveau1-bas';
 import { criee } from './niveau1-criee';
 import { FUNBOX, MURET, QUARTER, RAMBARDE, moduleSur, poseModule } from './modules-illustres';
+import { lignesDuPort } from './port-lignes';
 import { type Niveau } from './types';
 
 /** hauteur de la passerelle au-dessus du quai */
@@ -201,6 +202,7 @@ export function niveau1(): Niveau {
   arrivee(k, sol);
   modulesIllustres(k, sol, escalier);
   cheminsDuBas(k, sol);
+  lignesDuPort(k);
   return k.niveau({
     numero: 1,
     nom: 'LE PORT',

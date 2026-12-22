@@ -166,10 +166,11 @@ export class Session {
     this.effets.maj(dt);
     const c = p.skateur.corps;
     // le fond suit le quai (pas une passerelle, un module ou un rail au-dessus)
-    const genre = sol && p.niveau.traces[sol.trace]?.genre;
-    // en pleine voltige, il suit le sol qui passe dessous (sinon il décroche quand la piste descend)
-    const ySol =
-      genre === 'sol' ? c.y : genre === 'voute' || c.salto ? solSous(p.niveau.traces, c.x, c.y) : undefined;
+    const piste = sol && p.niveau.traces[sol.trace];
+    const genre = piste?.genre;
+    const enLAir = genre === 'voute' || piste?.haute || c.salto;
+    // en voltige ou sur une ligne haute, il suit le sol qui passe dessous (sinon il décroche quand la piste descend)
+    const ySol = genre === 'sol' ? c.y : enLAir ? solSous(p.niveau.traces, c.x, c.y) : undefined;
     if (ySol !== undefined) this.sol += (ySol - this.sol) * Math.min(1, SUIVI_SOL * dt);
     // au sol, la vitesse le long de la piste : elle ne s'inverse pas en haut d'une boucle
     // (une voûte se parcourt vers l'avant, à l'envers de son tracé)

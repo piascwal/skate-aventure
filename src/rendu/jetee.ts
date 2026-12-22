@@ -7,7 +7,7 @@ import { type ImageRognee } from '../moteur/images';
 import { type Ressources } from '../moteur/banque';
 import { solSous } from './kit-rampe';
 import { UNITE_PAR_PIXEL } from './pixels';
-import { type Cadre } from './vue';
+import { type Cadre, visibleX } from './vue';
 
 /** ordre des images dans la fiche du kit */
 const IMAGES = {
@@ -80,10 +80,11 @@ function plancher(c: Cadre, pts: readonly Vec[], kit: KitJetee): void {
   const haut = px(ROULAGE);
   const bas = px(kit.plancherM.hauteur - ROULAGE);
   const x0 = pts[0]!.x;
+  const [g, d] = visibleX(c);
   for (let i = 0; i + 1 < pts.length; i++) {
     const a = pts[i]!;
     const b = pts[i + 1]!;
-    if (b.x <= a.x) continue;
+    if (b.x <= a.x || b.x < g || a.x > d) continue;
     const pente = (b.y - a.y) / (b.x - a.x);
     c.ctx.beginPath();
     c.ctx.moveTo(a.x - 0.5, a.y - haut - pente * 0.5);
@@ -117,7 +118,9 @@ function pilotisSous(c: Cadre, t: Trace, kit: KitJetee, supports: readonly Trace
   const a = t.points[0]!;
   const b = t.points[t.points.length - 1]!;
   let precedent: { x: number; y: number; sol: number } | null = null;
+  const [x0, x1] = visibleX(c);
   for (let x = a.x + px(POTEAU_MILIEU) + pas / 2, n = 0; x < b.x - pas / 4; x += pas, n++) {
+    if (x < x0 - 2 * pas || x > x1 + 2 * pas) continue;
     const y = yA(t, x) + dessous - 2;
     const sol = solSous(supports, x, y);
     if (sol === undefined) continue;
@@ -140,7 +143,7 @@ function yA(t: Trace, x: number): number {
 
 /** Une jetée du kit sur une plateforme : pilotis, plancher, puis ses deux bouts. */
 export function jeteeDuKit(c: Cadre, t: Trace, kit: KitJetee, supports: readonly Trace[]): void {
-  pilotisSous(c, t, kit, supports);
+  if (!t.haute) pilotisSous(c, t, kit, supports);
   plancher(c, t.points, kit);
   const a = t.points[0]!;
   const b = t.points[t.points.length - 1]!;

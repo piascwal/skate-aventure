@@ -21,6 +21,7 @@ import { dessineDecors, dessineObjets } from './objets';
 import { PALETTES } from './palette';
 import { dessinePublic } from './public';
 import { kitLooping } from './loopings';
+import { kitRampe } from './kit-rampe';
 import { kitRail, poteauxDansLesMurs } from './rails';
 import { dessineSkateur } from './skateur';
 import { dessineTerrain } from './terrain';
@@ -62,6 +63,7 @@ export function dessineJeu(c0: Cadre, p: Partie, pose: Pose, lecteur: Lecteur, v
   const pieces = {
     rail: kitRail(v.res, p.niveau.ambiance),
     looping: kitLooping(v.res, p.niveau.ambiance),
+    rampe: kitRampe(v.res, lieu),
     supports: p.niveau.traces,
     illustres: p.niveau.illustres,
   };

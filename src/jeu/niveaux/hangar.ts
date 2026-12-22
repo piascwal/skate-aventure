@@ -5,6 +5,7 @@
 import { Tortue } from '../geometrie/tortue';
 import { type GenreTrace, type Trace } from '../geometrie/trace';
 import { Constructeur } from './constructeur';
+import { facadeDeMur } from './murs';
 import { type Niveau } from './types';
 
 /** hauteur des decks au-dessus du sol de l'arène */
@@ -30,10 +31,30 @@ function chaine(k: Constructeur, depart: Trace, morceaux: [GenreTrace, (t: Tortu
   return traces;
 }
 
+/** le pied des murs sous les decks, caché sous le sol de l'arène */
+const PIED_DES_DECKS = 40;
+/** les murs du bout du monde montent jusque-là, et sont aussi larges qu'une image de mur */
+const HAUT_DU_BOUT = DECK - 460;
+const LARGEUR_BOUT = 437;
+
+/** Mur illustré du lieu sous un deck (à la place de la tranche de sol), et le mur haut qui le ferme. */
+function sousLeDeck(k: Constructeur, deck: Trace, x: number, largeur: number, bout: number): void {
+  facadeDeMur(k, x, DECK, largeur, PIED_DES_DECKS);
+  facadeDeMur(k, bout, HAUT_DU_BOUT, LARGEUR_BOUT, PIED_DES_DECKS);
+  k.illustres.push(deck.id);
+}
+
 /** Deck de départ en haut à gauche, puis le mur où l'on plonge (relié seulement en avançant). */
 function deckGauche(k: Constructeur): { deck: Trace; mur: Trace } {
-  const deck = k.ajoute(new Tortue(-760, DECK - 460, 90).droit(400).courbeVers(60, 0).droit(700), 'sol');
+  const deck = k.ajoute(
+    new Tortue(-760, HAUT_DU_BOUT, 90)
+      .droit(DECK - HAUT_DU_BOUT - 60)
+      .courbeVers(60, 0)
+      .droit(700),
+    'sol',
+  );
   deck.ferme = true;
+  sousLeDeck(k, deck, -760, 760, -760 - LARGEUR_BOUT);
   const mur = k.ajoute(new Tortue(0, DECK, 90).droit(-DECK - RAYON_MUR).courbeVers(RAYON_MUR, 0), 'module');
   deck.liens.push({ s: deck.longueur, sens: 1, vers: mur.id, sVers: 0 });
   k.etoilesSol(deck, -520, 5);
@@ -102,8 +123,15 @@ function garnit(k: Constructeur, sols: Trace[]): void {
 /** Deck d'en haut à droite (on y sort en tenant la flèche au-dessus du mur), avec sa barre. */
 function deckDroite(k: Constructeur, mur: Trace): void {
   const p = bout(mur);
-  const deck = k.ajoute(new Tortue(p.x, p.y).droit(800).courbeVers(60, -90).droit(400), 'sol');
+  const deck = k.ajoute(
+    new Tortue(p.x, p.y)
+      .droit(800)
+      .courbeVers(60, -90)
+      .droit(DECK - HAUT_DU_BOUT - 60),
+    'sol',
+  );
   deck.ferme = true;
+  sousLeDeck(k, deck, p.x, 860, p.x + 860);
   deck.liens.push({ s: 0, sens: -1, vers: mur.id, sVers: mur.longueur });
   k.railSur(deck, p.x + 240, 46, 380);
   k.etoilesAuDessus(deck, p.x + 260, 86, 9, 40);
@@ -113,6 +141,7 @@ function deckDroite(k: Constructeur, mur: Trace): void {
 
 export function niveauHangar(): Niveau {
   const k = new Constructeur();
+  k.lieu = 'hangar';
   const { deck, mur } = deckGauche(k);
   const sols = arene(k, mur);
   garnit(k, sols);
@@ -122,6 +151,7 @@ export function niveauHangar(): Niveau {
     numero: 2,
     nom: 'LE HANGAR',
     ambiance: 'hangar',
+    lieu: 'hangar',
     depart: deck,
     tempsReference: DUREE_RUN,
     chrono: DUREE_RUN,

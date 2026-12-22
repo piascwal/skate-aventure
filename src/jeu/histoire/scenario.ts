@@ -156,7 +156,7 @@ const CHAPITRES: readonly ((r: Rang | null) => Chapitre)[] = [
     ],
   }),
   (r) => ({
-    titre: 'CHAPITRE 6 : LA FINALE',
+    titre: 'CHAPITRE 6 : LA DEMI-FINALE',
     scene: ['clem', 'mat', 'roro'],
     foule: true,
     repliques: [
@@ -177,6 +177,24 @@ const CHAPITRES: readonly ((r: Rang | null) => Chapitre)[] = [
         texte: 'Pour le port. Pour la bande.',
         autres: { clem: 'p8_victoire' },
       },
+    ],
+  }),
+  (r) => ({
+    titre: 'CHAPITRE 7 : LA FINALE AU FISE',
+    scene: ['clem', 'mat', 'roro'],
+    foule: true,
+    repliques: [
+      bon(r)
+        ? {
+            qui: 'roro',
+            anim: 'p8_victoire',
+            texte: 'En finale ! Direction le FISE, à Montpellier !',
+            public: true,
+          }
+        : { qui: 'roro', anim: 'p8_repos', texte: 'En finale de justesse. Le FISE t’attend.' },
+      { qui: 'mat', anim: 'p8_peur', texte: 'On part du haut de la méga-rampe ?', public: true },
+      { qui: 'clem', anim: 'p8_victoire', texte: 'Tout le monde est là. Je filme tout !' },
+      { qui: 'mat', anim: 'p8_sk_tape_planche', texte: 'Pour la bande. On y va.' },
     ],
   }),
 ];

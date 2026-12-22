@@ -112,6 +112,7 @@ function rangee(
 const PUBLIC_ILLUSTRE: Record<string, readonly string[]> = {
   port: ['public-ado', 'public-filmeuse', 'public-pecheur', 'public-tatoue'],
   ville: ['public-employe', 'public-livreuse', 'public-papi', 'public-skateuse'],
+  hangar: ['public-dj', 'public-enfant', 'public-gardien', 'public-rideuse'],
 };
 
 type Spectateur = { regarde: ImageRognee; crie: ImageRognee };

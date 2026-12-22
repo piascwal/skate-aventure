@@ -95,7 +95,7 @@ src/jeu/        règles pures et testées (sans DOM ni canvas)
   geometrie/    tracés (lignes brisées), tortue pour les écrire, grille de recherche
   physique/     au sol (pente, poussée, liens entre tracés, décroché) et en l'air (réception à sens unique)
   tricks/       catalogue, combo, figures (flip, grab, réception, manual, grind)
-  niveaux/      constructeur et les six niveaux (port, hangar, centre-ville, plage, skatepark de nuit, station)
+  niveaux/      constructeur et les sept niveaux (port, hangar, centre-ville, plage, skatepark de nuit, station, FISE)
   histoire/     films entre les niveaux (clip : plans, acteurs, mots ; recits + chapitres-films : le récit avec
                 la bande, joué par le personnage choisi), ancien scénario en répliques ; progression.ts : stats
   skateur.ts    entrées → physique → tricks ; animation.ts et attente.ts choisissent l'animation
@@ -124,8 +124,11 @@ escalier) est décrit dans `niveaux/modules-ville.ts` (profil relevé sur l'imag
 de trois quarts). « Jouer » reprend l'histoire au premier niveau pas encore terminé ; « Niveaux » lance directement
 un niveau, sans l'histoire.
 
-**Hangar** (`niveaux/hangar.ts`, niveau 2) : skatepark couvert dessiné en code (`rendu/fond-hangar.ts`,
-verrières au coucher de soleil). Run chronométré (`chrono` : 2 minutes, pas d'arrivée ni de bonus de temps, le
+**Hangar** (`niveaux/hangar.ts`, niveau 2) : skatepark couvert illustré (`hangar-*` de la banque, en plein
+jour) ; sans les images, le dessin en code (`rendu/fond-hangar.ts`) prend le relais. La charpente
+(`<lieu>-charpente`) s'accroche en haut de l'écran ; les modules et la mezzanine sont dessinés avec le kit de
+profil `<lieu>-kit-rampe` (`rendu/kit-rampe.ts` : bande pliée le long de la surface, flanc dessous, coping
+sur les lèvres) ; sous les decks, le mur `hangar-mur` (`facadeDeMur` de `niveaux/murs.ts`). Run chronométré (`chrono` : 2 minutes, pas d'arrivée ni de bonus de temps, le
 HUD décompte) dans une arène fermée par deux murs verticaux (`arene` : en l'air sous le haut des murs, on ne
 les traverse pas) ; les modules sont des morceaux du sol, pris dans les deux sens. Les bouts du monde (`ferme`)
 sont des murs dont la flèche ne fait jamais sortir.
@@ -133,6 +136,11 @@ sont des murs dont la flèche ne fait jamais sortir.
 **Plage** (`niveaux/plage.ts`, niveau 4) : Californie en plein midi, dessinée en code (`rendu/fond-plage.ts`).
 Snake run, puis deux lignes : les piscines vides en bas (combos), la jetée en haut (barres, trous) ; le pipe
 (deux loopings), les vagues de béton et la tour du sauveteur.
+
+**FISE** (`niveaux/fise.ts`) : la finale, toujours le dernier niveau (`NIVEAUX` l'ajoute après les autres et lui
+donne son numéro). Méga-rampe (plongée, tremplin géant au-dessus de la table, quarter géant d'où l'on sort sur
+le deck en tenant l'avant), puis le street course (marches et rampes, funbox, hubba, bowl, spine, arrivée).
+Fond en code (`rendu/fond-fise.ts`) : fin d'après-midi, gradins pleins, écran géant, drapeaux.
 
 **Murs** (`niveaux/murs.ts`) : la façade `<lieu>-mur` de la banque est dessinée derrière la piste ; son
 couronnement est un sol dur. Un ressort au pied d'un mur pose le skateur dessus (trajectoire calculée d'avance) ;
@@ -162,6 +170,6 @@ Idées validées pour plus tard (pas encore codées) :
 - **Boutique de planches** : chaque planche a sa couleur dominante (dessous et tranche), qu'on reconnaît
   pendant les flips des figures composées.
 - **Mode contre-la-montre** : seul le temps à l'arrivée compte, pas les combos.
-- Le FISE de Montpellier en niveau final ; niveaux 2 à 5 dans la direction
+- Niveaux 2 à 7 illustrés dans la direction
   artistique du port ; passants et ennemis dans le même style ;
   loopings plus travaillés (structure, matière).

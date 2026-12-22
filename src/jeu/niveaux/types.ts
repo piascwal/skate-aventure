@@ -1,7 +1,7 @@
 /* Description d'un niveau : ses tracés, ses objets, son décor. Données pures, sans dessin. */
 import { type Trace } from '../geometrie/trace';
 
-export type Ambiance = 'jour' | 'couchant' | 'nuit' | 'neige' | 'hangar' | 'plage';
+export type Ambiance = 'jour' | 'couchant' | 'nuit' | 'neige' | 'hangar' | 'plage' | 'fise';
 
 export type GenrePnj = 'trottinette' | 'roller' | 'skateur';
 

@@ -13,8 +13,6 @@ export interface Preferences {
   pseudo: string;
   /** personnage choisi dans le jeu à plusieurs */
   perso: string;
-  /** préparer l'ollie avec le joystick vers le bas (au lieu du bouton Saut) */
-  ollieJoystick: boolean;
   /** l'histoire entre les niveaux */
   histoire: boolean;
   /** plein écran et écran à l'horizontale en lançant une partie (désactivable pour jouer en portrait) */
@@ -47,7 +45,6 @@ export const chargePreferences = (): Preferences => {
     volume: 0.7,
     pseudo: '',
     perso: 'mat',
-    ollieJoystick: false,
     histoire: true,
     paysage: true,
     troisD: true,

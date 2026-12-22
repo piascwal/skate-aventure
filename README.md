@@ -7,8 +7,8 @@ sprite-bank) vit sa vie : il pousse, se réceptionne, fête ses gros combos, et 
 tape sa planche, descend, regarde autour, s'étire, bâille… jusqu'à s'endormir.
 
 Entre les niveaux, une **histoire** : MAT, Clem et Roro (personnages 8 bits de la banque) préparent le Grand
-Contest, du port jusqu'à la finale à la station. Chaque niveau rapporte des **points de stats** (Vitesse, Pop,
-Équilibre, Style) qui changent vraiment la conduite. Décor en parallaxe, public qui réagit aux combos, terrain
+Contest, du port jusqu'à la finale à la station. Chaque niveau a ses **missions** et cache des **points de stats**
+(Vitesse, Pop, Équilibre, Style) qui changent vraiment la conduite. Décor en parallaxe, public qui réagit aux combos, terrain
 texturé, grain et particules.
 
 Jouable au clavier, à la manette et au tactile, en plein écran, sur ordinateur, tablette et téléphone. À
@@ -135,6 +135,23 @@ dessinée en code). Quand la banque n'a pas une animation pour lui, un `Repli` m
 slides, handplant, élan, attente). Ajouter ses vraies planches dans la banque suffit : le repli ne sert plus. Les autres
 personnages que MAT ne se chargent qu'en ouvrant « À plusieurs ».
 
+### Les missions
+
+`src/jeu/missions/` : neuf par niveau (huit au hangar et au contest, qui n'ont pas d'arrivée). Trois paliers de score
+(ceux des rangs B, A, S, ou la note du jury), un gros combo, un chrono, les lettres S-K-A-T-E à prendre dans une même
+partie en changeant de ligne, la planche cachée, un grab précis à un endroit précis (un panneau l'annonce avant le
+saut), et un passage à réussir dans un combo. `fiches.ts` donne les valeurs et la place de chaque objet, `liste.ts` les
+textes, `suivi.ts` ce qui se passe pendant la partie (`Partie.missions`, absent à plusieurs).
+
+- Une mission réussie ou un point de stats trouvé est enregistré tout de suite (`noteMissions` de `ui/preferences.ts`),
+  même si l'on quitte ; ce qui est trouvé ne revient plus.
+- **Points de stats** : 20 en tout, pile de quoi remplir les quatre stats ; les rangs n'en donnent plus. Les stats, records
+  et rangs d'avant sont gardés, et un ancien rang valide ses paliers de score.
+- « Jouer » ouvre le choix du niveau (`ui/choix-niveau.ts`, `ui/solo.ts`), avec le niveau choisi derrière. La scène
+  d'avant un niveau ne passe d'elle-même que s'il n'a jamais été fini ; « Histoire » la remontre.
+- `tests/missions.test.ts` vérifie que chaque objet peut être ramassé.
+- Objets dessinés en code (`rendu/missions.ts`), en attendant ceux de la banque.
+
 ### Le terrain
 
 Un niveau est une suite de **tracés** : des lignes brisées écrites à la tortue (`droit`, `courbe`, `pente`,
@@ -149,8 +166,8 @@ côté où l'on roule : c'est ce qui permet les boucles et les plateformes trave
 centre-ville (niveau 3) a été illustré en plein jour : ses images sont recolorées en lumière d'après-midi au
 chargement (`rendu/etalonnage-lieu.ts` : lumière dorée, ombres violettes ; « ?lumiere= » pour comparer) ; son mobilier de rue illustré (banc, bac, barrière, tremplin, quarter,
 escalier) est décrit dans `niveaux/modules-ville.ts` (profil relevé sur l'image, `pied` = ligne de roulage vue
-de trois quarts). « Jouer » reprend l'histoire au premier niveau pas encore terminé ; « Niveaux » lance directement
-un niveau, sans l'histoire.
+de trois quarts). « Jouer » ouvre le choix du niveau
+et ses missions.
 
 **Jetée de la plage** (`rendu/jetee.ts`) : kit `<lieu>-kit-jetee` de la banque sur les plateformes du lieu (plancher cisaillé
 sur les pentes, pilotis jusqu’à ce qui porte, croix une fois sur deux) ; son garde-corps est une barre glissable (`Constructeur.gardeCorps`,
@@ -249,8 +266,7 @@ Idées validées pour plus tard (pas encore codées) :
 
 - **Personnages et planches** : un écran de choix du skateur et de la planche, chacun avec ses stats ; les
   enchaînements les plus longs (figures, slide, manual, de nouveau en l'air) se débloquent avec les stats.
-- **Missions** dans chaque niveau, par exemple récolter les lettres S-K-A-T-E cachées sur le parcours.
-- **Boutique de planches** : chaque planche a sa couleur dominante (dessous et tranche), qu'on reconnaît
+- **Boutique de planches** (les planches cachées des missions sont déjà dessinées, à rendre jouables) : chaque planche a sa couleur dominante (dessous et tranche), qu'on reconnaît
   pendant les flips des figures composées.
 - **Mode contre-la-montre** : seul le temps à l'arrivée compte, pas les combos.
 - Niveaux 2 à 7 illustrés dans la direction
@@ -269,3 +285,9 @@ Idées validées pour plus tard (pas encore codées) :
   le FISE a le sien.
 - Riders du public (`public-rider-*`, skate, rollers, trottinettes) : environ 30 % des spectateurs, dans tous les lieux
   (`RIDERS` de `rendu/public.ts`).
+
+### Missions par niveau (v0.53.0)
+
+- Voir « Les missions ». L'interface en grip tape sert maintenant dans tous les niveaux.
+- Un ressort lance toujours aussi haut : l'aimant des barres freinait la montée, et l'on n'arrivait plus sur certains
+  murs (criée du port, immeubles de la ville).

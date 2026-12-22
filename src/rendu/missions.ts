@@ -1,0 +1,134 @@
+/* Les missions à l'écran. Dans le monde : lettres, planche cachée, points de stats et panneau du grab demandé,
+   dessinés en code en gros pixels. Par-dessus : le mot S-K-A-T-E qui se remplit, sous le score, et l'annonce
+   d'une mission réussie, en bas au milieu, loin du skateur et des boutons. */
+import { type Annonce, LETTRES, type Objet, type Suivi } from '../jeu/missions/suivi';
+import { type Vec } from '../jeu/geometrie/vecteur';
+import { dessinePlancheSeule } from './planche-code';
+import { echelleInterface } from './pixels';
+import { HAUTEUR_GLYPHE, LARGEUR_GLYPHE, ecrisTexte, largeurTexte } from './police';
+import { type Cadre, repereEcran, repereMonde, visibleX } from './vue';
+
+const OR = '#ffd84a';
+const ENCRE = '#1a1020';
+const CREME = '#ffecb2';
+const VERT = '#6cff8a';
+const VIOLET = '#3a2f55';
+/** gros pixel des objets du monde (unités), et des lettres */
+const PX = 2;
+const PX_LETTRE = 3;
+/** tours par seconde de la planche */
+const TOURS = 0.45;
+/** place du mot S-K-A-T-E sous le score (pixels d'interface) ; plus bas quand le jury affiche sa note */
+const Y_MOT = 104;
+const Y_MOT_CONTEST = 140;
+const CASE = 11;
+const HAUTEUR_ANNONCE = 27;
+const BAS_ANNONCE = 12;
+/** durée d'entrée et de sortie de l'annonce (s) */
+const GLISSE = 0.2;
+
+type Ctx = CanvasRenderingContext2D;
+
+function cadre(ctx: Ctx, x: number, y: number, l: number, h: number, bord: string, fond: string): void {
+  ctx.fillStyle = ENCRE;
+  ctx.fillRect(x - l / 2 - 2 * PX, y - h / 2 - PX, l + 4 * PX, h + 2 * PX);
+  ctx.fillRect(x - l / 2 - PX, y - h / 2 - 2 * PX, l + 2 * PX, h + 4 * PX);
+  ctx.fillStyle = bord;
+  ctx.fillRect(x - l / 2 - PX, y - h / 2 - PX, l + 2 * PX, h + 2 * PX);
+  ctx.fillStyle = fond;
+  ctx.fillRect(x - l / 2 + PX, y - h / 2 + PX, l - 2 * PX, h - 2 * PX);
+}
+
+/** Rayons qui clignotent autour d'un objet : on le voit de loin. */
+function rayons(ctx: Ctx, x: number, y: number, r: number, temps: number, couleur: string): void {
+  const long = Math.floor(temps * 4) % 2 ? 4 : 7;
+  ctx.fillStyle = couleur;
+  for (const [i, j] of [
+    [-1, -1],
+    [1, -1],
+    [-1, 1],
+    [1, 1],
+  ] as const)
+    for (let k = 0; k < long; k += 2) ctx.fillRect(x + i * (r + k) - 1, y + j * (r + k) - 1, PX, PX);
+}
+
+function lettre(ctx: Ctx, x: number, y: number, l: string): void {
+  cadre(ctx, x, y, 22, 28, OR, VIOLET);
+  const g = LARGEUR_GLYPHE - 1;
+  ecrisTexte(ctx, l, x - (g * PX_LETTRE) / 2, y - (HAUTEUR_GLYPHE * PX_LETTRE) / 2, PX_LETTRE, OR);
+}
+
+function pointDeStats(ctx: Ctx, x: number, y: number): void {
+  cadre(ctx, x, y, 26, 20, VERT, '#14402c');
+  ecrisTexte(ctx, '+1', x - (2 * LARGEUR_GLYPHE - 1), y - HAUTEUR_GLYPHE, PX, VERT);
+}
+
+function objet(c: Cadre, s: Suivi, o: Objet): void {
+  const y = Math.round(o.y + Math.sin(c.temps * 3 + o.x) * 3);
+  const x = Math.round(o.x);
+  if (o.genre === 'lettre') {
+    rayons(c.ctx, x, y, 21, c.temps, OR);
+    return lettre(c.ctx, x, y, LETTRES[o.numero] ?? '');
+  }
+  if (o.genre === 'stat') {
+    rayons(c.ctx, x, y, 19, c.temps, VERT);
+    return pointDeStats(c.ctx, x, y);
+  }
+  rayons(c.ctx, x, y, 27, c.temps, s.fiche.planche.modele.dominante);
+  dessinePlancheSeule(c.ctx, s.fiche.planche.modele, x, y, (c.temps * TOURS) % 1);
+}
+
+/** Avant le saut : le grab demandé et sa direction. */
+function panneauGrab(c: Cadre, s: Suivi, p: Vec): void {
+  const texte = `${s.fiche.grab.nom} ${s.fiche.grab.direction}`;
+  const l = largeurTexte(texte, 1.5) + 12;
+  const y = p.y - 84;
+  c.ctx.fillStyle = ENCRE;
+  c.ctx.fillRect(p.x - PX, y, 2 * PX, 84);
+  cadre(c.ctx, p.x, y, l, 20, CREME, VIOLET);
+  ecrisTexte(c.ctx, texte, p.x - l / 2 + 6, y - 5, 1.5, CREME);
+}
+
+export function dessineObjetsMissions(c: Cadre, s: Suivi): void {
+  repereMonde(c);
+  const [x0, x1] = visibleX(c, 60);
+  if (!s.faites.has('grab') && s.panneau.x > x0 && s.panneau.x < x1) panneauGrab(c, s, s.panneau);
+  for (const o of s.objets) if (!o.pris && o.x > x0 && o.x < x1) objet(c, s, o);
+}
+
+/** Le mot S-K-A-T-E : une case par lettre, dorée quand on l'a. */
+function mot(c: Cadre, s: Suivi, y: number, k: number): void {
+  LETTRES.forEach((l, i) => {
+    const x = (6 + i * (CASE + 1)) * k;
+    const prise = s.lettres.has(i);
+    c.ctx.fillStyle = ENCRE;
+    c.ctx.fillRect(x, y, CASE * k, CASE * k);
+    c.ctx.fillStyle = prise ? OR : '#4a3a5e';
+    c.ctx.fillRect(x + k, y + k, (CASE - 2) * k, (CASE - 2) * k);
+    ecrisTexte(c.ctx, l, x + 3 * k, y + 2 * k, k, prise ? ENCRE : '#8a7a9e', 'gauche', null);
+  });
+}
+
+function annonce(c: Cadre, a: Annonce, k: number): void {
+  const l = Math.max(largeurTexte(a.titre, k), largeurTexte(a.texte, k)) + 16 * k;
+  // elle monte du bas de l'écran, puis y redescend
+  const cache = 1 - Math.min(1, a.vie / GLISSE, (a.duree - a.vie) / GLISSE);
+  const x = Math.round((c.largeur - l) / 2);
+  const y = Math.round(c.hauteur - (HAUTEUR_ANNONCE + BAS_ANNONCE) * k * (1 - cache));
+  c.ctx.fillStyle = ENCRE;
+  c.ctx.fillRect(x - k, y - k, l + 2 * k, (HAUTEUR_ANNONCE + 2) * k);
+  c.ctx.fillStyle = VIOLET;
+  c.ctx.fillRect(x, y, l, HAUTEUR_ANNONCE * k);
+  c.ctx.fillStyle = OR;
+  c.ctx.fillRect(x, y, l, 2 * k);
+  ecrisTexte(c.ctx, a.titre, c.largeur / 2, y + 6 * k, k, OR, 'centre', ENCRE);
+  ecrisTexte(c.ctx, a.texte, c.largeur / 2, y + 16 * k, k, CREME, 'centre', ENCRE);
+}
+
+export function dessineMissions(c: Cadre, s: Suivi, contest: boolean): void {
+  repereEcran(c);
+  const k = echelleInterface(c.largeur, c.hauteur);
+  if (!s.faites.has('lettres')) mot(c, s, (contest ? Y_MOT_CONTEST : Y_MOT) * k, k);
+  const a = s.annonces[0];
+  if (a) annonce(c, a, k);
+}

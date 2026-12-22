@@ -21,6 +21,9 @@ const PLANCHE_EN_HAUT = new Set(['p8_suspendu']);
 /** des mains au centre de la planche tenue en l'air (unités) */
 const SUR_LES_MAINS = 3;
 
+/** une planche à trouver est plus grosse que sous les pieds */
+const GROSSIE = 1.5;
+
 const grilles = new Map<string, HTMLCanvasElement>();
 /** par image de la banque : deux personnages ont des animations du même nom */
 const pieds = new WeakMap<HTMLImageElement, Map<string, Pieds>>();
@@ -45,6 +48,19 @@ function grilleCanvas(p: Planche, m: Mouvement, etape: number): HTMLCanvasElemen
   });
   grilles.set(cle, canvas);
   return canvas;
+}
+
+/** Planche seule qui tourne sur elle-même (objet à trouver), centrée en (x, y) ; `tour` : 0 à 1. */
+export function dessinePlancheSeule(
+  ctx: CanvasRenderingContext2D,
+  p: Planche,
+  x: number,
+  y: number,
+  tour: number,
+): void {
+  const etape = Math.floor(tour * ETAPES) % ETAPES;
+  const l = COTE * GROSSIE;
+  ctx.drawImage(grilleCanvas(p, 'treflip', etape), Math.round(x - l / 2), Math.round(y - l / 2), l, l);
 }
 
 /** Pied le plus bas et milieu des pieds d'une image (en pixels de la case), lus une fois. */

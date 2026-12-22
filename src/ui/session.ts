@@ -2,6 +2,8 @@
 import { type Pose, poseDe } from '../jeu/animation';
 import { type Camera, creeCamera, majCamera, vuePour } from '../jeu/camera';
 import { type EntreeJeu, entreeVide } from '../jeu/entree';
+import { creeSuivi } from '../jeu/missions/suivi';
+import { type Acquis } from '../jeu/missions/types';
 import { type Niveau } from '../jeu/niveaux/types';
 import { type Resultat } from '../jeu/modes';
 import { MAT } from '../jeu/persos';
@@ -51,6 +53,8 @@ export interface OptionsSession {
   vitrine?: boolean;
   talents?: Talents;
   perso?: Perso;
+  /** missions déjà réussies sur ce niveau (sans elles, la partie n'a pas de missions) */
+  acquis?: Acquis;
   /** à plusieurs : temps réel (s) depuis le départ ; le chrono le suit même si le téléphone rame ou se met en
       pause, pour que tout le monde joue la même durée */
   horloge?: () => number;
@@ -83,12 +87,13 @@ export class Session {
   constructor(
     niveau: Niveau,
     private readonly audio: Audio,
-    { vitrine = false, talents, perso = MAT, horloge }: OptionsSession = {},
+    { vitrine = false, talents, perso = MAT, acquis, horloge }: OptionsSession = {},
   ) {
     this.vitrine = vitrine;
     this.perso = perso;
     this.horloge = horloge ?? null;
     this.partie = creePartie(niveau, talents, perso.style);
+    if (acquis) this.partie.missions = creeSuivi(niveau, acquis);
     const c = this.partie.skateur.corps;
     this.cam = creeCamera(c.x + 60, c.y - 40);
     this.sol = niveau.scene?.plancher ?? c.y;
@@ -244,6 +249,11 @@ export class Session {
       e.eclair = 0.35;
     }
     if (s === 'etoile' || s === 'ressort' || s === 'boost') e.emet('eclat', c.x, c.y - 24, 6);
+    if (s === 'objet') e.emet('eclat', c.x, c.y - 24, 20);
+    if (s === 'mission') {
+      e.emet('confetti', c.x, c.y - 60, 30);
+      e.eclair = 0.3;
+    }
     if (s === 'acclamation') {
       e.emet('confetti', c.x, c.y - 60, 40);
       this.cam.secousse = 2.5;

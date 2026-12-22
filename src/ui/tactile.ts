@@ -1,5 +1,6 @@
 /* Contrôles tactiles : joystick flottant sous le pouce gauche, croix de quatre boutons sous le pouce
    droit. Visibles sur écran tactile (ou dès qu'on touche l'écran), seulement pendant la partie. */
+import { urlIcone } from './dom';
 import { type Action } from '../jeu/commandes';
 import { type Entrees } from '../moteur/entrees';
 import { Joystick } from '../moteur/joystick';
@@ -40,4 +41,9 @@ export function brancheTactile(entrees: Entrees<Action>): Tactile {
     },
     relache: () => joystick.relache(),
   };
+}
+
+export function brancheBoutonPause(b: HTMLButtonElement, pause: () => void): void {
+  b.style.setProperty('--icone', `url("${urlIcone('pause')}")`);
+  b.addEventListener('click', pause);
 }

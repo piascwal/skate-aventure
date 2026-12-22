@@ -24,6 +24,7 @@ import { dessineHud } from './hud';
 import { dessineContest } from './hud-contest';
 import { type Concurrent, dessineCourse } from './hud-course';
 import { dessineHudKit } from './hud-kit';
+import { dessineMissions, dessineObjetsMissions } from './missions';
 import { type Lecteur } from './lecteur';
 import { dessineDecors, dessineObjets } from './objets';
 import { PALETTES } from './palette';
@@ -75,9 +76,10 @@ function joueur(c: Cadre, p: Partie, pose: Pose, lecteur: Lecteur, v: Visuels, x
 
 /** Score, chrono, combo et, pour un contest, la note du jury. */
 function interfaceDuJeu(c: Cadre, p: Partie, v: Visuels, course?: readonly Concurrent[]): void {
-  const kit = p.niveau.lieu || p.niveau.scene ? v.res.props.get('hud-skate') : undefined;
+  const kit = v.res.props.get('hud-skate');
   dessineHud(c, p, v.icones, kit ? (cc, pp) => dessineHudKit(cc, pp, kit) : undefined);
   if (p.contest) dessineContest(c, p.contest);
+  if (p.missions) dessineMissions(c, p.missions, p.contest !== null);
   if (course) dessineCourse(c, course);
 }
 
@@ -120,6 +122,7 @@ export function dessineJeu(c0: Cadre, p: Partie, pose: Pose, lecteur: Lecteur, v
   dessineDecors(c, p.niveau.decors, v.res, 'devant');
   const arrivee = chrono === undefined || boucle === true;
   dessineObjets(c, p.objets, v.res, v.icones.get('etoile') ?? null, arrivee, lieu);
+  if (p.missions && !x.ralenti) dessineObjetsMissions(c, p.missions);
   dessineFantomes(c.ctx, x.fantomes, v.res);
   joueur(c, p, pose, lecteur, v, x);
   x.effets?.dessine(c);

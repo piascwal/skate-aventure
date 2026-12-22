@@ -1,6 +1,9 @@
 /* Préférences et progression du joueur, gardées dans le navigateur. */
 import { persoDe } from '../jeu/persos';
-import { STATS_DEPART, type Stats, pointsGagnes } from '../jeu/progression';
+import { paliersDuRang } from '../jeu/missions/liste';
+import { type Suivi } from '../jeu/missions/suivi';
+import { type Acquis, acquisVide } from '../jeu/missions/types';
+import { STATS_DEPART, type Stats, meilleurRang, placeStats } from '../jeu/progression';
 import { type Rang } from '../jeu/sequences';
 import { ecris, lis } from '../moteur/stockage';
 
@@ -27,6 +30,8 @@ export interface Progression {
   stats: Stats;
   /** points de stats pas encore dépensés */
   libres: number;
+  /** missions réussies et points de stats trouvés, par niveau */
+  acquis: Record<string, Acquis>;
 }
 
 /** numéro du hangar dans l'histoire */
@@ -49,6 +54,16 @@ export const chargePreferences = (): Preferences => {
 };
 export const enregistrePreferences = (p: Preferences): void => ecris(CLE_PREFS, p);
 
+/** Acquis enregistrés, complétés par les paliers de score que le meilleur rang prouve déjà. */
+function acquisAvec(acquis: Progression['acquis'], rangs: Progression['rangs']): Progression['acquis'] {
+  const tous = { ...acquis };
+  for (const [n, rang] of Object.entries(rangs)) {
+    const a = tous[n] ?? acquisVide();
+    tous[n] = { ...a, missions: [...new Set([...a.missions, ...paliersDuRang(rang)])] };
+  }
+  return tous;
+}
+
 export const chargeProgression = (): Progression => {
   const p = lis<Partial<Progression>>(CLE_PROGRES, {});
   // le hangar est noté sur 100 depuis la v0.38 : un ancien record en points serait imbattable
@@ -59,24 +74,33 @@ export const chargeProgression = (): Progression => {
     rangs: p.rangs ?? {},
     stats: { ...STATS_DEPART, ...p.stats },
     libres: p.libres ?? 0,
+    acquis: acquisAvec(p.acquis ?? {}, p.rangs ?? {}),
   };
 };
 export const enregistreProgression = (p: Progression): void => ecris(CLE_PROGRES, p);
 
-/** Note un résultat : record, niveau suivant débloqué, points de stats gagnés. */
+/** Note un résultat : record, meilleur rang, niveau suivant débloqué. Renvoie vrai pour un nouveau record. */
 export function noteResultat(
   p: Progression,
   niveau: number,
   total: number,
   rang: Rang,
   nbNiveaux: number,
-): { record: boolean; points: number } {
+): boolean {
   p.debloque = Math.min(nbNiveaux, Math.max(p.debloque, niveau + 1));
   const record = total > (p.records[niveau] ?? 0);
   if (record) p.records[niveau] = total;
-  const points = pointsGagnes(p.rangs[niveau] ?? null, rang);
-  if (points > 0) p.rangs[niveau] = rang;
-  p.libres += points;
+  p.rangs[niveau] = meilleurRang(p.rangs[niveau], rang);
   enregistreProgression(p);
-  return { record, points };
+  return record;
+}
+
+/** Enregistre tout de suite les missions réussies et les points de stats trouvés pendant la partie. */
+export function noteMissions(p: Progression, niveau: number, s: Suivi): void {
+  const a = p.acquis[niveau] ?? acquisVide();
+  const trouves = s.statsTrouvees.filter((n) => !a.stats.includes(n));
+  p.libres += Math.min(trouves.length, placeStats(p.stats, p.libres));
+  p.acquis[niveau] = { missions: [...s.faites], stats: [...a.stats, ...trouves] };
+  s.aEnregistrer = false;
+  enregistreProgression(p);
 }

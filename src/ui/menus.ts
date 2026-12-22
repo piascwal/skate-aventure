@@ -1,21 +1,21 @@
 /* Écrans de menu : titre, pause, résultat de fin de niveau. Une action principale par écran. */
 import { textePixel } from './texte-pixel';
 import { type Contest, classementDe } from '../jeu/contest';
-import { NIVEAUX } from '../jeu/niveaux';
+import { type Suivi, pointsTrouves } from '../jeu/missions/suivi';
 import { type Partie, type bilan } from '../jeu/partie';
 import { chrono } from '../rendu/hud';
+import { listeMissions } from './choix-niveau';
 import { bouton, boutonIcone, el, urlIcone } from './dom';
 import { basculePleinEcran } from './reglages';
 
 export interface ActionsTitre {
   jouer: () => void;
-  niveaux: () => void;
   plusieurs: () => void;
   progression: () => void;
   reglages: () => void;
 }
 
-/** Écran titre : Jouer reprend l'histoire ; Niveaux lance directement le niveau voulu (pour tester). */
+/** Écran titre : Jouer mène au choix du niveau et à ses missions. */
 export function menuTitre(a: ActionsTitre) {
   return el(
     'div',
@@ -25,7 +25,6 @@ export function menuTitre(a: ActionsTitre) {
       { class: 'panneau' },
       el('h1', { class: 'titre' }, 'SKATE', el('br'), 'AVENTURE'),
       bouton('Jouer', a.jouer, 'bouton principal'),
-      bouton('Niveaux', a.niveaux),
       el(
         'div',
         { class: 'rangee' },
@@ -39,36 +38,27 @@ export function menuTitre(a: ActionsTitre) {
   );
 }
 
-/** Choix du niveau : un bouton par niveau, numéro et nom. */
-export function menuNiveaux(choisir: (n: number) => void, retour: () => void): HTMLElement {
-  const noms = NIVEAUX.map((creer) => creer().nom);
+/** Pause ; dans l'histoire, les missions du niveau sont à côté des boutons. */
+export function menuPause(
+  reprendre: () => void,
+  reglages: () => void,
+  quitter: () => void,
+  suivi: Suivi | null = null,
+): HTMLElement {
   return el(
     'div',
     { class: 'ecran-menu voile' },
     el(
       'div',
-      { class: 'panneau' },
-      el('h2', { class: 'sous-titre' }, 'Niveaux'),
+      { class: `panneau${suivi ? ' large' : ''}` },
       el(
         'div',
-        { class: 'grille-niveaux' },
-        ...noms.map((nom, i) => bouton(nom, () => choisir(i + 1), 'bouton')),
+        { class: 'colonne' },
+        el('h2', { class: 'sous-titre' }, 'Pause'),
+        bouton('Reprendre', reprendre, 'bouton principal'),
+        el('div', { class: 'rangee' }, bouton('Réglages', reglages), bouton('Quitter', quitter)),
       ),
-      bouton('Retour', retour),
-    ),
-  );
-}
-
-export function menuPause(reprendre: () => void, reglages: () => void, quitter: () => void): HTMLElement {
-  return el(
-    'div',
-    { class: 'ecran-menu voile' },
-    el(
-      'div',
-      { class: 'panneau' },
-      el('h2', { class: 'sous-titre' }, 'Pause'),
-      bouton('Reprendre', reprendre, 'bouton principal'),
-      el('div', { class: 'rangee' }, bouton('Réglages', reglages), bouton('Quitter', quitter)),
+      suivi && listeMissions(suivi.missions, suivi.faites, pointsTrouves(suivi)),
     ),
     el('div', { class: 'version' }, `v${__VERSION__}`),
   );
@@ -87,10 +77,13 @@ export interface Resultat {
   record: boolean;
   /** contest : les notes du jury remplacent étoiles et temps */
   contest: Contest | null;
+  /** missions réussies en tout, et pendant cette partie */
+  missions: { faites: number; total: number; nouvelles: number } | null;
 }
 
 /** Le résultat d'une partie, tel que le bilan l'affiche. */
 export function resultatDe(p: Partie, b: ReturnType<typeof bilan>, rang: string, record: boolean): Resultat {
+  const m = p.missions;
   return {
     niveau: `${p.niveau.numero}. ${p.niveau.nom}`,
     rang,
@@ -103,6 +96,7 @@ export function resultatDe(p: Partie, b: ReturnType<typeof bilan>, rang: string,
     total: b.total,
     record,
     contest: p.contest,
+    missions: m && { faites: m.faites.size, total: m.missions.length, nouvelles: m.nouvelles.length },
   };
 }
 
@@ -122,6 +116,7 @@ export function menuFin(
         ['Plus gros combo', String(r.meilleurCombo)],
         [r.record ? 'Total · record !' : 'Total', String(r.total)],
       ];
+  if (r.missions) lignes.push(ligneMissions(r.missions));
   return el(
     'div',
     { class: 'ecran-menu voile' },
@@ -140,6 +135,11 @@ export function menuFin(
     el('div', { class: 'version' }, `v${__VERSION__}`),
   );
 }
+
+const ligneMissions = (m: NonNullable<Resultat['missions']>): [string, string] => [
+  m.nouvelles > 0 ? `Missions · +${m.nouvelles} !` : 'Missions',
+  `${m.faites}/${m.total}`,
+];
 
 /** Bilan d'un contest : la note de chaque run (ou le détail d'un run unique), puis la meilleure. */
 function lignesContest(r: Resultat, c: Contest): [string, string][] {

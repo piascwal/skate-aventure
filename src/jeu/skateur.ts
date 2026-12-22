@@ -316,7 +316,8 @@ function majEnLAir(sk: Skateur, terrain: Terrain, e: EntreeJeu, dt: number): voi
     accroupi: false,
     pousseAutorisee: true,
     rails: sk.tricks.arme && e.dirY !== 1,
-    aimantMontee: sk.sautSlide ? 0 : sk.sautVoulu ? P.aimantSautVoulu : 1,
+    // un ressort lance toujours aussi haut, même au-dessus d'une barre
+    aimantMontee: sk.sautSlide || sk.propulse ? 0 : sk.sautVoulu ? P.aimantSautVoulu : 1,
   };
   const et = { ...entreeTricks(sk, e), resteEnLAir: () => tempsEnLAir(sk.corps, terrain, cmd) };
   if (sk.chute <= 0) majAir(sk.tricks, et, dt);

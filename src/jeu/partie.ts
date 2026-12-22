@@ -12,6 +12,7 @@ import { Grille } from './geometrie/grille';
 import { type EntreeJeu, entreeVide } from './entree';
 import { type SuiviLooping, compteGap, compteLooping, gapFranchi, suitLooping } from './gaps';
 import { interagit } from './interactions';
+import { comboPourMissions, majMissions, type Suivi } from './missions/suivi';
 import { type Niveau } from './niveaux/types';
 import { type Objets, creeObjets, majPerdue, majPigeon, majPnj } from './objets';
 import { type Terrain } from './physique/corps';
@@ -36,7 +37,9 @@ export type Son =
   | 'paf'
   | 'perte'
   | 'arrivee'
-  | 'acclamation';
+  | 'acclamation'
+  | 'objet'
+  | 'mission';
 
 export interface Message {
   texte: string;
@@ -72,6 +75,8 @@ export interface Partie {
   looping: SuiviLooping | null;
   /** contest de tricks : runs et notes du jury */
   contest: Contest | null;
+  /** missions du niveau (histoire seulement : rien à plusieurs) */
+  missions: Suivi | null;
   /** l'arrivée vient d'être passée dans un niveau en boucle : on repart du début */
   tourFini: boolean;
   /** tours complets d'un niveau en boucle */
@@ -100,6 +105,7 @@ export function creePartie(niveau: Niveau, talents: Talents = TALENTS_NEUTRES, s
     decollage: null,
     looping: null,
     contest: niveau.contest ? creeContest(niveau.contest) : null,
+    missions: null,
     tourFini: false,
     tours: 0,
   };
@@ -129,6 +135,7 @@ function traiteTricks(p: Partie): void {
       p.score += ev.points;
       if (ev.multiplicateur > 1) p.combos++;
       if (p.contest) noteCombo(p.contest, ev.ids, ev.points);
+      comboPourMissions(p, ev.points, ev.ids);
       if (ev.points > p.meilleurCombo) {
         p.meilleurCombo = ev.points;
         p.nomMeilleurCombo = ev.nom;
@@ -325,6 +332,7 @@ export function majPartie(p: Partie, entree: EntreeJeu, dt: number): void {
   if (p.contest && !finie) suitHauteur(p.contest, p.skateur.corps.y, enSaut(p.skateur), p.skateur.chute > 0);
   majObjets(p, dt);
   majFeu(p, dt);
+  majMissions(p, dt);
   if (p.skateur.corps.y > p.niveau.yChute) repart(p);
 }
 

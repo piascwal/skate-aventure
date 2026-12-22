@@ -50,16 +50,21 @@ const HORS_CHAMP = 240;
 const DUREE_ENTREE = 0.7;
 const LARGEUR_GROS = 250;
 
+/** « ? », « ! », « : » ne passent jamais seuls à la ligne. */
+const SEULS = / (?=[?!:;]+( |$))/g;
+const INSECABLE = '\u00a0';
+
 export function decoupe(texte: string, parLigne = LETTRES_PAR_LIGNE): string[] {
   const lignes: string[] = [];
   let ligne = '';
-  for (const mot of texte.split(' ')) {
+  for (const mot of texte.replace(SEULS, INSECABLE).split(' ')) {
     if (ligne && `${ligne} ${mot}`.length > parLigne) {
       lignes.push(ligne);
       ligne = mot;
     } else ligne = ligne ? `${ligne} ${mot}` : mot;
   }
-  return ligne ? [...lignes, ligne] : lignes;
+  if (ligne) lignes.push(ligne);
+  return lignes.map((l) => l.replaceAll(INSECABLE, ' '));
 }
 
 function legende(m: Moment, nomJoueur: string): Mot[] {

@@ -42,6 +42,8 @@ const LEVRE = RAMPE.points.at(-1)!;
 const LONGUEUR = RAMPE.cumul.at(-1)!;
 const PLONGE = 0.45;
 const DECOLLE = 2.52;
+/** il bascule doucement dans la pente, puis file à toute vitesse */
+const BASCULE = { duree: 0.7, l: 150 };
 const VOL = 0.9;
 /** le fils suit de près : il décolle un peu après, et retombe sur son père */
 const RETARD = 0.14;
@@ -61,7 +63,8 @@ function plonge(qui: QuiPapier, retard: number, s: number, vol: string, tombe: [
       surPiste: true,
       cles: [
         { t: part, s },
-        { t: saute, s: LONGUEUR, f: 'entree' },
+        { t: part + BASCULE.duree, s: s + BASCULE.l, f: 'entree' },
+        { t: saute, s: LONGUEUR, f: 'lineaire' },
       ],
     },
     bouge(
@@ -136,7 +139,17 @@ const SILENCE: PlanPapier = {
     joue('mat', 'p8_etourdi', [REPLIQUE - 0.3, REPLIQUE], { x: 20, z: 6 }, { sens: -1 }),
     joue('mat', 'p8_montre', [REPLIQUE, FIN_SILENCE], { x: 20, z: 6 }, { boucle: true }),
     joue('mar-1', AU_SOL.mar1[0], [0, SE_REDRESSE], { x: 6, y: 15, z: 8 }, { images: [AU_SOL.mar1[1]] }),
-    joue('mar-1', 'p8_touche', [SE_REDRESSE, FIN_SILENCE], { x: -30, z: 10 }, { images: [1] }),
+    bouge(
+      'mar-1',
+      AU_SOL.mar1[0],
+      [SE_REDRESSE, SE_REDRESSE + 0.25],
+      [
+        { t: SE_REDRESSE, x: 6, y: 15, z: 8 },
+        { t: SE_REDRESSE + 0.25, x: -30, y: 0, z: 10, arc: 6 },
+      ],
+      { images: [1] },
+    ),
+    joue('mar-1', 'p8_touche', [SE_REDRESSE + 0.25, FIN_SILENCE], { x: -30, z: 10 }, { images: [1] }),
   ],
   camera: [
     { t: 0, x: 4, y: 70, dist: 420, tour: -8, haut: 12 },

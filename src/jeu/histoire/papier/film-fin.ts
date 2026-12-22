@@ -92,14 +92,14 @@ const PLANCHE: PlanPapier = {
   decors: [scene('port')],
   planche: { x: 0, y: 26, z: 22, stickers: VOYAGE, colle: COLLE },
   pistes: [
-    joue('mat', 'p8_fierte', [0, mesures(2)], { x: 34, z: -34 }, { sens: -1, boucle: true }),
-    joue('mar-1', 'p8_repos', [0, COLLE], { x: -36, z: -30 }),
-    joue('mar-1', 'p8_victoire', [COLLE, mesures(2)], { x: -36, z: -30 }, { boucle: true }),
+    joue('mat', 'p8_fierte', [0, mesures(2)], { x: 62, z: -14 }, { sens: -1, boucle: true }),
+    joue('mar-1', 'p8_repos', [0, COLLE], { x: -60, z: -10 }),
+    joue('mar-1', 'p8_victoire', [COLLE, mesures(2)], { x: -60, z: -10 }, { boucle: true }),
   ],
   camera: [
-    { t: 0, x: 0, y: 28, dist: 175, tour: -12, haut: 3 },
-    { t: COLLE, x: 0, y: 28, dist: 150, tour: -3, haut: 1, f: 'lineaire' },
-    { t: mesures(2), x: 0, y: 28, dist: 160, tour: 8, haut: 1, f: 'lineaire' },
+    { t: 0, x: 0, y: 28, dist: 215, tour: -12, haut: 3 },
+    { t: COLLE, x: 0, y: 28, dist: 185, tour: -3, haut: 1, f: 'lineaire' },
+    { t: mesures(2), x: 0, y: 28, dist: 180, tour: 8, haut: 1, f: 'lineaire' },
   ],
   secousses: [COLLE],
   sons: [[COLLE, 'paf']],
@@ -139,17 +139,17 @@ const GENERIQUE: PlanPapier = {
   ferveur: 0,
   decors: [{ lieu: 'port', x0: -1200, x1: 2600, foule: null }],
   pistes: [
-    ...roule('mat', [0, mesures(4)], { x: 0, z: 4, vitesse: 300 }, [
+    ...roule('mat', [0, mesures(4)], { x: 0, z: 4, vitesse: 240 }, [
       { t: 1.3, duree: 0.8, hauteur: 46, anim: 'p8_sk_ollie' },
     ]),
-    ...roule('mar-1', [0, mesures(4)], { x: -48, z: 24, vitesse: 300 }, [
+    ...roule('mar-1', [0, mesures(4)], { x: -48, z: 24, vitesse: 240 }, [
       { t: 1.3, duree: 0.8, hauteur: 46, anim: 'p8_sk_ollie' },
     ]),
   ],
   camera: [
     { t: 0, x: 40, y: 36, dist: 280, tour: -30, haut: 4 },
-    { t: 1.6, x: 520, y: 44, dist: 330, tour: -34, haut: 3, f: 'lineaire' },
-    { t: mesures(4), x: 760, y: 110, dist: 560, tour: -20, haut: 7 },
+    { t: 1.6, x: 400, y: 44, dist: 330, tour: -34, haut: 3, f: 'lineaire' },
+    { t: mesures(4), x: 960, y: 100, dist: 600, tour: -30, haut: 7 },
   ],
   mots: [claque('SKATE AND SON', mesures(2), mesures(4))],
 };

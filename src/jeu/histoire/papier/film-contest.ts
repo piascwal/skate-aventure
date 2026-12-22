@@ -35,7 +35,7 @@ const ARRIVEE = traversee({
   mots: [claque('LE CONTEST', 2.3, mesures(3), { taille: 4 })],
 });
 
-const [R1, R2, R3] = [1.45, 2.85, 4.15];
+const [R1, R2, R3] = [1.4, 2.72, 4.18];
 const FIN = mesures(4);
 
 const AVANT_LE_RUN: PlanPapier = {

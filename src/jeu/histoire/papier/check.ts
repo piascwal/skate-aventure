@@ -1,6 +1,6 @@
 /* Leur check : ils y ajoutent un geste par lieu, toujours dans le même ordre. Le film ne l'explique jamais. */
 import { TEMPS, mesures } from '../../musique/partition';
-import { ELAN, GESTES, GROS_PLAN, Z } from './gestes';
+import { ELAN, GAMELLE, GESTES, GROS_PLAN, Z } from './gestes';
 import { claque, joue } from './outils';
 import { scene } from './scenes';
 import { type LieuPapier, type PlanPapier, type QuiPapier } from './types';
@@ -28,6 +28,8 @@ export function check({ lieu, gestes, clip }: Check): PlanPapier {
   const dernier = mesures(avant + DUREE_FINALE - 2);
   const fin = mesures(avant + DUREE_FINALE);
   const contacts = Array.from({ length: gestes }, (_, i) => dernier - etendue(gestes - i) * TEMPS);
+  // une fois la gamelle dans le check, on filme de plus loin et plus bas
+  const bas = gestes > GAMELLE ? 6 : 0;
   const [y, dist] = GROS_PLAN[gestes - 1]!;
   const premier = contacts[0]! - ELAN;
   const suite = (qui: QuiPapier) =>
@@ -49,7 +51,7 @@ export function check({ lieu, gestes, clip }: Check): PlanPapier {
     camera: [
       { t: 0, x: 0, y: 32, dist: 190, tour: 16, haut: 4 },
       { t: Math.max(0.1, premier), x: 0, y: 30, dist: 165, tour: 8, haut: 3 },
-      { t: dernier - ELAN, x: 0, y: 32, dist: 150, tour: -6, haut: 2, f: 'lineaire' },
+      { t: dernier - ELAN, x: 0, y: 32 - bas, dist: 150 + 5 * bas, tour: -6, haut: 2, f: 'lineaire' },
       { t: dernier + 0.05, x: 0, y, dist, tour: -8, haut: 0, f: 'sortie' },
       { t: dernier + 0.7, x: 0, y: y + 1, dist: dist + 8, tour: -10, haut: 0, roulis: -2, f: 'lineaire' },
       { t: fin, x: 0, y: 66, dist: 400, tour: 12, haut: 7 },

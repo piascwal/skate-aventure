@@ -37,12 +37,24 @@ export interface CoucheCode {
   x?: number;
   /** une seule feuille au milieu du lieu (elle ne se répète pas) */
   seule?: boolean;
+  /** hauteur du bas de la feuille dans la scène (sous le plateau : on ne voit que le haut) */
+  y?: number;
   peint: Peint;
 }
 
 export interface FondCode {
   loin: Peint;
   proches: readonly CoucheCode[];
+}
+
+const HAUT_DE_FOULE = 160;
+
+/** Les rangées serrées du contest, sur leur fond de nuit. */
+function fouleDuContest(c: Cadre): void {
+  const z = c.zoom * mairie.PROF_FOULE;
+  c.ctx.fillStyle = '#0a0a14';
+  c.ctx.fillRect(0, c.hauteur - HAUT_DE_FOULE * z, c.largeur, c.hauteur);
+  fouleDerriere(c, c.hauteur, 0, z);
 }
 
 const FONDS: Partial<Record<LieuPapier, FondCode>> = {
@@ -113,7 +125,8 @@ const FONDS: Partial<Record<LieuPapier, FondCode>> = {
         h: 190,
         base: 40,
         x: mairie.MILIEU,
-        peint: (c) => fouleDerriere(c, c.hauteur, 0, c.zoom * mairie.PROF_FOULE),
+        y: -88,
+        peint: fouleDuContest,
       },
       {
         cle: 'portique',
@@ -195,7 +208,7 @@ export function feuilleProche(lieu: LieuPapier, q: CoucheCode): FeuilleCode {
     },
     l: q.l * k,
     h: q.h * k,
-    y: -1,
+    y: q.y ?? -1,
     z: q.z,
     seule: q.seule ?? false,
   };

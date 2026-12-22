@@ -50,8 +50,12 @@ function viseur(c: Calque, clip: number, t: number): void {
   ecrisTexte(ctx, `CLIP ${clip}`, x0 + 30 + largeurTexte('REC', k), y0 + 8, k, OR, 'gauche', NUIT);
 }
 
-/** 21400 → « 21 400 » */
-const nombre = (n: number): string => String(n).replace(/\B(?=(\d{3})+$)/g, ' ');
+const MILLION = 1e6;
+/** 21400 → « 21 400 », 9800000 → « 9,8 M » */
+const nombre = (n: number): string =>
+  n >= MILLION
+    ? `${(Math.floor(n / (MILLION / 10)) / 10).toFixed(1).replace('.0', '').replace('.', ',')} M`
+    : String(n).replace(/\B(?=(\d{3})+$)/g, ' ');
 
 const TEL = { l: 88, h: 126, droite: 14, vignette: 48 };
 const ENTREE = 0.3;
@@ -91,7 +95,7 @@ function telephone(c: Calque, tel: Telephone, t: number): void {
   // le compteur grossit d'un coup quand il s'arrête
   const gros = Math.max(1, Math.round((t - tel.jusque < 0.15 && !monte ? 3 : 2.2) / k)) * k;
   // un très grand nombre s'écrit plus petit, pour tenir
-  const place = [gros, 2 * k, k].find((q) => largeurTexte(vues, q) <= TEL.l - 8) ?? k;
+  const place = [gros, 2 * k, k].find((q) => largeurTexte(vues, q) <= TEL.l - 4) ?? k;
   ecrisTexte(ctx, vues, cx, y + 88, place, monte ? BLANC : OR, 'centre', NUIT);
   ecrisTexte(ctx, 'VUES', cx, y + 109, k, BLANC, 'centre', null);
 }

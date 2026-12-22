@@ -66,7 +66,7 @@ const dos: Geste = (qui, de, a) =>
 const gamelle: Geste = (qui, de, a) => {
   const { s, sens } = cote(qui);
   const [anim, image] = qui === 'mat' ? ['p8_sk_gamelle_rail', 3] : ['p8_ko', 2];
-  return [joue(qui, anim, [de, a], { x: 30 * s, z: Z }, { sens, images: [image] })];
+  return [joue(qui, anim, [de, a], { x: 28 * s, z: Z }, { sens, images: [image] })];
 };
 
 /** Un petit saut sur la planche, chacun la sienne. */
@@ -81,15 +81,24 @@ const planche: Geste = (qui, de, a) => {
 
 /** Le père soulève le fils, bras tendus. */
 const porte: Geste = (qui, de, a) => {
-  if (qui === 'mat') return [joue(qui, 'p8_soulever', [de, a], { x: 0, z: Z }, { sens: -1, images: [2] })];
+  if (qui === 'mat') {
+    const pas = [
+      { t: de, x: 14, z: Z },
+      { t: de + ELAN, x: 0, z: Z },
+    ];
+    return [bouge(qui, 'p8_soulever', [de, a], pas, { sens: -1, images: [2] })];
+  }
   const cles = [
-    { t: de, x: -10, y: 20, z: Z + 2 },
-    { t: de + ELAN, x: 0, y: 49, z: Z + 2, f: 'sortie' as const },
+    { t: de, x: -21, y: 0, z: Z + 2 },
+    { t: de + ELAN, x: 0, y: 49, z: Z + 2 },
   ];
   return [bouge(qui, 'p8_victoire', [de, a], cles, { images: [1] })];
 };
 
 export const GESTES: readonly Geste[] = [poing, paume, tour, epaule, dos, gamelle, planche, porte];
+
+/** rang de la gamelle parmi les gestes */
+export const GAMELLE = 6;
 
 /** Gros plan sur le dernier geste, selon la place qu'il prend : [hauteur visée, distance]. */
 export const GROS_PLAN: readonly (readonly [number, number])[] = [

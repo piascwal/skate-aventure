@@ -50,8 +50,8 @@ const COTE = new Tortue(-600, -330)
 const DECOR: DecorPapier = { lieu: 'san-francisco', x0: -900, x1: 2700, foule: null };
 const DUO = ['mat', 'mar-1'] as const;
 const HAUT = 680;
-const QUESTION = 1.35;
-const REPONSE = 2.68;
+const QUESTION = 1.4;
+const REPONSE = 2.7;
 
 /** Tout en haut, la ville à leurs pieds. */
 const SOMMET: PlanPapier = {

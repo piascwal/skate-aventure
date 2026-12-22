@@ -42,6 +42,8 @@ const DUREE_LEVER = 0.5;
 /** on parcourt la liste des spectateurs par bonds : jamais deux fois le même côte à côte */
 const PAS_PUBLIC = 5;
 const DECOUPE = 0.5;
+/** au FISE et au contest, le public de tous les lieux du voyage a fait le déplacement */
+const VENUS_DE_PARTOUT = [...new Set(Object.values(PUBLIC_ILLUSTRE).flat())];
 
 /** Objets posés sur le plateau : [prop, abscisse (part de la largeur), profondeur, hauteur en unités]. */
 const OBJETS: Record<LieuPapier, readonly (readonly [string, number, number, number])[]> = {
@@ -241,7 +243,7 @@ export class DecorDeLieu {
   }
 
   private spectateurs(): void {
-    const gens = [...(PUBLIC_ILLUSTRE[this.fiche.lieu] ?? []), ...RIDERS].flatMap((id) => {
+    const gens = [...(PUBLIC_ILLUSTRE[this.fiche.lieu] ?? VENUS_DE_PARTOUT), ...RIDERS].flatMap((id) => {
       const [regarde, crie] = this.res.pnjs.get(id)?.images ?? [];
       return regarde && crie ? [[regarde, crie] as const] : [];
     });

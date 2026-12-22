@@ -19,7 +19,7 @@ const VUES = bilan({
   ],
 });
 
-const LUE = 1.75;
+const LUE = 2.05;
 
 const INVITATION: PlanPapier = {
   duree: mesures(3),

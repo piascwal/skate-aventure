@@ -19,6 +19,13 @@ export const PHYSIQUE = {
   vitesseDecroche: 180,
   /** on décroche seulement d'un surplomb (normale tournée vers le bas) : jamais d'un mur de rampe */
   cosinusMur: -0.15,
+  /** en surplomb (au-delà de la verticale), plus de poussée : au plafond, seule la vitesse fait tenir */
+  cosinusPoussee: 0,
+  /** dans une courbe en surplomb (haut de looping), part de la pesanteur que la vitesse doit compenser
+      pour ne pas tomber (1 = physique réelle ; moins = un peu d'indulgence arcade) */
+  tenueCourbe: 0.8,
+  /** demi-longueur de l'arc sur lequel on mesure la courbure du tracé */
+  arcCourbure: 6,
   airControle: 300,
   airVitesseControleMax: 420,
   /** saut le plus court (simple appui) et le plus haut (chargé) : de quoi monter sur un banc à l'arrêt */

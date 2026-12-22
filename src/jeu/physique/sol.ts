@@ -11,7 +11,9 @@ function accelere(sol: AuSol, angle: number, cmd: Commande, dt: number): void {
   sol.vitesse += (cmd.accroupi ? P.penteAccroupi : P.pente) * Math.sin(angle) * dt;
   const v = sol.vitesse;
   const sens = Math.sign(v);
-  if (cmd.pousseAutorisee && cmd.dir !== 0 && !cmd.accroupi) {
+  // on ne pousse (ni ne freine du pied) que sur un sol praticable à pied : pas sur un mur ni au plafond
+  const praticable = -normaleDe(direction(angle)).y > P.cosinusPoussee;
+  if (praticable && cmd.pousseAutorisee && cmd.dir !== 0 && !cmd.accroupi) {
     if (sens === 0 || cmd.dir === sens) {
       const k = cmd.pousse ?? 1;
       if (Math.abs(v) < P.vitessePousseeMax * k) sol.vitesse += cmd.dir * P.pousse * k * dt;
@@ -68,6 +70,24 @@ function decroche(c: Corps, sol: AuSol, angle: number): void {
   c.sol = null;
 }
 
+/** Courbure du tracé en s (1 / rayon), mesurée sur un petit arc. */
+function courbure(t: Trace, s: number): number {
+  const e = P.arcCourbure;
+  const a = pointA(t, Math.max(0, s - e)).angle;
+  const b = pointA(t, Math.min(t.longueur, s + e)).angle;
+  const d = Math.atan2(Math.sin(b - a), Math.cos(b - a));
+  return Math.abs(d) / (2 * e);
+}
+
+/** Sous un surplomb, on tombe si l'on va trop lentement, ou si la vitesse ne suffit pas à tenir dans la
+    courbe (la force centrifuge doit battre la pesanteur qui nous tire hors de la surface). */
+function tombe(t: Trace, sol: AuSol, versLeBas: number): boolean {
+  const v = Math.abs(sol.vitesse);
+  if (v < P.vitesseDecroche) return true;
+  const k = courbure(t, sol.s);
+  return k > 0 && v * v * k < P.gravite * versLeBas * P.tenueCourbe;
+}
+
 export function avanceSol(c: Corps, terrain: Terrain, cmd: Commande, dt: number): IssueSol {
   const sol = c.sol;
   if (!sol) return 'decolle';
@@ -92,7 +112,7 @@ export function avanceSol(c: Corps, terrain: Terrain, cmd: Commande, dt: number)
   if (sol.vitesse !== 0) c.sens = sol.vitesse > 0 ? 1 : -1;
   const n = normaleDe(direction(p.angle));
   // on ne décroche que d'un surplomb (plafond, haut de boucle) : sur un mur de rampe, on redescend
-  if (-n.y < P.cosinusMur && Math.abs(sol.vitesse) < P.vitesseDecroche) {
+  if (-n.y < P.cosinusMur && tombe(t, sol, n.y)) {
     decroche(c, sol, p.angle);
     return 'decroche';
   }

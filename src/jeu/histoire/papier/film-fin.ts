@@ -1,5 +1,7 @@
 /* La fin, après le contest : gagné ou non, le dernier sticker, puis Marseille, là où tout a commencé. */
 import { mesures } from '../../musique/partition';
+import { bilan } from './bilan';
+import { echange } from './echange';
 import { bouge, claque, dit, joue, roule } from './outils';
 import { scene } from './scenes';
 import { type FilmPapier, type PlanPapier, type Sticker } from './types';
@@ -83,51 +85,32 @@ const VOYAGE: readonly Sticker[] = [
   'fise',
   'contest',
 ];
-const COLLE = mesures(1);
 
-/** La planche est pleine. */
-const PLANCHE: PlanPapier = {
-  duree: mesures(2),
-  musique: [{ genre: 'ska', mesures: 2 }],
-  decors: [scene('port')],
-  planche: { x: 0, y: 26, z: 22, stickers: VOYAGE, colle: COLLE },
-  pistes: [
-    joue('mat', 'p8_fierte', [0, mesures(2)], { x: 62, z: -14 }, { sens: -1, boucle: true }),
-    joue('mar-1', 'p8_repos', [0, COLLE], { x: -60, z: -10 }),
-    joue('mar-1', 'p8_victoire', [COLLE, mesures(2)], { x: -60, z: -10 }, { boucle: true }),
+/** La planche est pleine, et Kiro a déjà une idée. */
+const DERNIERE = bilan({
+  video: 8,
+  titre: 'LE CONTEST',
+  extrait: 'duo',
+  stickers: VOYAGE,
+  ou: 'port',
+  de: 12000000,
+  vers: 15000000,
+  commentaires: [
+    { t: 0.9, de: 'MAMIE', texte: 'KIRO M’A RAMENÉE. TRÈS GENTIL.' },
+    { t: 2.3, de: 'KIRO', texte: 'ET TOKYO, VOUS OSERIEZ ?' },
   ],
-  camera: [
-    { t: 0, x: 0, y: 28, dist: 215, tour: -12, haut: 3 },
-    { t: COLLE, x: 0, y: 28, dist: 185, tour: -3, haut: 1, f: 'lineaire' },
-    { t: mesures(2), x: 0, y: 28, dist: 180, tour: 8, haut: 1, f: 'lineaire' },
-  ],
-  secousses: [COLLE],
-  sons: [[COLLE, 'paf']],
-  mots: [],
-};
+});
 
-const REPONSE = 1.7;
-
-const SUITE: PlanPapier = {
-  duree: mesures(3),
-  musique: [{ genre: 'calme', mesures: 3 }],
-  decors: [scene('port')],
-  pistes: [
-    joue('mat', 'p8_assis', [0, REPONSE], { x: 20, z: 0 }, { sens: -1 }),
-    joue('mat', 'p8_sk_tape_planche', [REPONSE, mesures(3)], { x: 22, z: 0 }, { sens: -1 }),
-    joue('mar-1', 'p8_accroupi', [0, REPONSE], { x: -20, z: 6 }),
-    joue('mar-1', 'p8_repos', [REPONSE, mesures(3)], { x: -22, z: 6 }),
+const SUITE = echange({
+  lieu: 'port',
+  mesures: 3,
+  genre: 'calme',
+  repliques: [
+    { t: 0.1, qui: 'mar-1', texte: 'TOKYO…', mat: 'p8_reflexion', mar1: 'p8_repos' },
+    { t: 1.22, qui: 'mat', texte: 'PRENDS TON CASQUE.', mat: 'p8_sk_tape_planche', mar1: 'p8_repos' },
+    { t: 2.6, qui: 'mar-1', texte: 'JE L’AI DÉJÀ.', mat: 'p8_rire', mar1: 'p8_victoire' },
   ],
-  camera: [
-    { t: 0, x: 0, y: 74, dist: 430, tour: 18, haut: 8 },
-    { t: 1.3, x: 0, y: 32, dist: 200, tour: 6, haut: 3 },
-    { t: mesures(3), x: 2, y: 30, dist: 150, tour: -6, haut: 2, f: 'lineaire' },
-  ],
-  mots: [
-    ...dit('mar-1', 'ON FAIT QUOI, DEMAIN ?', 0.1, REPONSE),
-    ...dit('mat', 'LE CLIP 9.', REPONSE, mesures(3)),
-  ],
-};
+});
 
 /** Ils s'éloignent vers le soleil ; la caméra les laisse partir. */
 const GENERIQUE: PlanPapier = {
@@ -156,7 +139,7 @@ const GENERIQUE: PlanPapier = {
 
 const film = (resultat: PlanPapier): FilmPapier => ({
   ton: 0,
-  plans: [resultat, PLANCHE, SUITE, GENERIQUE],
+  plans: [resultat, DERNIERE, SUITE, GENERIQUE],
 });
 
 export const FILM_FIN = { gagne: film(GAGNE), perdu: film(PERDU) };

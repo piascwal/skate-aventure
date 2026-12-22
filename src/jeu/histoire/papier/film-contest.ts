@@ -7,14 +7,15 @@ import { scene, traversee } from './scenes';
 import { type FilmPapier, type PlanPapier } from './types';
 
 const VUES = bilan({
-  clip: 7,
+  video: 7,
   titre: 'LE FISE',
+  extrait: 'duo',
   stickers: ['port', 'hangar', 'ville', 'plage', 'san-francisco', 'big-one', 'fise'],
   de: 9800000,
   vers: 12000000,
   commentaires: [
-    { t: 2.1, de: 'LÉO', texte: 'CETTE FOIS JE MISE SUR LES DEUX.' },
-    { t: 3.3, de: 'MAMIE', texte: 'JE SUIS AU PREMIER RANG.' },
+    { t: 0.9, de: 'MAMIE', texte: 'JE SUIS AU PREMIER RANG.' },
+    { t: 2.3, de: 'KIRO', texte: 'MOI AUSSI. CE SOIR, C’EST LE CONTEST : NE TOMBEZ PAS !' },
   ],
 });
 
@@ -32,7 +33,11 @@ const ARRIVEE = traversee({
     { t: 2, x: 0, y: 44, dist: 360, tour: 0, haut: 0 },
     { t: mesures(3), x: 10, y: 84, dist: 480, tour: 14, haut: 2 },
   ],
-  mots: [claque('LE CONTEST', 2.3, mesures(3), { taille: 4 })],
+  mots: [
+    ...dit('mat', 'KIRO EST À CÔTÉ DE MAMIE ?', 0.1, 2.1),
+    ...dit('mar-1', 'LE PAUVRE.', 2.1, mesures(3)),
+    claque('LE CONTEST', 2.3, mesures(3), { taille: 4 }),
+  ],
 });
 
 const [R1, R2, R3] = [1.4, 2.72, 4.18];
@@ -62,5 +67,5 @@ const AVANT_LE_RUN: PlanPapier = {
 
 export const FILM_CONTEST: FilmPapier = {
   ton: 0,
-  plans: [VUES, ARRIVEE, AVANT_LE_RUN, check({ lieu: 'contest', gestes: 8, clip: 8 })],
+  plans: [VUES, ARRIVEE, AVANT_LE_RUN, check({ lieu: 'contest', gestes: 8, video: 8 })],
 };

@@ -92,7 +92,7 @@ export interface Affiche {
   lignes: readonly string[];
 }
 
-/** Un sticker par lieu, gagné quand son clip est tourné. */
+/** Un sticker par lieu, gagné quand sa vidéo est tournée. */
 export type Sticker = LieuPapier;
 
 /** La planche de l'équipe, en très gros, face à la caméra : le dernier sticker vient s'y coller. */
@@ -106,17 +106,28 @@ export interface PlancheStickers {
   colle: number;
 }
 
-/** Le téléphone : les vues du clip précédent grimpent, les commentaires tombent. */
-export interface Telephone {
+/** Ce qu'on voit dans leur vidéo quand elle joue : un saut, la gamelle du père, la course… */
+export type GenreExtrait = 'saut' | 'gamelle' | 'course' | 'looping' | 'pente' | 'crash' | 'duo';
+
+export interface Commentaire {
+  t: number;
+  de: string;
+  texte: string;
+}
+
+/** Leur vidéo en ligne : elle joue, ses vues grimpent, et les commentaires arrivent à côté. */
+export interface Ecran {
   debut: number;
-  clip: number;
+  /** numéro de la vidéo */
+  numero: number;
   lieu: Sticker;
   titre: string;
+  extrait: GenreExtrait;
   de: number;
   vers: number;
   /** les vues grimpent de `debut` à cet instant */
   jusque: number;
-  commentaires: readonly { t: number; de: string; texte: string }[];
+  commentaires: readonly Commentaire[];
 }
 
 export interface PlanPapier {
@@ -133,8 +144,8 @@ export interface PlanPapier {
   /** affiche de papier qui tombe du ciel */
   affiche?: Affiche;
   planche?: PlancheStickers;
-  telephone?: Telephone;
-  /** vu dans le viseur de leur caméra : numéro du clip qu'ils tournent */
+  ecran?: Ecran;
+  /** vu dans le viseur de leur caméra : numéro de la vidéo qu'ils tournent */
   viseur?: number;
   /** bruitages du jeu, à leur instant */
   sons?: readonly (readonly [number, Son])[];

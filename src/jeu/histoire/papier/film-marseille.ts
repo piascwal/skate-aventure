@@ -1,5 +1,5 @@
-/* 1. Marseille. Le FISE invite sur vidéo : le père et le fils, qui roulent aussi bien l'un que l'autre, décident de
-   tourner la leur. Un lieu, un clip. */
+/* 1. Marseille. Le FISE invite ceux dont les vidéos font un million de vues. Le père et le fils, qui roulent aussi
+   bien l'un que l'autre, en sont à zéro : ils tournent la première. */
 import { mesures } from '../../musique/partition';
 import { check } from './check';
 import { bouge, claque, dit, joue } from './outils';
@@ -27,6 +27,8 @@ const OUVERTURE: PlanPapier = {
 };
 
 const TOMBE = 1.7;
+const COMBIEN = 2.85;
+const ZERO = 4.2;
 
 const AFFICHE: PlanPapier = {
   duree: mesures(4),
@@ -35,8 +37,8 @@ const AFFICHE: PlanPapier = {
   decors: [PORT],
   pistes: [
     joue('mat', 'p8_etirement', [0, TOMBE - 0.2], { x: 30, z: 10 }, { sens: -1, boucle: true }),
-    joue('mat', 'p8_surprise', [TOMBE - 0.2, 3], { x: 30, z: 10 }, { sens: -1 }),
-    joue('mat', 'p8_fierte', [3, mesures(4)], { x: 30, z: 10 }, { sens: -1 }),
+    joue('mat', 'p8_surprise', [TOMBE - 0.2, COMBIEN], { x: 30, z: 10 }, { sens: -1 }),
+    joue('mat', 'p8_reflexion', [COMBIEN, mesures(4)], { x: 30, z: 10 }, { sens: -1, boucle: true }),
     bouge(
       'mar-1',
       'p8_sk_pousse',
@@ -52,7 +54,7 @@ const AFFICHE: PlanPapier = {
     debut: TOMBE - 0.5,
     x: -14,
     z: -14,
-    lignes: ['FISE', 'MONTPELLIER', 'SUR INVITATION', 'VIDÉO EXIGÉE'],
+    lignes: ['FISE MONTPELLIER', '1 MILLION DE VUES', '=', 'VOUS ROULEZ !'],
   },
   camera: [
     { t: 0, x: 6, y: 46, dist: 320, tour: 6, haut: 7 },
@@ -63,8 +65,9 @@ const AFFICHE: PlanPapier = {
   secousses: [TOMBE],
   sons: [[TOMBE, 'paf']],
   mots: [
-    ...dit('mar-1', 'ON LA TOURNE NOUS-MÊMES !', 1.1, 3),
-    ...dit('mat', 'UN LIEU, UN CLIP. FACILE.', 3, mesures(4)),
+    ...dit('mar-1', 'UN MILLION DE VUES ET ON Y EST !', 0.9, COMBIEN),
+    ...dit('mat', 'ON EN A COMBIEN ?', COMBIEN, ZERO),
+    ...dit('mar-1', 'ZÉRO.', ZERO, mesures(4)),
   ],
 };
 
@@ -92,7 +95,7 @@ const GENOUX: PlanPapier = {
   ],
 };
 
-const CLIP = ligne({
+const VIDEO = ligne({
   lieu: 'port',
   mesures: 3,
   viseur: 1,
@@ -109,5 +112,5 @@ const CLIP = ligne({
 });
 
 export const FILM_MARSEILLE: FilmPapier = {
-  plans: [OUVERTURE, AFFICHE, GENOUX, CLIP, check({ lieu: 'port', gestes: 1, clip: 1 })],
+  plans: [OUVERTURE, AFFICHE, GENOUX, VIDEO, check({ lieu: 'port', gestes: 1, video: 1 })],
 };

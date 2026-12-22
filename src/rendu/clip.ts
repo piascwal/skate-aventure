@@ -244,6 +244,8 @@ export interface Calque {
   l: number;
   h: number;
   k: number;
+  /** pixels par unité */
+  z: number;
 }
 
 /** Ce qui se pose sur l'image du film sans bouger avec la caméra : bandes de cinéma, mots, éclair, volet. */
@@ -252,7 +254,7 @@ export function dessineHabillage(t: Toile, x: Habillage): void {
   const z = repere(t, pixelsParMat(t), PRISE_FIXE, 1);
   const { l, h } = bords(t, z);
   if (x.bandeau) bandeau(ctx, l, h, x.bandeau === 'fin');
-  x.dessus?.({ ctx, l, h, k: Math.max(1, Math.round(z)) / z });
+  x.dessus?.({ ctx, l, h, k: Math.max(1, Math.round(z)) / z, z });
   for (const m of x.mots) dessineMot(ctx, m, z, h);
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   if (x.flash > 0) {

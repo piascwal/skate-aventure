@@ -7,12 +7,12 @@ import { DUREE_VOLET, type EtatMot, etatsDesMots, facile, impulsion } from '../c
 import {
   type ClePapier,
   type DecorPapier,
+  type Ecran,
   type FilmPapier,
   type PistePapier,
   type PlanPapier,
   type PriseCamera,
   type QuiPapier,
-  type Telephone,
 } from './types';
 
 export interface EtatActeurPapier {
@@ -210,7 +210,7 @@ export function sectionsDuFilm(f: FilmPapier): Section[] {
 }
 
 /** Vues affichées à l'instant t : elles partent doucement, puis s'emballent. */
-export function vuesA(tel: Telephone, t: number): number {
+export function vuesA(tel: Ecran, t: number): number {
   const u = Math.max(0, Math.min(1, (t - tel.debut) / (tel.jusque - tel.debut)));
   return Math.round(tel.de + (tel.vers - tel.de) * u ** 3);
 }

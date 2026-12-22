@@ -1,5 +1,5 @@
 /* Les stickers du voyage, un par lieu, dessinés en code : ronds, bord blanc, deux ou trois aplats. Ils servent sur
-   la planche des films et comme vignettes de leurs clips. */
+   la planche des films. */
 import { type Sticker } from '../jeu/histoire/papier/types';
 import { ecrisTexte } from './police';
 
@@ -120,11 +120,6 @@ const DESSINS: Record<Sticker, Dessin> = {
   fise,
   contest,
 };
-
-/** Le motif seul, carré. */
-export function dessineMotif(ctx: CanvasRenderingContext2D, s: Sticker): void {
-  DESSINS[s](ctx);
-}
 
 const carre = (): [HTMLCanvasElement, CanvasRenderingContext2D] => {
   const c = document.createElement('canvas');

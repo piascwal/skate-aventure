@@ -1,5 +1,5 @@
-/* 7. Le FISE de Montpellier. La gamelle a fait le tour du monde : les voilà invités. Et cette fois, chaque figure
-   part et retombe au même instant. */
+/* 7. Le FISE de Montpellier. C'est la gamelle qui a passé le million : les voilà invités. Et cette fois, chaque
+   figure part et retombe au même instant. */
 import { mesures } from '../../musique/partition';
 import { bilan } from './bilan';
 import { check } from './check';
@@ -8,14 +8,16 @@ import { ligne, scene, traversee } from './scenes';
 import { type FilmPapier, type PlanPapier, type Saut } from './types';
 
 const VUES = bilan({
-  clip: 6,
+  video: 6,
   titre: 'THE BIG ONE',
+  extrait: 'crash',
   stickers: ['port', 'hangar', 'ville', 'plage', 'san-francisco', 'big-one'],
   de: 640000,
   vers: 9800000,
   commentaires: [
-    { t: 2.1, de: 'MAMIE', texte: 'RIEN DE CASSÉ ?' },
-    { t: 3.3, de: 'LE FISE', texte: 'ON PEUT VOUS PARLER ?' },
+    { t: 0.7, de: 'MAMIE', texte: 'RIEN DE CASSÉ ?' },
+    { t: 1.7, de: 'KIRO', texte: 'JE PLEURE DE RIRE. RESPECT.' },
+    { t: 3.1, de: 'LE FISE', texte: 'LE MILLION EST PASSÉ. ON VOUS ATTEND !' },
   ],
 });
 
@@ -43,8 +45,8 @@ const INVITATION: PlanPapier = {
   secousses: [0.6],
   sons: [[0.6, 'paf']],
   mots: [
-    ...dit('mat', 'ILS NOUS PRENNENT POUR LA GAMELLE.', 0.35, LUE + 0.15),
-    ...dit('mar-1', 'JE T’AVAIS DIT QU’ELLE ÉTAIT BELLE.', LUE + 0.15, mesures(3)),
+    ...dit('mat', 'TOUT ÇA POUR UNE GAMELLE.', 0.35, LUE + 0.15),
+    ...dit('mar-1', 'LA PLUS BELLE. ON Y VA ?', LUE + 0.15, mesures(3)),
   ],
 };
 
@@ -71,7 +73,7 @@ const ENSEMBLE: readonly Saut[] = [
   { t: 2.8, duree: 0.95, hauteur: 70, anim: 'p8_sk_nosegrab' },
 ];
 
-/** Six clips qu'ils skatent côte à côte. Celui-là, ils le skatent ensemble. */
+/** Six vidéos qu'ils skatent côte à côte. Celle-là, ils la skatent ensemble. */
 const DUO = ligne({
   lieu: 'fise',
   mesures: 3,
@@ -88,5 +90,5 @@ const DUO = ligne({
 
 export const FILM_FISE: FilmPapier = {
   ton: 4,
-  plans: [VUES, INVITATION, ARRIVEE, DUO, check({ lieu: 'fise', gestes: 7, clip: 7 })],
+  plans: [VUES, INVITATION, ARRIVEE, DUO, check({ lieu: 'fise', gestes: 7, video: 7 })],
 };

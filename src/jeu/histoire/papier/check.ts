@@ -15,14 +15,14 @@ export interface Check {
   lieu: LieuPapier;
   /** combien de gestes : un de plus à chaque lieu */
   gestes: number;
-  /** « CLIP 2 : À TOI ! » */
-  clip: number;
+  /** « VIDÉO 2 : À TOI ! » */
+  video: number;
 }
 
 const DUREE_FINALE = 3;
 
 /** Le check complet, puis à toi de jouer. Le dernier geste tombe sur le dernier accord. */
-export function check({ lieu, gestes, clip }: Check): PlanPapier {
+export function check({ lieu, gestes, video }: Check): PlanPapier {
   // assez de mesures avant le dernier accord pour tous les gestes, et un temps pour respirer
   const avant = gestes > 1 ? Math.max(1, Math.ceil((etendue(gestes) + 1) / TEMPS_PAR_MESURE) - 1) : 0;
   const dernier = mesures(avant + DUREE_FINALE - 2);
@@ -59,6 +59,6 @@ export function check({ lieu, gestes, clip }: Check): PlanPapier {
     secousses: contacts,
     flashs: [dernier],
     sons: [...contacts.map((c) => [c, 'paf'] as const), [dernier + 0.15, 'acclamation']],
-    mots: [claque(`CLIP ${clip} : À TOI !`, dernier + 0.6, fin)],
+    mots: [claque(`VIDÉO ${video} : À TOI !`, dernier + 0.6, fin)],
   };
 }

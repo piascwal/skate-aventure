@@ -1,4 +1,4 @@
-/* 5. San Francisco. Les rues les plus raides du monde, et personne n'a de freins. */
+/* 5. San Francisco. Kiro commence à y croire : reste la rue la plus raide du monde, et personne n'a de freins. */
 import { Tortue } from '../../geometrie/tortue';
 import { mesures } from '../../musique/partition';
 import { bilan } from './bilan';
@@ -8,14 +8,15 @@ import { traversee } from './scenes';
 import { type DecorPapier, type FilmPapier, type PlanPapier, type QuiPapier } from './types';
 
 const VUES = bilan({
-  clip: 4,
+  video: 4,
   titre: 'VENICE BEACH',
+  extrait: 'looping',
   stickers: ['port', 'hangar', 'ville', 'plage'],
   de: 21400,
   vers: 186000,
   commentaires: [
-    { t: 2.1, de: 'MAMIE', texte: 'VOUS ÉTIEZ À L’ENVERS ?!' },
-    { t: 3.3, de: 'KIM', texte: 'LE PETIT EST MEILLEUR. DÉSOLÉE.' },
+    { t: 0.9, de: 'MAMIE', texte: 'VOUS ÉTIEZ À L’ENVERS ?!' },
+    { t: 2.3, de: 'KIRO', texte: 'OK, BIEN JOUÉ. ET LES RUES DE SAN FRANCISCO, SANS FREINER ?' },
   ],
 });
 
@@ -34,7 +35,10 @@ const ARRIVEE = traversee({
     { t: 2, x: 0, y: 42, dist: 350, tour: -4, haut: 2 },
     { t: mesures(3), x: 0, y: 66, dist: 430, tour: -24, haut: 10 },
   ],
-  mots: [claque('SAN FRANCISCO', 2.3, mesures(3))],
+  mots: [
+    ...dit('mar-1', '« BIEN JOUÉ » ! IL NOUS AIME.', 0.1, 2.1),
+    claque('SAN FRANCISCO', 2.3, mesures(3)),
+  ],
 });
 
 /** Trois pâtés de maisons, chacun plus bas que le précédent, avec un replat à chaque croisement. */
@@ -133,5 +137,5 @@ const DESCENTE: PlanPapier = {
 
 export const FILM_SAN_FRANCISCO: FilmPapier = {
   ton: 1,
-  plans: [VUES, ARRIVEE, SOMMET, DESCENTE, check({ lieu: 'san-francisco', gestes: 5, clip: 5 })],
+  plans: [VUES, ARRIVEE, SOMMET, DESCENTE, check({ lieu: 'san-francisco', gestes: 5, video: 5 })],
 };

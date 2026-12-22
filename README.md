@@ -326,11 +326,13 @@ Chaque niveau a son film (`film-<lieu>.ts`), et la fin en a deux, contest gagné
 fait le choix. Un lieu sans images prend ses feuilles dans le fond dessiné en code du niveau (`rendu/papier/couches-code.ts`),
 jusqu'à ce que son image `<lieu>-milieu` arrive dans la banque.
 
-**L'histoire** : un père et son fils, déjà bons tous les deux, filment leur vidéo de skate pour être invités au FISE : un
-lieu, un clip. Ils se chambrent, rien n'est jamais expliqué. Quatre fils se retrouvent dans chaque film (15 à 23 s) : les
-vues du clip d'avant et ses commentaires (`bilan.ts`, téléphone dessiné par `rendu/video.ts`, réseau inventé), le sticker
-du lieu qui claque sur la planche (`rendu/stickers.ts`), le clip vu dans le viseur (`PlanPapier.viseur`) et le check, qui
-gagne un geste par lieu (`check.ts`, `gestes.ts`).
+**L'histoire** : le FISE invite ceux dont les vidéos font un million de vues. Un père et son fils, déjà bons tous les
+deux, partent de zéro et tournent une vidéo par lieu. Chaque film commence par la page de la vidéo d'avant (`bilan.ts`,
+`Ecran`) : elle joue (`rendu/extrait.ts`), ses vues remplissent la barre du million, et un certain Kiro, dans les
+commentaires (`rendu/video.ts`, réseau inventé), les met au défi d'aller au lieu suivant. Ils en parlent (`echange.ts`), y
+roulent, relèvent le défi. À San Francisco, il manque 360 000 vues ; au Big One, ils tombent, croient avoir tout perdu, et
+c'est cette gamelle qui passe le million. Ils se chambrent, rien n'est expliqué ; deux fils muets se répètent : un sticker
+par lieu sur la planche (`rendu/stickers.ts`), et le check, qui gagne un geste par lieu (`check.ts`, `gestes.ts`).
 
 **Bande son des films** (`jeu/musique/partition.ts`, `moteur/orchestre/`, `ui/bande-son.ts`) : un morceau punk rock à
 cuivres, original, écrit en notes et synthétisé par le téléphone (aucun fichier audio, donc rien de plus à garder hors

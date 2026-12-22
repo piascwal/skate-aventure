@@ -1,5 +1,5 @@
-/* 6. The Big One. La plus grande rampe, un stade plein, et la plus belle gamelle de leur vie. Un silence, un
-   fou rire : ce sera leur clip le plus vu. */
+/* 6. The Big One. Il manque 360 000 vues : la plus grande rampe, un stade plein, et la plus belle gamelle de leur
+   vie. Ils croient avoir tout perdu. Un silence, puis le stade se lève. */
 import { Tortue } from '../../geometrie/tortue';
 import { mesures } from '../../musique/partition';
 import { bilan } from './bilan';
@@ -9,14 +9,15 @@ import { scene, traversee } from './scenes';
 import { type FilmPapier, type PistePapier, type PlanPapier, type QuiPapier } from './types';
 
 const VUES = bilan({
-  clip: 5,
+  video: 5,
   titre: 'SAN FRANCISCO',
+  extrait: 'pente',
   stickers: ['port', 'hangar', 'ville', 'plage', 'san-francisco'],
   de: 186000,
   vers: 640000,
   commentaires: [
-    { t: 2.1, de: 'MAMIE', texte: 'ACHETEZ DES FREINS.' },
-    { t: 3.3, de: 'TAO', texte: 'VOUS NE TOMBEZ JAMAIS ?' },
+    { t: 0.9, de: 'MAMIE', texte: 'ACHETEZ DES FREINS.' },
+    { t: 2.3, de: 'KIRO', texte: 'PLUS QU’UNE VIDÉO ET VOUS Y ÊTES. THE BIG ONE. J’Y CROIS !' },
   ],
 });
 
@@ -34,7 +35,11 @@ const ARRIVEE = traversee({
     { t: 2, x: 0, y: 44, dist: 350, tour: 6, haut: 0 },
     { t: mesures(3), x: 10, y: 76, dist: 450, tour: 22, haut: 6 },
   ],
-  mots: [claque('THE BIG ONE', 2.3, mesures(3))],
+  mots: [
+    ...dit('mat', 'ENCORE UNE, ET ON Y EST.', 0.1, 1.9),
+    ...dit('mar-1', 'SURTOUT, ON NE TOMBE PAS.', 1.9, mesures(3)),
+    claque('THE BIG ONE', 2.3, mesures(3)),
+  ],
 });
 
 const RAMPE = new Tortue(0, -430).droit(180).rejoint(760, 0, 150).droit(120).courbe(230, 30).fin(0, 'sol');
@@ -124,8 +129,8 @@ const SAUT: PlanPapier = {
   mots: [],
 };
 
-const SE_REDRESSE = 1.05;
-const REPLIQUE = 2.55;
+const SE_REDRESSE = 0.95;
+const REPLIQUE = 2.75;
 const FIN_SILENCE = mesures(3);
 
 /** Vingt mille personnes qui ne disent plus rien. */
@@ -157,8 +162,8 @@ const SILENCE: PlanPapier = {
     { t: FIN_SILENCE, x: 0, y: 29, dist: 145, tour: 6, haut: 3, f: 'lineaire' },
   ],
   mots: [
-    ...dit('mar-1', 'TU FILMAIS, AU MOINS ?', SE_REDRESSE, REPLIQUE),
-    ...dit('mat', 'NON. MAIS EUX, OUI.', REPLIQUE, FIN_SILENCE),
+    ...dit('mar-1', 'C’EST FICHU, POUR LE MILLION ?', SE_REDRESSE, REPLIQUE),
+    ...dit('mat', 'REGARDE-LES.', REPLIQUE, FIN_SILENCE),
   ],
 };
 
@@ -192,5 +197,5 @@ const FOU_RIRE: PlanPapier = {
 
 export const FILM_BIG_ONE: FilmPapier = {
   ton: -1,
-  plans: [VUES, ARRIVEE, SAUT, SILENCE, FOU_RIRE, check({ lieu: 'big-one', gestes: 6, clip: 6 })],
+  plans: [VUES, ARRIVEE, SAUT, SILENCE, FOU_RIRE, check({ lieu: 'big-one', gestes: 6, video: 6 })],
 };

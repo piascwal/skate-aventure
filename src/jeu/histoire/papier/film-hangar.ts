@@ -1,4 +1,5 @@
-/* 2. Hangar 13. Douze vues, toutes de la famille. Le père veut montrer une figure d'avant ; le fils filme la suite. */
+/* 2. Hangar 13. Douze vues, presque toutes de mamie, et un certain Kiro qui les met au défi : au Hangar 13, ils
+   tomberont. Le père est sûr que non. */
 import { mesures } from '../../musique/partition';
 import { bilan } from './bilan';
 import { check } from './check';
@@ -7,14 +8,15 @@ import { traversee } from './scenes';
 import { type FilmPapier, type PlanPapier } from './types';
 
 const VUES = bilan({
-  clip: 1,
+  video: 1,
   titre: 'MARSEILLE',
+  extrait: 'saut',
   stickers: ['port'],
   de: 0,
   vers: 12,
   commentaires: [
-    { t: 2.1, de: 'MAMIE', texte: 'JE VOUS AI REGARDÉS 9 FOIS !' },
-    { t: 3.3, de: 'TONTON', texte: 'LES 3 AUTRES, C’EST MOI.' },
+    { t: 1, de: 'MAMIE', texte: 'JE VOUS AI REGARDÉS 9 FOIS !' },
+    { t: 2.5, de: 'KIRO', texte: 'TROP FACILE. AU HANGAR 13, VOUS TOMBEZ.' },
   ],
 });
 
@@ -32,7 +34,11 @@ const ARRIVEE = traversee({
     { t: 2, x: 0, y: 36, dist: 340, tour: 8, haut: 5 },
     { t: mesures(3), x: 10, y: 60, dist: 420, tour: 28, haut: 12 },
   ],
-  mots: [claque('HANGAR 13', 2.3, mesures(3), { taille: 4 })],
+  mots: [
+    ...dit('mar-1', 'IL DIT QU’ON VA TOMBER.', 0.2, 1.9),
+    ...dit('mat', 'MOI ? JAMAIS.', 1.9, mesures(3)),
+    claque('HANGAR 13', 2.3, mesures(3), { taille: 4 }),
+  ],
 });
 
 const PART = mesures(2);
@@ -99,11 +105,11 @@ const ARCHIVE: PlanPapier = {
   ],
   mots: [
     ...dit('mat', 'CELLE-LÀ, JE LA PASSAIS AVANT TA NAISSANCE.', 0.1, PART),
-    ...dit('mar-1', 'ÇA SE VOIT. ON LA GARDE AU MONTAGE !', TOMBE + 0.5, mesures(5)),
+    ...dit('mar-1', 'KIRO VA ADORER.', TOMBE + 0.5, mesures(5)),
   ],
 };
 
 export const FILM_HANGAR: FilmPapier = {
   ton: 2,
-  plans: [VUES, ARRIVEE, ARCHIVE, check({ lieu: 'hangar', gestes: 2, clip: 2 })],
+  plans: [VUES, ARRIVEE, ARCHIVE, check({ lieu: 'hangar', gestes: 2, video: 2 })],
 };

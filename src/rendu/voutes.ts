@@ -70,6 +70,7 @@ function enCode(ctx: CanvasRenderingContext2D, t: Trace): void {
 
 /** Les mâts, à dessiner avant le sol (qui cache leur pied). */
 export function matsDeVoute(c: Cadre, t: Trace, supports: readonly Trace[], kit?: KitLooping): void {
+  if (t.massif) return;
   const m = mesure(t, supports);
   const [x0, x1] = visibleX(c);
   if (m.x1 < x0 || m.x0 > x1) return;

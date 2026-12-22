@@ -4,6 +4,7 @@
 import { Tortue } from '../geometrie/tortue';
 import { type Trace } from '../geometrie/trace';
 import { type Constructeur } from './constructeur';
+import { adosse } from './massifs';
 import { boucleVolante, creux, tremplinDeVol, voute } from './voltige';
 
 const bout = (t: Trace) => t.points[t.points.length - 1]!;
@@ -38,7 +39,7 @@ export function bordDuVide(k: Constructeur, avant: Trace): Trace {
   const sol = k.ajoute(t, 'sol');
   k.relie(avant, sol);
   k.balise(sol, p.x + 60);
-  boucleVolante(k, tremplinDeVol(k, sol, p.x + 600, 170, 90), 0.36, 210);
+  adosse(k, boucleVolante(k, tremplinDeVol(k, sol, p.x + 600, 170, 90), 0.36, 210));
   k.railSur(sol, p.x + 1900, 50, 420, 0);
   k.etoilesAuDessus(sol, p.x + 1920, 90, 9, 44);
   k.etoilesSol(sol, p.x + 3800, 20, 60);

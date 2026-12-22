@@ -1,6 +1,7 @@
 /* Description d'un niveau : ses tracés, ses objets, son décor. Données pures, sans dessin. */
 import { type ReglesContest } from '../contest';
 import { type Trace } from '../geometrie/trace';
+import { type Vec } from '../geometrie/vecteur';
 
 export type Ambiance = 'jour' | 'couchant' | 'nuit' | 'neige' | 'hangar' | 'plage' | 'fise' | 'contest';
 
@@ -66,6 +67,11 @@ export interface Scene {
   plateaux: [number, number];
 }
 
+/** Grand mur ou falaise derrière la piste : son dessus, de gauche à droite ; il descend jusqu'au sol. */
+export interface Massif {
+  dessus: Vec[];
+}
+
 export interface Niveau {
   numero: number;
   nom: string;
@@ -77,6 +83,7 @@ export interface Niveau {
   decors: Decor[];
   /** tracés dessinés par une image de la banque (module illustré) : le terrain ne les dessine pas */
   illustres: number[];
+  massifs: Massif[];
   gaps: Gap[];
   publics: Public[];
   depart: { trace: number; s: number };

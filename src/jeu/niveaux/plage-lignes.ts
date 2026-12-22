@@ -3,6 +3,7 @@
    l'une à l'autre tout le long du niveau. */
 import { type Trace } from '../geometrie/trace';
 import { type Constructeur } from './constructeur';
+import { adosse, poseSurMassif } from './massifs';
 import { descend, finitSur, ligne, monte, pisteDuNiveau, sautEnBoucle, sautEnVoute } from './lignes';
 
 /** Au-dessus du pipe : on y monte par un looping suspendu depuis la jetée. */
@@ -52,7 +53,8 @@ function ciel(k: Constructeur): void {
 /** Le saut du phare : une voûte lance par-dessus la boucle des bassins, jusqu'au dernier ponton. */
 function phare(k: Constructeur, bassins: Trace): void {
   descend(k, bassins, 17500, pisteDuNiveau(k, 18600, 'sol'), 18600);
-  sautEnVoute(k, bassins, 17900);
+  poseSurMassif(k, bassins);
+  adosse(k, sautEnVoute(k, bassins, 17900));
   const haut = ligne(k, 18700, -660, [
     { plat: 700 },
     { barre: 420 },
@@ -87,7 +89,7 @@ function phare(k: Constructeur, bassins: Trace): void {
 
 export function lignesDeLaPlage(k: Constructeur): void {
   // du sol au toit des cabines, sans passer par les voûtes
-  monte(k, pisteDuNiveau(k, 12050, 'sol'), 12050, pisteDuNiveau(k, 12700, 'plateforme'), 12640);
+  monte(k, pisteDuNiveau(k, 12350, 'sol'), 12350, pisteDuNiveau(k, 12700, 'plateforme'), 12900);
   pontons(k);
   ciel(k);
 }

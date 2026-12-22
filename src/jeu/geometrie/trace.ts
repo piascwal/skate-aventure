@@ -50,6 +50,8 @@ export interface Trace {
   ferme?: boolean;
   /** ligne haute (niveaux/lignes.ts) : portée par des mâts espacés, plantés dans le sol tout en bas */
   haute?: boolean;
+  /** portée par un massif (niveaux/massifs.ts) : ni mâts ni tablier */
+  massif?: boolean;
   /** passerelle qui part du dessus d'un mur : son dessus s'élargit depuis l'épaisseur du couronnement */
   depuisMur?: boolean;
   /** courbe de mini-rampe : au bord, le saut part toujours tout droit, d'une hauteur plafonnée */

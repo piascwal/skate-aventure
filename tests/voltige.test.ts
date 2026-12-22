@@ -56,11 +56,11 @@ describe('voltige', () => {
         renverse += DT;
     });
     expect(r.suite).toEqual([0, 1, 2, 3, 4, 0]);
-    expect(r.figures).toContain('UPSIDE DOWN');
+    expect(r.figures).toContain('SKY ARCH');
     expect(renverse).toBeGreaterThan(0.3);
     expect(r.chutes).toBe(0);
-    // les deux voûtes tiennent dans le même combo
-    expect(r.combo).toBe(2);
+    // les deux voûtes et le creux tiennent dans le même combo
+    expect(r.combo).toBe(3);
   });
 
   it('boucle volante : on ressort vers l’avant, au-dessus du tremplin', () => {

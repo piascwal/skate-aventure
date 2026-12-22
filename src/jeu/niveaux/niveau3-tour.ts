@@ -4,6 +4,7 @@
 import { Tortue } from '../geometrie/tortue';
 import { type Trace } from '../geometrie/trace';
 import { type Constructeur } from './constructeur';
+import { adosse } from './massifs';
 import { boucleVolante, palier, tremplinDeVol, voute } from './voltige';
 
 const bout = (t: Trace) => t.points[t.points.length - 1]!;
@@ -38,7 +39,7 @@ export function grandeVoute(k: Constructeur, avant: Trace): Trace {
   const p = bout(avant);
   const sol = k.ajoute(new Tortue(p.x, p.y).droit(3400), 'sol');
   k.relie(avant, sol);
-  voute(k, tremplinDeVol(k, sol, p.x + 500, 220, 62), 0.34, 560, 10);
+  adosse(k, voute(k, tremplinDeVol(k, sol, p.x + 500, 220, 62), 0.34, 560, 10));
   k.tremplin(sol, p.x + 1250, 80, 28);
   k.etoilesSaut(sol, p.x + 1330, 6, 300, 100);
   k.public(sol, p.x + 700, p.x + 1700);

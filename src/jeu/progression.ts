@@ -1,5 +1,5 @@
-/* Progression du skateur au fil de l'histoire : des points de stats gagnés à chaque niveau, répartis
-   par le joueur entre quatre talents qui changent vraiment la façon de rouler. Logique pure. */
+/* Progression du skateur au fil de l'histoire : des points de stats trouvés dans les niveaux (chacun une seule
+   fois), répartis par le joueur entre quatre talents qui changent vraiment la façon de rouler. Logique pure. */
 
 export type Stat = 'vitesse' | 'pop' | 'equilibre' | 'style';
 
@@ -41,15 +41,17 @@ export function talentsDe(s: Stats): Talents {
 
 type Rang = 'C' | 'B' | 'A' | 'S';
 
-/** Points de stats d'un rang : un par rang atteint (C = 1 … S = 4). */
-export const pointsDuRang = (rang: Rang): number => ({ C: 1, B: 2, A: 3, S: 4 })[rang];
+const ORDRE: readonly Rang[] = ['C', 'B', 'A', 'S'];
 
-/** Points gagnés en finissant un niveau : seulement ce qui dépasse le meilleur rang déjà obtenu. */
-export function pointsGagnes(ancien: Rang | null, nouveau: Rang): number {
-  return Math.max(0, pointsDuRang(nouveau) - (ancien ? pointsDuRang(ancien) : 0));
-}
+/** Le meilleur des deux rangs. */
+export const meilleurRang = (ancien: Rang | undefined, nouveau: Rang): Rang =>
+  ancien && ORDRE.indexOf(ancien) >= ORDRE.indexOf(nouveau) ? ancien : nouveau;
 
 export const totalStats = (s: Stats): number => s.vitesse + s.pop + s.equilibre + s.style;
+
+/** Points encore utiles : au-delà, toutes les stats seraient déjà au maximum. */
+export const placeStats = (s: Stats, libres: number): number =>
+  Math.max(0, STATS.length * STAT_MAX - totalStats(s) - libres);
 
 /** Ajoute un point à une stat si c'est possible ; renvoie vrai si le point a été dépensé. */
 export function depense(s: Stats, libres: number, stat: Stat): boolean {

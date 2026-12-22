@@ -24,6 +24,14 @@ const BRUITAGES: Partial<Record<Son, readonly Note[]>> = {
     n(0, 600, 0.12, { vers: 200, onde: 'sawtooth', volume: 0.25 }),
     n(0.12, 400, 0.2, { vers: 120, volume: 0.2 }),
   ],
+  objet: [n(0, 988, 0.06), n(0.06, 1319, 0.06), n(0.12, 1760, 0.2, { onde: 'triangle' })],
+  mission: [
+    n(0, 659, 0.09),
+    n(0.09, 784, 0.09),
+    n(0.18, 988, 0.09),
+    n(0.27, 1319, 0.35),
+    n(0.27, 659, 0.35, { onde: 'triangle' }),
+  ],
   arrivee: [
     n(0, 523, 0.12),
     n(0.12, 659, 0.12),

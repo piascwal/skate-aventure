@@ -1,0 +1,36 @@
+/* La liste des missions d'un niveau, telle que les écrans l'affichent. */
+import { type Niveau } from '../niveaux/types';
+import { type Rang } from '../sequences';
+import { FICHES } from './fiches';
+import { type FicheMissions, type IdMission, type Mission } from './types';
+
+export const ficheDe = (n: Pick<Niveau, 'nom'>): FicheMissions | null => FICHES[n.nom] ?? null;
+
+const minutes = (s: number): string => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+
+export const milliers = (n: number): string => String(n).replace(/\B(?=(\d{3})+$)/g, ' ');
+
+export function missionsDe(
+  n: Pick<Niveau, 'nom' | 'paliers' | 'contest'>,
+  faites: ReadonlySet<IdMission> = new Set(),
+): Mission[] {
+  const f = ficheDe(n);
+  if (!f) return [];
+  const score = (i: 0 | 1 | 2) =>
+    n.contest ? `Note du jury : ${n.paliers[i]}` : `Score : ${milliers(n.paliers[i])}`;
+  return [
+    { id: 'score1', texte: score(0) },
+    { id: 'score2', texte: score(1) },
+    { id: 'score3', texte: score(2) },
+    { id: 'combo', texte: `Combo : ${milliers(f.combo)}` },
+    ...(f.chrono === undefined ? [] : [{ id: 'chrono' as const, texte: `Moins de ${minutes(f.chrono)}` }]),
+    { id: 'lettres', texte: 'Lettres S-K-A-T-E' },
+    { id: 'planche', texte: faites.has('planche') ? `Planche ${f.planche.modele.nom}` : 'Planche cachée' },
+    { id: 'grab', texte: `${f.grab.nom} ${f.grab.direction} : ${f.grab.lieu}` },
+    { id: 'passage', texte: f.passage.nom },
+  ];
+}
+
+/** Paliers de score déjà atteints d'après le meilleur rang (parties d'avant les missions). */
+export const paliersDuRang = (rang: Rang | undefined): IdMission[] =>
+  (['score1', 'score2', 'score3'] as const).slice(0, rang ? { C: 0, B: 1, A: 2, S: 3 }[rang] : 0);

@@ -1,5 +1,4 @@
 /* L'application : écrans (titre, histoire, jeu, pause, fin, progression), boucle, entrées, son, mise à jour. */
-import { niveauAJouer } from '../jeu/suite';
 import { type Action } from '../jeu/commandes';
 import { clipAvant, clipFinal } from '../jeu/histoire/clips';
 import { filmPapierAvant } from '../jeu/histoire/papier/films';
@@ -8,9 +7,7 @@ import { chapitreAvant, chapitreFinal } from '../jeu/histoire/scenario';
 import { NIVEAUX } from '../jeu/niveaux';
 import { type Ambiance, type Niveau } from '../jeu/niveaux/types';
 import { bilan } from '../jeu/partie';
-import { talentsDe } from '../jeu/progression';
 import { regleNiveau } from '../jeu/modes';
-import { persoDe } from '../jeu/persos';
 import { type Rang } from '../jeu/sequences';
 import { Audio } from '../moteur/audio';
 import { type Ressources } from '../moteur/banque';
@@ -22,18 +19,19 @@ import { TamponPixels } from '../rendu/pixels';
 import { type Visuels, creeVisuels } from '../rendu/scene';
 import { type Multi } from '../reseau/multi';
 import { type Depart } from '../reseau/protocole';
-import { urlIcone } from './dom';
 import { Histoire } from './histoire';
 import { entreeVide } from '../jeu/entree';
 import { Commandes } from './manettes';
-import { menuFin, menuNiveaux, menuPause, menuRalenti, menuTitre, resultatDe } from './menus';
+import { menuFin, menuPause, menuRalenti, menuTitre, resultatDe } from './menus';
 import { JeuPlusieurs } from './jeu-plusieurs';
-import { chargePreferences, chargeProgression, noteResultat } from './preferences';
+import { chargePreferences, chargeProgression } from './preferences';
+import * as solo from './solo';
 import { menuProgres } from './progres';
 import { menuReglages, pleinEcranPaysage } from './reglages';
 import { Musique } from './sons';
 import { type OptionsSession, Session } from './session';
-import { type Tactile, brancheTactile } from './tactile';
+import { optionsCourse, optionsSolo } from './options-partie';
+import { type Tactile, brancheBoutonPause, brancheTactile } from './tactile';
 
 type Etat = 'titre' | 'histoire' | 'jeu' | 'pause' | 'fin' | 'salon';
 
@@ -54,7 +52,7 @@ export class App {
   private readonly boutonPause = document.getElementById('bouton-pause') as HTMLButtonElement;
   private readonly tactile: Tactile;
   private horloge = 0;
-  private resultat: { record: boolean; points: number; rang: Rang } | null = null;
+  private resultat: solo.ResultatSolo | null = null;
   private readonly plusieurs: JeuPlusieurs;
   /** à plusieurs : résultat de la partie déjà envoyé */
   private resultatEnvoye = false;
@@ -70,8 +68,7 @@ export class App {
     this.commandes.ollieJoystick = this.prefs.ollieJoystick;
     this.commandes.entrees.surAppui = (a) => this.surAppui(a);
     this.tactile = brancheTactile(this.commandes.entrees);
-    this.boutonPause.style.setProperty('--icone', `url("${urlIcone('pause')}")`);
-    this.boutonPause.addEventListener('click', () => this.pause());
+    brancheBoutonPause(this.boutonPause, () => this.pause());
     surveilleSon(this.audio, () => this.etat === 'pause');
     this.session = this.vitrine();
     this.afficheTitre();
@@ -82,8 +79,8 @@ export class App {
     );
   }
 
-  private vitrine(): Session {
-    return new Session(NIVEAUX[0]!(), this.audio, { vitrine: true });
+  private vitrine(niveau = NIVEAUX[0]!()): Session {
+    return new Session(niveau, this.audio, { vitrine: true });
   }
 
   private creePlusieurs(res: Ressources): JeuPlusieurs {
@@ -124,20 +121,32 @@ export class App {
     this.interface('titre', false, false);
     this.histoire = null;
     this.musique.arrete();
-    if (!this.session.vitrine) this.session = this.vitrine();
+    if (!this.session.vitrine || this.session.partie.niveau.numero > 1) this.session = this.vitrine();
     const titre = () => this.afficheTitre();
     this.montre(
       menuTitre({
         jouer: () => {
           pleinEcranPaysage(this.prefs);
-          this.raconte(niveauAJouer(this.progres.rangs, NIVEAUX.length));
+          this.choixNiveau(null);
         },
-        niveaux: () => this.montre(menuNiveaux((n) => this.lance(n), titre)),
         plusieurs: () => this.plusieurs.ouvre(),
         progression: () => this.montre(menuProgres(this.progres, 0, titre)),
         reglages: () => this.montre(this.reglages(titre)),
       }),
     );
+  }
+
+  /** Choix du niveau et de ses missions (sans départ : le premier niveau pas encore fini). */
+  private choixNiveau(depart: number | null): void {
+    this.interface('titre', false, false);
+    this.musique.arrete();
+    solo.ouvreChoix(this.progres, this.prefs, depart, {
+      montre: (e) => this.montre(e),
+      vitrine: (niveau) => (this.session = this.vitrine(niveau)),
+      lance: (n) => this.lance(n),
+      raconte: (n) => this.raconte(n),
+      retour: () => this.afficheTitre(),
+    });
   }
 
   private reglages(retour: () => void): HTMLElement {
@@ -187,18 +196,14 @@ export class App {
     pleinEcranPaysage(this.prefs);
     this.numero = numero;
     this.resultat = null;
-    this.demarre(NIVEAUX[numero - 1]!(), { talents: talentsDe(this.progres.stats) });
+    this.demarre(NIVEAUX[numero - 1]!(), optionsSolo(this.progres, numero));
   }
 
   /** Partie à plusieurs : tout le monde a les mêmes talents, et le chrono suit le temps réel. */
   private lanceCourse(d: Depart): void {
     const creer = NIVEAUX[d.niveau - 1];
     if (!creer) return this.plusieurs.quitte();
-    const debut = performance.now();
-    this.demarre(regleNiveau(creer(), d.mode), {
-      perso: persoDe(this.prefs.perso),
-      horloge: () => (performance.now() - debut) / 1000,
-    });
+    this.demarre(regleNiveau(creer(), d.mode), optionsCourse(this.prefs));
   }
 
   private demarre(niveau: Niveau, options: OptionsSession): void {
@@ -211,22 +216,23 @@ export class App {
     this.commandes.vide();
   }
 
-  pause(): void {
-    if (this.etat !== 'jeu') return;
+  pause(depuisReglages = false): void {
+    if (this.etat !== 'jeu' && !depuisReglages) return;
     this.interface('pause', false, false);
     this.audio.suspend();
     this.montre(
       menuPause(
         () => this.reprendre(),
-        () => this.montre(this.reglages(() => this.pause2())),
-        () => this.afficheTitre(),
+        () => this.montre(this.reglages(() => this.pause(true))),
+        () => this.quitte(),
+        this.session.partie.missions,
       ),
     );
   }
 
-  private pause2(): void {
-    this.etat = 'jeu';
-    this.pause();
+  /** Seul, on revient au choix du niveau ; à plusieurs, on quitte la partie. */
+  private quitte(): void {
+    return this.multi ? this.afficheTitre() : this.choixNiveau(this.numero);
   }
 
   reprendre(): void {
@@ -245,8 +251,8 @@ export class App {
       this.joueChapitre(chapitreFinal(rang), 'neige', () => this.afficheTitre(), clipFinal(rang));
     };
     const points = this.resultat?.points ?? 0;
-    if (points > 0 || this.progres.libres > 0) this.montre(menuProgres(this.progres, points, apres));
-    else apres();
+    if (!points && !this.progres.libres) return apres();
+    this.montre(menuProgres(this.progres, points, apres));
   }
 
   private fin(): void {
@@ -254,17 +260,13 @@ export class App {
     this.interface('fin', false, false);
     if (this.multi) return this.plusieurs.classement();
     const p = this.session.partie;
-    const b = bilan(p);
-    const rang = this.session.rang;
-    if (premiere)
-      this.resultat = { ...noteResultat(this.progres, this.numero, b.total, rang, NIVEAUX.length), rang };
-    const resultat = resultatDe(p, b, rang, this.resultat?.record ?? false);
+    if (premiere) this.resultat = solo.enregistreFin(this.progres, this.session);
     this.montre(
       menuFin(
-        resultat,
+        resultatDe(p, bilan(p), this.session.rang, this.resultat?.record ?? false),
         () => this.suite(),
         () => this.lance(this.numero),
-        () => this.afficheTitre(),
+        () => this.quitte(),
         this.session.ralentiDisponible ? () => this.ralenti() : null,
       ),
     );
@@ -294,6 +296,7 @@ export class App {
     const entree = enPause ? entreeVide() : lues;
     if (this.etat === 'histoire') return this.histoire?.maj(dt);
     this.session.maj(entree, dt, vuePour(this.ecran.largeur, this.ecran.hauteur).vue);
+    solo.enregistreMissions(this.progres, this.session);
     if (this.multi && this.etat !== 'salon') this.majCourse(this.multi, dt);
     if ((this.etat === 'jeu' || enPause) && this.session.resultatPret) this.fin();
   }

@@ -682,6 +682,97 @@ button {
   color: var(--creme);
 }
 
+/* --- Choix du niveau et missions --- */
+.ecran-menu.leger {
+  background: #0b0b1850;
+}
+
+.numeros {
+  display: flex;
+  justify-content: center;
+  gap: clamp(3px, 1vmin, 8px);
+}
+
+.bouton.numero {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: calc(var(--pixel) * 2);
+  min-width: 0;
+  width: clamp(36px, 10.5vw, 60px);
+  min-height: 48px;
+  padding: calc(var(--pixel) * 2) 0;
+}
+
+.numero .compte {
+  color: var(--orange);
+  --px: 1px;
+  --n: 1.5;
+}
+
+.entete-niveau {
+  --n: 1;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--pixel) * 3) calc(var(--pixel) * 8);
+}
+
+.missions {
+  --n: 1;
+  display: grid;
+  grid-auto-flow: column;
+  grid-template-rows: repeat(5, auto);
+  gap: calc(var(--pixel) * 4) calc(var(--pixel) * 9);
+  color: var(--creme);
+}
+
+.panneau.large .missions {
+  grid-auto-flow: row;
+  grid-template-rows: none;
+  gap: calc(var(--pixel) * 3);
+}
+
+.mission {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--pixel) * 4);
+}
+
+/* case à cocher : vide, puis dorée */
+.mission i {
+  flex-shrink: 0;
+  width: calc(var(--pixel) * 6);
+  height: calc(var(--pixel) * 6);
+  border: var(--pixel) solid currentColor;
+  background: var(--encre);
+}
+
+.mission.faite {
+  color: var(--or);
+}
+
+.mission.faite i {
+  background: var(--or);
+}
+
+@media (orientation: portrait) {
+  .missions {
+    grid-auto-flow: row;
+    grid-template-rows: none;
+  }
+
+  .numeros {
+    display: grid;
+    grid-template-columns: repeat(4, auto);
+  }
+
+  .bouton.numero {
+    width: 17vw;
+  }
+}
+
 /* --- À plusieurs --- */
 .bouton.choisi {
   outline: var(--pixel) solid var(--or);

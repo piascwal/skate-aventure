@@ -2,6 +2,7 @@ import { execSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import type { Plugin } from 'vite';
 import { configDefaults, defineConfig } from 'vitest/config';
+import { horsLigne } from './scripts/hors-ligne';
 
 const version: string = JSON.parse(readFileSync(new URL('./package.json', import.meta.url), 'utf8')).version;
 
@@ -26,7 +27,7 @@ const fichierVersion = (): Plugin => ({
 export default defineConfig({
   base: './',
   define: { __VERSION__: JSON.stringify(version), __COMMIT__: JSON.stringify(commit) },
-  plugins: [fichierVersion()],
+  plugins: [fichierVersion(), horsLigne()],
   server: { host: true },
   // La banque clonée dans .cache a ses propres tests : ils ne concernent pas le jeu.
   test: { exclude: [...configDefaults.exclude, '.cache/**'] },

@@ -19,16 +19,11 @@ async function versionEnLigne(): Promise<string | null> {
   }
 }
 
-/** Appelle `surNouvelle` (une seule fois) dès qu'une version plus récente que `locale` est publiée. */
+/** Appelle `surNouvelle` à chaque vérification qui trouve une version plus récente que `locale`. */
 export function surveilleVersion(locale: string, surNouvelle: (v: string) => void): void {
-  let signalee = false;
   const verifie = async () => {
-    if (signalee) return;
     const v = await versionEnLigne();
-    if (v && estPlusRecente(v, locale)) {
-      signalee = true;
-      surNouvelle(v);
-    }
+    if (v && estPlusRecente(v, locale)) surNouvelle(v);
   };
   void verifie();
   setInterval(() => void verifie(), INTERVALLE);

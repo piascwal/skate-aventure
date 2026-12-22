@@ -25,6 +25,9 @@ export interface Scene {
   titre: () => void;
 }
 
+/** les joueurs se trouvent par le Wi-Fi, mais avec l'aide d'Internet */
+const SANS_RESEAU = 'Hors ligne : il faut un Wi-Fi avec Internet';
+
 const message = (e: HTMLElement, texte: string) => e.replaceChildren(textePixel(texte));
 
 export class JeuPlusieurs {
@@ -47,7 +50,8 @@ export class JeuPlusieurs {
       liste.replaceChildren(...listeParties(invite, (p) => void this.rejoint(invite, p, etat)));
       message(etat, invite.parties.size ? '' : 'Recherche…');
     };
-    invite.cherche().catch(() => message(etat, 'Pas de Wi-Fi'));
+    if (navigator.onLine) invite.cherche().catch(() => message(etat, SANS_RESEAU));
+    else message(etat, SANS_RESEAU);
     const actions = { creer: quitte(() => this.choisitMode()), retour: quitte(() => this.s.titre()) };
     this.s.montre(menuPlusieurs(prefs, actions, liste, etat));
   }
@@ -89,6 +93,7 @@ export class JeuPlusieurs {
 
   private async heberge(mode: Mode, etat: HTMLElement): Promise<void> {
     if (etat.dataset.occupe) return;
+    if (!navigator.onLine) return message(etat, SANS_RESEAU);
     etat.dataset.occupe = '1';
     message(etat, 'Création…');
     const { prefs } = this.s;
@@ -100,7 +105,7 @@ export class JeuPlusieurs {
     } catch {
       hote.ferme();
       delete etat.dataset.occupe;
-      return message(etat, 'Pas de Wi-Fi');
+      return message(etat, SANS_RESEAU);
     }
     if (!etat.isConnected) return hote.ferme(); // parti pendant la création
     multi.joueurs = hote.joueurs;

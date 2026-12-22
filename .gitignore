@@ -3,3 +3,5 @@ dist
 # copiés depuis sprite-bank à chaque construction (npm run sprites)
 public/sprites
 .cache
+# logo de l'application, composé avec les images de la banque (npm run icone)
+public/icone

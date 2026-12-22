@@ -1,5 +1,6 @@
 /* Menu Réglages : son, volume, plein écran, version, et les commandes (clavier et tactile). */
 import { ASTUCES, COMMANDES } from '../jeu/commandes';
+import { appPleinEcran } from '../moteur/application';
 import { type Audio } from '../moteur/audio';
 import { bouton, boutonIcone, el, urlIcone } from './dom';
 import { type Preferences, enregistrePreferences } from './preferences';
@@ -13,18 +14,34 @@ export function basculePleinEcran(): void {
   }
 }
 
+async function verrouille(sens: 'landscape' | 'any'): Promise<void> {
+  const orientation = screen.orientation as ScreenOrientation & { lock?: (o: string) => Promise<void> };
+  await orientation.lock?.(sens);
+}
+
+/** L'application installée est déjà en plein écran : il ne reste qu'à suivre le réglage paysage. */
+export function orienteApp(prefs: Preferences): void {
+  if (appPleinEcran()) void verrouille(prefs.paysage ? 'landscape' : 'any').catch(() => {});
+}
+
 /** Plein écran et paysage forcé (si le réglage le veut et si le navigateur le permet ; sinon rien). */
 export function pleinEcranPaysage(prefs: Preferences): void {
+  if (appPleinEcran()) return orienteApp(prefs);
   if (!prefs.paysage || document.fullscreenElement) return;
-  const orientation = screen.orientation as ScreenOrientation & { lock?: (o: string) => Promise<void> };
   try {
     void document.documentElement
       .requestFullscreen?.({ navigationUI: 'hide' })
-      .then(() => orientation.lock?.('landscape'))
+      .then(() => verrouille('landscape'))
       .catch(() => {});
   } catch {
     /* pas de plein écran sur ce navigateur (iPhone) : on joue tel quel */
   }
+}
+
+function lignePleinEcran(): HTMLElement[] {
+  if (appPleinEcran()) return [];
+  const b = boutonIcone(urlIcone('plein-ecran'), 'Plein écran', basculePleinEcran);
+  return [el('div', { class: 'ligne' }, 'Plein écran', b)];
 }
 
 function lignesSon(prefs: Preferences, audio: Audio): HTMLElement[] {
@@ -43,12 +60,7 @@ function lignesSon(prefs: Preferences, audio: Audio): HTMLElement[] {
   return [
     el('label', { class: 'ligne' }, 'Son', son),
     el('label', { class: 'ligne' }, 'Volume', volume),
-    el(
-      'div',
-      { class: 'ligne' },
-      'Plein écran',
-      boutonIcone(urlIcone('plein-ecran'), 'Plein écran', basculePleinEcran),
-    ),
+    ...lignePleinEcran(),
   ];
 }
 
@@ -62,6 +74,7 @@ function caseACocher(
   c.addEventListener('change', () => {
     prefs[cle] = c.checked;
     enregistrePreferences(prefs);
+    if (cle === 'paysage') orienteApp(prefs);
   });
   return el('label', { class: 'ligne' }, libelle, c);
 }

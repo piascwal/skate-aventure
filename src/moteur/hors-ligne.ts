@@ -1,0 +1,84 @@
+/* Le jeu gardé dans l'appareil (service worker, voir src/hors-ligne/) : où en est le téléchargement, et
+   passage à une nouvelle version déjà téléchargée, seulement quand le joueur le demande. */
+export type EtatHorsLigne =
+  /** navigateur sans service worker, ou premier téléchargement pas commencé */
+  { phase: 'absent' } | { phase: 'telechargement'; pourcent: number } | { phase: 'pret' };
+
+/** au-delà, on recharge même si la nouvelle version n'a pas pris la main */
+const DELAI_RELEVE = 3000;
+
+let etat: EtatHorsLigne = { phase: 'absent' };
+let inscription: ServiceWorkerRegistration | null = null;
+let surPrete: () => void = () => {};
+const ecouteurs = new Set<(e: EtatHorsLigne) => void>();
+
+/** L'état d'après l'annonce du service worker, ou null si le message n'en est pas une. */
+export function etatDe(message: unknown): EtatHorsLigne | null {
+  const { type, faits, total } = (message ?? {}) as Record<string, unknown>;
+  if (type !== 'progres' || typeof faits !== 'number' || typeof total !== 'number' || total <= 0) return null;
+  if (faits >= total) return { phase: 'pret' };
+  return { phase: 'telechargement', pourcent: Math.floor((faits / total) * 100) };
+}
+
+/** Appelle `f` tout de suite puis à chaque changement ; rend de quoi arrêter. */
+export function suitHorsLigne(f: (e: EtatHorsLigne) => void): () => void {
+  ecouteurs.add(f);
+  f(etat);
+  return () => ecouteurs.delete(f);
+}
+
+function recoit(e: MessageEvent): void {
+  // une mise à jour se télécharge à côté : le jeu actuel reste prêt
+  if (inscription?.active && e.source !== inscription.active) return;
+  const nouveau = etatDe(e.data);
+  if (!nouveau) return;
+  etat = nouveau;
+  for (const f of ecouteurs) f(etat);
+}
+
+function surveilleInstallation(r: ServiceWorkerRegistration): void {
+  const sw = r.installing;
+  sw?.addEventListener('statechange', () => {
+    if (sw.state === 'installed' && r.active) surPrete();
+  });
+}
+
+/** Garde le jeu dans l'appareil ; `prete` est appelé quand une nouvelle version est entièrement téléchargée. */
+export async function installeHorsLigne(prete: () => void): Promise<void> {
+  if (!import.meta.env.PROD || !('serviceWorker' in navigator)) return;
+  surPrete = prete;
+  navigator.serviceWorker.addEventListener('message', recoit);
+  try {
+    const url = `${import.meta.env.BASE_URL}sw.js`;
+    const r = await navigator.serviceWorker.register(url, { updateViaCache: 'none' });
+    inscription = r;
+    if (r.waiting && r.active) prete();
+    surveilleInstallation(r);
+    r.addEventListener('updatefound', () => surveilleInstallation(r));
+    r.active?.postMessage('etat');
+  } catch {
+    /* pas de service worker ici (page d'aperçu, navigation privée) : on joue en ligne */
+  }
+}
+
+/** Une version plus récente est en ligne : vrai si on la télécharge en fond (`prete` suivra), faux si le jeu
+    n'est pas gardé dans l'appareil (il suffit alors de recharger la page). */
+export function telechargeNouvelleVersion(): boolean {
+  if (!inscription?.active) {
+    // premier téléchargement interrompu : on retente
+    if (!inscription?.installing) void installeHorsLigne(surPrete);
+    return false;
+  }
+  if (inscription.waiting) surPrete();
+  else if (!inscription.installing) void inscription.update().catch(() => {});
+  return true;
+}
+
+/** Passe à la version téléchargée, puis recharge la page. */
+export function appliqueNouvelleVersion(): void {
+  const attente = inscription?.waiting;
+  if (!attente) return location.reload();
+  navigator.serviceWorker.addEventListener('controllerchange', () => location.reload(), { once: true });
+  setTimeout(() => location.reload(), DELAI_RELEVE);
+  attente.postMessage('active');
+}

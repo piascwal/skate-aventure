@@ -9,7 +9,7 @@ const TOURS_PAR_SECONDE = 3.2;
 const COULEURS = ['#ffecb2', '#fcc66c', '#f69454'];
 
 export function dessineBoule(c: Cadre, p: Partie): void {
-  if (!p.skateur.boule || p.skateur.elan !== null) return;
+  if (!p.skateur.boule || (p.skateur.elan !== null && !p.skateur.pompe)) return;
   repereMonde(c);
   const m = centre(p);
   const sens = p.skateur.corps.sens;

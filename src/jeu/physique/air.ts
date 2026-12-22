@@ -161,8 +161,10 @@ function rattrapeRail(c: Corps, terrain: Terrain, b: Vec): Impact | null {
   return null;
 }
 
-/** Transfert de spine : l'élan juste qu'il faut pour se poser en haut de la courbe d'en face. */
+/** Sortie de mini-rampe : l'élan juste qu'il faut pour se poser au point visé (en haut de la courbe d'en face,
+    ou sur le plateau), avec un petit saut si l'on passait le bord au ras. */
 function transfere(c: Corps, cible: Vec): void {
+  c.vy = c.y > cible.y - P.sautSortie ? Math.min(c.vy, -P.elanSortie) : c.vy;
   // montée (vy négatif) puis descente jusqu'au point visé
   const temps = (-c.vy + Math.sqrt(c.vy * c.vy + 2 * P.gravite * (cible.y - c.y))) / P.gravite;
   c.vx = (cible.x - c.x) / temps;
@@ -174,8 +176,8 @@ function sortDeLaRampe(c: Corps, terrain: Terrain, cmd: Commande): void {
   const r = c.rentree;
   if (!r || r.ferme || cmd.dir !== r.cote || c.y > r.y) return;
   c.rentree = null;
-  const cible = traceDe(terrain, r.trace).transfert;
-  if (cible) return transfere(c, cible);
+  const { sorties } = traceDe(terrain, r.trace);
+  if (sorties) return transfere(c, r.cote === 1 ? sorties.fin : sorties.debut);
   c.vx = r.cote * P.sortieRampe;
 }
 

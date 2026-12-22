@@ -4,13 +4,13 @@ import { type Trace, pointA } from './geometrie/trace';
 import { direction, normaleDe } from './geometrie/vecteur';
 import { bordVise, sauteDuBord, vitesseAuBord } from './coping';
 import { majAttente } from './attente';
-import { majElan } from './elan';
+import { prepareElan } from './elan';
 import { type EntreeJeu } from './entree';
 import { type EtatBoutonTrick, type IntentionTrick, boutonTrickLibre, decodeTrick } from './bouton-trick';
-import { type AuMur, poseLaMain, repousse, suitMur } from './mur';
+import { type AuMur, arretAuRepos, poseLaMain, repousse, suitMur } from './mur';
 import { tenteHandplant, tientHandplant } from './handplant';
 import { avanceAir } from './physique/air';
-import { type Commande, type Corps, type Terrain, corpsAuRepos, traceDe } from './physique/corps';
+import { type Commande, type Corps, type Terrain, corpsPose, traceDe } from './physique/corps';
 import { tempsEnLAir } from './physique/prevision';
 import { avanceSol, versUnEnvol } from './physique/sol';
 import { JEU, PHYSIQUE as P, TRICKS } from './reglages';
@@ -65,6 +65,8 @@ export interface Skateur {
   boule: boolean;
   /** élan préparé sur place (accroupi + Saut martelé), ou null */
   elan: number | null;
+  /** dans une mini-rampe : l'élan s'y prend en roulant */
+  pompe: boolean;
   /** temps depuis le début de l'élan, puis temps restant de l'animation de départ */
   depuisElan: number;
   depart: number;
@@ -79,13 +81,6 @@ export interface Skateur {
   intention: IntentionTrick;
   talents: Talents;
   signaux: Signal[];
-}
-
-function corpsPose(terrain: Terrain, trace: number, s: number): Corps {
-  const p = pointA(traceDe(terrain, trace), s);
-  const corps = corpsAuRepos(p.x, p.y);
-  corps.sol = { trace, s, vitesse: 0 };
-  return corps;
 }
 
 export function creeSkateur(
@@ -116,6 +111,7 @@ export function creeSkateur(
     pousse: false,
     boule: false,
     elan: null,
+    pompe: false,
     depuisElan: 0,
     depart: 0,
     handplant: 0,
@@ -257,9 +253,7 @@ function quitteLeSol(sk: Skateur, depuis?: Trace): void {
 
 function majSurSol(sk: Skateur, terrain: Terrain, e: EntreeJeu, dt: number): void {
   const libre = sk.chute <= 0 && sk.reprise <= 0;
-  // dans une mini-rampe, bas sert à pomper : pas d'élan sur place au milieu d'une courbe
-  const pompe = sk.corps.sol !== null && traceDe(terrain, sk.corps.sol.trace).coping;
-  if (libre && !pompe && majElan(sk, e, dt)) return;
+  if (libre && prepareElan(sk, terrain, e, dt)) return;
   if (libre && e.saut.appui) sk.charge = 0;
   if (sk.charge !== null) sk.charge += dt;
   // sur le tremplin d'une voltige, on part toujours du bord, jamais en plein milieu de la courbe
@@ -274,6 +268,7 @@ function majSurSol(sk: Skateur, terrain: Terrain, e: EntreeJeu, dt: number): voi
     monte: e.dirY === -1,
     pousse: sk.talents.pousse,
   };
+  if (phase === 'sol' && arretAuRepos(sk, terrain, cmd.dir)) cmd.dir = 0;
   const avant = sk.corps.sol?.trace;
   const issue = avanceSol(sk.corps, terrain, cmd, dt);
   const sol = sk.corps.sol;
@@ -301,6 +296,7 @@ function majSurSol(sk: Skateur, terrain: Terrain, e: EntreeJeu, dt: number): voi
 }
 
 function majEnLAir(sk: Skateur, terrain: Terrain, e: EntreeJeu, dt: number): void {
+  sk.elan = null;
   const hp = tientHandplant(sk, e, dt);
   if (hp === 'chute') faitChuter(sk);
   if (hp === 'tient') return;

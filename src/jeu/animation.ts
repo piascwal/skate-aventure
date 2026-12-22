@@ -101,13 +101,15 @@ function poseAuSol(sk: Skateur, ambiance: Ambiance): Pose {
     return pose(WALLRIDE.anim, false, { images: [2], droite: true });
   if (t.phase === 'manual') return pose('p8_sk_manual', true);
   if (sk.reprise > 0) return pose('p8_sk_kickup', false, { images: [2, 1, 0], fps: 8, cle: 'reprise' });
-  if (sk.elan !== null) return poseElan(sk);
+  const vitesse = Math.abs(sk.corps.sol?.vitesse ?? 0);
+  const surPlace = !sk.pompe || vitesse < 40;
+  if (sk.elan !== null && surPlace) return poseElan(sk);
   if (sk.depart > 0) return pose('p8_sk_depart', false);
-  if (sk.charge !== null || sk.boule) return pose('p8_sk_ollie', false, { images: [0], cle: 'charge' });
+  if (sk.charge !== null || sk.boule || sk.elan !== null)
+    return pose('p8_sk_ollie', false, { images: [0], cle: 'charge' });
   if (sk.depuisReception < 0.2) return pose('p8_sk_reception', false);
   if (sk.fete > 0) return pose('p8_sk_fete', true);
   if (sk.pousse) return pose('p8_sk_pousse', true);
-  const vitesse = Math.abs(sk.corps.sol?.vitesse ?? 0);
   if (vitesse > 4 || sk.arret <= 0) return pose('p8_sk_roule', true);
   const a = poseAttente(sk.arret, ambiance, sk.essouffle);
   return pose(a.anim, a.boucle, { cle: a.cle, horsPlanche: a.horsPlanche });

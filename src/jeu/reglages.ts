@@ -45,6 +45,9 @@ export const PHYSIQUE = {
   toleranceRentree: 22,
   /** vitesse donnée vers le plateau quand on sort d'une rampe par le haut (flèche de ce côté) */
   sortieRampe: 160,
+  /** sortie d'une mini-rampe : si l'on est à moins de cette hauteur du bord, on monte au moins à cette vitesse */
+  sautSortie: 12,
+  elanSortie: 200,
   /** wall ride : pente à partir de laquelle une paroi est un mur, vitesse de montée minimale, part de l'élan
       horizontal gardée en s'y accrochant en l'air (si l'on arrive au moins à cette vitesse) */
   sinusMur: 0.9,
@@ -167,6 +170,8 @@ export const JEU = {
   elanParAppui: 120,
   elanMax: 700,
   elanSeuil: 60,
+  /** dans une mini-rampe, vitesse maximale donnée en lâchant le bas */
+  elanRampeMax: 620,
   /** temps de référence par niveau pour le bonus de temps (secondes) */
   bonusTempsParSeconde: 50,
   respawnHauteur: 2000,

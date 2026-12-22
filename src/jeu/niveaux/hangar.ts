@@ -173,7 +173,7 @@ export function niveauHangar(): Niveau {
   deckDroite(k, murDroit);
   return k.niveau({
     numero: 2,
-    nom: 'LE HANGAR',
+    nom: 'HANGAR 13',
     ambiance: 'hangar',
     lieu: 'hangar',
     depart: deck,

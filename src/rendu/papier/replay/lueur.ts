@@ -4,7 +4,7 @@ import { AdditiveBlending, CanvasTexture, Mesh, MeshBasicMaterial, PlaneGeometry
 import { type Ambiance } from '../../../jeu/niveaux/types';
 
 /** force de la lueur, dans les lieux qui en ont besoin */
-const FORCES: Partial<Record<Ambiance, number>> = { hangar: 0.34, nuit: 0.5, contest: 0.55 };
+const FORCES: Partial<Record<Ambiance, number>> = { hangar: 0.34, 'big-one': 0.5, contest: 0.55 };
 const COULEUR = '#ffe2b0';
 const TAILLE = 170;
 const DERRIERE = -4;

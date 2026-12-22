@@ -186,6 +186,7 @@ describe('missions : progression', () => {
     });
     reinitialise(p);
     expect(p).toEqual({
+      parcours: 2,
       debloque: 1,
       records: { 1: 60000 },
       rangs: {},

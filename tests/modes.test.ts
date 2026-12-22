@@ -17,8 +17,8 @@ const r = (fini: boolean, score: number, temps: number): Resultat => ({
 describe('modes à plusieurs', () => {
   it('chrono ne propose que les niveaux qui se finissent, tricks les propose tous', () => {
     const chrono = niveauxDuMode('chrono').map((n) => n.nom);
-    expect(chrono).not.toContain('LE HANGAR');
-    expect(chrono).not.toContain('CONTEST DU FISE');
+    expect(chrono).not.toContain('HANGAR 13');
+    expect(chrono).not.toContain('LE CONTEST');
     expect(chrono).toHaveLength(NIVEAUX.length - 2);
     expect(niveauxDuMode('tricks')).toHaveLength(NIVEAUX.length);
   });

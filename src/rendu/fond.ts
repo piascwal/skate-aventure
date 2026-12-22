@@ -2,7 +2,6 @@
    chaque lieu (fond-couches.ts), de la plus lointaine à la plus proche. Tout est généré : pas d'image. */
 import { type Ambiance } from '../jeu/niveaux/types';
 import { COUCHES } from './fond-couches';
-import { hasard } from './fond-outils';
 import { type Palette } from './palette';
 import { hasardGraine } from './textures';
 import { type Cadre } from './vue';
@@ -29,9 +28,7 @@ function ciel(c: Cadre, p: Palette): void {
 function astre(c: Cadre, p: Palette): void {
   const k = pixelFond(c) * 2;
   const x = c.largeur * 0.78 - c.cam.x * c.zoom * 0.01;
-  const y =
-    c.hauteur * (p.nuit ? 0.16 : p.eau ? 0.16 : p.neige ? 0.18 : 0.4) -
-    (c.cam.y - (c.sol ?? 0)) * c.zoom * 0.02;
+  const y = c.hauteur * (p.nuit ? 0.16 : p.eau ? 0.16 : 0.4) - (c.cam.y - (c.sol ?? 0)) * c.zoom * 0.02;
   c.ctx.globalAlpha = 0.18;
   c.ctx.fillStyle = p.astre;
   disque(c.ctx, x, y, 7, k);
@@ -93,18 +90,4 @@ export function dessineFond(c: Cadre, p: Palette, ambiance: Ambiance, cielIllust
   if (ambiance !== 'hangar') astre(c, p);
   if (p.nuages && !illustre) nuages(c, p.nuages);
   COUCHES[ambiance](c, p);
-}
-
-/** Flocons devant tout (ambiance neige). */
-export function dessineNeige(c: Cadre): void {
-  c.ctx.setTransform(1, 0, 0, 1, 0, 0);
-  c.ctx.fillStyle = '#ffffff';
-  const k = Math.max(2, Math.round(c.zoom * 0.8));
-  for (let i = 0; i < 110; i++) {
-    const vitesse = 30 + hasard(i) * 50;
-    const x = (hasard(i + 1) * c.largeur - c.cam.x * c.zoom * 0.8 + Math.sin(c.temps + i) * 20) % c.largeur;
-    const y = (hasard(i + 2) * c.hauteur + c.temps * vitesse * c.zoom - c.cam.y * c.zoom * 0.8) % c.hauteur;
-    const t = hasard(i + 3) < 0.2 ? k * 2 : k;
-    c.ctx.fillRect(Math.floor(x < 0 ? x + c.largeur : x), Math.floor(y < 0 ? y + c.hauteur : y), t, t);
-  }
 }

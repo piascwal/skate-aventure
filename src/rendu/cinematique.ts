@@ -7,7 +7,7 @@ import { type Perso } from '../jeu/histoire/scenario';
 import { type Ambiance } from '../jeu/niveaux/types';
 import { type Anim } from '../moteur/banque';
 import { etalonnage } from './effets';
-import { dessineFond, dessineNeige } from './fond';
+import { dessineFond } from './fond';
 import { pixelTexte } from './hud';
 import { PALETTES } from './palette';
 import { ecrisTexte, largeurTexte } from './police';
@@ -158,7 +158,6 @@ export function dessineCinematique(
   repereMonde(c);
   dessineTerrain(c, [plateau.sol], palette);
   const places = persos(c, cin, v);
-  if (palette.neige) dessineNeige(c);
   etalonnage(c, palette);
   bulle(c, cin, places);
   bandesEtTitre(c, cin);

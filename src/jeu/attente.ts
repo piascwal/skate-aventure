@@ -1,6 +1,6 @@
 /* La vie du skateur quand on ne touche à rien : il tape sa planche, descend, regarde autour, se gratte
    la tête, s'étire, bâille, s'assoit… et finit par s'endormir. Après une longue course, il souffle ;
-   dans la neige, il a froid. */
+   dans la brume de San Francisco, il a froid. */
 import { type EntreeJeu, actif } from './entree';
 import { PHYSIQUE as P } from './reglages';
 import { type Skateur } from './skateur';
@@ -31,7 +31,8 @@ export const DESCENTE = SUR_PLANCHE.reduce((s, e) => s + e.duree, 0);
 
 function etapesAPied(ambiance: Ambiance, essouffle: boolean): Etape[] {
   const debut: Etape[] = essouffle ? [{ anim: 'p8_essouffle', duree: 3, boucle: true }] : [];
-  const froid: Etape[] = ambiance === 'neige' ? [{ anim: 'p8_frissonne', duree: 2.5, boucle: true }] : [];
+  const froid: Etape[] =
+    ambiance === 'san-francisco' ? [{ anim: 'p8_frissonne', duree: 2.5, boucle: true }] : [];
   return [
     ...debut,
     { anim: 'p8_regarde_autour', duree: 3, boucle: true },

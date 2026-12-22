@@ -113,6 +113,8 @@ export const PUBLIC_ILLUSTRE: Record<string, readonly string[]> = {
   port: ['public-ado', 'public-filmeuse', 'public-pecheur', 'public-tatoue'],
   ville: ['public-employe', 'public-livreuse', 'public-papi', 'public-skateuse'],
   hangar: ['public-dj', 'public-enfant', 'public-gardien', 'public-rideuse'],
+  'san-francisco': ['public-employe', 'public-livreuse', 'public-touriste', 'public-skateuse'],
+  'big-one': ['public-ado', 'public-filmeuse', 'public-dj', 'public-enfant'],
   plage: ['public-surfeuse', 'public-sauveteur', 'public-glacier', 'public-touriste'],
 };
 

@@ -8,9 +8,10 @@ import { profondeurSur } from '../../../jeu/replay/profondeur';
 import { type Ressources } from '../../../moteur/banque';
 import { solSous } from '../../kit-rampe';
 import { choisitMateriau, materiau } from '../../materiaux';
-import { PALETTES } from '../../palette';
+import { PALETTES, type Palette } from '../../palette';
 import { UNITE_PAR_PIXEL } from '../../pixels';
-import { nuance, tuileBeton, tuileBois, tuileNeige } from '../../textures';
+import { nuance, tuileBeton, tuileBois } from '../../textures';
+import { tuileEchafaudage } from '../../tuiles-lieux';
 import { type Textures } from '../textures';
 import { type Percee } from './percee';
 import { type Bord, Volumes } from './volumes';
@@ -82,6 +83,10 @@ function affine(t: Trace): Trace {
   });
   return { ...t, points, cumul, boucles: t.boucles.map(([a, b]) => [places.get(a)!, places.get(b)!]) };
 }
+
+/** La tranche du sol, face à nous : béton, ou l'échafaudage de la méga-rampe. */
+const tuileFace = (p: Palette): HTMLCanvasElement =>
+  p.echafaudage ? tuileEchafaudage(p.echafaudage) : tuileBeton(nuance(p.sol, -0.2));
 
 export class TerrainReplay {
   private readonly volumes = new Volumes();
@@ -173,9 +178,10 @@ export class TerrainReplay {
 
   private dessus(genre: 'sol' | 'module') {
     const p = PALETTES[this.niveau.ambiance];
-    const bois = genre === 'module' && !this.niveau.lieu;
-    const base = bois ? p.module : this.couleurs.dessus;
-    const cree = () => (bois ? tuileBois(base) : p.neige ? tuileNeige(base) : tuileBeton(base, 3));
+    const module = genre === 'module' && !this.niveau.lieu;
+    const bois = module || p.echafaudage !== undefined;
+    const base = module ? p.module : this.couleurs.dessus;
+    const cree = () => (bois ? tuileBois(base) : tuileBeton(base, 3));
     return () => ({ map: this.texture(`replay-${base}`, cree) });
   }
 
@@ -197,7 +203,7 @@ export class TerrainReplay {
     const h = img ? img.hauteur * UNITE_PAR_PIXEL : TUILE;
     const l = img ? img.largeur * UNITE_PAR_PIXEL : TUILE;
     const map = () => {
-      if (!img) return { map: this.texture(`replay-face-${p.sol}`, () => tuileBeton(nuance(p.sol, -0.2))) };
+      if (!img) return { map: this.texture(`replay-face-${p.sol}`, () => tuileFace(p)) };
       const t = this.textures.image(img).texture.clone();
       t.wrapS = RepeatWrapping;
       return { map: t };

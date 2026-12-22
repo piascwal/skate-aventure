@@ -51,7 +51,7 @@ export function chapitreFinal(rang: Rang | null): Chapitre {
           texte: 'Merci la bande.',
           autres: { clem: 'p8_victoire', roro: 'p8_victoire' },
         },
-        { qui: 'roro', anim: 'p8_repos', texte: 'Bon. Et l’an prochain, on vise les X-Games ?' },
+        { qui: 'roro', anim: 'p8_repos', texte: 'Bon. Et l’an prochain, on fait le tour du monde ?' },
         { qui: 'mat', anim: 'p8_rire', texte: 'Laisse-moi d’abord dormir une semaine.' },
       ],
     };
@@ -80,7 +80,7 @@ const CHAPITRES: readonly ((r: Rang | null) => Chapitre)[] = [
     foule: false,
     repliques: [
       { qui: 'mat', anim: 'p8_baille', texte: 'Sept heures du matin… le port est à nous.' },
-      { qui: 'roro', anim: 'p8_repos', texte: 'MAT ! T’as vu l’affiche ? Le Grand Contest, à la station !' },
+      { qui: 'roro', anim: 'p8_repos', texte: 'MAT ! T’as vu l’affiche ? Le Grand Contest, à Montpellier !' },
       { qui: 'mat', anim: 'p8_surprise', texte: 'Le Grand Contest ? Moi ?', autres: { clem: 'p8_victoire' } },
       { qui: 'clem', anim: 'p8_repos', texte: 'Je filme tout. Montre-moi ce que tu sais faire.' },
       { qui: 'roro', anim: 'p8_repos', texte: 'Commence par le port. Et ramasse les étoiles !' },
@@ -141,42 +141,31 @@ const CHAPITRES: readonly ((r: Rang | null) => Chapitre)[] = [
     ],
   }),
   (r) => ({
-    titre: 'CHAPITRE 5 : LES QUALIFS',
+    titre: 'CHAPITRE 5 : SAN FRANCISCO',
     scene: ['clem', 'mat', 'roro'],
-    foule: true,
+    foule: false,
     repliques: [
       bon(r)
-        ? { qui: 'clem', anim: 'p8_victoire', texte: 'Tout le monde parle de toi en ville !', public: true }
-        : { qui: 'clem', anim: 'p8_repos', texte: 'C’était chaud, la ville. Tu tiens le coup ?' },
-      { qui: 'mat', anim: 'p8_essouffle', texte: 'J’ai les jambes en compote.' },
-      { qui: 'roro', anim: 'p8_repos', texte: 'Ce soir : les qualifs au skatepark. Il y aura du monde.' },
-      { qui: 'mat', anim: 'p8_peur', texte: 'Du monde… genre, un public ?', public: true },
-      { qui: 'roro', anim: 'p8_victoire', texte: 'Un vrai. Fais-les crier.' },
-      { qui: 'mat', anim: 'p8_sk_tape_planche', texte: 'OK. On y va.' },
+        ? { qui: 'clem', anim: 'p8_victoire', texte: 'La vidéo de Venice Beach tourne partout !' }
+        : { qui: 'clem', anim: 'p8_repos', texte: 'Venice Beach, c’était chaud. On remonte la côte.' },
+      { qui: 'mat', anim: 'p8_frissonne', texte: 'C’est ça, l’été en Californie ?' },
+      { qui: 'roro', anim: 'p8_repos', texte: 'San Francisco. Les rues les plus raides du monde.' },
+      { qui: 'mat', anim: 'p8_peur', texte: 'Et on freine comment ?', autres: { roro: 'p8_victoire' } },
+      { qui: 'clem', anim: 'p8_saut', texte: 'On ne freine pas. Je filme !' },
     ],
   }),
   (r) => ({
-    titre: 'CHAPITRE 6 : LA DEMI-FINALE',
+    titre: 'CHAPITRE 6 : THE BIG ONE',
     scene: ['clem', 'mat', 'roro'],
     foule: true,
     repliques: [
       bon(r)
-        ? { qui: 'roro', anim: 'p8_victoire', texte: 'Qualifié ! Direction la station !', public: true }
-        : { qui: 'roro', anim: 'p8_repos', texte: 'Qualifié de justesse. Ça compte quand même.' },
-      { qui: 'mat', anim: 'p8_frissonne', texte: 'Il fait un froid de canard ici.' },
-      {
-        qui: 'clem',
-        anim: 'p8_victoire',
-        texte: 'Il neige toujours à la station !',
-        autres: { roro: 'p8_victoire' },
-      },
-      { qui: 'roro', anim: 'p8_repos', texte: 'Le jury regarde les combos. Enchaîne, ne t’arrête pas.' },
-      {
-        qui: 'mat',
-        anim: 'p8_fierte',
-        texte: 'Pour le port. Pour la bande.',
-        autres: { clem: 'p8_victoire' },
-      },
+        ? { qui: 'roro', anim: 'p8_victoire', texte: 'Ta descente a fait le tour du monde !', public: true }
+        : { qui: 'roro', anim: 'p8_repos', texte: 'Ils t’ont vu descendre. Ils t’ont invité quand même.' },
+      { qui: 'mat', anim: 'p8_surprise', texte: 'Un stade. Un vrai stade.', public: true },
+      { qui: 'roro', anim: 'p8_repos', texte: 'Et la plus grosse rampe du monde au milieu.' },
+      { qui: 'clem', anim: 'p8_victoire', texte: 'Je filme. Même si tu tombes. Surtout si tu tombes.' },
+      { qui: 'mat', anim: 'p8_sk_tape_planche', texte: 'OK. On y va.' },
     ],
   }),
   (r) => ({

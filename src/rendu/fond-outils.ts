@@ -76,3 +76,30 @@ export function fenetres(
       bloc(c.ctx, couleur, x + fx * z, haut + fy * z, 5 * z, 7 * z);
     }
 }
+
+const images = new Map<string, HTMLCanvasElement>();
+const IMAGES_MAX = 80;
+
+/**
+ * Un élément de décor qui ne bouge pas : dessiné une fois à cette échelle (`z` pixels par unité) sur une image de
+ * `l` sur `h` unités, puis recopié. `dessine` reçoit le cadre de l'image ; `haut` : unités au-dessus de `y`.
+ */
+export function enImage(
+  c: Cadre,
+  cle: string,
+  [x, y, z]: readonly [number, number, number],
+  [l, h, haut]: readonly [number, number, number],
+  dessine: (c: Cadre, y: number) => void,
+): void {
+  const id = `${cle} ${z}`;
+  let img = images.get(id);
+  if (!img) {
+    if (images.size >= IMAGES_MAX) images.clear();
+    img = document.createElement('canvas');
+    img.width = Math.max(1, Math.ceil(l * z));
+    img.height = Math.max(1, Math.ceil(h * z));
+    dessine({ ...c, ctx: img.getContext('2d')!, largeur: img.width, hauteur: img.height }, haut * z);
+    images.set(id, img);
+  }
+  c.ctx.drawImage(img, Math.floor(x), Math.floor(y - haut * z));
+}

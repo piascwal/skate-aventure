@@ -32,7 +32,12 @@ export interface Progression {
   libres: number;
   /** missions réussies et points de stats trouvés, par niveau */
   acquis: Record<string, Acquis>;
+  /** ordre des niveaux avec lequel cette progression est rangée (voir `remetEnOrdre`) */
+  parcours: number;
 }
+
+/** ordre actuel des niveaux. 2 (v0.62) : l'ancien niveau 6 (San Francisco) passe avant l'ancien 5 (The Big One). */
+export const PARCOURS = 2;
 
 /** numéro du hangar dans l'histoire */
 const HANGAR = '2';
@@ -64,8 +69,24 @@ function acquisAvec(acquis: Progression['acquis'], rangs: Progression['rangs']):
   return tous;
 }
 
+const echange = <T>(r: Record<string, T> | undefined, a: string, b: string): Record<string, T> =>
+  Object.fromEntries(Object.entries(r ?? {}).map(([n, v]) => [n === a ? b : n === b ? a : n, v]));
+
+/** Une progression d'avant la v0.62 suit ses niveaux : records, rangs, missions et points de stats des niveaux 5
+    et 6 changent de numéro avec eux, une seule fois. */
+function remetEnOrdre(p: Partial<Progression>): Partial<Progression> {
+  if ((p.parcours ?? 1) >= PARCOURS) return p;
+  return {
+    ...p,
+    records: echange(p.records, '5', '6'),
+    rangs: echange(p.rangs, '5', '6'),
+    acquis: echange(p.acquis, '5', '6'),
+    parcours: PARCOURS,
+  };
+}
+
 export const chargeProgression = (): Progression => {
-  const p = lis<Partial<Progression>>(CLE_PROGRES, {});
+  const p = remetEnOrdre(lis<Partial<Progression>>(CLE_PROGRES, {}));
   // le hangar est noté sur 100 depuis la v0.38 : un ancien record en points serait imbattable
   if ((p.records?.[HANGAR] ?? 0) > 100) delete p.records![HANGAR];
   return {
@@ -75,6 +96,7 @@ export const chargeProgression = (): Progression => {
     stats: { ...STATS_DEPART, ...p.stats },
     libres: p.libres ?? 0,
     acquis: acquisAvec(p.acquis ?? {}, p.rangs ?? {}),
+    parcours: PARCOURS,
   };
 };
 export const enregistreProgression = (p: Progression): void => ecris(CLE_PROGRES, p);

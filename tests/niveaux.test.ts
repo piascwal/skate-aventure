@@ -63,7 +63,7 @@ describe('niveaux', () => {
 describe('ordre des niveaux', () => {
   it('le FISE est toujours la finale (parcours, puis contest), et chaque niveau porte son numéro', () => {
     const niveaux = NIVEAUX.map((creer) => creer());
-    expect(niveaux.slice(-2).map((n) => n.nom)).toEqual(['LE FISE', 'CONTEST DU FISE']);
+    expect(niveaux.slice(-2).map((n) => n.nom)).toEqual(['FISE DE MONTPELLIER', 'LE CONTEST']);
     niveaux.forEach((n, i) => expect(n.numero).toBe(i + 1));
   });
 });

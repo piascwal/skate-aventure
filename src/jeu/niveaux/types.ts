@@ -3,7 +3,8 @@ import { type ReglesContest } from '../contest';
 import { type Trace } from '../geometrie/trace';
 import { type Vec } from '../geometrie/vecteur';
 
-export type Ambiance = 'jour' | 'couchant' | 'nuit' | 'neige' | 'hangar' | 'plage' | 'fise' | 'contest';
+export type Ambiance =
+  'jour' | 'couchant' | 'hangar' | 'plage' | 'san-francisco' | 'big-one' | 'fise' | 'contest';
 
 export type GenrePnj = 'trottinette' | 'roller' | 'skateur';
 

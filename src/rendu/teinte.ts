@@ -7,8 +7,8 @@ import { type ImageRognee } from '../moteur/images';
 const TEINTES: Record<Ambiance, string | null> = {
   jour: null,
   couchant: '#f4a88e',
-  nuit: '#7e86c8',
-  neige: '#dde6ff',
+  'big-one': '#b0a0e0',
+  'san-francisco': '#ffe9da',
   hangar: '#a8c8d4',
   plage: '#fff4e4',
   fise: '#fff6e4',

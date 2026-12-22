@@ -1,4 +1,4 @@
-/* Le skatepark de nuit, au milieu du parcours : la tour. Deux boucles volantes coup sur coup, dont la seconde
+/* The Big One, au milieu du parcours : la tour. Deux boucles volantes coup sur coup, dont la seconde
    dépose sur une mezzanine à barres ; dessous, une ligne technique (barres décalées, bowls, funbox). Puis la
    grande voûte, une seule mais géante, au-dessus du double bowl. */
 import { Tortue } from '../geometrie/tortue';

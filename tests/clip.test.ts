@@ -42,7 +42,7 @@ describe('films entre les niveaux', () => {
   });
 
   it('le volet couvre l’écran au changement de plan, pas au début ni à la fin', () => {
-    const c = clipAvant(1, 'LE PORT', null);
+    const c = clipAvant(1, 'MARSEILLE', null);
     const d1 = c.plans[0]!.duree;
     expect(imageClip(c, 0)!.volet).toBe(0);
     expect(imageClip(c, d1 - 0.001)!.volet).toBeGreaterThan(0.9);
@@ -77,7 +77,7 @@ describe('films entre les niveaux', () => {
   });
 
   it('un toucher passe au plan suivant', () => {
-    const c = clipAvant(1, 'LE PORT', null);
+    const c = clipAvant(1, 'MARSEILLE', null);
     expect(planSuivant(c, 0.1)).toBeCloseTo(c.plans[0]!.duree);
   });
 });

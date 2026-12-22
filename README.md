@@ -9,8 +9,9 @@ réception au bon moment rapporte un bonus, et un manual ou un grind prolonge le
 sprite-bank) vit sa vie : il pousse, se réceptionne, fête ses gros combos, et quand on le laisse tranquille il
 tape sa planche, descend, regarde autour, s'étire, bâille… jusqu'à s'endormir.
 
-Entre les niveaux, une **histoire** : MAT, Clem et Roro (personnages 8 bits de la banque) préparent le Grand
-Contest, du port jusqu'à la finale à la station. Chaque niveau a ses **missions** et cache des **points de stats**
+Entre les niveaux, une **histoire** : MAT, Clem et Roro (personnages 8 bits de la banque) vont de
+lieu en lieu jusqu'au FISE : Marseille, Hangar 13, Barcelone, Venice Beach, San Francisco, The Big One, puis Montpellier,
+la journée et le contest du soir. Chaque niveau a ses **missions** et cache des **points de stats**
 (Vitesse, Pop, Équilibre, Style) qui changent vraiment la conduite. Décor en parallaxe, public qui réagit aux combos, terrain
 texturé, grain et particules.
 
@@ -132,8 +133,8 @@ src/jeu/        règles pures et testées (sans DOM ni canvas)
   geometrie/    tracés (lignes brisées), tortue pour les écrire, grille de recherche
   physique/     au sol (pente, poussée, liens entre tracés, décroché) et en l'air (réception à sens unique)
   tricks/       catalogue, combo, figures (flip, grab, réception, manual, grind)
-  niveaux/      constructeur et les huit niveaux (port, hangar, centre-ville, plage, skatepark de nuit, station, FISE,
-                contest du FISE)
+  niveaux/      constructeur et les huit niveaux (niveau1 : Marseille, hangar : Hangar 13, niveau2 : Barcelone, plage :
+                Venice Beach, san-francisco, big-one, fise, contest-fise)
   histoire/     films entre les niveaux (clip : plans, acteurs, mots ; recits + chapitres-films : le récit avec
                 la bande, joué par le personnage choisi), ancien scénario en répliques ; progression.ts : stats
   skateur.ts    entrées → physique → tricks ; animation.ts et attente.ts choisissent l'animation
@@ -243,6 +244,17 @@ solo, le bilan montre le classement complet. Les étoiles n'y rapportent pas de 
 Snake run, puis deux lignes : les piscines vides en bas (combos), la jetée en haut (barres, trous) ; le pipe
 (deux loopings), les vagues de béton et la tour du sauveteur.
 
+**San Francisco** (`niveaux/san-francisco.ts`, niveau 5) : la plus longue descente, en rues en pente ; la ligne du haut
+court sur les toits. Fond en code (`rendu/fond-san-francisco.ts`) : matin de brume, pont suspendu rouge, maisons en bois
+peint, tramway à câble. La chaussée (trottoir, rails) vient de `Palette.rue` (`rendu/matieres-sol.ts`).
+
+**The Big One** (`niveaux/big-one.ts`, niveau 6) : un stade plein, de nuit, et sa méga-rampe : planches sur échafaudage
+(`Palette.echafaudage`), tribunes, écran géant (`rendu/fond-big-one.ts`). Aucune marque ni nom d'événement réel. Ces deux
+lieux ont une arche d'arrivée dessinée en code (`rendu/arche.ts`).
+
+**Ordre des niveaux** : les sauvegardes sont rangées par numéro de niveau. Changer l'ordre demande d'augmenter `PARCOURS`
+et de compléter `remetEnOrdre` (`ui/preferences.ts`, vérifié par `tests/parcours.test.ts`), et la version du protocole.
+
 **FISE** (`niveaux/fise.ts`) : le parcours de la finale, toujours suivi du contest en dernier (`NIVEAUX` l'ajoute après les autres et lui
 donne son numéro). Méga-rampe (plongée, tremplin géant au-dessus de la table, quarter géant d'où l'on sort sur
 le deck en tenant l'avant), puis le street course (marches et rampes, funbox, hubba, bowl, spine, arrivée).
@@ -276,7 +288,8 @@ chemin sans rien tenir reste celui du niveau d'origine. Vérifié par `tests/lig
 
 **Massifs** (`niveaux/massifs.ts`, dessin `rendu/massifs.ts`) : au lieu de flotter sur des mâts, une ligne haute peut
 courir sur le dessus d'un grand mur (`poseSurMassif`) et une Sky Line s'accrocher à sa façade (`adosse`). La façade
-vient de la banque quand le lieu en a une (`<lieu>-mur`), sinon c'est une falaise ou du béton dessinés en code.
+vient de la banque quand le lieu en a une (`<lieu>-mur`), sinon c'est une matière dessinée en code : falaise,
+béton, façades de maisons ou échafaudage (`rendu/tuiles-lieux.ts`).
 
 **Choix** : un tremplin, un quarter ou une barre ne doit jamais faire passer par-dessus un embranchement
 (`tests/pieges.test.ts` lance le skateur de chacun d'eux et vérifie qu'il retombe avant le panneau).
@@ -289,7 +302,7 @@ l'on retombe. Chaque vol est réglé d'avance (`Trace.envol` : vitesse, rotation
 suivante est posée là où il arrive. Trop lent (`mini`), on sort comme d'une rampe et l'on retombe sur le sol, qui
 continue toujours dessous ; joystick vers le bas : on n'y monte pas. Le combo n'est pas encaissé d'une piste à
 l'autre. Où : port (avant le phare), ville (après l'avenue), plage (grand huit, bassins : `plage-grand-huit.ts`),
-skatepark (`niveau3-tour.ts`), station (`niveau4-corniche.ts`), FISE (`fise-ciel.ts`).
+The Big One (`big-one-tour.ts`), San Francisco (`san-francisco-rues.ts`), FISE (`fise-ciel.ts`).
 
 **Rails** (`rendu/rails.ts`) : dessinés avec le kit `kit-rail` de la banque (tube répété le long de la barre,
 colliers, poteaux étirés jusqu'au support donné par `appui`). Les pièces neutres sont teintées selon l'ambiance

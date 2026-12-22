@@ -1,10 +1,10 @@
-/* Niveau 6 : la station de neige, la finale du Grand Contest. Une longue descente : grande vitesse, boucles,
+/* Niveau 5 : San Francisco. Une longue descente dans les rues les plus raides : grande vitesse, boucles,
    trous, rails en pente, demi-lune, et un dernier grand saut avant l'arrivée. */
 import { Tortue } from '../geometrie/tortue';
 import { type Trace } from '../geometrie/trace';
 import { Constructeur } from './constructeur';
-import { bordDuVide, cascade } from './niveau4-corniche';
-import { lignesDeLaStation } from './station-lignes';
+import { dessusDeLaBaie, cascade } from './san-francisco-rues';
+import { lignesDesToits } from './san-francisco-lignes';
 import { type Niveau } from './types';
 
 const bout = (t: Trace) => t.points[t.points.length - 1]!;
@@ -29,14 +29,10 @@ function sommet(k: Constructeur): Trace {
   k.tremplin(sol, bout(sol).x - 140, 120, 34);
   k.etoilesSaut(sol, bout(sol).x - 30, 7, 420, 150);
   k.balise(sol, bout(sol).x - 600);
-  k.decor('sapin', sol, 200);
-  k.decor('sapin', sol, 900, { profondeur: 0.6 });
-  k.decor('rocher-neige', sol, 1300);
-  k.decor('sapin', sol, 2300, { profondeur: 0.6 });
-  k.decor('sapin', sol, 3400);
-  k.decor('erable-neige', sol, 1700, { profondeur: 0.6 });
-  k.decor('buisson-neige', sol, 2700);
-  k.decor('flambeau', sol, 640);
+  k.decor('lampadaire', sol, 640);
+  k.decor('voiture', sol, 1800);
+  k.decor('platane', sol, 2700);
+  k.decor('poubelle', sol, 3400);
   return sol;
 }
 
@@ -49,8 +45,8 @@ function pistes(k: Constructeur, avant: Trace): Trace {
   k.etoilesLigne(x0 + 450, k.yA(sol, x0 + 450) - 90, 10, 80);
   k.pnj('skateur', sol, x0 + 1900, x0 + 2200);
   k.ressort(sol, x0 + 2400);
-  k.decor('sapin', sol, x0 + 200, { profondeur: 0.6 });
-  k.decor('rocher-neige', sol, x0 + 1700);
+  k.decor('lampadaire', sol, x0 + 200);
+  k.decor('voiture', sol, x0 + 1850);
   return sol;
 }
 
@@ -65,10 +61,9 @@ function hauteurs(k: Constructeur, sol: Trace): void {
 
 function finale(k: Constructeur, avant: Trace): void {
   const p = bout(avant);
-  const { entree: u, lip } = k.demiLune(avant, 200, 170, 300);
+  const { lip } = k.demiLune(avant, 200, 170, 300);
   k.etoilesLigne(lip.x + 30, lip.y - 170, 5, 34);
   k.public(avant, p.x - 700, p.x - 20);
-  k.decor('buvette', u, p.x + 160, { profondeur: 0.6 });
   const f = new Tortue(lip.x, lip.y).droit(500).pente(900, -360, 260).droit(200).boucle(130).droit(600);
   f.courbeVers(400, -18).droit(120);
   const sol = k.ajoute(f, 'sol');
@@ -82,24 +77,22 @@ function finale(k: Constructeur, avant: Trace): void {
   k.etoilesSaut(sol, fin.x - 40, 9, 720, 240);
   k.arrivee(arrivee, fin.x + 1200);
   k.public(arrivee, fin.x + 760, fin.x + 1560);
-  k.decor('portique-flat', arrivee, fin.x + 1200, { profondeur: 0.95 });
   k.decor('jury-break', arrivee, fin.x + 1380, { profondeur: 0.7 });
   k.decor('enceinte-34', arrivee, fin.x + 1500);
-  k.decor('sapin', arrivee, fin.x + 1450);
-  k.decor('sapin', sol, lip.x + 1000, { profondeur: 0.6 });
+  k.decor('lampadaire', sol, lip.x + 1000);
 }
 
-export function niveau4(): Niveau {
+export function niveauSanFrancisco(): Niveau {
   const k = new Constructeur();
   const sol = sommet(k);
   const piste = pistes(k, sol);
   hauteurs(k, piste);
-  finale(k, bordDuVide(k, cascade(k, piste)));
-  lignesDeLaStation(k);
+  finale(k, dessusDeLaBaie(k, cascade(k, piste)));
+  lignesDesToits(k);
   return k.niveau({
-    numero: 6,
-    nom: 'LA STATION',
-    ambiance: 'neige',
+    numero: 5,
+    nom: 'SAN FRANCISCO',
+    ambiance: 'san-francisco',
     depart: sol,
     deck: true,
     tempsReference: 120,

@@ -205,7 +205,7 @@ export function niveau1(): Niveau {
   lignesDuPort(k);
   return k.niveau({
     numero: 1,
-    nom: 'LE PORT',
+    nom: 'MARSEILLE',
     ambiance: 'couchant',
     lieu: 'port',
     depart: sol,

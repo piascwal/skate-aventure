@@ -1,5 +1,5 @@
-/* La station, au milieu de la descente : la corniche. Le niveau le plus rapide : tout descend. Des voûtes de
-   glace en cascade, chacune plus bas que la précédente, une boucle volante au bord du vide, et la piste
+/* San Francisco, au milieu de la descente : les rues en paliers. Le niveau le plus rapide : tout descend. Des
+   voûtes en cascade, chacune plus bas que la précédente, une boucle volante au-dessus de la baie, et la piste
    qui file dessous avec ses barres en pente et ses bosses. */
 import { Tortue } from '../geometrie/tortue';
 import { type Trace } from '../geometrie/trace';
@@ -24,14 +24,13 @@ export function cascade(k: Constructeur, avant: Trace): Trace {
   voute(k, creux(k, v2, 0.5, 340, 48), 0.3, 460, 24);
   k.railSur(sol, p.x + 2550, 50, 460, 60);
   k.etoilesAuDessus(sol, p.x + 3600, 40, 8, 44);
-  k.decor('sapin', sol, p.x + 1700, { profondeur: 0.6 });
-  k.decor('sapin', sol, p.x + 2600, { profondeur: 0.6 });
-  k.decor('rocher-neige', sol, p.x + 4300);
+  k.decor('platane', sol, p.x + 1700);
+  k.decor('voiture', sol, p.x + 4500);
   return sol;
 }
 
-/** Le bord du vide : boucle volante, puis les bosses et la grande descente. */
-export function bordDuVide(k: Constructeur, avant: Trace): Trace {
+/** Au-dessus de la baie : boucle volante, puis les bosses et la grande descente. */
+export function dessusDeLaBaie(k: Constructeur, avant: Trace): Trace {
   const p = bout(avant);
   const t = new Tortue(p.x, p.y).droit(2500).pente(900, -300, 260).droit(300);
   for (let i = 0; i < 3; i++) t.bosse(420, 80 + i * 10, 130);
@@ -43,7 +42,7 @@ export function bordDuVide(k: Constructeur, avant: Trace): Trace {
   k.railSur(sol, p.x + 1900, 50, 420, 0);
   k.etoilesAuDessus(sol, p.x + 1920, 90, 9, 44);
   k.etoilesSol(sol, p.x + 3800, 20, 60);
-  k.decor('sapin', sol, p.x + 1500, { profondeur: 0.6 });
-  k.decor('erable-neige', sol, p.x + 2700, { profondeur: 0.6 });
+  k.decor('lampadaire', sol, p.x + 1500);
+  k.decor('platane', sol, p.x + 2700);
   return sol;
 }

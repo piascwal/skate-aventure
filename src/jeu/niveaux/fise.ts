@@ -112,7 +112,7 @@ export function niveauFise(numero: number): Niveau {
   lignesDuFise(k);
   return k.niveau({
     numero,
-    nom: 'LE FISE',
+    nom: 'FISE DE MONTPELLIER',
     ambiance: 'fise',
     depart: tour,
     deck: true,

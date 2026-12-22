@@ -131,7 +131,7 @@ export function niveauPlage(): Niveau {
   lignesDeLaPlage(k);
   return k.niveau({
     numero: 4,
-    nom: 'LA PLAGE',
+    nom: 'VENICE BEACH',
     ambiance: 'plage',
     lieu: 'plage',
     depart,

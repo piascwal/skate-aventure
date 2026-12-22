@@ -246,7 +246,7 @@ export class App {
       if (this.numero < NIVEAUX.length) return this.choixNiveau(this.numero + 1);
       if (!this.prefs.histoire) return this.afficheTitre();
       const rang = this.resultat?.rang ?? null;
-      this.joueChapitre(chapitreFinal(rang), 'neige', () => this.afficheTitre(), clipFinal(rang));
+      this.joueChapitre(chapitreFinal(rang), 'contest', () => this.afficheTitre(), clipFinal(rang));
     };
     const points = this.resultat?.points ?? 0;
     if (!points && !this.progres.libres) return apres();

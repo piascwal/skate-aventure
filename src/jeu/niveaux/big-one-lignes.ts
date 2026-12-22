@@ -1,4 +1,4 @@
-/* Les lignes du skatepark. En bas, les modules et les bowls ; au milieu, des passerelles de barres ; tout en
+/* Les lignes du stade (The Big One). En bas, les modules et les bowls ; au milieu, des passerelles de barres ; tout en
    haut, une ligne de vitesse qu'on gagne par un looping suspendu, puis par une voûte. */
 import { type Constructeur } from './constructeur';
 import { poseSurMassif } from './massifs';
@@ -49,7 +49,7 @@ const SOMMET: Morceau[] = [
 ];
 const MEZZANINE: Morceau[] = [{ plat: 300 }, { boost: true }, { barre: 420 }, { plat: 800 }];
 
-export function lignesDuSkatepark(k: Constructeur): void {
+export function lignesDuStade(k: Constructeur): void {
   const passerelle = ligne(k, 2900, -300, PASSERELLE);
   monte(k, pisteDuNiveau(k, 2800, 'sol'), 2800, passerelle[0]!, 3270);
   finitSur(k, passerelle, pisteDuNiveau(k, 5750, 'sol'), 5750);

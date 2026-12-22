@@ -104,7 +104,7 @@ export function niveauContest(numero: number): Niveau {
   k.illustres.push(...k.traces.map((t) => t.id));
   return k.niveau({
     numero,
-    nom: 'CONTEST DU FISE',
+    nom: 'LE CONTEST',
     ambiance: 'contest',
     depart,
     departS: depart.longueur - 90,

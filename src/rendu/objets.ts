@@ -1,5 +1,6 @@
 /* Dessin des objets du niveau : décors de la banque, étoiles, ressorts, boosters, balises, arrivée,
    passants et pigeons. */
+import { dessineArche } from './arche';
 import { huitBits } from './huit-bits';
 import { UNITE_PAR_PIXEL } from './pixels';
 import { type Decor } from '../jeu/niveaux/types';
@@ -143,6 +144,9 @@ function passants(c: Cadre, o: Objets, res: Ressources): void {
   }
 }
 
+/** Couleur de l'arche dessinée en code, dans les lieux où celle du festival n'a rien à faire. */
+const ARCHES: Partial<Record<string, string>> = { 'san-francisco': '#d8482e', 'big-one': '#ffe14a' };
+
 export function dessineObjets(
   c: Cadre,
   o: Objets,
@@ -155,9 +159,11 @@ export function dessineObjets(
 ): void {
   repereMonde(c);
   const archeDuLieu = lieu ? res.props.get(`${lieu}-arche`)?.images[0] : undefined;
-  const arche = archeDuLieu ?? res.props.get('arche-fise')?.images[0];
+  const enCode = lieu === undefined ? undefined : ARCHES[lieu];
+  const arche = archeDuLieu ?? (enCode ? undefined : res.props.get('arche-fise')?.images[0]);
   const largeur = archeDuLieu ? archeDuLieu.largeur * UNITE_PAR_PIXEL : 100 * ECHELLE_BANQUE * 0.8;
   if (arche && avecArrivee) posee(c.ctx, arche, o.arrivee.x, o.arrivee.y, largeur);
+  else if (enCode && avecArrivee) dessineArche(c.ctx, o.arrivee.x, o.arrivee.y, enCode);
   boosts(c, o);
   balises(c, o, res);
   ressorts(c, o, res);

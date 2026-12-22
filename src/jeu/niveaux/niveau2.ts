@@ -127,7 +127,7 @@ export function niveau2(): Niveau {
   lignesDeLaVille(k);
   return k.niveau({
     numero: 3,
-    nom: 'CENTRE-VILLE',
+    nom: 'BARCELONE',
     ambiance: 'jour',
     lieu: 'ville',
     depart: p.sol,

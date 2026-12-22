@@ -38,7 +38,7 @@ const METHOD = { id: 'method', nom: 'METHOD', direction: '←' } as const;
 const gap = (nom: string) => ({ id: `gap-${nom}`, nom });
 
 export const FICHES: Readonly<Record<string, FicheMissions>> = {
-  'LE PORT': {
+  MARSEILLE: {
     combo: 8000,
     chrono: 95,
     grab: { ...STALEFISH, lieu: 'L’ESCALIER DU CHANTIER' },
@@ -56,7 +56,7 @@ export const FICHES: Readonly<Record<string, FicheMissions>> = {
     },
     stats: [sol(12900, ROULE), haute(28750, ROULE), haute(43000, ROULE)],
   },
-  'LE HANGAR': {
+  'HANGAR 13': {
     combo: 10000,
     grab: { ...METHOD, lieu: 'LE BOWL', zone: [2380, 3180] },
     passage: { id: 'wallride', nom: 'WALL RIDE' },
@@ -67,7 +67,7 @@ export const FICHES: Readonly<Record<string, FicheMissions>> = {
     },
     stats: [{ x: 5, y: -430 }],
   },
-  'CENTRE-VILLE': {
+  BARCELONE: {
     combo: 10000,
     chrono: 74,
     grab: { ...TAIL_GRAB, lieu: 'LE GRAND ESCALIER' },
@@ -85,7 +85,7 @@ export const FICHES: Readonly<Record<string, FicheMissions>> = {
     },
     stats: [sol(2450, SAUT), skyLine(9950), sol(31800, ROULE)],
   },
-  'LA PLAGE': {
+  'VENICE BEACH': {
     combo: 12000,
     chrono: 45,
     grab: { ...METHOD, lieu: 'LE GRAND TROU DE LA JETÉE' },
@@ -100,7 +100,7 @@ export const FICHES: Readonly<Record<string, FicheMissions>> = {
     planche: { modele: planche('vague', 'WAVE', '#1fb7c4', '#ffffff', '#ff8a5a'), place: haute(12450, HAUT) },
     stats: [passerelle(4700, SAUT), sol(17600, ROULE), haute(20750, ROULE)],
   },
-  'LE SKATEPARK': {
+  'THE BIG ONE': {
     combo: 12000,
     chrono: 36,
     grab: { ...STALEFISH, lieu: 'AU-DESSUS DU BOWL' },
@@ -115,11 +115,11 @@ export const FICHES: Readonly<Record<string, FicheMissions>> = {
     planche: { modele: planche('eclair', 'BOLT', '#7a3cf0', '#ffe03c', '#26264a'), place: haute(9300, HAUT) },
     stats: [haute(7100, SAUT), haute(13500, ROULE), sol(18200, ROULE)],
   },
-  'LA STATION': {
+  'SAN FRANCISCO': {
     combo: 15000,
     chrono: 34,
-    grab: { ...METHOD, lieu: 'LE COL' },
-    passage: gap('LE BORD DU VIDE'),
+    grab: { ...METHOD, lieu: 'LE CARREFOUR' },
+    passage: gap('AU-DESSUS DE LA BAIE'),
     lettres: [
       sol(1700, SAUT),
       haute(4100, ROULE),
@@ -128,12 +128,12 @@ export const FICHES: Readonly<Record<string, FicheMissions>> = {
       haute(16500, SAUT),
     ],
     planche: {
-      modele: planche('flocon', 'BLIZZARD', '#e8f4ff', '#2f6fe0', '#2f6fe0'),
+      modele: planche('pont', 'GOLDEN', '#d8482e', '#ffe6c4', '#5a1e24'),
       place: haute(11250, HAUT),
     },
     stats: [haute(6600, SAUT), haute(14200, ROULE), sol(19950, ROULE)],
   },
-  'LE FISE': {
+  'FISE DE MONTPELLIER': {
     combo: 20000,
     chrono: 36,
     grab: { ...TAIL_GRAB, lieu: 'LE MÉGA GAP' },
@@ -151,7 +151,7 @@ export const FICHES: Readonly<Record<string, FicheMissions>> = {
     },
     stats: [sol(5800, ROULE), haute(11600, ROULE), sol(16700, ROULE)],
   },
-  'CONTEST DU FISE': {
+  'LE CONTEST': {
     combo: 8000,
     grab: { ...STALEFISH, lieu: 'SPINE TRANSFER' },
     passage: { id: 'handplant', nom: 'HANDPLANT' },

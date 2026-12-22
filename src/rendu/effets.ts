@@ -5,7 +5,7 @@ import { type Palette } from './palette';
 import { Motifs, tuileGrain } from './textures';
 import { type Cadre, repereEcran, repereMonde } from './vue';
 
-export type Genre = 'poussiere' | 'etincelle' | 'confetti' | 'eclat' | 'neige';
+export type Genre = 'poussiere' | 'etincelle' | 'confetti' | 'eclat';
 
 interface Particule {
   x: number;
@@ -111,17 +111,6 @@ const MODELES: Record<Genre, Modele> = {
     gravite: 420,
   }),
   eclat: m({ radial: 140, duree: 0.4, couleurs: ['#fff6a8', '#ffffff'], taille: 2, gravite: 0 }),
-  neige: m({
-    etale: 20,
-    recul: 60,
-    vxAlea: 140,
-    vy: -40,
-    vyAlea: -90,
-    duree: 0.7,
-    couleurs: ['#ffffff'],
-    taille: 3,
-    gravite: 300,
-  }),
 };
 
 function cree(genre: Genre, x: number, y: number, sens: number): Particule {

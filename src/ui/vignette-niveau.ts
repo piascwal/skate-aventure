@@ -13,14 +13,14 @@ const VUE = { largeur: Math.round(PIXELS_ECRAN * 2.2), hauteur: PIXELS_ECRAN };
 const VIGNETTE = { largeur: 440, hauteur: 80 };
 /** endroit montré : distance au départ (unités), et hauteur du cadrage dans la vue (0 = haut, 1 = bas) */
 const VUES: Readonly<Record<string, { x: number; y: number }>> = {
-  'LE PORT': { x: 900, y: 0.4 },
-  'LE HANGAR': { x: 500, y: 0.45 },
-  'CENTRE-VILLE': { x: 900, y: 0.6 },
-  'LA PLAGE': { x: 900, y: 0.55 },
-  'LE SKATEPARK': { x: 6000, y: 0.25 },
-  'LA STATION': { x: 900, y: 0.55 },
-  'LE FISE': { x: 600, y: 0.6 },
-  'CONTEST DU FISE': { x: 600, y: 0.6 },
+  MARSEILLE: { x: 900, y: 0.4 },
+  'HANGAR 13': { x: 500, y: 0.45 },
+  BARCELONE: { x: 900, y: 0.6 },
+  'VENICE BEACH': { x: 900, y: 0.55 },
+  'THE BIG ONE': { x: 6000, y: 0.25 },
+  'SAN FRANCISCO': { x: 900, y: 0.55 },
+  'FISE DE MONTPELLIER': { x: 600, y: 0.6 },
+  'LE CONTEST': { x: 600, y: 0.6 },
 };
 const PAR_DEFAUT = { x: 900, y: 0.5 };
 

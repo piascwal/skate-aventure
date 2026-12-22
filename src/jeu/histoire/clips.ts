@@ -14,8 +14,8 @@ const TEINTES: readonly Couleurs[] = [
   ['#2e1a34', '#ff8a3a', '#3ae0ff'],
   ['#1f4f8f', '#7dbcf6', '#ffd84a'],
   ['#1c86c0', '#ffe08a', '#ff5a8a'],
-  ['#0c1230', '#4ab0ff', '#ff5a4a'],
-  ['#4a6a98', '#e8f4ff', '#ff5a4a'],
+  ['#2f6a70', '#f8c8a8', '#d8482e'],
+  ['#260f4c', '#c86aff', '#ffe14a'],
   ['#3a2a5e', '#ffd88a', '#ff3a6a'],
   ['#1c1c5a', '#a8568e', '#3ae0ff'],
 ];

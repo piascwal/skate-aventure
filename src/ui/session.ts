@@ -232,7 +232,7 @@ export class Session {
     this.poussiere -= dt;
     if (sk.pousse && this.poussiere <= 0) {
       this.poussiere = 0.28;
-      this.effets.emet(this.partie.niveau.ambiance === 'neige' ? 'neige' : 'poussiere', c.x, c.y, 3, c.sens);
+      this.effets.emet('poussiere', c.x, c.y, 3, c.sens);
     }
   }
 
@@ -240,11 +240,10 @@ export class Session {
   private effetDe(s: Son): void {
     const sk = this.partie.skateur;
     const c = sk.corps;
-    const sol = this.partie.niveau.ambiance === 'neige' ? 'neige' : 'poussiere';
     const e = this.effets;
-    if (s === 'reception' || s === 'ollie') e.emet(sol, c.x, c.y, s === 'ollie' ? 5 : 10, c.sens);
+    if (s === 'reception' || s === 'ollie') e.emet('poussiere', c.x, c.y, s === 'ollie' ? 5 : 10, c.sens);
     if (s === 'chute') {
-      e.emet(sol, c.x, c.y, 18, c.sens);
+      e.emet('poussiere', c.x, c.y, 18, c.sens);
       this.cam.secousse = 6;
     }
     if (s === 'parfait') {

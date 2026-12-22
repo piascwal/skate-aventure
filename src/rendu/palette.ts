@@ -3,9 +3,9 @@ import { type Ambiance } from '../jeu/niveaux/types';
 
 export interface Palette {
   ciel: string[];
-  /** couche la plus lointaine (montagnes, skyline) */
+  /** couche la plus lointaine (collines, skyline) */
   loin: string;
-  /** couche du milieu (immeubles, grues, sapins) */
+  /** couche du milieu (immeubles, grues) */
   proche: string;
   /** mur ou palissade juste derrière la piste */
   mur: string;
@@ -17,9 +17,12 @@ export interface Palette {
   astre: string;
   nuages: string | null;
   eau: string | null;
-  neige: boolean;
   /** ciel étoilé et projecteurs */
   nuit: boolean;
+  /** rue vue de côté : trottoir et rails du tramway sur la chaussée */
+  rue?: { trottoir: string; rails: string };
+  /** sol en bois sur un échafaudage de cette couleur (méga-rampe) */
+  echafaudage?: string;
   /** couleurs des tags sur les murs */
   tags: string[];
   /** voile de couleur posé sur l'image (étalonnage) */
@@ -40,7 +43,6 @@ export const PALETTES: Record<Ambiance, Palette> = {
     astre: '#fff3a8',
     nuages: '#ffffff',
     eau: '#2f6fb8',
-    neige: false,
     nuit: false,
     tags: ['#ff4a6a', '#2fd4c8', '#ffd84a', '#7a5cff'],
     voile: '#ffd0a010',
@@ -58,46 +60,46 @@ export const PALETTES: Record<Ambiance, Palette> = {
     astre: '#ffb35e',
     nuages: '#ff9e8a',
     eau: null,
-    neige: false,
     nuit: false,
     tags: ['#3ae0ff', '#ffe14a', '#ff5ad0', '#8aff5a'],
     voile: '#ff60301a',
   },
-  nuit: {
-    ciel: ['#070a1e', '#0c1230', '#131b44', '#1c2658', '#26326a', '#34407a'],
-    loin: '#1a2148',
-    proche: '#121733',
-    mur: '#2a2c48',
-    fenetre: '#ffe58a',
-    sol: '#565a72',
-    bord: '#c8d0ff',
-    trait: '#05060f',
-    module: '#8a5a3c',
-    astre: '#f4f0d8',
+  'big-one': {
+    ciel: ['#0e0620', '#180a34', '#260f4c', '#3a1768', '#542484', '#75379c'],
+    loin: '#1c0f3a',
+    proche: '#150b2c',
+    mur: '#2a1a4e',
+    fenetre: '#fff6c8',
+    sol: '#c08c58',
+    bord: '#ffe9b8',
+    trait: '#0a0518',
+    module: '#a8683e',
+    astre: '#e8dcff',
     nuages: null,
     eau: null,
-    neige: false,
     nuit: true,
-    tags: ['#ff3aa0', '#3affd2', '#fff04a', '#ff7a2a'],
-    voile: '#2030ff14',
+    echafaudage: '#241a44',
+    tags: ['#ffe14a', '#c86aff', '#5ae0ff', '#ff5ab0'],
+    voile: '#7020ff10',
   },
-  neige: {
-    ciel: ['#5a86c0', '#6e9acc', '#86b0da', '#a2c6e6', '#c0dcf0', '#e0eefa'],
-    loin: '#c8dcf0',
-    proche: '#6f8fb4',
-    mur: '#7a5a46',
-    fenetre: '#fff4c0',
-    sol: '#dfe9f6',
-    bord: '#ffffff',
-    trait: '#2a3a5a',
-    module: '#8a6a52',
-    astre: '#ffffff',
-    nuages: '#f4f8ff',
+  'san-francisco': {
+    // matin de brume : bleu-vert en haut, pêche à l'horizon
+    ciel: ['#86bcbe', '#b4d4c6', '#e6dcbe', '#f8ccaa', '#f8bc9c', '#f6b09a'],
+    loin: '#a8b8b4',
+    proche: '#7a8c94',
+    mur: '#b8705c',
+    fenetre: '#fff0c4',
+    sol: '#686a78',
+    bord: '#efe4d2',
+    trait: '#2c2a3c',
+    module: '#b87848',
+    astre: '#fff4dc',
+    nuages: '#fff0e2',
     eau: null,
-    neige: true,
     nuit: false,
-    tags: ['#ff4a4a', '#3a6aff', '#ffb02a'],
-    voile: '#a0c8ff10',
+    rue: { trottoir: '#cfc2b0', rails: '#c4c8d0' },
+    tags: ['#d8482e', '#2f9c94', '#f2b84a', '#e87a9a'],
+    voile: '#ffb0800e',
   },
   hangar: {
     ciel: ['#0c1a22', '#12242e', '#1a303a', '#223c46', '#2c4a54', '#365862'],
@@ -112,7 +114,6 @@ export const PALETTES: Record<Ambiance, Palette> = {
     astre: '#f0e0a0',
     nuages: null,
     eau: null,
-    neige: false,
     nuit: false,
     tags: ['#3ae0e0', '#ff5aa0', '#ffe14a'],
     voile: '#40a0c00c',
@@ -130,7 +131,6 @@ export const PALETTES: Record<Ambiance, Palette> = {
     astre: '#fffbe0',
     nuages: '#ffffff',
     eau: '#1c86c0',
-    neige: false,
     nuit: false,
     tags: ['#ff5a8a', '#2fd4c8', '#ffd84a', '#ff8a2a'],
     voile: '#ffe0a00c',
@@ -149,7 +149,6 @@ export const PALETTES: Record<Ambiance, Palette> = {
     astre: '#ffffff',
     nuages: '#ffffff',
     eau: null,
-    neige: false,
     nuit: false,
     tags: ['#ff3a6a', '#3ae0ff', '#ffe14a', '#8aff5a'],
     voile: '#fff0c01c',
@@ -167,7 +166,6 @@ export const PALETTES: Record<Ambiance, Palette> = {
     astre: '#fff4d8',
     nuages: null,
     eau: null,
-    neige: false,
     nuit: true,
     tags: ['#ff3a6a', '#3ae0ff', '#ffe14a', '#8aff5a'],
     voile: '#2030a008',

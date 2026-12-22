@@ -1,9 +1,11 @@
 /* Les couches du fond propres à chaque lieu, de la plus lointaine à la plus proche : le port (mer,
    grues, conteneurs, entrepôts), la ville (skyline, immeubles, panneaux, mur de briques), le skatepark
-   de nuit (projecteurs, fanions, tribune) et la station (montagnes, sapins, chalets, palissade). */
+   de nuit (projecteurs, fanions, tribune) et la station (collines, sapins, chalets, palissade). */
 import { type Ambiance } from '../jeu/niveaux/types';
+import { bigOne } from './fond-big-one';
 import { hangar } from './fond-hangar';
 import { plage } from './fond-plage';
+import { sanFrancisco } from './fond-san-francisco';
 import { contest } from './fond-contest';
 import { fise } from './fond-fise';
 import { bloc, colonnes, fenetres, hasard, horizon, tag } from './fond-outils';
@@ -11,28 +13,18 @@ import { type Palette } from './palette';
 import { nuance } from './textures';
 import { type Cadre } from './vue';
 
-function montagnes(c: Cadre, prof: number, couleur: string, hMax: number, neige: boolean): void {
+function collines(c: Cadre, prof: number, couleur: string, hMax: number): void {
   const ctx = c.ctx;
   const base = horizon(c, prof, 60);
   colonnes(c, prof, 260, (i, x, z) => {
     const h = (0.4 + hasard(i + prof * 50) * 0.6) * hMax * z;
-    const sommet = x + 130 * z;
     ctx.fillStyle = couleur;
     ctx.beginPath();
     ctx.moveTo(x - 130 * z, base);
-    ctx.lineTo(sommet, base - h);
+    ctx.lineTo(x + 130 * z, base - h);
     ctx.lineTo(x + 390 * z, base);
     ctx.lineTo(x + 390 * z, c.hauteur);
     ctx.lineTo(x - 130 * z, c.hauteur);
-    ctx.fill();
-    if (!neige) return;
-    ctx.fillStyle = '#ffffff';
-    ctx.beginPath();
-    ctx.moveTo(sommet, base - h);
-    ctx.lineTo(sommet - 50 * z, base - h + 60 * z);
-    ctx.lineTo(sommet - 20 * z, base - h + 48 * z);
-    ctx.lineTo(sommet + 8 * z, base - h + 64 * z);
-    ctx.lineTo(sommet + 50 * z, base - h + 60 * z);
     ctx.fill();
   });
 }
@@ -57,7 +49,7 @@ function mur(
 }
 
 function port(c: Cadre, p: Palette): void {
-  montagnes(c, 0.08, p.loin, 110, false);
+  collines(c, 0.08, p.loin, 110);
   const mer = horizon(c, 0.2, 30);
   bloc(c.ctx, p.eau ?? '#2f6fb8', 0, mer, c.largeur, c.hauteur);
   const k = Math.max(2, Math.round(c.zoom));
@@ -126,99 +118,13 @@ function ville(c: Cadre, p: Palette): void {
   });
 }
 
-function parc(c: Cadre, p: Palette): void {
-  const loin = horizon(c, 0.12, 40);
-  colonnes(c, 0.12, 50, (i, x, z) => {
-    const h = (0.3 + hasard(i + 2) * 0.7) * 200;
-    bloc(c.ctx, p.loin, x, loin - h * z, 48 * z, c.hauteur);
-    fenetres(c, i + 70, x, loin - h * z, 48, h, z, nuance(p.fenetre, -0.3), 0.25);
-  });
-  const base = horizon(c, 0.3, 40);
-  colonnes(c, 0.3, 420, (i, x, z) => {
-    const mx = x + 200 * z;
-    bloc(c.ctx, p.proche, mx - 4 * z, base - 320 * z, 8 * z, 320 * z);
-    bloc(c.ctx, '#2a2e48', mx - 26 * z, base - 340 * z, 52 * z, 24 * z);
-    for (let l = 0; l < 4; l++)
-      bloc(c.ctx, '#fffbe0', mx - 22 * z + l * 12 * z, base - 336 * z, 8 * z, 8 * z);
-    faisceau(c, mx, base - 328 * z, z, i);
-  });
-  colonnes(c, 0.45, 70, (i, x, z) => {
-    const y = horizon(c, 0.45, 40) - 150 * z;
-    bloc(c.ctx, nuance(p.proche, 0.1), x, y + Math.sin(i) * 3 * z, 70 * z, z);
-    const couleur = p.tags[((i % p.tags.length) + p.tags.length) % p.tags.length]!;
-    c.ctx.fillStyle = couleur;
-    c.ctx.beginPath();
-    c.ctx.moveTo(x + 10 * z, y);
-    c.ctx.lineTo(x + 30 * z, y);
-    c.ctx.lineTo(x + 20 * z, y + (16 + Math.sin(c.temps * 3 + i) * 2) * z);
-    c.ctx.fill();
-  });
-  mur(c, p, 0.6, 70, (i, x, z, haut) => {
-    if (i % 2) bloc(c.ctx, '#101018', x + 10 * z, haut + 14 * z, 140 * z, 22 * z);
-    for (let r = 0; r < 160; r += 20)
-      bloc(c.ctx, nuance(p.mur, 0.1), x + r * z, haut + 40 * z, 18 * z, 3 * z);
-  });
-}
-
-function faisceau(c: Cadre, x: number, y: number, z: number, i: number): void {
-  const angle = Math.sin(c.temps * 0.6 + i * 1.7) * 0.5 + (i % 2 ? 0.3 : -0.3);
-  const ctx = c.ctx;
-  ctx.save();
-  ctx.globalCompositeOperation = 'lighter';
-  ctx.translate(x, y);
-  ctx.rotate(Math.PI + angle);
-  const g = ctx.createLinearGradient(0, 0, 0, -900 * z);
-  g.addColorStop(0, '#fff6c040');
-  g.addColorStop(1, '#fff6c000');
-  ctx.fillStyle = g;
-  ctx.beginPath();
-  ctx.moveTo(-10 * z, 0);
-  ctx.lineTo(10 * z, 0);
-  ctx.lineTo(140 * z, -900 * z);
-  ctx.lineTo(-140 * z, -900 * z);
-  ctx.fill();
-  ctx.restore();
-}
-
-function station(c: Cadre, p: Palette): void {
-  montagnes(c, 0.1, '#e8f2fc', 380, false);
-  montagnes(c, 0.2, p.loin, 260, true);
-  const base = horizon(c, 0.35, 40);
-  colonnes(c, 0.35, 46, (i, x, z) => {
-    const h = (0.6 + hasard(i + 8) * 0.6) * 90;
-    const couleur = nuance('#2f5a4e', 0.25);
-    for (let e = 0; e < 4; e++) {
-      const l = (34 - e * 7) * z;
-      bloc(c.ctx, couleur, x + 23 * z - l / 2, base - (e + 1) * (h / 4) * z, l, (h / 4) * z + 1);
-      bloc(c.ctx, '#ffffff', x + 23 * z - l / 2, base - (e + 1) * (h / 4) * z, l, 3 * z);
-    }
-  });
-  colonnes(c, 0.45, 300, (i, x, z) => {
-    if (hasard(i) < 0.5) return;
-    const b = horizon(c, 0.45, 40);
-    bloc(c.ctx, '#6a4a36', x, b - 70 * z, 110 * z, 70 * z);
-    c.ctx.fillStyle = '#ffffff';
-    c.ctx.beginPath();
-    c.ctx.moveTo(x - 10 * z, b - 68 * z);
-    c.ctx.lineTo(x + 55 * z, b - 112 * z);
-    c.ctx.lineTo(x + 120 * z, b - 68 * z);
-    c.ctx.fill();
-    bloc(c.ctx, p.fenetre, x + 18 * z, b - 50 * z, 16 * z, 16 * z);
-    bloc(c.ctx, p.fenetre, x + 74 * z, b - 50 * z, 16 * z, 16 * z);
-  });
-  mur(c, p, 0.6, 50, (_i, x, z, haut) => {
-    for (let r = 0; r < 160; r += 12) bloc(c.ctx, nuance(p.mur, -0.25), x + r * z, haut, 2 * z, c.hauteur);
-    bloc(c.ctx, '#ffffff', x, haut - 4 * z, 160 * z + 1, 5 * z);
-  });
-}
-
 export const COUCHES: Record<Ambiance, (c: Cadre, p: Palette) => void> = {
   jour: port,
   couchant: ville,
-  nuit: parc,
-  neige: station,
   hangar,
   plage,
+  'san-francisco': sanFrancisco,
+  'big-one': bigOne,
   fise,
   contest,
 };

@@ -102,17 +102,6 @@ export function tuileBois(base: string, graine = 2): HTMLCanvasElement {
   return c;
 }
 
-/** Neige tassée : bleuté avec des paillettes. */
-export function tuileNeige(base: string, graine = 3): HTMLCanvasElement {
-  const T = 48;
-  const [c, ctx] = toile(T, T);
-  const r = hasardGraine(graine);
-  ctx.fillStyle = base;
-  ctx.fillRect(0, 0, T, T);
-  grains(ctx, T, T, [nuance(base, -0.08), nuance(base, -0.04), '#ffffff'], 0.12, r);
-  return c;
-}
-
 /** Grain de film : bruit clair et sombre très léger, posé sur toute l'image. */
 export function tuileGrain(graine = 4): HTMLCanvasElement {
   const T = 128;

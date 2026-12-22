@@ -1,12 +1,12 @@
 /* Les niveaux, dans l'ordre de l'histoire. */
+import { niveauBigOne } from './big-one';
 import { niveauContest } from './contest-fise';
 import { niveauFise } from './fise';
 import { niveauHangar } from './hangar';
 import { niveau1 } from './niveau1';
 import { niveau2 } from './niveau2';
-import { niveau3 } from './niveau3';
-import { niveau4 } from './niveau4';
 import { niveauPlage } from './plage';
+import { niveauSanFrancisco } from './san-francisco';
 import { type Niveau } from './types';
 
 const AVANT_LA_FINALE: readonly (() => Niveau)[] = [
@@ -14,8 +14,8 @@ const AVANT_LA_FINALE: readonly (() => Niveau)[] = [
   niveauHangar,
   niveau2,
   niveauPlage,
-  niveau3,
-  niveau4,
+  niveauSanFrancisco,
+  niveauBigOne,
 ];
 
 /** Le FISE est toujours la finale, quel que soit le nombre de niveaux avant lui : le parcours l'après-midi,

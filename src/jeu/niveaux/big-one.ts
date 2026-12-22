@@ -1,10 +1,10 @@
-/* Niveau 5 : le skatepark, de nuit, pour les qualifs du Grand Contest. Du public tout du long, sous
+/* Niveau 6 : The Big One, un stade plein, de nuit, et sa méga-rampe. Du public tout du long, sous
    les projecteurs : quarter pipes, funbox, rails à slider, bowl, grande boucle et demi-lune finale. */
 import { Tortue } from '../geometrie/tortue';
 import { type Trace } from '../geometrie/trace';
 import { Constructeur } from './constructeur';
-import { grandeVoute, tour } from './niveau3-tour';
-import { lignesDuSkatepark } from './skatepark-lignes';
+import { grandeVoute, tour } from './big-one-tour';
+import { lignesDuStade } from './big-one-lignes';
 import { type Niveau } from './types';
 
 const bout = (t: Trace) => t.points[t.points.length - 1]!;
@@ -23,11 +23,8 @@ function entree(k: Constructeur): Trace {
   k.balise(sol, 2600);
   k.public(sol, 300, 1500);
   k.public(sol, 2200, 3500);
-  k.decor('portique-flat', sol, 260, { profondeur: 0.95 });
   k.decor('enceinte-rose', sol, 1580, { profondeur: 0.7 });
-  k.decor('stand-bmx', sol, 1900, { profondeur: 0.6 });
   k.decor('caisse', sol, 2150);
-  k.decor('baril', sol, 2180);
   return sol;
 }
 
@@ -50,7 +47,6 @@ function funbox(k: Constructeur, avant: Trace): Trace {
   k.pnj('roller', sol, x0 + 2750, x0 + 3000);
   k.public(sol, x0 + 1200, x0 + 2300);
   k.public(sol, x0 + 2700, x0 + 3300);
-  k.decor('food-glace', sol, x0 + 1100, { profondeur: 0.6 });
   k.decor('enceinte-34', sol, x0 + 2350);
   return sol;
 }
@@ -72,20 +68,18 @@ function bowlEtFin(k: Constructeur, avant: Trace): void {
   k.etoilesSaut(sol, lip.x + 2580, 7, 380, 130);
   k.public(sol, lip.x + 2400, lip.x + 3700);
   k.decor('jury-break', sol, lip.x + 3200, { profondeur: 0.7 });
-  k.decor('table-famille', sol, lip.x + 900, { profondeur: 0.6 });
-  k.decor('portique-flat', sol, lip.x + 3450, { profondeur: 0.95 });
   k.arrivee(sol, lip.x + 3450);
 }
 
-export function niveau3(): Niveau {
+export function niveauBigOne(): Niveau {
   const k = new Constructeur();
   const sol = entree(k);
   bowlEtFin(k, grandeVoute(k, tour(k, funbox(k, sol))));
-  lignesDuSkatepark(k);
+  lignesDuStade(k);
   return k.niveau({
-    numero: 5,
-    nom: 'LE SKATEPARK',
-    ambiance: 'nuit',
+    numero: 6,
+    nom: 'THE BIG ONE',
+    ambiance: 'big-one',
     depart: sol,
     deck: true,
     tempsReference: 115,

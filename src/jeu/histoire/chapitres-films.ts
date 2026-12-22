@@ -22,7 +22,7 @@ const AVANT_PORT: readonly Moment[] = [
       { qui: 'roro', anim: 'p8_repos', x: 60, arrive: 'droite' },
     ],
     parle: 'roro',
-    legende: 'T’AS VU L’AFFICHE ? À LA STATION !',
+    legende: 'T’AS VU L’AFFICHE ? À MONTPELLIER !',
     gros: 'LE GRAND CONTEST',
   },
   {
@@ -153,65 +153,54 @@ function avantPlage(r: Rang | null): Moment[] {
   ];
 }
 
-function avantQualifs(r: Rang | null): Moment[] {
-  return [
-    {
-      duree: 2.6,
-      fond: 'trame',
-      roles: [
-        { qui: 'joueur', anim: 'p8_essouffle', x: -30 },
-        { qui: 'clem', anim: bon(r) ? 'p8_victoire' : 'p8_repos', x: 70, sens: -1 },
-      ],
-      parle: 'joueur',
-      legende: 'J’AI LES JAMBES EN COMPOTE.',
-    },
-    {
-      duree: 2.8,
-      fond: 'rayons',
-      roles: [
-        { qui: 'roro', anim: 'p8_repos', x: 70, arrive: 'droite' },
-        { qui: 'joueur', anim: 'p8_peur', x: -40 },
-      ],
-      parle: 'roro',
-      legende: 'CE SOIR, LES QUALIFS. AVEC UN VRAI PUBLIC.',
-      gros: 'LES QUALIFS',
-    },
-    {
-      duree: 2.2,
-      fond: 'trame',
-      roles: [
-        { qui: 'joueur', anim: 'p8_sk_tape_planche', x: 0 },
-        { qui: 'roro', anim: 'p8_victoire', x: 80, sens: -1 },
-      ],
-      parle: 'roro',
-      legende: 'FAIS-LES CRIER.',
-    },
-  ];
-}
-
-function avantFinale(r: Rang | null): Moment[] {
+function avantSanFrancisco(r: Rang | null): Moment[] {
   return [
     {
       duree: 2.6,
       fond: 'trame',
       roles: [
         { qui: 'joueur', anim: 'p8_frissonne', x: -30 },
-        { qui: 'roro', anim: bon(r) ? 'p8_victoire' : 'p8_repos', x: 70, sens: -1 },
+        { qui: 'clem', anim: bon(r) ? 'p8_victoire' : 'p8_repos', x: 70, sens: -1 },
       ],
       parle: 'joueur',
-      legende: 'IL FAIT UN FROID DE CANARD ICI.',
+      legende: 'C’EST ÇA, L’ÉTÉ EN CALIFORNIE ?',
     },
     {
-      duree: 2.6,
+      duree: 2.8,
+      fond: 'vitesse',
+      roles: [
+        { qui: 'roro', anim: 'p8_repos', x: 70, arrive: 'droite' },
+        { qui: 'joueur', anim: 'p8_surprise', x: -40, puis: 'p8_fierte', a: 1.5 },
+      ],
+      parle: 'roro',
+      legende: 'LES RUES LES PLUS RAIDES DU MONDE. ET PAS DE FREINS.',
+      gros: 'TOUT SCHUSS',
+    },
+  ];
+}
+
+function avantBigOne(r: Rang | null): Moment[] {
+  return [
+    {
+      duree: 2.8,
       fond: 'rayons',
       roles: [
-        { qui: 'clem', anim: 'p8_victoire', x: -80, arrive: 'gauche' },
-        { qui: 'roro', anim: 'p8_victoire', x: 80, arrive: 'droite' },
-        { qui: 'joueur', anim: 'p8_fierte', x: 0 },
+        { qui: 'roro', anim: bon(r) ? 'p8_victoire' : 'p8_repos', x: 70, arrive: 'droite' },
+        { qui: 'joueur', anim: 'p8_peur', x: -40 },
       ],
-      parle: 'joueur',
-      legende: 'POUR LE PORT. POUR LA BANDE.',
-      gros: 'LA DEMI-FINALE',
+      parle: 'roro',
+      legende: 'UN STADE PLEIN. UNE MÉGA-RAMPE. CE SOIR.',
+      gros: 'THE BIG ONE',
+    },
+    {
+      duree: 2.2,
+      fond: 'trame',
+      roles: [
+        { qui: 'joueur', anim: 'p8_sk_tape_planche', x: 0 },
+        { qui: 'clem', anim: 'p8_victoire', x: 80, sens: -1 },
+      ],
+      parle: 'clem',
+      legende: 'JE FILME. MÊME SI TU TOMBES. SURTOUT SI TU TOMBES.',
     },
   ];
 }
@@ -222,8 +211,8 @@ export function recitAvant(n: number, rangPrecedent: Rang | null): readonly Mome
   if (n === 2) return avantHangar(rangPrecedent);
   if (n === 3) return avantVille(rangPrecedent);
   if (n === 4) return avantPlage(rangPrecedent);
-  if (n === 5) return avantQualifs(rangPrecedent);
-  if (n === 6) return avantFinale(rangPrecedent);
+  if (n === 5) return avantSanFrancisco(rangPrecedent);
+  if (n === 6) return avantBigOne(rangPrecedent);
   if (n === 7) return avantFise(rangPrecedent);
   return avantContest(rangPrecedent);
 }
@@ -249,7 +238,7 @@ const FIN_GAGNEE: readonly Moment[] = [
       { qui: 'roro', anim: 'p8_repos', x: 60, sens: -1 },
     ],
     parle: 'roro',
-    legende: 'ET L’AN PROCHAIN, LES X-GAMES ?',
+    legende: 'ET L’AN PROCHAIN, LE TOUR DU MONDE ?',
   },
 ];
 

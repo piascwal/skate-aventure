@@ -9,6 +9,7 @@ import { solSous } from './kit-rampe';
 import { PALETTES } from './palette';
 import { UNITE_PAR_PIXEL } from './pixels';
 import { hasardGraine, nuance } from './textures';
+import { tuileEchafaudage, tuileFacades } from './tuiles-lieux';
 import { type Cadre, visibleX } from './vue';
 
 /** la façade seule, dans la fiche « <lieu>-mur » de la banque */
@@ -27,11 +28,18 @@ const EVASEMENT = 110;
 const MARCHES = 7;
 const ENCRE = '#1a1020';
 
-/** Matière en code par ambiance : falaise (roche) ou béton, et couleur. */
-const MATIERES: Partial<Record<Ambiance, { genre: 'roche' | 'beton'; couleur: string }>> = {
+const TUILES = {
+  roche: tuileRoche,
+  beton: tuilePanneaux,
+  facades: tuileFacades,
+  echafaudage: tuileEchafaudage,
+};
+
+/** Matière en code par ambiance, et couleur. */
+const MATIERES: Partial<Record<Ambiance, { genre: keyof typeof TUILES; couleur: string }>> = {
   plage: { genre: 'roche', couleur: '#b48a62' },
-  neige: { genre: 'roche', couleur: '#7787a4' },
-  nuit: { genre: 'beton', couleur: '#3c4266' },
+  'san-francisco': { genre: 'facades', couleur: '#e8b89a' },
+  'big-one': { genre: 'echafaudage', couleur: '#3e2c70' },
   fise: { genre: 'beton', couleur: '#b9ab98' },
 };
 const MATIERE_DEFAUT = { genre: 'beton', couleur: '#8a8494' } as const;
@@ -123,8 +131,7 @@ function motifDuLieu(ctx: CanvasRenderingContext2D, n: Niveau, res: Ressources):
   if (img) return motifDImage(ctx, img);
   if (!motifs.has(n.ambiance)) {
     const { genre, couleur } = MATIERES[n.ambiance] ?? MATIERE_DEFAUT;
-    const tuile = genre === 'roche' ? tuileRoche(couleur) : tuilePanneaux(couleur);
-    motifs.set(n.ambiance, ctx.createPattern(tuile, 'repeat'));
+    motifs.set(n.ambiance, ctx.createPattern(TUILES[genre](couleur), 'repeat'));
   }
   return motifs.get(n.ambiance) ?? null;
 }

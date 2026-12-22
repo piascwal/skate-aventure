@@ -1,10 +1,9 @@
-/* Dessin des tracés, avec de la matière : sol en béton granuleux (ou neige tassée) ombré en profondeur,
+/* Dessin des tracés, avec de la matière : sol en béton granuleux (ou bois sur échafaudage) ombré en profondeur,
    bordure éclairée, tags ; boucles en anneau ; modules en planches avec coping métallique ; plateformes
    en béton peintes ; rails métalliques sur poteaux, avec un reflet qui file. */
 import { type Trace } from '../jeu/geometrie/trace';
 import { type Vec } from '../jeu/geometrie/vecteur';
 import { type ImageRognee } from '../moteur/images';
-import { hasard, tag } from './fond-outils';
 import { type Palette } from './palette';
 import { caisse, looping, passerelle } from './ouvrages';
 import { type KitLooping, loopingDuKit } from './loopings';
@@ -28,28 +27,13 @@ export interface KitDessin {
   /** replay en 3D : le sol a son propre volume et rien ne clignote, on ne dessine que le reste */
   sansSol?: boolean;
 }
-import { motifIllustre, solIllustre } from './sol-illustre';
-import { Motifs, nuance, tuileBeton, tuileBois, tuileNeige } from './textures';
+import { solIllustre } from './sol-illustre';
+import { nuance } from './textures';
+import { chemin, dessous, matiere, profondeur, surface, tags } from './matieres-sol';
 import { type Cadre, visibleX } from './vue';
 
 const EPAISSEUR_BORD = 5;
 const EPAISSEUR_PLATEFORME = 16;
-const ECART_TAGS = 900;
-
-const motifs = new WeakMap<CanvasRenderingContext2D, Motifs>();
-
-function matiere(c: Cadre, p: Palette, genre: 'sol' | 'module', img?: ImageRognee): CanvasPattern | string {
-  if (img && genre === 'sol') return motifIllustre(c, img) ?? p.sol;
-  let m = motifs.get(c.ctx);
-  if (!m) motifs.set(c.ctx, (m = new Motifs(c.ctx)));
-  const motif =
-    genre === 'module'
-      ? m.motif(`bois${p.module}`, () => tuileBois(p.module))
-      : p.neige
-        ? m.motif(`neige${p.sol}`, () => tuileNeige(p.sol))
-        : m.motif(`beton${p.sol}`, () => tuileBeton(p.sol));
-  return motif ?? (genre === 'module' ? p.module : p.sol);
-}
 
 /** Indices des points visibles (avec un point de marge de chaque côté). */
 const hauteurs = new WeakMap<Trace, [number, number]>();
@@ -81,41 +65,6 @@ function plageVisible(t: Trace, c: Cadre): [number, number] | null {
 
 const dansBoucle = (t: Trace, i: number) => t.boucles.some(([a, b]) => i > a && i < b);
 
-function chemin(ctx: CanvasRenderingContext2D, pts: readonly Vec[], dy = 0): void {
-  ctx.beginPath();
-  pts.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y + dy) : ctx.moveTo(p.x, p.y + dy)));
-}
-
-/** Ombre qui suit le relief sous la surface : la matière s'assombrit en profondeur. */
-function profondeur(ctx: CanvasRenderingContext2D, pts: readonly Vec[]): void {
-  ctx.lineJoin = 'round';
-  for (const [dy, l, a] of [
-    [70, 120, 0.16],
-    [150, 140, 0.18],
-    [260, 200, 0.22],
-  ] as const) {
-    chemin(ctx, pts, dy);
-    ctx.strokeStyle = `rgba(0,0,0,${a})`;
-    ctx.lineWidth = l;
-    ctx.stroke();
-  }
-  chemin(ctx, pts, 12);
-  ctx.strokeStyle = 'rgba(255,255,255,0.08)';
-  ctx.lineWidth = 10;
-  ctx.stroke();
-}
-
-function tags(c: Cadre, pts: readonly Vec[], p: Palette): void {
-  if (p.neige) return;
-  const debut = Math.ceil(pts[0]!.x / ECART_TAGS);
-  for (let n = debut; n * ECART_TAGS < pts[pts.length - 1]!.x; n++) {
-    if (hasard(n * 7.7) < 0.45) continue;
-    const x = n * ECART_TAGS;
-    const q = pts.find((v) => v.x >= x);
-    if (q) tag(c, n * 5, x, q.y + 36 + hasard(n) * 30, 0.9, p.tags);
-  }
-}
-
 function sol(c: Cadre, t: Trace, p: Palette, img?: ImageRognee): void {
   const plage = plageVisible(t, c);
   if (!plage) return;
@@ -131,12 +80,13 @@ function sol(c: Cadre, t: Trace, p: Palette, img?: ImageRognee): void {
   ctx.lineTo(pts[pts.length - 1]!.x, bas);
   ctx.lineTo(pts[0]!.x, bas);
   ctx.closePath();
-  ctx.fillStyle = matiere(c, p, 'sol');
+  ctx.fillStyle = dessous(c, p);
   ctx.fill();
   ctx.save();
   ctx.clip();
   tags(c, pts, p);
   profondeur(ctx, pts);
+  surface(c, pts, p);
   ctx.restore();
   bord(ctx, pts, p);
 }
@@ -221,7 +171,7 @@ function plateforme(c: Cadre, t: Trace, p: Palette): void {
   ctx.strokeStyle = p.trait;
   ctx.lineWidth = 2;
   ctx.stroke();
-  if (p.nuit || !p.neige) {
+  {
     const a = pts[0]!;
     const b = pts[pts.length - 1]!;
     for (let x = a.x; x < b.x - 8; x += 16) {

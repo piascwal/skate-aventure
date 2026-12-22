@@ -89,7 +89,7 @@ export class Replay3D {
     this.terrain = new TerrainReplay(n, res, this.textures, bornes);
     this.fond = new FondReplay(n, res, this.textures, milieu);
     const vus = [bornes[0] - 600, bornes[1] + 600] as const;
-    const places = placesDuPublic(n.publics, res, PALETTES[n.ambiance], n.lieu, vus);
+    const places = placesDuPublic(n.publics, res, PALETTES[n.ambiance], n.lieu ?? n.ambiance, vus);
     this.foule = new FouleReplay(places, this.textures);
     this.skateur = new SkateurReplay(res, this.textures);
     this.lueur = new Lueur(n.ambiance);

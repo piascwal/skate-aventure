@@ -1,6 +1,6 @@
 /* État physique du skateur : au sol (sur un tracé) ou en l'air. */
 import { type Grille } from '../geometrie/grille';
-import { type Trace } from '../geometrie/trace';
+import { type Trace, pointA } from '../geometrie/trace';
 
 export interface AuSol {
   trace: number;
@@ -86,3 +86,11 @@ export const traceDe = (terrain: Terrain, id: number): Trace => {
 
 /** Vitesse scalaire actuelle (au sol : le long du tracé). */
 export const vitesseDe = (c: Corps): number => (c.sol ? Math.abs(c.sol.vitesse) : Math.hypot(c.vx, c.vy));
+
+/** Un corps immobile, posé sur ce tracé. */
+export function corpsPose(terrain: Terrain, trace: number, s: number): Corps {
+  const p = pointA(traceDe(terrain, trace), s);
+  const corps = corpsAuRepos(p.x, p.y);
+  corps.sol = { trace, s, vitesse: 0 };
+  return corps;
+}

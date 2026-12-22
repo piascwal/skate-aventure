@@ -61,8 +61,11 @@ export interface Trace {
   depuisMur?: boolean;
   /** courbe de mini-rampe : au bord, le saut part toujours tout droit, d'une hauteur plafonnée */
   coping?: boolean;
-  /** spine : au-dessus du bout, la flèche vers l'avant fait passer dans la courbe d'en face, en ce point */
-  transfert?: Vec;
+  /** mini-rampe : au-dessus de chaque bout, la flèche vers l'avant fait se poser en ce point (la courbe d'en
+      face par-dessus le spine, ou le plat du plateau) */
+  sorties?: { debut: Vec; fin: Vec };
+  /** plateau de repos : en roulant sans combo vers le mur, on s'arrête tout seul au pied (cette abscisse) */
+  repos?: number;
   /** piste de voltige : départ réglé d'avance à l'un de ses bouts */
   envol?: Envol;
   /** figure comptée dans le combo quand on quitte la piste par son envol */

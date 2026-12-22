@@ -234,9 +234,11 @@ Fond en code (`rendu/fond-fise.ts`) : fin d'après-midi, gradins pleins, écran 
 dos à dos (la « spine ramp ») sur une scène en hauteur. Règles dans `jeu/contest.ts` : deux runs de 45 secondes
 (`Niveau.contest`), chacun noté sur 100 par le jury (variété des figures posées, plus gros combo, hauteur,
 propreté), la meilleure note donne la place parmi les rivaux et le rang. Courbes marquées `coping`
-(`jeu/coping.ts`) : bas en descendant pour pomper (pas d'élan sur place), saut au bord comme sur toute rampe
-verticale, mais de hauteur plafonnée. Au-dessus de la crête (`transfert`), la flèche vers l'avant fait passer dans
-la courbe d'en face, trajectoire calculée. Décor en code d'après des photos : `rendu/scene-contest.ts` (rampe,
+(`jeu/coping.ts`) : bas pour pomper, et le lâcher sur le plat ou en
+descendant accélère (élan pris sans s'arrêter), saut au bord comme sur toute rampe
+verticale, mais de hauteur plafonnée. Au-dessus de chaque bord (`sorties`), la flèche vers l'avant pose
+dans la courbe d'en face (spine) ou sur le plateau, trajectoire calculée. En roulant sur un plateau, on s'arrête tout
+seul avant le panneau (`repos`) ; le wall ride s'y fait en l'air ou en manual. Décor en code d'après des photos : `rendu/scene-contest.ts` (rampe,
 plateaux, portique), `rendu/foule.ts` (public derrière et devant), `rendu/fond-contest.ts` (mairie, place, jury).
 
 **Murs** (`niveaux/murs.ts`) : la façade `<lieu>-mur` de la banque est dessinée derrière la piste ; son

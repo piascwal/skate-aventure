@@ -1,9 +1,9 @@
 /* Ouverture des films 2 et suivants : le clip d'avant est en ligne. Son sticker claque sur la planche, les vues
    grimpent sur le téléphone, et les commentaires les chambrent. */
 import { mesures } from '../../musique/partition';
-import { joue } from './outils';
+import { bouge, joue } from './outils';
 import { scene } from './scenes';
-import { type PlanPapier, type Sticker } from './types';
+import { type PistePapier, type PlanPapier, type Sticker } from './types';
 
 export interface Bilan {
   /** clip qui vient d'être tourné */
@@ -18,6 +18,29 @@ export interface Bilan {
 
 const MESURES = 4;
 
+/** Ils regardent la planche, puis le téléphone, et sautent de joie à la fin. */
+function acteurs(colle: number, joie: number, fin: number): PistePapier[] {
+  const arrive = colle + 0.9;
+  return [
+    joue('mat', 'p8_reflexion', [0, joie], { x: 12, z: -34 }, { boucle: true }),
+    joue('mat', 'p8_joie', [joie, fin], { x: 12, z: -34 }, { boucle: true }),
+    joue('mar-1', 'p8_repos', [0, colle + 0.2], { x: -66, z: -30 }),
+    // il court voir le téléphone : à gauche, les commentaires le cacheraient
+    bouge(
+      'mar-1',
+      'p8_course',
+      [colle + 0.2, arrive],
+      [
+        { t: colle + 0.2, x: -66, z: -30 },
+        { t: arrive, x: 42, z: -30 },
+      ],
+      { boucle: true },
+    ),
+    joue('mar-1', 'p8_repos', [arrive, joie], { x: 42, z: -30 }),
+    joue('mar-1', 'p8_victoire', [joie, fin], { x: 42, z: -30 }, { boucle: true }),
+  ];
+}
+
 export function bilan(x: Bilan): PlanPapier {
   const lieu = x.stickers.at(-1)!;
   const colle = mesures(1);
@@ -27,12 +50,7 @@ export function bilan(x: Bilan): PlanPapier {
     duree: fin,
     musique: [{ genre: 'ska', mesures: MESURES }],
     decors: [scene(lieu)],
-    pistes: [
-      joue('mat', 'p8_reflexion', [0, joie], { x: 12, z: -34 }, { boucle: true }),
-      joue('mat', 'p8_joie', [joie, fin], { x: 12, z: -34 }, { boucle: true }),
-      joue('mar-1', 'p8_repos', [0, joie], { x: -66, z: -30 }),
-      joue('mar-1', 'p8_victoire', [joie, fin], { x: -66, z: -30 }, { boucle: true }),
-    ],
+    pistes: acteurs(colle, joie, fin),
     planche: { x: -28, y: 13, z: 22, stickers: x.stickers, colle },
     telephone: {
       debut: colle + 0.5,

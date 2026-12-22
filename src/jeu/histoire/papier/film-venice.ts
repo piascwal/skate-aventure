@@ -80,8 +80,8 @@ const LOOPING: PlanPapier = {
   })),
   camera: [
     { t: 0, x: 360, y: 36, dist: 340, tour: 40, haut: 8 },
-    { t: 1.9, x: 560, y: 104, dist: 430, tour: 4, haut: 2 },
-    { t: 2.9, x: 620, y: 86, dist: 410, tour: -28, haut: 8 },
+    { t: 1.9, x: 560, y: 90, dist: 490, tour: 4, haut: 2 },
+    { t: 2.9, x: 620, y: 78, dist: 450, tour: -28, haut: 8 },
     { t: mesures(3), x: 960, y: 36, dist: 340, tour: -38, haut: 7 },
   ],
   sons: [[0.4, 'boost']],

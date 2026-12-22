@@ -13,9 +13,9 @@ const PENCHEE = 0.07;
 const ARRIVEE = 0.22;
 /** places des stickers, du bout gauche au bout droit, entre les trucks : [x, y, angle] */
 const PLACES = [
-  [47, 15, -0.2],
-  [78, 17, 0.15],
-  [62, 16, 0.05],
+  [43, 15, -0.2],
+  [83, 17, 0.15],
+  [63, 16, 0.05],
   [14, 16, 0.3],
   [109, 16, -0.25],
   [93, 14, 0.1],

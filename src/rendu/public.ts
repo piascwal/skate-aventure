@@ -109,7 +109,7 @@ function rangee(
 }
 
 /** Spectateurs illustrés du lieu (banque : « public-* », variantes regarde et crie). */
-const PUBLIC_ILLUSTRE: Record<string, readonly string[]> = {
+export const PUBLIC_ILLUSTRE: Record<string, readonly string[]> = {
   port: ['public-ado', 'public-filmeuse', 'public-pecheur', 'public-tatoue'],
   ville: ['public-employe', 'public-livreuse', 'public-papi', 'public-skateuse'],
   hangar: ['public-dj', 'public-enfant', 'public-gardien', 'public-rideuse'],
@@ -117,7 +117,7 @@ const PUBLIC_ILLUSTRE: Record<string, readonly string[]> = {
 };
 
 /** riders du public (skate, rollers, trottinettes), venus voir le skateur dans tous les lieux */
-const RIDERS = [
+export const RIDERS = [
   'public-rider-skate-bleu',
   'public-rider-skate-dreads',
   'public-rider-skate-casquette',

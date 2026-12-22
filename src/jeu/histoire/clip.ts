@@ -45,6 +45,8 @@ export interface Mot {
   entree: EntreeMot;
   couleur: string;
   ombre: string;
+  /** y compté depuis le bas de l'image (négatif : au-dessus), au lieu de son centre */
+  enBas?: boolean;
 }
 
 export type GenreFond = 'vitesse' | 'rayons' | 'trame' | 'uni';
@@ -122,6 +124,7 @@ export interface EtatMot {
   echelle: number;
   alpha: number;
   lettres: number;
+  enBas: boolean;
 }
 
 export interface ImageClip {
@@ -197,6 +200,7 @@ function etatMot(m: Mot, t: number): EtatMot {
     taille: m.taille,
     echelle: 1,
     alpha: sortie,
+    enBas: m.enBas ?? false,
   };
   const lettres = m.texte.length;
   if (m.entree === 'claque') {
@@ -209,6 +213,10 @@ function etatMot(m: Mot, t: number): EtatMot {
   }
   return { ...base, lettres: Math.min(lettres, Math.floor(d * LETTRES_PAR_SECONDE)) };
 }
+
+/** Les mots présents à l'instant t. */
+export const etatsDesMots = (mots: readonly Mot[], t: number): EtatMot[] =>
+  mots.filter((m) => t >= m.debut && t < m.fin).map((m) => etatMot(m, t));
 
 function etatActeur(p: Piste, t: number): EtatActeur {
   const pos = positionA(p.cles, t);
@@ -241,7 +249,7 @@ export function cameraA(plan: Plan, t: number): Prise {
 }
 
 /** Intensité d'un effet (secousse, éclair) qui retombe après chacun de ses instants. */
-function impulsion(instants: readonly number[] | undefined, t: number, duree: number): number {
+export function impulsion(instants: readonly number[] | undefined, t: number, duree: number): number {
   let v = 0;
   for (const i of instants ?? []) if (t >= i && t < i + duree) v = Math.max(v, 1 - (t - i) / duree);
   return v;
@@ -266,7 +274,7 @@ export function imageClip(c: Clip, temps: number): ImageClip | null {
       plan,
       t,
       acteurs: plan.pistes.filter((p) => t >= p.debut && t < p.fin).map((p) => etatActeur(p, t)),
-      mots: plan.mots.filter((m) => t >= m.debut && t < m.fin).map((m) => etatMot(m, t)),
+      mots: etatsDesMots(plan.mots, t),
       secousse: tremble * FORCE_SECOUSSE * Math.sin(t * 90),
       flash: impulsion(plan.flashs, t, DUREE_FLASH),
       volet: volet(c, index, t, plan.duree),

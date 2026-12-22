@@ -1,7 +1,8 @@
 /* L'application : écrans (titre, histoire, jeu, pause, fin, progression), boucle, entrées, son, mise à jour. */
 import { type Action } from '../jeu/commandes';
-import { type Clip } from '../jeu/histoire/clip';
 import { clipAvant, clipFinal } from '../jeu/histoire/clips';
+import { filmPapierAvant } from '../jeu/histoire/papier/films';
+import { type FilmPapier } from '../jeu/histoire/papier/types';
 import { chapitreAvant, chapitreFinal } from '../jeu/histoire/scenario';
 import { NIVEAUX } from '../jeu/niveaux';
 import { type Ambiance, type Niveau } from '../jeu/niveaux/types';
@@ -27,7 +28,7 @@ import { chargePreferences, chargeProgression } from './preferences';
 import * as solo from './solo';
 import { menuProgres } from './progres';
 import { menuReglages, pleinEcranPaysage } from './reglages';
-import { Musique } from './sons';
+import { Musique, joueSon } from './sons';
 import { type OptionsSession, Session } from './session';
 import { optionsCourse, optionsSolo } from './options-partie';
 import { type Tactile, brancheBoutonPause, brancheTactile } from './tactile';
@@ -161,14 +162,15 @@ export class App {
     const rang = (this.progres.rangs[n - 1] as Rang | undefined) ?? null;
     const niveau = NIVEAUX[n - 1]!();
     const film = clipAvant(n, niveau.nom, rang);
-    this.joueChapitre(chapitreAvant(n, rang), niveau.ambiance, () => this.lance(n), film);
+    this.joueChapitre(chapitreAvant(n, rang), niveau.ambiance, () => this.lance(n), film, filmPapierAvant(n));
   }
 
   private joueChapitre(
     chapitre: ReturnType<typeof chapitreAvant>,
     ambiance: Ambiance,
     fin: () => void,
-    film: Clip,
+    film: ReturnType<typeof clipFinal>,
+    papier: FilmPapier | null = null,
   ): void {
     this.interface('histoire', false, false);
     this.musique.lance(ambiance);
@@ -180,6 +182,8 @@ export class App {
         fin();
       },
       film,
+      papier,
+      (s) => joueSon(this.audio, s),
     );
     this.montre(this.histoire.ecran);
   }
@@ -212,14 +216,14 @@ export class App {
     this.commandes.vide();
   }
 
-  pause(): void {
-    if (this.etat !== 'jeu') return;
+  pause(depuisReglages = false): void {
+    if (this.etat !== 'jeu' && !depuisReglages) return;
     this.interface('pause', false, false);
     this.audio.suspend();
     this.montre(
       menuPause(
         () => this.reprendre(),
-        () => this.montre(this.reglages(() => this.pause2())),
+        () => this.montre(this.reglages(() => this.pause(true))),
         () => this.quitte(),
         this.session.partie.missions,
       ),
@@ -229,11 +233,6 @@ export class App {
   /** Seul, on revient au choix du niveau ; à plusieurs, on quitte la partie. */
   private quitte(): void {
     return this.multi ? this.afficheTitre() : this.choixNiveau(this.numero);
-  }
-
-  private pause2(): void {
-    this.etat = 'jeu';
-    this.pause();
   }
 
   reprendre(): void {

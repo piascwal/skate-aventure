@@ -27,7 +27,7 @@ function enDirect(c: Cadre, contest: Contest, k: number): void {
   // sous le score, le chrono et la jauge du public
   const y = 106 * k;
   ecrisTexte(c.ctx, `NOTE ${n.total}`, x, y, k, OR, 'gauche', ENCRE);
-  ecrisTexte(c.ctx, `${contest.figures.size} FIGURES`, x, y + 10 * k, k, CREME, 'gauche', ENCRE);
+  ecrisTexte(c.ctx, `FIGURES ${contest.figures.size}`, x, y + 10 * k, k, CREME, 'gauche', ENCRE);
   if (contest.notes.length)
     ecrisTexte(c.ctx, `À BATTRE ${meilleureNote(contest)}`, x, y + 20 * k, k, CYAN, 'gauche', ENCRE);
 }

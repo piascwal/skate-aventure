@@ -53,16 +53,17 @@ export interface Public {
   ys: number[];
 }
 
-/** Scène sur échafaudage qui porte une rampe : ses bords, son plancher, le sol de la place en dessous. */
+/** Scène en hauteur qui porte une double mini-rampe : ses bords, son plancher, le sol de la place dessous. */
 export interface Scene {
   x0: number;
   x1: number;
   plancher: number;
   place: number;
-  /** plateaux portés par l'échafaudage, au-dessus du plancher */
-  plateaux: { x0: number; x1: number; y: number }[];
-  /** arête pleine entre deux courbes dos à dos */
-  spine: { x0: number; x1: number; y: number };
+  /** hauteur des plateaux et du spine */
+  coping: number;
+  /** tracés des deux courbes, puis des deux plateaux */
+  rampes: [number, number];
+  plateaux: [number, number];
 }
 
 export interface Niveau {

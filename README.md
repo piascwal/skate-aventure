@@ -95,7 +95,8 @@ src/jeu/        règles pures et testées (sans DOM ni canvas)
   geometrie/    tracés (lignes brisées), tortue pour les écrire, grille de recherche
   physique/     au sol (pente, poussée, liens entre tracés, décroché) et en l'air (réception à sens unique)
   tricks/       catalogue, combo, figures (flip, grab, réception, manual, grind)
-  niveaux/      constructeur et les sept niveaux (port, hangar, centre-ville, plage, skatepark de nuit, station, FISE)
+  niveaux/      constructeur et les huit niveaux (port, hangar, centre-ville, plage, skatepark de nuit, station, FISE,
+                contest du FISE)
   histoire/     films entre les niveaux (clip : plans, acteurs, mots ; recits + chapitres-films : le récit avec
                 la bande, joué par le personnage choisi), ancien scénario en répliques ; progression.ts : stats
   skateur.ts    entrées → physique → tricks ; animation.ts et attente.ts choisissent l'animation
@@ -137,10 +138,19 @@ sont des murs dont la flèche ne fait jamais sortir.
 Snake run, puis deux lignes : les piscines vides en bas (combos), la jetée en haut (barres, trous) ; le pipe
 (deux loopings), les vagues de béton et la tour du sauveteur.
 
-**FISE** (`niveaux/fise.ts`) : la finale, toujours le dernier niveau (`NIVEAUX` l'ajoute après les autres et lui
+**FISE** (`niveaux/fise.ts`) : le parcours de la finale, toujours suivi du contest en dernier (`NIVEAUX` l'ajoute après les autres et lui
 donne son numéro). Méga-rampe (plongée, tremplin géant au-dessus de la table, quarter géant d'où l'on sort sur
 le deck en tenant l'avant), puis le street course (marches et rampes, funbox, hubba, bowl, spine, arrivée).
 Fond en code (`rendu/fond-fise.ts`) : fin d'après-midi, gradins pleins, écran géant, drapeaux.
+
+**Contest du FISE** (`niveaux/contest-fise.ts`, dernier niveau) : le samedi soir devant la mairie, deux mini-rampes
+dos à dos (la « spine ramp ») sur une scène en hauteur. Règles dans `jeu/contest.ts` : deux runs de 45 secondes
+(`Niveau.contest`), chacun noté sur 100 par le jury (variété des figures posées, plus gros combo, hauteur,
+propreté), la meilleure note donne la place parmi les rivaux et le rang. Courbes marquées `coping`
+(`jeu/coping.ts`) : bas en descendant pour pomper (pas d'élan sur place), Saut lâché en haut ou tenu jusqu'au bord part
+toujours à la verticale, hauteur plafonnée. Au-dessus de la crête (`transfert`), la flèche vers l'avant fait passer dans
+la courbe d'en face, trajectoire calculée. Décor en code d'après des photos : `rendu/scene-contest.ts` (rampe,
+plateaux, portique), `rendu/foule.ts` (public derrière et devant), `rendu/fond-contest.ts` (mairie, place, jury).
 
 **Murs** (`niveaux/murs.ts`) : la façade `<lieu>-mur` de la banque est dessinée derrière la piste ; son
 couronnement est un sol dur. Un ressort au pied d'un mur pose le skateur dessus (trajectoire calculée d'avance) ;

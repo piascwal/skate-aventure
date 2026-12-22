@@ -27,4 +27,8 @@ export interface Perso {
   replis: Readonly<Record<string, Repli>>;
   /** échelle d'affichage d'une planche d'animation, ou d'une animation (qui l'emporte) */
   echelles: Readonly<Record<string, number>>;
+  /** ses flips et ses grabs sont sur la grille de pixels, comme le reste : réduits sans lissage */
+  net?: boolean;
+  /** il tient une crosse : la planche en code se place sous son corps, pas sous ce qui touche le sol */
+  crosse?: boolean;
 }

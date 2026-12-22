@@ -22,6 +22,8 @@ const DEPART = 150;
 const ECART_PUBLIC = 15;
 /** hauteur habituelle d'un rail au-dessus de ce qui le porte */
 const APPUI_RAIL = 46;
+/** haut du tube du garde-corps de la jetée (image de 63 pixels posée un peu derrière le bord du plancher) */
+const HAUTEUR_GARDE_CORPS = 40;
 
 /** Les façades au fond d'abord, la plus haute en premier (un mur plus haut est derrière un plus bas). */
 function ordreDesDecors(decors: readonly Decor[]): Decor[] {
@@ -125,6 +127,13 @@ export class Constructeur {
     const t = new Tortue(x, y, Math.atan2(chute, longueur) / DEGRE);
     const r = this.ajoute(t.droit(Math.hypot(longueur, chute)), 'rail');
     r.appui = appui;
+    return r;
+  }
+
+  /** Garde-corps glissable posé sur une jetée dont le plancher est à la hauteur y. */
+  gardeCorps(x: number, y: number, longueur: number): Trace {
+    const r = this.rail(x, y - HAUTEUR_GARDE_CORPS, longueur, 0, HAUTEUR_GARDE_CORPS);
+    r.habillage = 'garde-corps';
     return r;
   }
 

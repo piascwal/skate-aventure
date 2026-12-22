@@ -12,7 +12,8 @@ const ETAPES = 32;
 const ECART_FLIP = 6;
 /** du dessous des semelles au centre de la grille de la planche (unités) */
 const SOUS_SEMELLE = 2;
-/** rangées du bas de l'image où l'on cherche les pieds (pixels de la planche d'animation) */
+/** rangées du bas de l'image où l'on cherche les pieds (pixels de la planche d'animation) ; un personnage qui
+    tient une crosse prend tout son corps, sinon elle attire la planche */
 const BANDE_PIEDS = 14;
 
 /** poses qui tiennent la planche à bout de bras : elle est au-dessus des mains, pas sous les pieds */
@@ -82,7 +83,7 @@ function litPieds(a: Anim, colonne: number): Pieds {
   while (haut < bas && vide(haut)) haut++;
   let somme = 0;
   let n = 0;
-  for (let j = Math.max(0, bas - BANDE_PIEDS); j < bas; j++)
+  for (let j = a.crosse ? 0 : Math.max(0, bas - BANDE_PIEDS); j < bas; j++)
     for (let i = 0; i < a.largeur; i++)
       if (opaque(i, j)) {
         somme += i;

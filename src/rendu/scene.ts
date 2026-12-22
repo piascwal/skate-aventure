@@ -30,9 +30,10 @@ import { PALETTES } from './palette';
 import { dessinePublic } from './public';
 import { kitLooping } from './loopings';
 import { kitRampe } from './kit-rampe';
+import { kitJetee } from './jetee';
 import { kitRail, poteauxDansLesMurs } from './rails';
 import { dessineSkateur } from './skateur';
-import { dessineTerrain } from './terrain';
+import { type KitDessin, dessineTerrain } from './terrain';
 import { choisitMateriau } from './materiaux';
 import { type Cadre, repereMonde } from './vue';
 
@@ -78,6 +79,16 @@ function interfaceDuJeu(c: Cadre, p: Partie, v: Visuels, course?: readonly Concu
   if (course) dessineCourse(c, course);
 }
 
+/** Kits de la banque pour les barres, loopings, rampes et jetées du niveau, et ce qui porte les poteaux. */
+const piecesDuNiveau = (p: Partie, v: Visuels): KitDessin => ({
+  rail: kitRail(v.res, p.niveau.ambiance),
+  looping: kitLooping(v.res, p.niveau.ambiance),
+  rampe: kitRampe(v.res, p.niveau.lieu),
+  jetee: kitJetee(v.res, p.niveau.lieu),
+  supports: p.niveau.traces,
+  illustres: p.niveau.illustres,
+});
+
 export function dessineJeu(c0: Cadre, p: Partie, pose: Pose, lecteur: Lecteur, v: Visuels, x: Extras): void {
   const palette = PALETTES[p.niveau.ambiance];
   const s = decalageSecousse(c0.cam, c0.temps);
@@ -86,13 +97,7 @@ export function dessineJeu(c0: Cadre, p: Partie, pose: Pose, lecteur: Lecteur, v
   etalonneLieu(v.res, lieu);
   choisitMateriau(lieu);
   if (!lieu || !dessineFondImages(c, v.res, lieu)) dessineFond(c, palette, p.niveau.ambiance);
-  const pieces = {
-    rail: kitRail(v.res, p.niveau.ambiance),
-    looping: kitLooping(v.res, p.niveau.ambiance),
-    rampe: kitRampe(v.res, lieu),
-    supports: p.niveau.traces,
-    illustres: p.niveau.illustres,
-  };
+  const pieces = piecesDuNiveau(p, v);
   // décors lointains, pieds des barres posées sur les murs (que la façade cache), façades, puis le public
   dessineDecors(c, p.niveau.decors, v.res, 'lointain');
   repereMonde(c);

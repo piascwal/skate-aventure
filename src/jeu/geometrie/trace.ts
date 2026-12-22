@@ -42,6 +42,8 @@ export interface Trace {
   boucles: [number, number][];
   /** rail : hauteur au-dessus de son support à son début (les poteaux descendent jusque-là) */
   appui?: number;
+  /** rail dessiné par une pièce de décor du lieu (garde-corps de la jetée) plutôt que par le kit de barres */
+  habillage?: 'garde-corps';
   /** mur du bout du monde : on y monte et on retombe dedans, la flèche ne fait jamais sortir par le haut */
   ferme?: boolean;
   /** passerelle qui part du dessus d'un mur : son dessus s'élargit depuis l'épaisseur du couronnement */

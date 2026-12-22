@@ -34,6 +34,9 @@ export interface Anim extends FicheAnim {
   /** animation de rechange : la case de la planche à montrer pour chaque image, et si elle est tête en bas */
   cases?: readonly number[];
   renverse?: boolean;
+  /** voir la fiche du personnage (`jeu/persos/types.ts`) */
+  net?: boolean;
+  crosse?: boolean;
 }
 
 export interface Prop {
@@ -59,17 +62,14 @@ const json = async <T>(chemin: string): Promise<T> => {
   return (await r.json()) as T;
 };
 
-async function chargeAnims(
-  perso: string,
-  echelles: Readonly<Record<string, number>> = {},
-): Promise<Map<string, Anim>> {
+async function chargeAnims(perso: string, jouable?: Perso): Promise<Map<string, Anim>> {
   const anims = new Map<string, Anim>();
   const fiche = await json<{ sheets: Record<string, FichePlanche> }>(`animations/${perso}/animations.json`);
   await Promise.all(
     Object.entries(fiche.sheets).map(async ([planche, p]) => {
       const image = await chargeImage(`${RACINE}animations/${perso}/${p.file}`);
       for (const a of p.animations) {
-        const echelle = echelles[a.name] ?? echelles[planche];
+        const echelle = jouable?.echelles[a.name] ?? jouable?.echelles[planche];
         anims.set(a.name, {
           ...a,
           image,
@@ -78,6 +78,8 @@ async function chargeAnims(
           sol: p.sol,
           hauteurDebout: p.hauteurDebout,
           ...(echelle ? { echelle } : {}),
+          net: jouable?.net ?? false,
+          crosse: jouable?.crosse ?? false,
         });
       }
     }),
@@ -143,7 +145,7 @@ async function chargeAmis(ids: readonly string[]): Promise<Ressources['amis']> {
 
 /** Les animations d'un personnage jouable ; celles que la banque n'a pas pour lui sont remplacées par une autre. */
 async function chargeSkateur(res: Ressources, p: Perso): Promise<void> {
-  const anims = await chargeAnims(p.id, p.echelles);
+  const anims = await chargeAnims(p.id, p);
   for (const [nom, r] of Object.entries(p.replis)) {
     const source = anims.get(r.anim);
     if (!source || anims.has(nom)) continue;

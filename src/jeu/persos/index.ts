@@ -21,6 +21,8 @@ const MAR1: Perso = {
   planche: PLANCHES[1]!,
   replis: REPLIS_MAR1,
   echelles: ECHELLES_MAR1,
+  net: true,
+  crosse: true,
 };
 
 export const PERSOS: readonly Perso[] = [MAT, MAR1];

@@ -75,7 +75,7 @@ export const caseDe = (a: Anim, image: number): number => a.cases?.[image] ?? im
 
 export function dessineImageAnim(ctx: CanvasRenderingContext2D, a: Anim, image: number, p: Placement): void {
   const k = echelleDe(a);
-  const fine = FINES.has(a.name);
+  const fine = FINES.has(a.name) && !a.net;
   const { toile, rx, ry } = reduite(a, fine);
   ctx.save();
   ctx.translate(p.x, p.y);

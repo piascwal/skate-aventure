@@ -48,6 +48,19 @@ function matiere(c: Cadre, p: Palette, genre: 'sol' | 'module', img?: ImageRogne
 }
 
 /** Indices des points visibles (avec un point de marge de chaque côté). */
+const hauteurs = new WeakMap<Trace, [number, number]>();
+
+/** Une ligne haute passe souvent loin au-dessus de l'écran : son tablier n'est alors pas dessiné. */
+function horsDeVue(c: Cadre, t: Trace): boolean {
+  let h = hauteurs.get(t);
+  if (!h) {
+    const ys = t.points.map((p) => p.y);
+    hauteurs.set(t, (h = [Math.min(...ys), Math.max(...ys)]));
+  }
+  const demi = c.vue.hauteur / 2 + 80;
+  return h[1] < c.cam.y - demi || h[0] > c.cam.y + demi;
+}
+
 function plageVisible(t: Trace, c: Cadre): [number, number] | null {
   const [x0, x1] = visibleX(c);
   let debut = -1;
@@ -280,7 +293,8 @@ export function dessineTerrain(
   for (const t of traces) if (t.haute) matsDeVoute(c, t, kit?.supports ?? traces, kit?.looping);
   // les passerelles d'abord : le quai cache le pied de leurs piliers
   for (const t of traces)
-    if (t.genre === 'plateforme' && kit?.jetee) jeteeDuKit(c, t, kit.jetee, kit.supports);
+    if (t.haute && horsDeVue(c, t)) continue;
+    else if (t.genre === 'plateforme' && kit?.jetee) jeteeDuKit(c, t, kit.jetee, kit.supports);
     else if (t.genre === 'plateforme' && kit?.rampe) mezzanineDuKit(c, t, kit.rampe, kit.supports);
     else if (t.genre === 'plateforme' && img) passerelle(c, t);
   // sans le kit, les poteaux passent derrière le quai ; ceux du kit ont une platine posée dessus

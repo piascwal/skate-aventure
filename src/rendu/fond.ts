@@ -2,6 +2,7 @@
    chaque lieu (fond-couches.ts), de la plus lointaine à la plus proche. Tout est généré : pas d'image. */
 import { type Ambiance } from '../jeu/niveaux/types';
 import { COUCHES } from './fond-couches';
+import { type CouchesIllustrees } from './fond-outils';
 import { type Palette } from './palette';
 import { hasardGraine } from './textures';
 import { type Cadre } from './vue';
@@ -81,13 +82,13 @@ function nuages(c: Cadre, couleur: string): void {
   }
 }
 
-/** `cielIllustre` peint le ciel de la banque s'il existe (il remplace alors le dégradé, les étoiles et les nuages). */
-export function dessineFond(c: Cadre, p: Palette, ambiance: Ambiance, cielIllustre?: () => boolean): void {
+/** `banque` : ciel (il remplace le dégradé, les étoiles et les nuages) et lointain illustrés, s'ils existent. */
+export function dessineFond(c: Cadre, p: Palette, ambiance: Ambiance, banque?: CouchesIllustrees): void {
   c.ctx.setTransform(1, 0, 0, 1, 0, 0);
-  const illustre = cielIllustre?.() ?? false;
+  const illustre = banque?.ciel() ?? false;
   if (!illustre) ciel(c, p);
   if (p.nuit && !illustre) etoilesCiel(c);
   if (ambiance !== 'hangar') astre(c, p);
   if (p.nuages && !illustre) nuages(c, p.nuages);
-  COUCHES[ambiance](c, p);
+  COUCHES[ambiance](c, p, banque?.lointain);
 }

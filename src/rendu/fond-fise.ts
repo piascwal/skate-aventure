@@ -73,9 +73,27 @@ function gradins(c: Cadre, p: Palette): void {
   });
 }
 
-export function fise(c: Cadre, p: Palette): void {
-  villeLointaine(c, p);
-  platanes(c);
+/** La berge de ce côté-ci de l'eau, sous les gradins : herbe sèche et terre battue, en touffes régulières. */
+function berge(c: Cadre): void {
+  const base = horizon(c, 0.6, 40) - 4 * c.zoom * 0.6;
+  bloc(c.ctx, '#cdb27a', 0, base, c.largeur, c.hauteur);
+  bloc(c.ctx, '#8f9a4c', 0, base, c.largeur, 7 * c.zoom);
+  bloc(c.ctx, '#5a4a6a', 0, base, c.largeur, Math.max(1, c.zoom));
+  colonnes(c, 0.6, 26, (i, x, z) => {
+    const y = base + (12 + hasard(i) * 150) * z;
+    bloc(c.ctx, hasard(i + 3) < 0.5 ? '#a9a058' : '#b89a66', x, y, (8 + hasard(i + 1) * 14) * z, 2 * z);
+    bloc(c.ctx, '#8f9a4c', x + 9 * z, base + 7 * c.zoom, (6 + hasard(i + 2) * 12) * z, 3 * z);
+  });
+}
+
+/** `lointain` : les berges du Lez illustrées (banque), à la place de la ville et des platanes en code. */
+export function fise(c: Cadre, p: Palette, lointain?: () => boolean): void {
+  const illustre = lointain?.() ?? false;
+  if (!illustre) {
+    villeLointaine(c, p);
+    platanes(c);
+  }
   structures(c, p);
+  if (illustre) berge(c);
   gradins(c, p);
 }

@@ -118,7 +118,7 @@ function ville(c: Cadre, p: Palette): void {
   });
 }
 
-export const COUCHES: Record<Ambiance, (c: Cadre, p: Palette) => void> = {
+export const COUCHES: Record<Ambiance, (c: Cadre, p: Palette, lointain?: () => boolean) => void> = {
   jour: port,
   couchant: ville,
   hangar,

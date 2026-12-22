@@ -3,6 +3,7 @@
    Les couches s'accrochent à la hauteur du sol autour du skateur (lissée), pas à la caméra seule. */
 import { type Ressources } from '../moteur/banque';
 import { type ImageRognee } from '../moteur/images';
+import { type CouchesIllustrees } from './fond-outils';
 import { type Cadre } from './vue';
 
 /** vitesse de défilement de chaque couche (1 = comme la piste) */
@@ -131,9 +132,8 @@ function ciel(c: Cadre, img: ImageRognee, horizon: number): void {
     );
 }
 
-/** Dessine ciel, lointain et milieu ; faux si le lieu n'a pas d'illustrations dans la banque. */
 /** Le ciel illustré seul (« <id>-ciel »), pour un niveau dont les autres couches sont encore dessinées en code. */
-export function cielIllustre(c: Cadre, res: Ressources, id: string): boolean {
+function cielIllustre(c: Cadre, res: Ressources, id: string): boolean {
   const fond = image(res, `${id}-ciel`);
   if (!fond) return false;
   c.ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -141,6 +141,23 @@ export function cielIllustre(c: Cadre, res: Ressources, id: string): boolean {
   return true;
 }
 
+/** Le lointain illustré seul (« <id>-lointain »), son eau prolongée jusqu'en bas ; faux s'il n'existe pas. */
+function lointainIllustre(c: Cadre, res: Ressources, id: string): boolean {
+  const img = image(res, `${id}-lointain`);
+  if (!img) return false;
+  const horizon = ligneSol(c, VERTICAL.lointain) + ENFONCE.lointain;
+  prolonge(c, img, horizon, c.hauteur);
+  couche(c, img, PARALLAXE.lointain, horizon);
+  return true;
+}
+
+/** Les couches de la banque d'un niveau dont le reste du fond est dessiné en code. */
+export const couchesIllustrees = (c: Cadre, res: Ressources, id: string): CouchesIllustrees => ({
+  ciel: () => cielIllustre(c, res, id),
+  lointain: () => lointainIllustre(c, res, id),
+});
+
+/** Dessine ciel, lointain et milieu ; faux si le lieu n'a pas d'illustrations dans la banque. */
 export function dessineFondImages(c: Cadre, res: Ressources, lieu: string): boolean {
   const fond = image(res, `${lieu}-ciel`);
   if (!fond) return false;

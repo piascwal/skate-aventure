@@ -257,7 +257,8 @@ peint, tramway à câble. La chaussée (trottoir, rails) vient de `Palette.rue` 
 
 **The Big One** (`niveaux/big-one.ts`, niveau 6) : un stade plein, de nuit, et sa méga-rampe : planches sur échafaudage
 (`Palette.echafaudage`), tribunes, écran géant (`rendu/fond-big-one.ts`). Aucune marque ni nom d'événement réel. Ces deux
-lieux ont une arche d'arrivée dessinée en code (`rendu/arche.ts`).
+lieux, Marseille et Barcelone ont une arche d'arrivée à damier dessinée en code (`rendu/arche.ts`) : celle du festival
+est réservée au FISE.
 
 **Ordre des niveaux** : les sauvegardes sont rangées par numéro de niveau. Changer l'ordre demande d'augmenter `PARCOURS`
 et de compléter `remetEnOrdre` (`ui/preferences.ts`, vérifié par `tests/parcours.test.ts`), et la version du protocole.

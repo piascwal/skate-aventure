@@ -145,7 +145,12 @@ function passants(c: Cadre, o: Objets, res: Ressources): void {
 }
 
 /** Couleur de l'arche dessinée en code, dans les lieux où celle du festival n'a rien à faire. */
-const ARCHES: Partial<Record<string, string>> = { 'san-francisco': '#d8482e', 'big-one': '#ffe14a' };
+const ARCHES: Partial<Record<string, string>> = {
+  port: '#f6965e',
+  ville: '#c8323c',
+  'san-francisco': '#d8482e',
+  'big-one': '#ffe14a',
+};
 
 export function dessineObjets(
   c: Cadre,

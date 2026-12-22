@@ -8,6 +8,7 @@ import {
   sonsEntre,
 } from '../src/jeu/histoire/papier/etat';
 import { FILMS_PAPIER } from '../src/jeu/histoire/papier/films';
+import { mesures } from '../src/jeu/musique/partition';
 import { persoDe } from '../src/jeu/persos';
 
 const fiche = (perso: string) => `public/sprites/animations/${perso}/animations.json`;
@@ -70,5 +71,20 @@ describe('films « livre animé »', () => {
   it('les mots tiennent à l’écran', () => {
     for (const m of FILMS_PAPIER.flatMap((f) => f.plans.flatMap((p) => p.mots)))
       expect(m.texte.length * 6 * m.taille, m.texte).toBeLessThan(320);
+  });
+
+  it('les légendes restent dans la bande du bas et le temps d’être lues', () => {
+    for (const m of FILMS_PAPIER.flatMap((f) => f.plans.flatMap((p) => p.mots))) {
+      if (!m.enBas) continue;
+      const demi = 3.5 * m.taille;
+      expect(m.y + demi, m.texte).toBeLessThanOrEqual(-3);
+      expect(m.y - demi, m.texte).toBeGreaterThanOrEqual(-32);
+      expect(m.fin - m.debut - m.texte.length / m.cadence!, m.texte).toBeGreaterThan(0.8);
+    }
+  });
+
+  it('la musique de chaque plan dure exactement autant que lui', () => {
+    for (const p of FILMS_PAPIER.flatMap((f) => f.plans))
+      expect(mesures(p.musique.reduce((s, x) => s + x.mesures, 0))).toBeCloseTo(p.duree, 6);
   });
 });

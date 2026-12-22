@@ -262,6 +262,13 @@ plans est pure et testée (`etat.ts`). Three.js est un fichier à part, téléch
 (`ui/projection-papier.ts`), et toute sa mémoire est rendue à la fin ; sans 3D, le film en 2D du niveau prend la suite.
 Niveaux faits : le port (`film-port.ts`) ; les autres gardent leur film en 2D (`papier/films.ts` fait le choix).
 
+**Bande son des films** (`jeu/musique/partition.ts`, `moteur/orchestre/`, `ui/bande-son.ts`) : un morceau punk rock à
+cuivres, original, écrit en notes et synthétisé par le téléphone (aucun fichier audio, donc rien de plus à garder hors
+ligne). Chaque plan dit quel genre il veut (`musique: [{ genre: 'refrain', mesures: 8 }]`) et sa durée s'écrit en
+`mesures(n)` : la musique change avec l'image. Elle est enregistrée une fois pendant le chargement, puis c'est elle qui
+donne l'heure au film. `FilmPapier.ton` décale tout le morceau. Les légendes (`dit`) passent sur un deuxième carton
+au-delà de deux lignes ; `tests/papier.test.ts` vérifie qu'elles tiennent dans la bande et restent lisibles.
+
 **Films en 2D** : dessinés dans le même tampon en vrais pixels que le jeu (pixels de MAT en nombre entier de pixels
 du tampon). Chaque plan peut avoir un mouvement de caméra (`camera` : travelling, coup de zoom en paliers
 entiers) ; le fond suit moins la caméra que les personnages, ce qui donne du relief.

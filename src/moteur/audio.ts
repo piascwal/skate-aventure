@@ -13,6 +13,16 @@ export interface Note {
   vers?: number;
 }
 
+/** Morceau en cours de lecture. */
+export interface Lecture {
+  /** où en est le morceau (s) */
+  position(): number;
+  arrete(): void;
+}
+
+/** entrée et sortie en douceur d'un morceau (s) */
+const FONDU = 0.02;
+
 export class Audio {
   private ctx: AudioContext | null = null;
   private maitre: GainNode | null = null;
@@ -59,6 +69,33 @@ export class Audio {
 
   get maintenant(): number {
     return this.ctx?.currentTime ?? 0;
+  }
+
+  /** Le son sort-il vraiment ? (faux avant le premier geste, ou en arrière-plan) */
+  get enMarche(): boolean {
+    return this.ctx?.state === 'running';
+  }
+
+  /** Lit un morceau enregistré, à partir de `depuis` secondes. Suit le volume et la coupure du son du jeu. */
+  lit(morceau: AudioBuffer, depuis: number, volume: number): Lecture | null {
+    const { ctx, maitre } = this;
+    if (!ctx || !maitre) return null;
+    const src = ctx.createBufferSource();
+    src.buffer = morceau;
+    const g = ctx.createGain();
+    g.gain.setValueAtTime(0, ctx.currentTime);
+    g.gain.linearRampToValueAtTime(volume, ctx.currentTime + FONDU);
+    src.connect(g).connect(maitre);
+    src.start(0, depuis);
+    const debut = ctx.currentTime - depuis;
+    return {
+      position: () => ctx.currentTime - debut,
+      arrete: () => {
+        g.gain.cancelScheduledValues(ctx.currentTime);
+        g.gain.setTargetAtTime(0, ctx.currentTime, FONDU);
+        src.stop(ctx.currentTime + FONDU * 6);
+      },
+    };
   }
 
   /** Joue des notes ; `debut` absolu (temps du contexte) pour la musique, sinon maintenant. */

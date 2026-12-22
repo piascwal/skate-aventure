@@ -4,15 +4,21 @@ import { Tortue } from '../jeu/geometrie/tortue';
 import { type Cinematique, avanceCinematique, creeCinematique, suivante } from '../jeu/histoire/cinematique';
 import { type Clip, imageClip, planSuivant } from '../jeu/histoire/clip';
 import { type Chapitre } from '../jeu/histoire/scenario';
-import { type Son } from '../jeu/partie';
 import { type FilmPapier } from '../jeu/histoire/papier/types';
 import { dessineClip } from '../rendu/clip';
 import { type Ambiance } from '../jeu/niveaux/types';
+import { type Audio } from '../moteur/audio';
 import { type Plateau, dessineCinematique } from '../rendu/cinematique';
 import { type Visuels } from '../rendu/scene';
 import { type Cadre } from '../rendu/vue';
 import { bouton, el } from './dom';
 import { ProjectionPapier } from './projection-papier';
+
+/** Un film « livre animé » a sa propre bande son ; `enPlat` lance la musique d'un film en 2D (ou d'un film dont la 3D a échoué). */
+export interface SonDuFilm {
+  audio: Audio;
+  enPlat: () => void;
+}
 
 export class Histoire {
   private readonly cin: Cinematique;
@@ -30,10 +36,16 @@ export class Histoire {
     private readonly fin: () => void,
     clip: Clip | null = null,
     papier: FilmPapier | null = null,
-    bruite: (s: Son) => void = () => {},
+    son: SonDuFilm | null = null,
   ) {
     // si la 3D n'est pas disponible, on retombe sur le film en 2D
-    this.papier = papier && new ProjectionPapier(papier, () => (this.papier = null), bruite);
+    const enPlat = () => {
+      this.papier?.libere();
+      this.papier = null;
+      son?.enPlat();
+    };
+    this.papier = papier && son && new ProjectionPapier(papier, enPlat, son.audio);
+    if (!this.papier) son?.enPlat();
     this.film = clip ? { clip, temps: 0 } : null;
     this.cin = creeCinematique(chapitre);
     this.plateau = { sol: new Tortue(-400, 0).droit(3200).fin(0, 'sol'), ambiance };

@@ -128,6 +128,10 @@ escalier) est décrit dans `niveaux/modules-ville.ts` (profil relevé sur l'imag
 de trois quarts). « Jouer » reprend l'histoire au premier niveau pas encore terminé ; « Niveaux » lance directement
 un niveau, sans l'histoire.
 
+**Mémoire** : les planches d'animation (cases de 256 px) sont réduites une fois à l'échelle d'affichage
+(`reduite` de `rendu/sprite.ts`), cinq fois moins de mémoire d'image ; mesures avec `outils/lag.cjs`.
+La caméra ne dépasse jamais le début du monde (`camera.ts`) : on ne voit plus le vide derrière le départ.
+
 **Barres** (`rendu/rails.ts`, `rendu/rails-profil.ts`) : un mélange voulu. Les barres posées sur une route vue
 en profondeur gardent le kit un peu décalé (`kit-rail`) ; celles posées sur un module, une mezzanine, ou très
 hautes, sont de profil (`kit-rail-profil` : fût à fourche, tour en treillis au-delà de 160).

@@ -28,6 +28,7 @@ import { type Lecteur } from './lecteur';
 import { dessineDecors, dessineObjets } from './objets';
 import { PALETTES } from './palette';
 import { dessinePublic } from './public';
+import { dessineMassifs } from './massifs';
 import { kitLooping } from './loopings';
 import { kitRampe } from './kit-rampe';
 import { kitJetee } from './jetee';
@@ -101,11 +102,12 @@ export function dessineJeu(c0: Cadre, p: Partie, pose: Pose, lecteur: Lecteur, v
   // décors lointains, pieds des barres posées sur les murs (que la façade cache), façades, puis le public
   dessineDecors(c, p.niveau.decors, v.res, 'lointain');
   repereMonde(c);
+  dessineMassifs(c, p.niveau, v.res);
   if (pieces.rail) poteauxDansLesMurs(c, p.niveau.traces, pieces.rail, pieces);
   dessineDecors(c, p.niveau.decors, v.res, 'facade');
   dessinePublic(c, p.niveau.publics, v.res, palette, x.ferveur, p.niveau.lieu);
   repereMonde(c);
-  const traces = p.niveau.traces.filter((t) => !p.niveau.illustres.includes(t.id));
+  const traces = p.niveau.traces.filter((t) => !p.niveau.illustres.includes(t.id) && !(t.haute && t.massif));
   const sol = lieu ? v.res.props.get(`${lieu}-sol`)?.images[0] : undefined;
   if (scene) dessineScene(c, p.niveau.traces, scene, v.res, x.ferveur);
   dessineTerrain(c, traces, palette, sol, pieces);

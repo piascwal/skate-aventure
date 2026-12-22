@@ -1,6 +1,7 @@
 /* Les lignes de la station. La piste descend la montagne en bas ; au-dessus, une ligne de crête, faite de
    passerelles de plus en plus basses, qu'on peut quitter ou reprendre en route. */
 import { type Constructeur } from './constructeur';
+import { poseSurMassif } from './massifs';
 import { descend, finitSur, ligne, monte, type Morceau, pisteDuNiveau } from './lignes';
 
 const CRETE: Morceau[] = [
@@ -25,11 +26,11 @@ const CRETE: Morceau[] = [
   { trou: 220, chute: 70, nom: 'LA DEUXIÈME CRÊTE' },
   { boost: true },
   { barre: 420 },
-  { plat: 300 },
+  { plat: 700 },
   { trou: 220, chute: 100, nom: 'LE BORD DU VIDE' },
   { plat: 400 },
   { boost: true },
-  { plat: 1500 },
+  { plat: 1100 },
   { pente: 1200, chute: 560 },
   { boost: true },
   { barre: 420 },
@@ -46,8 +47,9 @@ const CRETE: Morceau[] = [
 export function lignesDeLaStation(k: Constructeur): void {
   const crete = ligne(k, 3550, -1090, CRETE);
   monte(k, pisteDuNiveau(k, 3100, 'sol'), 3100, crete[0]!, 3700);
-  descend(k, crete[1]!, 6600, pisteDuNiveau(k, 7600, 'plateforme'), 7480);
-  descend(k, crete[4]!, 12450, pisteDuNiveau(k, 13600, 'sol'), 13600);
+  descend(k, crete[1]!, 6700, pisteDuNiveau(k, 7600, 'plateforme'), 7520);
+  descend(k, crete[4]!, 12830, pisteDuNiveau(k, 13950, 'sol'), 13950);
   monte(k, pisteDuNiveau(k, 15200, 'sol'), 15200, crete[5]!, 16150);
+  poseSurMassif(k, crete[5]!);
   finitSur(k, crete, pisteDuNiveau(k, 21100, 'sol'), 21100);
 }

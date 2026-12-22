@@ -52,6 +52,8 @@ export interface Trace {
   haute?: boolean;
   /** mur où l'on fait des wall rides : on s'y accroche en l'air, et l'on en repart dans l'autre sens */
   mur?: boolean;
+  /** portée par un massif (niveaux/massifs.ts) : ni mâts ni tablier */
+  massif?: boolean;
   /** passerelle qui part du dessus d'un mur : son dessus s'élargit depuis l'épaisseur du couronnement */
   depuisMur?: boolean;
   /** courbe de mini-rampe : au bord, le saut part toujours tout droit, d'une hauteur plafonnée */

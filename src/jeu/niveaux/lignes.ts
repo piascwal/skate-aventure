@@ -9,7 +9,7 @@
 import { Tortue } from '../geometrie/tortue';
 import { type Trace } from '../geometrie/trace';
 import { type Constructeur } from './constructeur';
-import { boucleVolante, tremplinDeVol, voute } from './voltige';
+import { type Piste, boucleVolante, tremplinDeVol, voute } from './voltige';
 
 /** Un morceau de ligne. `trou` : largeur du vide, la suite étant `chute` plus bas (positif = plus bas). */
 export type Morceau =
@@ -132,12 +132,12 @@ export function pisteDuNiveau(k: Constructeur, x: number, genre: 'sol' | 'platef
 }
 
 /** Saut tête en bas depuis une ligne : la suivante commence 800 plus loin et 200 plus haut. */
-export function sautEnVoute(k: Constructeur, de: Trace, x: number): void {
-  voute(k, tremplinDeVol(k, de, x, 190, 56), 0.34, 360, 5);
+export function sautEnVoute(k: Constructeur, de: Trace, x: number): Piste {
+  return voute(k, tremplinDeVol(k, de, x, 190, 56), 0.34, 360, 5);
 }
 
 /** Looping suspendu au-dessus d'une ligne : la suivante commence 210 plus loin et 205 plus haut
     (plus près, un saut droit vers le haut depuis le tremplin retomberait dessus). */
-export function sautEnBoucle(k: Constructeur, de: Trace, x: number, choix?: 'haut'): void {
-  boucleVolante(k, tremplinDeVol(k, de, x, 150, 90, choix), 0.34, 170);
+export function sautEnBoucle(k: Constructeur, de: Trace, x: number, choix?: 'haut'): Piste {
+  return boucleVolante(k, tremplinDeVol(k, de, x, 150, 90, choix), 0.34, 170);
 }

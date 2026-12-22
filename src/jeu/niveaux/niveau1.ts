@@ -11,7 +11,7 @@ import { barreMontante, chantier, tourDesGrues } from './niveau1-hauteurs';
 import { jetee } from './niveau1-jetee';
 import { cheminsDuBas } from './niveau1-bas';
 import { criee } from './niveau1-criee';
-import { FUNBOX, MURET, QUARTER, RAMBARDE, moduleSur, poseModule } from './modules-illustres';
+import { FUNBOX, MURET, RAMBARDE, moduleSur, poseModule } from './modules-illustres';
 import { lignesDuPort } from './port-lignes';
 import { type Niveau } from './types';
 
@@ -68,13 +68,13 @@ function modulesIllustres(k: Constructeur, sol: Trace, escalier: Vec): void {
     points: 600,
   });
   k.gaps.push({ nom: 'PAR-DESSUS LA FUNBOX', x0: 20880, x1: 21120, vers, points: 500 });
-  k.gaps.push({ nom: 'TRANSFERT DU QUAI', x0: 33760, x1: 33990, vers, points: 900 });
   moduleSur(k, sol, FUNBOX, 20850, 300);
   k.etoilesArc(20870, k.yA(sol, 20870) - 90, 7, 260, 50);
   poseModule(k, MURET, 28800, k.yA(sol, 28800), 300);
   k.etoilesAuDessus(sol, 28820, 90, 7, 40);
-  moduleSur(k, sol, QUARTER, 33600, 240);
-  k.etoilesArc(33760, k.yA(sol, 33760) - 260, 9, 700, 200);
+  // pas de lanceur ici : il ferait passer par-dessus la Sky Line de la jetée
+  poseModule(k, MURET, 33560, k.yA(sol, 33560), 300);
+  k.etoilesAuDessus(sol, 33580, 90, 7, 40);
 }
 
 /** Départ : on apprend à pousser, la descente donne de la vitesse, le looping la récompense. */

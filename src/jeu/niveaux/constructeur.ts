@@ -9,6 +9,7 @@ import {
   type Ambiance,
   type Decor,
   type Gap,
+  type Massif,
   type GenrePnj,
   type Niveau,
   type ObjetNiveau,
@@ -38,6 +39,7 @@ export class Constructeur {
   readonly objets: ObjetNiveau[] = [];
   readonly decors: Decor[] = [];
   readonly illustres: number[] = [];
+  readonly massifs: Massif[] = [];
   readonly gaps: Gap[] = [];
   /** lieu illustré : choisit les images des murs (« <lieu>-mur ») */
   lieu = 'port';
@@ -274,6 +276,7 @@ export class Constructeur {
       objets: this.objets,
       decors: ordreDesDecors(this.decors),
       illustres: this.illustres,
+      massifs: this.massifs,
       gaps: this.gaps,
       publics: this.publics,
       depart,

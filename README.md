@@ -215,9 +215,16 @@ dessus par la voltige. Rater un trou n'arrête rien : on continue sur la ligne d
 `Trace.haute` (mâts espacés jusqu'au sol, dans `rendu/voutes.ts`) et le fond suit le sol qui passe dessous. Le
 chemin sans rien tenir reste celui du niveau d'origine. Vérifié par `tests/lignes.test.ts`.
 
-**Voltige** (`niveaux/voltige.ts`, dessin `rendu/voutes.ts`) : les phases à grande vitesse. Un booster lance sur
+**Massifs** (`niveaux/massifs.ts`, dessin `rendu/massifs.ts`) : au lieu de flotter sur des mâts, une ligne haute peut
+courir sur le dessus d'un grand mur (`poseSurMassif`) et une Sky Line s'accrocher à sa façade (`adosse`). La façade
+vient de la banque quand le lieu en a une (`<lieu>-mur`), sinon c'est une falaise ou du béton dessinés en code.
+
+**Choix** : un tremplin, un quarter ou une barre ne doit jamais faire passer par-dessus un embranchement
+(`tests/pieges.test.ts` lance le skateur de chacun d'eux et vérifie qu'il retombe avant le panneau).
+
+**Voltige**, ou « Sky Lines » (`niveaux/voltige.ts`, dessin `rendu/voutes.ts`) : les phases à grande vitesse. Un booster lance sur
 un tremplin, on s'envole, et l'on se pose sur une piste suspendue où l'on roule la tête en bas. Trois pièces à
-enchaîner : `voute` (plafond pris vers l'avant, « UPSIDE DOWN »), `creux` (rampe en l'air qui relance vers la voûte
+enchaîner : `voute` (plafond pris vers l'avant, « SKY ARCH »), `creux` (« SKY BOWL », rampe en l'air qui relance vers la voûte
 suivante) et `boucleVolante` (looping suspendu pris à la verticale, « SKY LOOP ») ; `palier` pose la plateforme où
 l'on retombe. Chaque vol est réglé d'avance (`Trace.envol` : vitesse, rotation, trajectoire guidée) et la piste
 suivante est posée là où il arrive. Trop lent (`mini`), on sort comme d'une rampe et l'on retombe sur le sol, qui

@@ -112,7 +112,7 @@ export function voute(k: Constructeur, de: Piste, duree: number, rayon: number, 
   const bout = t.position;
   // on y roule à l'envers du tracé : la surface est dessous
   const trace = k.ajoutePoints(t.fin(0, 'voute').points.reverse(), 'voute');
-  trace.figure = { nom: 'UPSIDE DOWN', points: 600 };
+  trace.figure = { nom: 'SKY ARCH', points: 600 };
   k.etoilesSur(trace, trace.longueur - EVASEMENT, 20, 7);
   const p: Piste = { trace, cote: -1, bout, cap: sortie };
   lache(p, -180 - sortie);
@@ -124,6 +124,7 @@ export function creux(k: Constructeur, de: Piste, duree: number, rayon: number, 
   const a = vers(k, de, VITESSE_SORTIE, duree, (q) => q.cap - RACCORD - de.cap - 180);
   const t = pisteEn(a, a.cap - RACCORD).courbeVers(rayon, -sortie);
   const trace = k.ajoute(t, 'voute');
+  trace.figure = { nom: 'SKY BOWL', points: 400 };
   k.etoilesSur(trace, 30, trace.longueur - 10, 5);
   return { trace, cote: 1, bout: t.position, cap: -sortie };
 }

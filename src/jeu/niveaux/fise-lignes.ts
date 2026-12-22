@@ -1,6 +1,7 @@
 /* Les lignes du FISE. En bas, le street et les bowls ; au milieu, le deck suspendu ; tout en haut, au-dessus du
    module géant, une ligne qu'on gagne en enchaînant un looping suspendu et une voûte. */
 import { type Constructeur } from './constructeur';
+import { poseSurMassif } from './massifs';
 import {
   descend,
   finitSur,
@@ -24,12 +25,12 @@ const SOMMET: Morceau[] = [
   { boost: true },
   { bosse: 320, haut: 50 },
   { barre: 420 },
-  { plat: 200 },
+  { plat: 550 },
   { trou: 220, chute: 70, nom: 'LE GRAND FRISSON' },
-  { plat: 300 },
+  { plat: 100 },
   { boost: true },
   { barre: 420 },
-  { plat: 200 },
+  { plat: 50 },
   { trou: 220, chute: 100, nom: 'LA DERNIÈRE MARCHE' },
   { plat: 300 },
   { boost: true },
@@ -43,7 +44,8 @@ const SOMMET: Morceau[] = [
 
 export function lignesDuFise(k: Constructeur): void {
   const tribune = ligne(k, 4900, -620, TRIBUNE);
-  monte(k, pisteDuNiveau(k, 4500, 'sol'), 4500, tribune[0]!, 5050);
+  monte(k, pisteDuNiveau(k, 4760, 'sol'), 4760, tribune[0]!, 5300);
+  poseSurMassif(k, tribune[0]!);
   finitSur(k, tribune, pisteDuNiveau(k, 8150, 'sol'), 8150);
   sautEnBoucle(k, tribune[0]!, 6800);
 
@@ -52,7 +54,7 @@ export function lignesDuFise(k: Constructeur): void {
 
   const sommet = ligne(k, 8700, -1025, SOMMET);
   const deck = pisteDuNiveau(k, 12700, 'plateforme');
-  descend(k, sommet[1]!, 12100, deck, 12750);
+  descend(k, sommet[1]!, 12470, deck, 13100);
   monte(k, deck, 12450, sommet[2]!, 13000);
   monte(k, pisteDuNiveau(k, 14930, 'sol'), 14930, sommet[3]!, 15500);
   finitSur(k, sommet, pisteDuNiveau(k, 17700, 'sol'), 17700);

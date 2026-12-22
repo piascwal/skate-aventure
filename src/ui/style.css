@@ -916,3 +916,80 @@ button {
     width: min(86vw, 520px);
   }
 }
+
+/* --- Chargement des vidéos et du replay en 3D (ui/chargement.ts) --- */
+#chargement {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #2a1c33;
+  pointer-events: none;
+}
+
+/* le bas de la scène est le bord de la route */
+#chargement .scene {
+  position: absolute;
+  inset: 0 0 30%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  /* tout en haut du ciel du port, sur un écran en hauteur */
+  background: #190e2c;
+}
+
+#chargement .couche {
+  position: absolute;
+  left: 0;
+  bottom: calc(var(--pixel) * 6);
+  background-repeat: repeat-x;
+  image-rendering: pixelated;
+  will-change: transform;
+}
+
+#chargement .mat {
+  overflow: hidden;
+  z-index: 1;
+}
+
+#chargement canvas {
+  display: block;
+  image-rendering: pixelated;
+  will-change: transform;
+}
+
+#chargement .route {
+  position: relative;
+  flex: none;
+  align-self: flex-start;
+  width: calc(100% + var(--carreau));
+  height: calc(var(--pixel) * 7);
+  margin-top: calc(var(--pixel) * -3);
+  border-top: var(--pixel) solid var(--encre);
+  background:
+    linear-gradient(90deg, var(--or) 0 50%, transparent 50%) 0 calc(var(--pixel) * 3) / var(--carreau)
+      var(--pixel) repeat-x,
+    #4b3a5e;
+  will-change: transform;
+}
+
+#chargement .mots {
+  --n: 2;
+  position: absolute;
+  inset: 70% 0 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: calc(var(--pixel) * 2);
+  color: var(--or);
+}
+
+#chargement.part {
+  opacity: 0;
+  transition: opacity 0.3s 0.12s;
+}
+
+#chargement.part .mat {
+  transform: translateX(75vw);
+  transition: transform 0.4s ease-in;
+}

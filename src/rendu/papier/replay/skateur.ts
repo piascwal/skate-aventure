@@ -63,7 +63,7 @@ export class SkateurReplay {
 
   private decoupePlanche(a: Anim, image: number, m: NonNullable<ReturnType<typeof mouvementDe>>, p: number) {
     const { grille, cle, x, y } = planchePour(a, image, m, p, MAT.planche);
-    return { d: this.textures.dessin(`planche-${cle}`, () => grille, 1), x, y };
+    return { d: this.textures.dessin(`planche-${cle}`, () => grille), x, y };
   }
 
   private pose(f: Feuille, d: Decoupage, l: number, h: number): void {
@@ -115,7 +115,7 @@ export class SkateurReplay {
     const d = this.textures.case(x.a, x.image);
     const k = echelleDe(x.a);
     this.pose(f, d, d.largeur * k * i.sens, d.hauteur * k);
-    const haut = (x.a.sol + d.marge - d.hauteur / 2) * k;
+    const haut = (x.a.sol - d.hauteur / 2) * k;
     f.position.set(i.x + Math.sin(i.angle) * haut, -i.y + Math.cos(i.angle) * haut, z + EMPREINTES.z);
     f.rotation.z = -i.angle;
     f.visible = true;

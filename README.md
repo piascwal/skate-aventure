@@ -49,6 +49,9 @@ un joystick (flèches, stick ou joystick tactile) et trois boutons : Saut, Trick
   `rythme.ts`) et se remet de face sur une paroi. Ce qui passerait devant le skateur est percé (`percee.ts`).
   Three.js n'est chargé qu'à l'ouverture ; tout est rendu au retour. Sans WebGL, si ça rame (`fluidite.ts`) ou avec le
   réglage `troisD` coupé, c'est le ralenti dessiné par le jeu.
+- **Écran de chargement** (`ui/chargement.ts`) : avant une vidéo ou le replay en 3D, MAT roule devant le port dès l'appui.
+  Seuls des calques bougent (`animate` sur `transform` et `opacity`) : le navigateur les anime même quand la préparation
+  bloque le processeur, alors ne rien y dessiner image par image. Il reste au moins 0,9 s, sans clignoter.
 - **Figures composées** (`src/jeu/tricks/composees.ts`) : le premier flip d'un saut est un flip de base, parfois
   (`chanceInventeeAuPremier`) une figure inventée ; les suivants du même saut combinent des poses du corps déjà
   dans la banque (`tricks/poses.ts` : sommeil, course, salto…) et la planche dessinée en code. Le joystick

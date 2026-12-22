@@ -6,13 +6,15 @@ import { type Material, type PerspectiveCamera, Vector2, Vector3 } from 'three';
 const RAYON = 40;
 /** ce qui dépasse à peine de la piste, ou de la feuille du skateur, n'est pas percé (unités) */
 const MARGES = { haut: 1.5, devant: 0.5 };
+/** en l'air, on perce aussi un peu sous ses pieds : il n'y a pas de piste à garder */
+const SOUS_LES_PIEDS = -10;
 const MILIEU = 25;
 
 const SOMMET = `#include <project_vertex>
   vMonde = (modelMatrix * vec4(transformed, 1.0)).xyz;`;
 
 const TROU = `#include <clipping_planes_fragment>
-  if (vViewPosition.z < uDevant && dot(vMonde - uPieds, uHaut) > ${MARGES.haut.toFixed(1)}) {
+  if (vViewPosition.z < uDevant && dot(vMonde - uPieds, uHaut) > uSeuil) {
     float ecart = distance(gl_FragCoord.xy, uCentre) / uRayon;
     bool damier = mod(floor(gl_FragCoord.x / 2.0) + floor(gl_FragCoord.y / 2.0), 2.0) < 0.5;
     if (ecart < 0.82 || (ecart < 1.0 && damier)) discard;
@@ -25,6 +27,7 @@ export class Percee {
     uDevant: { value: 0 },
     uPieds: { value: new Vector3() },
     uHaut: { value: new Vector3(0, 1, 0) },
+    uSeuil: { value: MARGES.haut },
   };
 
   /** À appeler sur chaque matière qui pourrait passer devant lui. */
@@ -33,16 +36,17 @@ export class Percee {
       Object.assign(s.uniforms, this.valeurs);
       s.vertexShader = `varying vec3 vMonde;\n${s.vertexShader.replace('#include <project_vertex>', SOMMET)}`;
       s.fragmentShader = `varying vec3 vMonde;
-uniform vec2 uCentre; uniform float uRayon; uniform float uDevant; uniform vec3 uPieds; uniform vec3 uHaut;
+uniform vec2 uCentre; uniform float uRayon; uniform float uDevant; uniform vec3 uPieds; uniform vec3 uHaut; uniform float uSeuil;
 ${s.fragmentShader.replace('#include <clipping_planes_fragment>', TROU)}`;
     };
     m.customProgramCacheKey = () => 'percee';
   }
 
   /** `angle` : celui du skateur (radians) ; la caméra est déjà placée, l'image fait `l` × `h` pixels. */
-  maj(camera: PerspectiveCamera, pieds: Vector3, angle: number, l: number, h: number): void {
+  maj(camera: PerspectiveCamera, pieds: Vector3, angle: number, enLAir: boolean, l: number, h: number): void {
     const v = this.valeurs;
     v.uPieds.value.copy(pieds);
+    v.uSeuil.value = enLAir ? SOUS_LES_PIEDS : MARGES.haut;
     v.uHaut.value.set(Math.sin(angle), Math.cos(angle), 0);
     camera.updateMatrixWorld();
     const centre = pieds.clone().addScaledVector(v.uHaut.value, MILIEU);

@@ -20,19 +20,19 @@ type Angle = Pick<VueReplay, 'tour' | 'haut' | 'dist'>;
 
 /** le cadrage du jeu : de face, 330 unités de haut avec un champ de 30° */
 const FACE: Angle = { tour: 0, haut: 0, dist: 616 };
-const ELAN: Angle = { tour: -36, haut: 9, dist: 360 };
+const ELAN: Angle = { tour: -36, haut: 9, dist: 430 };
 /** une prise par figure, dans cet ordre, en boucle ; tour positif : la caméra est devant le skateur */
 const PRISES: readonly Angle[] = [
-  { tour: 34, haut: 7, dist: 285 },
-  { tour: -30, haut: 17, dist: 335 },
-  { tour: 14, haut: 4, dist: 250 },
-  { tour: -42, haut: 10, dist: 300 },
-  { tour: 40, haut: 20, dist: 340 },
+  { tour: 34, haut: 7, dist: 350 },
+  { tour: -30, haut: 17, dist: 400 },
+  { tour: 14, haut: 4, dist: 315 },
+  { tour: -42, haut: 10, dist: 365 },
+  { tour: 40, haut: 20, dist: 405 },
 ];
-const BARRE: Angle = { tour: 42, haut: 9, dist: 265 };
-const FIN: Angle = { tour: 0, haut: 13, dist: 520 };
+const BARRE: Angle = { tour: 42, haut: 9, dist: 330 };
+const FIN: Angle = { tour: 0, haut: 13, dist: 560 };
 /** demi-tour autour du skateur au sommet d'un grand saut */
-const ORBITE = { tour: 50, haut: 6, dist: 270 };
+const ORBITE = { tour: 50, haut: 6, dist: 340 };
 /** on ne change pas de prise plus souvent (s de replay) */
 const ECART_PRISES = 0.5;
 const REPRISE_FACE = 0.12;

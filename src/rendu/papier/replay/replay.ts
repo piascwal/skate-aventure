@@ -17,6 +17,7 @@ import { Dalles } from './dalles';
 import { Eclats } from './eclats';
 import { FondReplay } from './fond';
 import { FouleReplay } from './foule';
+import { Lueur } from './lueur';
 import { Percee } from './percee';
 import { SkateurReplay } from './skateur';
 import { TerrainReplay } from './terrain';
@@ -35,6 +36,8 @@ const POSES_PAR_IMAGE = 6;
 const DALLES_PAR_IMAGE = 4;
 /** la feuille se retourne vite, même au ralenti : on ne la voit presque pas sur la tranche */
 const DEMI_TOUR = 2.5;
+/** milieu du corps, au-dessus des pieds */
+const MILIEU = 25;
 const GERBE = 14;
 const PLUIE = 90;
 const ALLEGEE = 0.7;
@@ -52,6 +55,7 @@ export class Replay3D {
   private readonly eclats = new Eclats();
   private readonly percee = new Percee();
   private readonly skateur: SkateurReplay;
+  private readonly lueur: Lueur;
   private avant = -1;
   private ferveur = 0.3;
   private horloge = 0;
@@ -88,11 +92,12 @@ export class Replay3D {
     const places = placesDuPublic(n.publics, res, PALETTES[n.ambiance], n.lieu, vus);
     this.foule = new FouleReplay(places, this.textures);
     this.skateur = new SkateurReplay(res, this.textures);
+    this.lueur = new Lueur(n.ambiance);
     const { scene, rendu } = this.studio;
     const monde = this.foule.groupe;
     this.terrain.pose(monde, this.percee);
     this.dalles = new Dalles(monde, rendu, partie, visuels, this.percee);
-    scene.add(monde, this.fond.groupe, this.skateur.groupe, this.eclats.mesh);
+    scene.add(monde, this.fond.groupe, this.skateur.groupe, this.eclats.mesh, this.lueur.mesh);
   }
 
   /** Image du replay `s` secondes après l'image `i`. */
@@ -197,7 +202,8 @@ export class Replay3D {
     const [l, h] = [Math.round(largeur * k), Math.round(hauteur * k)];
     this.studio.taille(l, h);
     this.studio.cadre({ ...v, z: z * 0.5 }, -im.sol);
-    this.percee.maj(this.studio.camera, new Vector3(im.x, -im.y, z), im.angle, l, h);
+    this.percee.maj(this.studio.camera, new Vector3(im.x, -im.y, z), im.angle, !im.piste, l, h);
+    this.lueur.maj(im.x + Math.sin(im.angle) * MILIEU, -im.y + Math.cos(im.angle) * MILIEU, z, tour);
     return this.studio.image();
   }
 
@@ -209,7 +215,8 @@ export class Replay3D {
   }
 
   libere(): void {
-    for (const x of [this.terrain, this.fond, this.foule, this.dalles, this.eclats, this.skateur]) x.libere();
+    for (const x of [this.terrain, this.fond, this.foule, this.dalles, this.eclats, this.skateur, this.lueur])
+      x.libere();
     this.textures.libere();
     this.studio.libere();
   }

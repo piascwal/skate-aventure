@@ -125,7 +125,23 @@ const CHAPITRES: readonly ((r: Rang | null) => Chapitre)[] = [
     ],
   }),
   (r) => ({
-    titre: 'CHAPITRE 4 : LES QUALIFS',
+    titre: 'CHAPITRE 4 : LA PLAGE',
+    scene: ['clem', 'mat', 'roro'],
+    foule: false,
+    repliques: [
+      bon(r)
+        ? {
+            qui: 'roro',
+            anim: 'p8_victoire',
+            texte: 'Un sponsor t’a vu en ville. Il t’invite en Californie !',
+          }
+        : { qui: 'roro', anim: 'p8_repos', texte: 'Un sponsor te laisse une chance : la Californie.' },
+      { qui: 'mat', anim: 'p8_joie', texte: 'Les piscines vides ? Le pipe en béton ?' },
+      { qui: 'clem', anim: 'p8_saut', texte: 'En haut la jetée, en bas les piscines. À toi de choisir.' },
+    ],
+  }),
+  (r) => ({
+    titre: 'CHAPITRE 5 : LES QUALIFS',
     scene: ['clem', 'mat', 'roro'],
     foule: true,
     repliques: [
@@ -140,7 +156,7 @@ const CHAPITRES: readonly ((r: Rang | null) => Chapitre)[] = [
     ],
   }),
   (r) => ({
-    titre: 'CHAPITRE 5 : LA FINALE',
+    titre: 'CHAPITRE 6 : LA FINALE',
     scene: ['clem', 'mat', 'roro'],
     foule: true,
     repliques: [

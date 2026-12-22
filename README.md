@@ -92,7 +92,7 @@ src/jeu/        règles pures et testées (sans DOM ni canvas)
   geometrie/    tracés (lignes brisées), tortue pour les écrire, grille de recherche
   physique/     au sol (pente, poussée, liens entre tracés, décroché) et en l'air (réception à sens unique)
   tricks/       catalogue, combo, figures (flip, grab, réception, manual, grind)
-  niveaux/      constructeur et les cinq niveaux (port, hangar, centre-ville, skatepark de nuit, station)
+  niveaux/      constructeur et les six niveaux (port, hangar, centre-ville, plage, skatepark de nuit, station)
   histoire/     films entre les niveaux (clip : plans, acteurs, mots ; recits + chapitres-films : le récit avec
                 la bande, joué par le personnage choisi), ancien scénario en répliques ; progression.ts : stats
   skateur.ts    entrées → physique → tricks ; animation.ts et attente.ts choisissent l'animation
@@ -127,6 +127,10 @@ HUD décompte) dans une arène fermée par deux murs verticaux (`arene` : en l'a
 les traverse pas) ; les modules sont des morceaux du sol, pris dans les deux sens. Les bouts du monde (`ferme`)
 sont des murs dont la flèche ne fait jamais sortir.
 
+**Plage** (`niveaux/plage.ts`, niveau 4) : Californie en plein midi, dessinée en code (`rendu/fond-plage.ts`).
+Snake run, puis deux lignes : les piscines vides en bas (combos), la jetée en haut (barres, trous) ; le pipe
+(deux loopings), les vagues de béton et la tour du sauveteur.
+
 **Murs** (`niveaux/murs.ts`) : la façade `<lieu>-mur` de la banque est dessinée derrière la piste ; son
 couronnement est un sol dur. Un ressort au pied d'un mur pose le skateur dessus (trajectoire calculée d'avance) ;
 les murs s'enchaînent en escalier ou de l'un à l'autre (gap nommé). Rater le ressort : on reste sur le quai.
@@ -155,6 +159,6 @@ Idées validées pour plus tard (pas encore codées) :
 - **Boutique de planches** : chaque planche a sa couleur dominante (dessous et tranche), qu'on reconnaît
   pendant les flips des figures composées.
 - **Mode contre-la-montre** : seul le temps à l'arrivée compte, pas les combos.
-- Plages de Californie, puis le FISE de Montpellier en niveau final ; niveaux 2 à 5 dans la direction
+- Le FISE de Montpellier en niveau final ; niveaux 2 à 5 dans la direction
   artistique du port ; passants et ennemis dans le même style ;
   loopings plus travaillés (structure, matière).

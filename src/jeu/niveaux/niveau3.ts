@@ -1,4 +1,4 @@
-/* Niveau 4 : le skatepark, de nuit, pour les qualifs du Grand Contest. Du public tout du long, sous
+/* Niveau 5 : le skatepark, de nuit, pour les qualifs du Grand Contest. Du public tout du long, sous
    les projecteurs : quarter pipes, funbox, rails à slider, bowl, grande boucle et demi-lune finale. */
 import { Tortue } from '../geometrie/tortue';
 import { type Trace } from '../geometrie/trace';
@@ -80,7 +80,7 @@ export function niveau3(): Niveau {
   const sol = entree(k);
   bowlEtFin(k, funbox(k, sol));
   return k.niveau({
-    numero: 4,
+    numero: 5,
     nom: 'LE SKATEPARK',
     ambiance: 'nuit',
     depart: sol,

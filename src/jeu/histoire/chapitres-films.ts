@@ -126,6 +126,32 @@ function avantVille(r: Rang | null): Moment[] {
   ];
 }
 
+function avantPlage(r: Rang | null): Moment[] {
+  return [
+    {
+      duree: 2.6,
+      fond: 'rayons',
+      roles: [
+        { qui: 'roro', anim: bon(r) ? 'p8_victoire' : 'p8_repos', x: 60, arrive: 'droite' },
+        { qui: 'joueur', anim: 'p8_surprise', x: -40 },
+      ],
+      parle: 'roro',
+      legende: 'UN SPONSOR T’INVITE EN CALIFORNIE !',
+      gros: 'CALIFORNIE',
+    },
+    {
+      duree: 2.6,
+      fond: 'vitesse',
+      roles: [
+        { qui: 'clem', anim: 'p8_saut', x: -70, arrive: 'gauche' },
+        { qui: 'joueur', anim: 'p8_joie', x: 30 },
+      ],
+      parle: 'clem',
+      legende: 'PISCINES VIDES, PIPE EN BÉTON… LE PARADIS.',
+    },
+  ];
+}
+
 function avantQualifs(r: Rang | null): Moment[] {
   return [
     {
@@ -194,7 +220,8 @@ export function recitAvant(n: number, rangPrecedent: Rang | null): readonly Mome
   if (n <= 1) return AVANT_PORT;
   if (n === 2) return avantHangar(rangPrecedent);
   if (n === 3) return avantVille(rangPrecedent);
-  if (n === 4) return avantQualifs(rangPrecedent);
+  if (n === 4) return avantPlage(rangPrecedent);
+  if (n === 5) return avantQualifs(rangPrecedent);
   return avantFinale(rangPrecedent);
 }
 

@@ -6,26 +6,46 @@ import { type Ressources } from '../moteur/banque';
 import { type ImageRognee } from '../moteur/images';
 
 interface Etalonnage {
-  /** ciel pris à un autre lieu */
-  ciel: string;
+  /** ciel pris à un autre lieu (sinon, le ciel du lieu est filtré comme le reste) */
+  ciel?: string;
   /** multiplication : couleur du haut de l'image, du bas */
   haut: string;
   bas: string;
   /** lueur ajoutée (écran) */
   lueur: string;
+  /** voile posé sur toute l'image du jeu (remplace celui de l'ambiance) */
+  voile: string;
   /** spectateurs du lieu (dans les pnjs de la banque) */
   public: readonly string[];
 }
 
-const ETALONNAGES: Record<string, Etalonnage> = {
-  ville: {
-    ciel: 'port-ciel',
-    haut: '#ffc0a0',
-    bas: '#b088b0',
-    lueur: '#ff7a3022',
-    public: ['public-employe', 'public-livreuse', 'public-papi', 'public-skateuse'],
-  },
+const PUBLIC_VILLE = ['public-employe', 'public-livreuse', 'public-papi', 'public-skateuse'];
+
+/** Lumières possibles du centre-ville, à comparer (paramètre « ?lumiere=… » de l'adresse). */
+const LUMIERES_VILLE: Record<string, Omit<Etalonnage, 'public'>> = {
+  couchant: { ciel: 'port-ciel', haut: '#ffc0a0', bas: '#b088b0', lueur: '#ff7a3022', voile: '#ff60301a' },
+  jour: { haut: '#ffe8c4', bas: '#b898c4', lueur: '#ffa05020', voile: '#ffa06014' },
+  matin: { haut: '#e8f4ff', bas: '#a8b0d8', lueur: '#80e0ff14', voile: '#60c0ff10' },
+  'heure-bleue': { haut: '#8c9ce0', bas: '#5a4a8c', lueur: '#3050c020', voile: '#2030ff18' },
 };
+
+const LUMIERE_VILLE = 'couchant';
+
+function lumiereVoulue(): string {
+  const demande = new URLSearchParams(location.search).get('lumiere');
+  return demande && demande in LUMIERES_VILLE ? demande : LUMIERE_VILLE;
+}
+
+let etalonnages: Record<string, Etalonnage> | null = null;
+
+/** Filtres des lieux (la lumière demandée dans l'adresse est lue une seule fois). */
+function etalonnageDe(lieu: string | undefined): Etalonnage | undefined {
+  etalonnages ??= { ville: { ...LUMIERES_VILLE[lumiereVoulue()]!, public: PUBLIC_VILLE } };
+  return lieu ? etalonnages[lieu] : undefined;
+}
+
+/** Voile du lieu sur toute l'image, s'il en a un. */
+export const voileDuLieu = (lieu: string | undefined): string | undefined => etalonnageDe(lieu)?.voile;
 
 const faits = new WeakMap<Ressources, Set<string>>();
 
@@ -54,7 +74,7 @@ function filtre(img: ImageRognee, e: Etalonnage): ImageRognee {
 
 /** Recolore les images du lieu dans les ressources, la première fois qu'on y joue (rien sinon). */
 export function etalonneLieu(res: Ressources, lieu: string | undefined): void {
-  const e = lieu ? ETALONNAGES[lieu] : undefined;
+  const e = etalonnageDe(lieu);
   if (!lieu || !e) return;
   let deja = faits.get(res);
   if (!deja) faits.set(res, (deja = new Set()));
@@ -62,7 +82,7 @@ export function etalonneLieu(res: Ressources, lieu: string | undefined): void {
   deja.add(lieu);
   for (const [id, prop] of res.props) {
     if (!id.startsWith(`${lieu}-`)) continue;
-    const ciel = id === `${lieu}-ciel` ? res.props.get(e.ciel) : undefined;
+    const ciel = id === `${lieu}-ciel` && e.ciel ? res.props.get(e.ciel) : undefined;
     prop.images = ciel ? ciel.images : prop.images.map((img) => filtre(img, e));
   }
   for (const id of e.public) {

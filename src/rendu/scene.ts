@@ -9,7 +9,7 @@ import { type Effets, etalonnage, lignesVitesse } from './effets';
 import { type Fantome, dessineFantomes } from './fantomes';
 import { dessineAiguillages } from './aiguillages';
 import { dessineAura } from './aura';
-import { etalonneLieu } from './etalonnage-lieu';
+import { etalonneLieu, voileDuLieu } from './etalonnage-lieu';
 import { dessineBoule } from './boule';
 import { dessineRafale } from './rafale';
 import { dessineFond, dessineNeige } from './fond';
@@ -87,7 +87,7 @@ export function dessineJeu(c0: Cadre, p: Partie, pose: Pose, lecteur: Lecteur, v
   const corps = p.skateur.corps;
   const vitesse = corps.sol ? Math.abs(corps.sol.vitesse) : Math.hypot(corps.vx, corps.vy);
   if (x.hud && !lieu) lignesVitesse(c, vitesse / PHYSIQUE.vitesseMax, corps.sens);
-  etalonnage(c, palette, x.effets?.eclair ?? 0, !lieu);
+  etalonnage(c, { ...palette, voile: voileDuLieu(lieu) ?? palette.voile }, x.effets?.eclair ?? 0, !lieu);
   const kit = lieu ? v.res.props.get('hud-skate') : undefined;
   if (x.hud) dessineHud(c, p, v.icones, kit ? (cc, pp) => dessineHudKit(cc, pp, kit) : undefined);
 }

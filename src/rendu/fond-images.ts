@@ -6,7 +6,7 @@ import { type ImageRognee } from '../moteur/images';
 import { type Cadre } from './vue';
 
 /** vitesse de défilement de chaque couche (1 = comme la piste) */
-const PARALLAXE = { lointain: 0.18, milieu: 0.45, premier: 1.35 } as const;
+const PARALLAXE = { lointain: 0.18, charpente: 0.3, milieu: 0.45, premier: 1.35 } as const;
 /** de combien de pixels le bas d'une couche passe sous la ligne du sol */
 const ENFONCE = { lointain: -44, milieu: 3, premier: 150 } as const;
 /** les couches lointaines bougent moins en hauteur que la piste */
@@ -41,6 +41,13 @@ function eau(c: Cadre, haut: number): void {
     const debut = (((decalage + rang * 11 + ondule) % pas) + pas) % pas;
     for (let x = debut - pas; x < c.largeur; x += pas) ctx.fillRect(Math.round(x), y, longueur, 1);
   }
+}
+
+const PENOMBRE = '#0c131b';
+
+function penombre(c: Cadre, haut: number): void {
+  c.ctx.fillStyle = PENOMBRE;
+  c.ctx.fillRect(0, haut, c.largeur, c.hauteur - haut);
 }
 
 const ASPHALTE = '#56585f';
@@ -100,11 +107,16 @@ export function dessineFondImages(c: Cadre, res: Ressources, lieu: string): bool
   ciel(c, fond, horizon + 6);
   const loin = image(res, `${lieu}-lointain`);
   if (loin) couche(c, loin, PARALLAXE.lointain, horizon);
+  // charpente d'un lieu couvert : accrochée en haut de l'écran, quelle que soit la hauteur de la caméra
+  const charpente = image(res, `${lieu}-charpente`);
+  if (charpente) couche(c, charpente, PARALLAXE.charpente, charpente.hauteur);
   const milieu = image(res, `${lieu}-milieu`);
   const basMilieu = Math.round(ligneSol(c, VERTICAL.milieu) + ENFONCE.milieu);
   if (milieu) couche(c, milieu, PARALLAXE.milieu, basMilieu);
-  // sous la couche du milieu (visible quand la piste plonge) : l'eau du port, ou la chaussée en ville
-  if (milieu && basMilieu < c.hauteur) (lieu === 'port' ? eau : chaussee)(c, basMilieu);
+  // sous la couche du milieu (visible quand la piste plonge) : l'eau du port, la chaussée en ville, sinon
+  // la pénombre du lieu
+  if (milieu && basMilieu < c.hauteur)
+    (lieu === 'port' ? eau : lieu === 'ville' ? chaussee : penombre)(c, basMilieu);
   return true;
 }
 

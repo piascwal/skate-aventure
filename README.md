@@ -121,8 +121,11 @@ escalier) est décrit dans `niveaux/modules-ville.ts` (profil relevé sur l'imag
 de trois quarts). « Jouer » reprend l'histoire au premier niveau pas encore terminé ; « Niveaux » lance directement
 un niveau, sans l'histoire.
 
-**Hangar** (`niveaux/hangar.ts`, niveau 2) : skatepark couvert dessiné en code (`rendu/fond-hangar.ts`,
-verrières au coucher de soleil). Run chronométré (`chrono` : 2 minutes, pas d'arrivée ni de bonus de temps, le
+**Hangar** (`niveaux/hangar.ts`, niveau 2) : skatepark couvert illustré (`hangar-*` de la banque, en plein
+jour) ; sans les images, le dessin en code (`rendu/fond-hangar.ts`) prend le relais. La charpente
+(`<lieu>-charpente`) s'accroche en haut de l'écran ; les modules et la mezzanine sont dessinés avec le kit de
+profil `<lieu>-kit-rampe` (`rendu/kit-rampe.ts` : bande pliée le long de la surface, flanc dessous, coping
+sur les lèvres) ; sous les decks, le mur `hangar-mur` (`facadeDeMur` de `niveaux/murs.ts`). Run chronométré (`chrono` : 2 minutes, pas d'arrivée ni de bonus de temps, le
 HUD décompte) dans une arène fermée par deux murs verticaux (`arene` : en l'air sous le haut des murs, on ne
 les traverse pas) ; les modules sont des morceaux du sol, pris dans les deux sens. Les bouts du monde (`ferme`)
 sont des murs dont la flèche ne fait jamais sortir.

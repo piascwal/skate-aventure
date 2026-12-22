@@ -45,7 +45,20 @@ const VILLE: Materiau = {
   sous: '#2a1a22',
 };
 
-const MATERIAUX: Record<string, Materiau> = { port: PORT, ville: VILLE };
+const HANGAR: Materiau = {
+  dessus: '#3a4d5a',
+  dessusFond: '#24363f',
+  lisere: '#ffe98a',
+  tiret: '#2fa390',
+  tranche: '#2c4048',
+  poutre: '#1a2a34',
+  acier: '#0f1a22',
+  reflet: '#f0d890',
+  rivet: '#5a7a86',
+  sous: '#0c131b',
+};
+
+const MATERIAUX: Record<string, Materiau> = { port: PORT, ville: VILLE, hangar: HANGAR };
 
 let actuel = PORT;
 

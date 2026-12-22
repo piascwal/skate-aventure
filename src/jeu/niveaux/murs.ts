@@ -19,6 +19,8 @@ interface ImageMur {
 const MURS: Record<string, ImageMur> = {
   port: { prop: 'port-mur', largeur: 1050, hauteur: 258, corps: 226, couronnement: 3 },
   ville: { prop: 'ville-mur', largeur: 1050, hauteur: 208, corps: 168, couronnement: 3 },
+  // même densité que le port (0,586 unité par pixel), le dessus en bois vu de haut fait 20 pixels
+  hangar: { prop: 'hangar-mur', largeur: 437, hauteur: 188, corps: 151, couronnement: 12 },
 };
 
 const murDu = (k: Constructeur): ImageMur => MURS[k.lieu] ?? MURS.port!;
@@ -54,13 +56,17 @@ function colonne(k: Constructeur, x: number, y: number, yBas: number, coupe: num
   k.decors.push({ ...commun, variante: 0, x: cx, y: haut });
 }
 
-/** Mur dont le dessus va de x à x + largeur à la hauteur y ; renvoie le tracé de son dessus. */
-export function mur(k: Constructeur, sol: Trace, x: number, y: number, largeur: number): Trace {
-  const yBas = piedSous(k, sol, x, x + largeur);
+/** Façade de mur illustrée de x à x + largeur, dessus à la hauteur y, jusqu'à yBas. */
+export function facadeDeMur(k: Constructeur, x: number, y: number, largeur: number, yBas: number): void {
   const l = murDu(k).largeur;
   for (let x0 = x; x0 < x + largeur - 1; x0 += l) {
     colonne(k, x0, y, yBas, Math.min(1, (x + largeur - x0) / l));
   }
+}
+
+/** Mur dont le dessus va de x à x + largeur à la hauteur y ; renvoie le tracé de son dessus. */
+export function mur(k: Constructeur, sol: Trace, x: number, y: number, largeur: number): Trace {
+  facadeDeMur(k, x, y, largeur, piedSous(k, sol, x, x + largeur));
   const dessus = k.plateforme(x, y, largeur);
   k.illustres.push(dessus.id);
   return dessus;

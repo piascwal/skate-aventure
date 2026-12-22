@@ -9,12 +9,14 @@ import { type Palette } from './palette';
 import { caisse, looping, passerelle } from './ouvrages';
 import { type KitLooping, loopingDuKit } from './loopings';
 import { type KitRail, railDuKit } from './rails';
+import { type KitRampe, mezzanineDuKit, moduleDuKit } from './kit-rampe';
 
 /** pièces de la banque pour les barres et les loopings, et tous les tracés du niveau (les poteaux
     descendent jusqu'à ce qui porte la barre) */
 export interface KitDessin {
   rail?: KitRail | undefined;
   looping?: KitLooping | undefined;
+  rampe?: KitRampe | undefined;
   supports: readonly Trace[];
   /** tracés dessinés par une image (dessus des murs) : les pieds des barres s'y enfoncent */
   illustres: readonly number[];
@@ -271,13 +273,16 @@ export function dessineTerrain(
   kit?: KitDessin,
 ): void {
   // les passerelles d'abord : le quai cache le pied de leurs piliers
-  if (img) for (const t of traces) if (t.genre === 'plateforme') passerelle(c, t);
+  for (const t of traces)
+    if (t.genre === 'plateforme' && kit?.rampe) mezzanineDuKit(c, t, kit.rampe, kit.supports);
+    else if (t.genre === 'plateforme' && img) passerelle(c, t);
   // sans le kit, les poteaux passent derrière le quai ; ceux du kit ont une platine posée dessus
   if (!kit?.rail) for (const t of traces) if (t.genre === 'rail') poteaux(c.ctx, t, p);
   for (const t of traces) if (t.genre === 'sol') boucles(c, t, p, img, kit?.looping);
   for (const t of traces) if (t.genre === 'sol') sol(c, t, p, img);
   for (const t of traces) {
-    if (t.genre === 'module') module(c, t, p);
+    if (t.genre === 'module' && kit?.rampe) moduleDuKit(c, t, kit.rampe);
+    else if (t.genre === 'module') module(c, t, p);
     else if (t.genre === 'plateforme' && !img) plateforme(c, t, p);
     else if (t.genre === 'rail') rail(c, t, p, kit);
     else if (t.genre === 'caisse') caisse(c, t);

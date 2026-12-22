@@ -9,7 +9,7 @@ const TEINTES: Record<Ambiance, string | null> = {
   couchant: '#f4a88e',
   nuit: '#7e86c8',
   neige: '#dde6ff',
-  hangar: '#f0a088',
+  hangar: '#a8c8d4',
   plage: '#fff4e4',
   fise: '#ffe0c0',
 };

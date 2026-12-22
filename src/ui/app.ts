@@ -65,7 +65,6 @@ export class App {
     this.visuels = creeVisuels(res);
     this.plusieurs = this.creePlusieurs(res);
     this.audio.regle(this.prefs.volume, !this.prefs.son);
-    this.commandes.ollieJoystick = this.prefs.ollieJoystick;
     this.commandes.entrees.surAppui = (a) => this.surAppui(a);
     this.tactile = brancheTactile(this.commandes.entrees);
     brancheBoutonPause(this.boutonPause, () => this.pause());
@@ -150,10 +149,7 @@ export class App {
   }
 
   private reglages(retour: () => void): HTMLElement {
-    return menuReglages(this.prefs, this.audio, () => {
-      this.commandes.ollieJoystick = this.prefs.ollieJoystick;
-      retour();
-    });
+    return menuReglages(this.prefs, this.audio, retour);
   }
 
   /** Chapitre de l'histoire avant le niveau `n`, puis le niveau. */

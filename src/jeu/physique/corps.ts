@@ -38,6 +38,8 @@ export interface Corps {
   rentree: Rentree | null;
   /** saut guidé (transfert de spine) : la trajectoire est fixée, la flèche n'y change rien */
   guide?: boolean;
+  /** passage de mini-rampe : le corps pivote jusqu'à cet angle, dans le temps qui reste avant de se poser */
+  pivot?: { vers: number; temps: number } | null;
   /** rotation voulue en l'air (voltige) : radians par seconde, et temps restant */
   salto?: { vitesse: number; temps: number } | null;
 }

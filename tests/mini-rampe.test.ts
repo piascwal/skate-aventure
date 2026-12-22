@@ -3,6 +3,7 @@
 import { describe, expect, it } from 'vitest';
 import { type EntreeJeu, entreeVide } from '../src/jeu/entree';
 import { niveauContest } from '../src/jeu/niveaux/contest-fise';
+import { NIVEAUX } from '../src/jeu/niveaux';
 import { niveauHangar } from '../src/jeu/niveaux/hangar';
 import { type Partie, creePartie, majPartie } from '../src/jeu/partie';
 
@@ -103,5 +104,68 @@ describe('mêmes gestes au hangar', () => {
     const p = hangar(260, 60);
     joue(p, 1, () => ({ dirY: 1 }));
     expect(p.skateur.corps.y).toBeGreaterThan(-60);
+  });
+});
+
+describe('passage de la bosse', () => {
+  const SENS = [
+    { nom: 'vers la droite', de: 0, vers: 1, sens: 1 },
+    { nom: 'vers la gauche', de: 1, vers: 0, sens: -1 },
+  ] as const;
+  const trick = { appui: true, tenu: true, relache: false };
+
+  it.each(SENS.flatMap((s) => [480, 640, 900].flatMap((v) => [false, true].map((f) => ({ ...s, v, f })))))(
+    '$nom à $v, figure : $f, on pivote sans à-coup et l’on se pose dans la pente d’en face',
+    ({ de, vers, sens, v, f }) => {
+      const p = lance(de, 0.5, sens * v);
+      const c = p.skateur.corps;
+      let angle = 0;
+      let saut = 0;
+      let figure = false;
+      let vol = false;
+      for (let t = 0; t < 4 && !(vol && c.sol); t += DT) {
+        const e: EntreeJeu = { ...entreeVide(), dirX: vol ? sens : 0 };
+        if (f && vol && !figure && c.guide) e.trick = trick;
+        if (e.trick.appui) figure = true;
+        const avant = c.angle;
+        majPartie(p, e, DT);
+        if (vol) saut = Math.max(saut, Math.abs(c.angle - avant));
+        if (vol && !c.sol) angle = c.angle;
+        vol ||= !c.sol;
+      }
+      expect(c.sol?.trace).toBe(vers);
+      expect(figure).toBe(f);
+      // nez vers le bas de la rampe d'arrivée, dans le sens où l'on avance
+      expect(angle * sens).toBeGreaterThan(0.6);
+      expect(c.sens).toBe(sens);
+      expect(saut).toBeLessThan(0.2);
+    },
+  );
+
+  it('en sortant sur le plateau, on arrive debout', () => {
+    const p = lance(1, 0.5, 600);
+    let angle = 9;
+    joue(p, 4, () => {
+      if (!p.skateur.corps.sol) angle = p.skateur.corps.angle;
+      return { dirX: 1 };
+    });
+    expect(trace(p)).toBe(3);
+    expect(Math.abs(angle)).toBeLessThan(0.15);
+  });
+});
+
+describe('le joystick vers le bas ne fait jamais sauter', () => {
+  it.each(NIVEAUX.map((cree, i) => [i + 1, cree] as const))('niveau %i', (_, cree) => {
+    const p = creePartie(cree());
+    let ollies = 0;
+    let elans = 0;
+    for (let t = 0; t < 25; t += DT) {
+      const bas = t % 1.3 < 0.7;
+      majPartie(p, { ...entreeVide(), dirX: bas ? 0 : 1, dirY: bas ? 1 : 0 }, DT);
+      ollies += p.skateur.signaux.filter((s) => s === 'ollie').length;
+      elans += p.skateur.signaux.filter((s) => s === 'elan').length;
+    }
+    expect(elans).toBeGreaterThan(0);
+    expect(ollies).toBe(0);
   });
 });

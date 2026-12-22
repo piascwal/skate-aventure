@@ -63,7 +63,7 @@ export interface Trace {
   coping?: boolean;
   /** mini-rampe : au-dessus de chaque bout, la flèche vers l'avant fait se poser en ce point (la courbe d'en
       face par-dessus le spine, ou le plat du plateau) */
-  sorties?: { debut: Vec; fin: Vec };
+  sorties?: { debut: PointTrace; fin: PointTrace };
   /** plateau de repos : en roulant sans combo vers le mur, on s'arrête tout seul au pied (cette abscisse) */
   repos?: number;
   /** piste de voltige : départ réglé d'avance à l'un de ses bouts */

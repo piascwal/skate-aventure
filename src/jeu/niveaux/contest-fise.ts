@@ -5,7 +5,7 @@
    poser et repartir, fermé par un panneau (wall ride en l'air ou en manual). */
 import { type ReglesContest, paliersDe } from '../contest';
 import { Tortue } from '../geometrie/tortue';
-import { type Trace, pointA } from '../geometrie/trace';
+import { type PointTrace, type Trace, pointA } from '../geometrie/trace';
 import { type Vec } from '../geometrie/vecteur';
 import { Constructeur } from './constructeur';
 import { type Niveau } from './types';
@@ -89,7 +89,7 @@ export function niveauContest(numero: number): Niveau {
   const droite = miniRampe(k, bout(gauche).x + SPINE, CRETE, [ANGLE_CRETE, 90]);
   const bordG = bout(gauche);
   const bordD = droite.points[0]!;
-  const plat = (x: number): Vec => ({ x, y: COPING });
+  const plat = (x: number): PointTrace => ({ x, y: COPING, angle: 0 });
   gauche.sorties = {
     debut: plat(gauche.points[0]!.x - POSE_PLATEAU),
     fin: pointA(droite, POSE_TRANSFERT),

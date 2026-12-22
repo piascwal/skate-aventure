@@ -26,8 +26,8 @@ un joystick (flèches, stick ou joystick tactile) et trois boutons : Saut, Trick
 
 - Joystick gauche / droite : freiner, pousser (et garder l'équilibre en manual) ; bas : s'accroupir (pomper),
   et en boule si l'on va vite.
-- **Saut** : tenir = se préparer, lâcher = ollie, plus haut si l'on a tenu longtemps. Option dans Réglages :
-  préparer l'ollie avec le joystick vers le bas.
+- **Saut** : tenir = se préparer, lâcher = ollie, plus haut si l'on a tenu longtemps. Le joystick
+  vers le bas ne fait jamais sauter : le lâcher donne seulement l'élan.
 - **Trick** (`src/jeu/bouton-trick.ts`) : taper = flip, tenir = grab ; joystick neutre ou vers l'avant :
   figure au hasard (`tricks/hasard.ts`), haut, bas ou arrière : figure choisie.
 - **Manual** : un appui au sol pose le manual ; seul un saut le termine (le combo continue en l'air). Manual

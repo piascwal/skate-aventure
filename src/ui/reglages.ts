@@ -64,11 +64,7 @@ function lignesSon(prefs: Preferences, audio: Audio): HTMLElement[] {
   ];
 }
 
-function caseACocher(
-  prefs: Preferences,
-  cle: 'ollieJoystick' | 'histoire' | 'paysage',
-  libelle: string,
-): HTMLElement {
+function caseACocher(prefs: Preferences, cle: 'histoire' | 'paysage', libelle: string): HTMLElement {
   const c = el('input', { type: 'checkbox', 'aria-label': libelle });
   c.checked = prefs[cle];
   c.addEventListener('change', () => {
@@ -109,7 +105,6 @@ export function menuReglages(prefs: Preferences, audio: Audio, retour: () => voi
         ...lignesSon(prefs, audio),
         caseACocher(prefs, 'paysage', 'Plein écran à l’horizontale'),
         caseACocher(prefs, 'histoire', 'Histoire'),
-        caseACocher(prefs, 'ollieJoystick', 'Ollie au joystick (↓ puis lâcher)'),
         ...lignesCommandes(),
       ),
       el('div', { class: 'discret' }, `v${__VERSION__} · ${__COMMIT__}`),

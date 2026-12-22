@@ -30,19 +30,3 @@ export const entreeVide = (): EntreeJeu => ({
 /** Le joueur fait-il quoi que ce soit ? (réveille le skateur qui attend) */
 export const actif = (e: EntreeJeu): boolean =>
   e.dirX !== 0 || e.dirY !== 0 || e.saut.tenu || e.trick.tenu || e.manual.tenu;
-
-/**
- * Option « ollie au joystick » : tenir le joystick vers le bas prépare le saut, le relâcher (ou le
- * remonter) déclenche l'ollie, comme le bouton Saut.
- */
-export function ollieAuJoystick(e: EntreeJeu, basAvant: boolean): EntreeJeu {
-  const bas = e.dirY === 1;
-  return {
-    ...e,
-    saut: {
-      tenu: e.saut.tenu || bas,
-      appui: e.saut.appui || (bas && !basAvant),
-      relache: e.saut.relache || (!bas && basAvant),
-    },
-  };
-}

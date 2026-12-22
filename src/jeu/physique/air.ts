@@ -1,6 +1,6 @@
 /* Déplacement en l'air : gravité, léger contrôle, puis réception sur le premier segment traversé
    par les pieds du skateur, du côté où l'on roule (les tracés sont « à sens unique »). */
-import { type Trace, angleSegment, pointA, segmentDe } from '../geometrie/trace';
+import { type PointTrace, type Trace, angleSegment, pointA, segmentDe } from '../geometrie/trace';
 import {
   type Vec,
   angleNormalise,
@@ -66,6 +66,7 @@ function pose(c: Corps, trace: number, s: number, vitesse: number): void {
   c.sol = { trace, s, vitesse };
   c.rentree = null;
   c.guide = false;
+  c.pivot = null;
   c.salto = null;
   c.vx = 0;
   c.vy = 0;
@@ -163,12 +164,14 @@ function rattrapeRail(c: Corps, terrain: Terrain, b: Vec): Impact | null {
 
 /** Sortie de mini-rampe : l'élan juste qu'il faut pour se poser au point visé (en haut de la courbe d'en face,
     ou sur le plateau), avec un petit saut si l'on passait le bord au ras. */
-function transfere(c: Corps, cible: Vec): void {
+function transfere(c: Corps, cible: PointTrace): void {
   c.vy = c.y > cible.y - P.sautSortie ? Math.min(c.vy, -P.elanSortie) : c.vy;
   // montée (vy négatif) puis descente jusqu'au point visé
   const temps = (-c.vy + Math.sqrt(c.vy * c.vy + 2 * P.gravite * (cible.y - c.y))) / P.gravite;
   c.vx = (cible.x - c.x) / temps;
   c.guide = true;
+  // on pivote en vol pour se présenter dans la pente où l'on se pose
+  c.pivot = { vers: cible.angle, temps };
 }
 
 /** Au-dessus du coping, la flèche du côté du plateau fait sortir de la rampe : il se redresse et s'y pose. */
@@ -187,6 +190,10 @@ function tourne(c: Corps, dt: number): void {
     c.angle += c.salto.vitesse * dt;
     c.salto = c.salto.temps > dt ? { ...c.salto, temps: c.salto.temps - dt } : null;
     if (!c.salto) c.angle = angleNormalise(c.angle);
+  } else if (c.pivot) {
+    const { vers, temps } = c.pivot;
+    c.angle = temps > dt ? c.angle + ((vers - c.angle) * dt) / temps : vers;
+    c.pivot = temps > dt ? { vers, temps: temps - dt } : null;
   } else if (!c.rentree && !c.guide) c.angle = rapprocheAngle(c.angle, 0, P.redressement * dt);
 }
 

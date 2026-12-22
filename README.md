@@ -164,15 +164,23 @@ valeurs et la place de chaque objet, `liste.ts` les textes, `suivi.ts` ce qui se
 
 - Une mission réussie ou un point de stats trouvé est enregistré tout de suite (`noteMissions` de `ui/preferences.ts`),
   même si l'on quitte ; ce qui est trouvé ne revient plus.
-- « Remettre à zéro » (écran Progression) rend les stats de départ et remet tous les points dans les niveaux ; records,
-  rangs et missions restent. Un niveau ou une stat de plus : les tests exigent que `POINTS_CACHES` reste égal à
-  `POINTS_A_REMPLIR` et que chaque niveau cache au moins un point.
+- « Réinitialiser la progression » (Réglages, depuis l'écran titre) efface l'histoire, les défis et les stats, et remet
+  tous les points dans les niveaux ; records et réglages restent. Un niveau ou une stat de plus : les tests exigent que
+  `POINTS_CACHES` reste égal à `POINTS_A_REMPLIR` et que chaque niveau cache au moins un point.
 - **Points de stats** : 20 en tout, pile de quoi remplir les quatre stats ; les rangs n'en donnent plus. Les stats, records
   et rangs d'avant sont gardés, et un ancien rang valide ses paliers de score.
-- « Jouer » ouvre le choix du niveau (`ui/choix-niveau.ts`, `ui/solo.ts`), avec le niveau choisi derrière. La scène
-  d'avant un niveau ne passe d'elle-même que s'il n'a jamais été fini ; « Histoire » la remontre.
+- À l'écran, les missions s'appellent « défis ». Pendant la partie, on ne voit que le score, le temps et la figure en
+  cours ; la jauge du public et le mot S-K-A-T-E n'apparaissent que quand ils bougent, le reste est dans la pause et
+  le bilan.
 - `tests/missions.test.ts` vérifie que chaque objet peut être ramassé.
 - Objets dessinés en code (`rendu/missions.ts`), en attendant ceux de la banque.
+
+### L'histoire et le choix du niveau
+
+C'est d'abord un jeu à histoire. « Jouer » (`ui/choix-niveau.ts`, `ui/solo.ts`) montre les lieux en colonne (vignette
+dessinée par le jeu, `ui/vignette-niveau.ts`, nom, défis réussis), avec le prochain de l'histoire déjà choisi et la
+liste de ses défis à côté ; la vidéo passe toujours avant le niveau, et « Suivant » au bilan ramène ici. Deux réglages
+distincts (`Preferences`) : `histoire` coupe les vidéos, `troisD` les garde en 2D sans jamais télécharger Three.js.
 
 ### Le terrain
 

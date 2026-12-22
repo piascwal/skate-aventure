@@ -20,6 +20,7 @@ export const LETTRES = ['S', 'K', 'A', 'T', 'E'] as const;
 const RAYON = 38;
 /** durée d'une annonce à l'écran (s) */
 const DUREE_ANNONCE = 2.8;
+const DUREE_MOT = 3;
 /** on décolle au plus à cette distance avant l'endroit du grab demandé */
 const ELAN_GRAB = 700;
 const AVANT_LE_SAUT = 60;
@@ -46,6 +47,8 @@ export interface Suivi {
   faites: Set<IdMission>;
   objets: Objet[];
   lettres: Set<number>;
+  /** temps pendant lequel le mot S-K-A-T-E reste affiché après une lettre (s) */
+  motVisible: number;
   /** endroit du grab demandé, et le panneau qui l'annonce avant le saut (aucun dans une arène : il gênerait) */
   zoneGrab: [number, number];
   panneau: Vec | null;
@@ -136,6 +139,7 @@ export function creeSuivi(n: Niveau, acquis: Acquis): Suivi | null {
     faites: new Set(acquis.missions),
     objets: objetsDe(n, fiche, acquis),
     lettres: new Set(),
+    motVisible: 0,
     zoneGrab: [...zoneGrab],
     panneau: arene ? null : panneauDe(n, zoneGrab, g?.vers),
     grabTenu: false,
@@ -166,7 +170,7 @@ function reussit(p: Partie, s: Suivi, id: IdMission): void {
   s.nouvelles.push(id);
   s.aEnregistrer = true;
   const texte = id === 'planche' ? `PLANCHE ${s.fiche.planche.modele.nom}` : null;
-  annonce(s, 'MISSION RÉUSSIE', texte ?? texteDe(s, id));
+  annonce(s, 'DÉFI RÉUSSI', texte ?? texteDe(s, id));
   p.sons.push('mission');
 }
 
@@ -187,6 +191,7 @@ function ramasse(p: Partie, s: Suivi): void {
     if (o.genre === 'planche') reussit(p, s, 'planche');
     else if (o.genre === 'lettre') {
       s.lettres.add(o.numero);
+      s.motVisible = DUREE_MOT;
       if (s.lettres.size === LETTRES.length) reussit(p, s, 'lettres');
     } else {
       s.statsTrouvees.push(o.numero);
@@ -225,6 +230,7 @@ function paliers(p: Partie, s: Suivi): void {
 export function majMissions(p: Partie, dt: number): void {
   const s = p.missions;
   if (!s) return;
+  s.motVisible = Math.max(0, s.motVisible - dt);
   const a = s.annonces[0];
   if (a && (a.vie -= dt) <= 0) s.annonces.shift();
   if (p.arrivee === null) {

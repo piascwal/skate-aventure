@@ -24,7 +24,7 @@ export function missionsDe(
     { id: 'score3', texte: score(2) },
     { id: 'combo', texte: `Combo : ${milliers(f.combo)}` },
     ...(f.chrono === undefined ? [] : [{ id: 'chrono' as const, texte: `Moins de ${minutes(f.chrono)}` }]),
-    { id: 'lettres', texte: 'Lettres S-K-A-T-E' },
+    { id: 'lettres', texte: 'Lettres SKATE' },
     { id: 'planche', texte: faites.has('planche') ? `Planche ${f.planche.modele.nom}` : 'Planche cachée' },
     { id: 'grab', texte: `${f.grab.nom} ${f.grab.direction} : ${f.grab.lieu}` },
     { id: 'passage', texte: f.passage.nom },

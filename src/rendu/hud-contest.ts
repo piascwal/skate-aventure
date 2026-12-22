@@ -1,5 +1,5 @@
-/* Interface du contest : pendant un run, la note que le jury donnerait maintenant et le nombre de figures
-   différentes ; entre deux runs, la carte du jury avec le détail de la note, sans cacher le skateur. */
+/* Interface du contest : pendant un run, la note que le jury donnerait maintenant et la place
+   qu'elle vaut ; entre deux runs, la carte du jury avec le détail de la note, sans cacher le skateur. */
 import { type Contest, JURY, type Note, meilleureNote, noteDe, placeDe } from '../jeu/contest';
 import { echelleInterface } from './pixels';
 import { ecrisTexte } from './police';
@@ -22,18 +22,15 @@ const LARGEUR_BARRE = 60;
 
 const ordinal = (place: number): string => (place === 1 ? '1ER' : `${place}E`);
 
-/** À gauche pendant le run : la note en direct, la place qu'elle donnerait et la variété. */
+/** À gauche pendant le run : la note en direct et la place qu'elle donnerait. */
 function enDirect(c: Cadre, contest: Contest, k: number): void {
   const n = noteDe(contest);
   const x = 7 * k;
   // sous le score, le chrono et la jauge du public
   const y = 106 * k;
   ecrisTexte(c.ctx, `NOTE ${n.total}`, x, y, k, OR, 'gauche', ENCRE);
-  ecrisTexte(c.ctx, `FIGURES ${contest.figures.size}`, x, y + 10 * k, k, CREME, 'gauche', ENCRE);
   const place = placeDe(Math.max(n.total, meilleureNote(contest)), contest.regles.rivaux);
   ecrisTexte(c.ctx, ordinal(place), x + 60 * k, y, k, CYAN, 'gauche', ENCRE);
-  if (contest.notes.length)
-    ecrisTexte(c.ctx, `À BATTRE ${meilleureNote(contest)}`, x, y + 20 * k, k, CYAN, 'gauche', ENCRE);
 }
 
 function critere(c: Cadre, n: Note, i: number, x: number, y: number, k: number): void {

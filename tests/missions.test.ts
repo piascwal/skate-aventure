@@ -7,7 +7,8 @@ import { type Acquis, acquisVide } from '../src/jeu/missions/types';
 import { NIVEAUX } from '../src/jeu/niveaux';
 import { type Partie, creePartie, majPartie } from '../src/jeu/partie';
 import { POINTS_A_REMPLIR, STATS_DEPART, STAT_MAX, placeStats, talentsDe } from '../src/jeu/progression';
-import { chargeProgression, noteMissions, noteResultat, remetStatsAZero } from '../src/ui/preferences';
+import { chargeProgression, noteMissions, noteResultat, reinitialise } from '../src/ui/preferences';
+import { niveauAJouer } from '../src/jeu/suite';
 import { GRABS } from '../src/jeu/tricks/catalogue';
 
 const DT = 1 / 120;
@@ -173,22 +174,26 @@ describe('missions : progression', () => {
     expect(plein.dureeFlip).toBeGreaterThan(0.5);
   });
 
-  it('remettre à zéro rend tous les points à trouver et garde records, rangs et missions', () => {
+  it('réinitialiser efface l’histoire, les défis et les stats, et garde les records', () => {
     const p = chargeProgression();
     Object.assign(p, {
+      debloque: 4,
       records: { 1: 60000 },
       rangs: { 1: 'A' },
       stats: { vitesse: 6, pop: 6, equilibre: 6, style: 6 },
       libres: 2,
       acquis: { 1: { missions: ['score1', 'lettres'], stats: [0, 2] } },
     });
-    remetStatsAZero(p);
-    expect(p.stats).toEqual(STATS_DEPART);
-    expect(p.libres).toBe(0);
-    expect(p.records[1]).toBe(60000);
-    expect(p.rangs[1]).toBe('A');
-    expect(p.acquis[1]).toEqual({ missions: ['score1', 'lettres'], stats: [] });
-    expect(partie(1, p.acquis[1]).missions!.objets.filter((o) => o.genre === 'stat')).toHaveLength(3);
+    reinitialise(p);
+    expect(p).toEqual({
+      debloque: 1,
+      records: { 1: 60000 },
+      rangs: {},
+      stats: STATS_DEPART,
+      libres: 0,
+      acquis: {},
+    });
+    expect(niveauAJouer(p.rangs, NIVEAUX.length)).toBe(1);
   });
 
   it('arènes : pas de panneau dans le décor, le grab est annoncé au départ', () => {

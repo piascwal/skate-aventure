@@ -50,6 +50,32 @@ function penombre(c: Cadre, haut: number): void {
   c.ctx.fillRect(0, haut, c.largeur, c.hauteur - haut);
 }
 
+const SABLE = '#f2e1c0';
+
+function sable(c: Cadre, haut: number): void {
+  c.ctx.fillStyle = SABLE;
+  c.ctx.fillRect(0, haut, c.largeur, c.hauteur - haut);
+}
+
+/** lieux dont le lointain finit sur de l'eau, à prolonger vers le bas */
+const PROLONGE_LOINTAIN = new Set(['plage']);
+
+/** La dernière ligne du lointain étirée de son bas jusqu'à `bas` (l'eau continue derrière le milieu). */
+function prolonge(c: Cadre, img: ImageRognee, horizon: number, bas: number): void {
+  if (bas <= horizon) return;
+  c.ctx.drawImage(
+    img.source,
+    img.sx,
+    img.sy + img.hauteur - 1,
+    img.largeur,
+    1,
+    0,
+    horizon - 1,
+    c.largeur,
+    bas - horizon + 1,
+  );
+}
+
 const ASPHALTE = '#56585f';
 const MARQUAGE = '#e8e4d8';
 
@@ -65,6 +91,13 @@ function chaussee(c: Cadre, haut: number): void {
   ctx.fillStyle = MARQUAGE;
   for (let x = Math.round(debut) - pas; x < c.largeur; x += pas) ctx.fillRect(x, y, 24, 2);
 }
+
+/** sous la couche du milieu (visible quand la piste plonge), selon le lieu ; sinon la pénombre */
+const SOUS_LE_MILIEU: Record<string, (c: Cadre, haut: number) => void> = {
+  port: (c, h) => eau(c, h),
+  ville: (c, h) => chaussee(c, h),
+  plage: (c, h) => sable(c, h),
+};
 
 /** Une couche répétée à l'horizontale, au pixel près. */
 
@@ -106,17 +139,18 @@ export function dessineFondImages(c: Cadre, res: Ressources, lieu: string): bool
   const horizon = ligneSol(c, VERTICAL.lointain) + ENFONCE.lointain;
   ciel(c, fond, horizon + 6);
   const loin = image(res, `${lieu}-lointain`);
+  const basMilieu = Math.round(ligneSol(c, VERTICAL.milieu) + ENFONCE.milieu);
+  // la mer du lointain continue jusque sous le front de mer (elle s'arrête au bas de l'image)
+  if (loin && PROLONGE_LOINTAIN.has(lieu)) prolonge(c, loin, horizon, basMilieu);
   if (loin) couche(c, loin, PARALLAXE.lointain, horizon);
   // charpente d'un lieu couvert : accrochée en haut de l'écran, quelle que soit la hauteur de la caméra
   const charpente = image(res, `${lieu}-charpente`);
   if (charpente) couche(c, charpente, PARALLAXE.charpente, charpente.hauteur);
   const milieu = image(res, `${lieu}-milieu`);
-  const basMilieu = Math.round(ligneSol(c, VERTICAL.milieu) + ENFONCE.milieu);
   if (milieu) couche(c, milieu, PARALLAXE.milieu, basMilieu);
   // sous la couche du milieu (visible quand la piste plonge) : l'eau du port, la chaussée en ville, sinon
   // la pénombre du lieu
-  if (milieu && basMilieu < c.hauteur)
-    (lieu === 'port' ? eau : lieu === 'ville' ? chaussee : penombre)(c, basMilieu);
+  if (milieu && basMilieu < c.hauteur) (SOUS_LE_MILIEU[lieu] ?? penombre)(c, basMilieu);
   return true;
 }
 

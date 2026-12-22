@@ -125,6 +125,7 @@ export function niveauPlage(): Niveau {
     numero: 4,
     nom: 'LA PLAGE',
     ambiance: 'plage',
+    lieu: 'plage',
     depart,
     tempsReference: 85,
     paliers: [15000, 32000, 54000],

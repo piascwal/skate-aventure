@@ -58,7 +58,21 @@ const HANGAR: Materiau = {
   sous: '#0c131b',
 };
 
-const MATERIAUX: Record<string, Materiau> = { port: PORT, ville: VILLE, hangar: HANGAR };
+/** promenade de la plage : béton sable clair, liseré crème, peinture turquoise (lus sur « plage-sol ») */
+const PLAGE: Materiau = {
+  dessus: '#e8d6b4',
+  dessusFond: '#cdb894',
+  lisere: '#fef2c0',
+  tiret: '#36978d',
+  tranche: '#dac0a7',
+  poutre: '#7a5a4a',
+  acier: '#3a2a34',
+  reflet: '#fff4d0',
+  rivet: '#af9276',
+  sous: '#160a1d',
+};
+
+const MATERIAUX: Record<string, Materiau> = { port: PORT, ville: VILLE, hangar: HANGAR, plage: PLAGE };
 
 let actuel = PORT;
 

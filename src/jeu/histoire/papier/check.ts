@@ -24,7 +24,7 @@ const DUREE_FINALE = 3;
 /** Le check complet, puis à toi de jouer. Le dernier geste tombe sur le dernier accord. */
 export function check({ lieu, gestes, clip }: Check): PlanPapier {
   // assez de mesures avant le dernier accord pour tous les gestes, et un temps pour respirer
-  const avant = Math.max(0, Math.ceil((etendue(gestes) + 1) / TEMPS_PAR_MESURE) - 1);
+  const avant = gestes > 1 ? Math.max(1, Math.ceil((etendue(gestes) + 1) / TEMPS_PAR_MESURE) - 1) : 0;
   const dernier = mesures(avant + DUREE_FINALE - 2);
   const fin = mesures(avant + DUREE_FINALE);
   const contacts = Array.from({ length: gestes }, (_, i) => dernier - etendue(gestes - i) * TEMPS);

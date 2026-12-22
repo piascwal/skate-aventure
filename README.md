@@ -115,8 +115,8 @@ côté où l'on roule : c'est ce qui permet les boucles et les plateformes trave
 
 **Lieux illustrés** : un niveau qui a un `lieu` (`port`, `ville`) prend ses couches de fond, son sol, ses murs
 (`<lieu>-mur`), son public et la couleur des surfaces dessinées en code (`rendu/materiaux.ts`) dans la banque. Le
-centre-ville (niveau 3) a été illustré en plein jour : ses images sont recolorées au coucher de soleil au
-chargement (`rendu/etalonnage-lieu.ts`, ciel du port) pour garder la DA du port ; son mobilier de rue illustré (banc, bac, barrière, tremplin, quarter,
+centre-ville (niveau 3) a été illustré en plein jour : ses images sont recolorées en lumière d'après-midi au
+chargement (`rendu/etalonnage-lieu.ts` : lumière dorée, ombres violettes ; « ?lumiere= » pour comparer) ; son mobilier de rue illustré (banc, bac, barrière, tremplin, quarter,
 escalier) est décrit dans `niveaux/modules-ville.ts` (profil relevé sur l'image, `pied` = ligne de roulage vue
 de trois quarts). « Jouer » reprend l'histoire au premier niveau pas encore terminé ; « Niveaux » lance directement
 un niveau, sans l'histoire.

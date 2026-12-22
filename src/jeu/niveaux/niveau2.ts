@@ -120,7 +120,7 @@ export function niveau2(): Niveau {
   return k.niveau({
     numero: 3,
     nom: 'CENTRE-VILLE',
-    ambiance: 'couchant',
+    ambiance: 'jour',
     lieu: 'ville',
     depart: p.sol,
     tempsReference: 220,

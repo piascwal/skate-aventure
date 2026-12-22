@@ -1,7 +1,7 @@
 /* Filtre de lumière d'un lieu illustré en plein jour : ses images (fond, sol, modules, façades, public) sont
-   recolorées une fois pour toutes au coucher de soleil, comme le port, pour qu'on reconnaisse le même jeu
-   partout. Le ciel est remplacé par celui du port ; le reste est multiplié par un dégradé chaud en haut,
-   violet en bas (les ombres), puis éclairci d'une lueur orangée. Le skateur n'est jamais filtré. */
+   recolorées une fois pour toutes, pour qu'on reconnaisse le même jeu partout (ombres teintées, même grain)
+   tout en changeant de moment : multiplication par un dégradé (haut, puis ombres en bas), lueur ajoutée, et
+   éventuellement le ciel d'un autre lieu. Le skateur n'est jamais filtré. */
 import { type Ressources } from '../moteur/banque';
 import { type ImageRognee } from '../moteur/images';
 
@@ -29,7 +29,7 @@ const LUMIERES_VILLE: Record<string, Omit<Etalonnage, 'public'>> = {
   'heure-bleue': { haut: '#8c9ce0', bas: '#5a4a8c', lueur: '#3050c020', voile: '#2030ff18' },
 };
 
-const LUMIERE_VILLE = 'couchant';
+const LUMIERE_VILLE = 'jour';
 
 function lumiereVoulue(): string {
   const demande = new URLSearchParams(location.search).get('lumiere');

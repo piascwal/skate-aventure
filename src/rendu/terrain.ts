@@ -9,6 +9,7 @@ import { type Palette } from './palette';
 import { caisse, looping, passerelle } from './ouvrages';
 import { type KitLooping, loopingDuKit } from './loopings';
 import { type KitRail, railDuKit } from './rails';
+import { matsDeVoute, pisteDeVoute } from './voutes';
 import { type KitRampe, mezzanineDuKit, moduleDuKit } from './kit-rampe';
 
 /** pièces de la banque pour les barres et les loopings, et tous les tracés du niveau (les poteaux
@@ -278,6 +279,7 @@ export function dessineTerrain(
     else if (t.genre === 'plateforme' && img) passerelle(c, t);
   // sans le kit, les poteaux passent derrière le quai ; ceux du kit ont une platine posée dessus
   if (!kit?.rail) for (const t of traces) if (t.genre === 'rail') poteaux(c.ctx, t, p);
+  for (const t of traces) if (t.genre === 'voute') matsDeVoute(c, t, kit?.supports ?? traces, kit?.looping);
   for (const t of traces) if (t.genre === 'sol') boucles(c, t, p, img, kit?.looping);
   for (const t of traces) if (t.genre === 'sol') sol(c, t, p, img);
   for (const t of traces) {
@@ -286,5 +288,6 @@ export function dessineTerrain(
     else if (t.genre === 'plateforme' && !img) plateforme(c, t, p);
     else if (t.genre === 'rail') rail(c, t, p, kit);
     else if (t.genre === 'caisse') caisse(c, t);
+    else if (t.genre === 'voute') pisteDeVoute(c, t, kit?.supports ?? traces, kit?.looping);
   }
 }

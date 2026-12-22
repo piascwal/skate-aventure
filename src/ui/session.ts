@@ -11,6 +11,7 @@ import { LectureRalenti } from '../jeu/ralenti-lecture';
 import { PHYSIQUE } from '../jeu/reglages';
 import { type Rang, dureeIntro, poseArrivee, poseIntro, rangDe } from '../jeu/sequences';
 import { type Audio } from '../moteur/audio';
+import { solSous } from '../rendu/kit-rampe';
 import { dessineComboRalenti } from '../rendu/combo-ralenti';
 import { Effets } from '../rendu/effets';
 import { type Fantome } from '../rendu/fantomes';
@@ -141,10 +142,14 @@ export class Session {
     this.effets.maj(dt);
     const c = p.skateur.corps;
     // le fond suit le quai (pas une passerelle, un module ou un rail au-dessus)
-    if (sol && p.niveau.traces[sol.trace]?.genre === 'sol')
-      this.sol += (c.y - this.sol) * Math.min(1, SUIVI_SOL * dt);
+    const genre = sol && p.niveau.traces[sol.trace]?.genre;
+    // en pleine voltige, il suit le sol qui passe dessous (sinon il décroche quand la piste descend)
+    const ySol =
+      genre === 'sol' ? c.y : genre === 'voute' || c.salto ? solSous(p.niveau.traces, c.x, c.y) : undefined;
+    if (ySol !== undefined) this.sol += (ySol - this.sol) * Math.min(1, SUIVI_SOL * dt);
     // au sol, la vitesse le long de la piste : elle ne s'inverse pas en haut d'une boucle
-    const avance = sol ? Math.abs(sol.vitesse) * c.sens : c.vx;
+    // (une voûte se parcourt vers l'avant, à l'envers de son tracé)
+    const avance = sol ? Math.abs(sol.vitesse) * (genre === 'voute' ? 1 : c.sens) : c.vx;
     const limites = { xMin: p.niveau.xMin, xMax: p.niveau.xMax, public: p.niveau.scene !== undefined };
     const decalage = this.vitrine ? vue.largeur * 0.22 : 0;
     majCamera(

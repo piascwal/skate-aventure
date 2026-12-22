@@ -40,8 +40,37 @@ function suitLien(sol: AuSol, t: Trace, ancien: number, cmd: Commande): boolean 
   return false;
 }
 
+/** Bout d'une piste de voltige, assez lancé : départ réglé d'avance (vitesse, rotation, trajectoire). */
+function envole(c: Corps, t: Trace, vitesse: number): boolean {
+  const e = t.envol;
+  if (!e || Math.sign(vitesse) !== e.cote || Math.abs(vitesse) < e.mini) return false;
+  const p = pointA(t, e.cote === 1 ? t.longueur : 0);
+  const tan = direction(p.angle);
+  c.x = p.x;
+  c.y = p.y;
+  c.vx = tan.x * e.vitesse * e.cote;
+  c.vy = tan.y * e.vitesse * e.cote;
+  c.sol = null;
+  c.rentree = null;
+  c.guide = e.guide;
+  c.angle = p.angle;
+  c.salto = { vitesse: e.tour / e.duree, temps: e.duree };
+  c.ignore = { trace: t.id, s: e.cote === 1 ? t.longueur : 0, temps: P.delaiRecollage };
+  return true;
+}
+
+/** Assez lancé vers le bord d'un tremplin de voltige, et tout près. */
+export function versUnEnvol(c: Corps, terrain: Terrain): boolean {
+  const sol = c.sol;
+  const t = sol && traceDe(terrain, sol.trace);
+  const e = t?.envol;
+  if (!sol || !e?.guide || Math.sign(sol.vitesse) !== e.cote || Math.abs(sol.vitesse) < e.mini) return false;
+  return (e.cote === 1 ? t!.longueur - sol.s : sol.s) < P.zoneEnvol;
+}
+
 /** Quitte le tracé par son bout : la vitesse devient celle de la tangente. */
 function decolleDuBout(c: Corps, t: Trace, sol: AuSol): void {
+  if (envole(c, t, sol.vitesse)) return;
   const bout = sol.s > t.longueur ? t.longueur : 0;
   const p = pointA(t, bout);
   const tan = direction(p.angle);
@@ -75,10 +104,12 @@ function decroche(c: Corps, sol: AuSol, angle: number): void {
 /** Courbure du tracé en s (1 / rayon), mesurée sur un petit arc. */
 function courbure(t: Trace, s: number): number {
   const e = P.arcCourbure;
-  const a = pointA(t, Math.max(0, s - e)).angle;
-  const b = pointA(t, Math.min(t.longueur, s + e)).angle;
+  const s0 = Math.max(0, s - e);
+  const s1 = Math.min(t.longueur, s + e);
+  const a = pointA(t, s0).angle;
+  const b = pointA(t, s1).angle;
   const d = Math.atan2(Math.sin(b - a), Math.cos(b - a));
-  return Math.abs(d) / (2 * e);
+  return Math.abs(d) / (s1 - s0);
 }
 
 /** Sous un surplomb, on tombe si l'on va trop lentement, ou si la vitesse ne suffit pas à tenir dans la

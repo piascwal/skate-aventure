@@ -51,6 +51,8 @@ export const PHYSIQUE = {
   sautCopingMin: 70,
   sautCopingMax: 130,
   vitesseCopingMax: 640,
+  /** voltige : distance au bord du tremplin où le saut attend le bord pour partir */
+  zoneEnvol: 260,
   /** tangente presque verticale en bout de tracé : sortie « vert » (on retombera dans la rampe) */
   sinusVert: 0.9,
   /** vitesse de redressement du skateur en l'air (radians par seconde) */

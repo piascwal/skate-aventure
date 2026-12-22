@@ -10,8 +10,8 @@ import { tenteHandplant, tientHandplant } from './handplant';
 import { avanceAir } from './physique/air';
 import { type Commande, type Corps, type Terrain, corpsAuRepos, traceDe } from './physique/corps';
 import { tempsEnLAir } from './physique/prevision';
-import { avanceSol } from './physique/sol';
-import { JEU, PHYSIQUE as P } from './reglages';
+import { avanceSol, versUnEnvol } from './physique/sol';
+import { JEU, PHYSIQUE as P, TRICKS } from './reglages';
 import { TALENTS_NEUTRES, type Talents } from './progression';
 import { capDe } from './tricks/catalogue';
 import {
@@ -27,7 +27,7 @@ import {
   suitRail,
 } from './tricks/figures';
 
-export type Signal = 'ollie' | 'reception' | 'chute' | 'decolle' | 'ressort' | 'elan';
+export type Signal = 'voltige' | 'ollie' | 'reception' | 'chute' | 'decolle' | 'ressort' | 'elan';
 
 export interface Skateur {
   corps: Corps;
@@ -226,7 +226,14 @@ function quitteLeSol(sk: Skateur, depuis?: Trace): void {
   sk.depuisDecollage = 0;
   const charge = sk.charge;
   sk.charge = null;
+  // d'une piste de voltige à l'autre, le combo en attente continue
+  if (sk.corps.salto) sk.tricks.attenteBanque = null;
   if (sk.chute <= 0) decolle(sk.tricks);
+  if (sk.corps.salto) {
+    sk.propulse = sk.corps.guide === true;
+    sk.signaux.push('voltige');
+    return;
+  }
   if (depuis?.genre === 'rail') sortDeBarre(sk, charge !== null);
   if (depuis?.coping && sk.corps.rentree) passeLeCoping(sk, sk.chute > 0 ? null : charge);
 }
@@ -238,6 +245,8 @@ function majSurSol(sk: Skateur, terrain: Terrain, e: EntreeJeu, dt: number): voi
   if (libre && !pompe && majElan(sk, e, dt)) return;
   if (libre && e.saut.appui) sk.charge = 0;
   if (sk.charge !== null) sk.charge += dt;
+  // sur le tremplin d'une voltige, on part toujours du bord, jamais en plein milieu de la courbe
+  if (sk.charge !== null && !e.saut.tenu && versUnEnvol(sk.corps, terrain)) sk.charge = null;
   if (libre && sk.charge !== null && !e.saut.tenu) return ollie(sk, terrain);
   const phase = sk.tricks.phase;
   const cmd: Commande = {
@@ -264,6 +273,9 @@ function majSurSol(sk: Skateur, terrain: Terrain, e: EntreeJeu, dt: number): voi
   if (sol && sk.chute <= 0)
     suitRail(sk.tricks, traceDe(terrain, sol.trace).genre === 'rail', entreeTricks(sk, e));
   if (libre) majSol(sk.tricks, entreeTricks(sk, e), dt);
+  // la tête en bas, le combo n'est pas encaissé : il continue au vol suivant
+  if (sol && sk.tricks.attenteBanque !== null && traceDe(terrain, sol.trace).envol)
+    sk.tricks.attenteBanque = TRICKS.fenetreManual;
   if (sk.tricks.phase === 'chute' && sk.chute <= 0) faitChuter(sk);
 }
 

@@ -165,6 +165,15 @@ function boucle(p: Partie): void {
   message(p, 'LOOPING', 'parfait');
 }
 
+/** Piste de voltige quittée par son bord : elle compte comme une figure du combo. */
+function voltige(p: Partie, trace: number): void {
+  p.sons.push('ollie');
+  const f = p.niveau.traces[trace]?.figure;
+  if (!f || p.skateur.chute > 0) return;
+  compteGap(p.skateur, { ...f, x0: 0, x1: 0 });
+  message(p, f.nom, 'parfait');
+}
+
 function majObjets(p: Partie, dt: number): void {
   const c = p.skateur.corps;
   for (const pnj of p.objets.pnjs) majPnj(pnj, p.niveau.traces, dt);
@@ -267,9 +276,10 @@ export function majPartie(p: Partie, entree: EntreeJeu, dt: number): void {
   if (p.arrivee !== null) p.arrivee += dt;
   else if (!finie) p.temps += dt;
   if (!finie) finDuChrono(p);
-  const auSol = p.skateur.corps.sol !== null;
+  const avant = p.skateur.corps.sol?.trace;
   majSkateur(p.skateur, p.terrain, finie ? entreeVide() : entree, dt);
-  if (auSol && !p.skateur.corps.sol) p.decollage = p.skateur.corps.x;
+  if (avant !== undefined && !p.skateur.corps.sol) p.decollage = p.skateur.corps.x;
+  if (avant !== undefined && p.skateur.signaux.includes('voltige')) voltige(p, avant);
   borneAuMonde(p);
   boucle(p);
   if (finie) freine(p, dt);

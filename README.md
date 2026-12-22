@@ -167,6 +167,16 @@ les murs s'enchaînent en escalier ou de l'un à l'autre (gap nommé). Rater le 
 **Loopings** (`rendu/loopings.ts`) : kit `kit-looping` de la banque (bande de piste pliée le long du cercle,
 piliers en treillis sur socles, roue géante au centre), teinté comme les rails.
 
+**Voltige** (`niveaux/voltige.ts`, dessin `rendu/voutes.ts`) : les phases à grande vitesse. Un booster lance sur
+un tremplin, on s'envole, et l'on se pose sur une piste suspendue où l'on roule la tête en bas. Trois pièces à
+enchaîner : `voute` (plafond pris vers l'avant, « UPSIDE DOWN »), `creux` (rampe en l'air qui relance vers la voûte
+suivante) et `boucleVolante` (looping suspendu pris à la verticale, « SKY LOOP ») ; `palier` pose la plateforme où
+l'on retombe. Chaque vol est réglé d'avance (`Trace.envol` : vitesse, rotation, trajectoire guidée) et la piste
+suivante est posée là où il arrive. Trop lent (`mini`), on sort comme d'une rampe et l'on retombe sur le sol, qui
+continue toujours dessous ; joystick vers le bas : on n'y monte pas. Le combo n'est pas encaissé d'une piste à
+l'autre. Où : port (avant le phare), ville (après l'avenue), plage (grand huit, bassins : `plage-grand-huit.ts`),
+skatepark (`niveau3-tour.ts`), station (`niveau4-corniche.ts`), FISE (`fise-ciel.ts`).
+
 **Rails** (`rendu/rails.ts`) : dessinés avec le kit `kit-rail` de la banque (tube répété le long de la barre,
 colliers, poteaux étirés jusqu'au support donné par `appui`). Les pièces neutres sont teintées selon l'ambiance
 (`rendu/teinte.ts`) : les prochains assets se font en lumière de jour neutre.

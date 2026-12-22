@@ -4,6 +4,7 @@
 import { type Trace } from '../geometrie/trace';
 import { type Constructeur } from './constructeur';
 import { barreMontante } from './niveau1-hauteurs';
+import { boucleVolante, tremplinDeVol } from './voltige';
 import { murApres, mursEnEscalier, rampeVersLeQuai } from './murs';
 /** écart entre deux barres de la série : le pop de sortie suffit pour un flip */
 const ECART_BARRES = 760;
@@ -42,6 +43,8 @@ export function jetee(k: Constructeur, sol: Trace, x: number): void {
   k.balise(sol, x);
   barresEnSerie(k, sol, x + 300);
   k.pnj('roller', sol, x + 1900, x + 2200);
+  // après le transfert du quai : la boucle volante, juste avant les murs du phare
+  boucleVolante(k, tremplinDeVol(k, sol, x + 4150, 150, 90), 0.34, 170);
   k.boost(sol, x + 2400);
   barreMontante(k, sol, x + 2600, 500, 160);
   k.etoilesSol(sol, x + 4300, 6);

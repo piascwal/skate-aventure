@@ -3,6 +3,7 @@
 import { Tortue } from '../geometrie/tortue';
 import { type Trace } from '../geometrie/trace';
 import { Constructeur } from './constructeur';
+import { grandeVoute, tour } from './niveau3-tour';
 import { type Niveau } from './types';
 
 const bout = (t: Trace) => t.points[t.points.length - 1]!;
@@ -78,13 +79,13 @@ function bowlEtFin(k: Constructeur, avant: Trace): void {
 export function niveau3(): Niveau {
   const k = new Constructeur();
   const sol = entree(k);
-  bowlEtFin(k, funbox(k, sol));
+  bowlEtFin(k, grandeVoute(k, tour(k, funbox(k, sol))));
   return k.niveau({
     numero: 5,
     nom: 'LE SKATEPARK',
     ambiance: 'nuit',
     depart: sol,
     tempsReference: 115,
-    paliers: [7000, 15000, 25000],
+    paliers: [14000, 30000, 50000],
   });
 }

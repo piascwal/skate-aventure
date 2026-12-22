@@ -1,6 +1,7 @@
 /* Loopings dessinés avec le kit de la banque (`kit-looping`) : la bande de piste se plie le long du cercle
    (sa surface de roulage tournée vers l'intérieur), deux piliers en treillis sur leurs socles la portent,
    et une roue de skate géante orne le centre. Pièces en lumière neutre, teintées selon l'ambiance. */
+import { type Trace } from '../jeu/geometrie/trace';
 import { type Vec } from '../jeu/geometrie/vecteur';
 import { type Ambiance } from '../jeu/niveaux/types';
 import { type Ressources } from '../moteur/banque';
@@ -61,21 +62,43 @@ function motifDe(ctx: CanvasRenderingContext2D, img: HTMLCanvasElement): CanvasP
   return motifs.get(img) ?? null;
 }
 
-/** Deux piliers en treillis du centre jusque sous le quai, posés sur leurs socles. */
-function piliers(ctx: CanvasRenderingContext2D, kit: KitLooping, m: Vec, r: number): void {
+/** Pilier en treillis centré en x, de `haut` jusque sous le sol, posé sur son socle. */
+export function mat(
+  ctx: CanvasRenderingContext2D,
+  kit: KitLooping,
+  x: number,
+  haut: number,
+  sol: number,
+): void {
   const motif = motifDe(ctx, kit.pilier);
   const l = px(kit.pilier.width);
-  const sol = m.y + r;
   const ls = px(kit.socle.width);
   const hs = px(kit.socle.height);
-  for (const cote of [-1, 1]) {
-    const x = m.x + cote * r * ECART_PILIERS - l / 2;
-    if (motif) {
-      motif.setTransform(new DOMMatrix([UNITE_PAR_PIXEL, 0, 0, UNITE_PAR_PIXEL, x, m.y]));
-      ctx.fillStyle = motif;
-      ctx.fillRect(x, m.y, l, r + SOUS_LE_SOL);
+  if (motif) {
+    motif.setTransform(new DOMMatrix([UNITE_PAR_PIXEL, 0, 0, UNITE_PAR_PIXEL, x - l / 2, haut]));
+    ctx.fillStyle = motif;
+    ctx.fillRect(x - l / 2, haut, l, sol - haut + SOUS_LE_SOL);
+  }
+  ctx.drawImage(kit.socle, x - ls / 2, sol - hs, ls, hs);
+}
+
+/** La bande pliée le long d'un tracé : sa surface du côté où l'on roule, son épaisseur à l'extérieur. */
+export function bandePliee(ctx: CanvasRenderingContext2D, img: HTMLCanvasElement, t: Trace): void {
+  const h = px(img.height);
+  for (let i = 0; i + 1 < t.points.length; i++) {
+    const a = t.points[i]!;
+    const b = t.points[i + 1]!;
+    const n = Math.max(1, Math.round((t.cumul[i + 1]! - t.cumul[i]!) / MORCEAU));
+    const long = (t.cumul[i + 1]! - t.cumul[i]!) / n;
+    const pxMorceau = long / UNITE_PAR_PIXEL;
+    ctx.save();
+    ctx.translate(a.x, a.y);
+    ctx.rotate(Math.atan2(b.y - a.y, b.x - a.x));
+    for (let j = 0; j < n; j++) {
+      const sx = (t.cumul[i]! / UNITE_PAR_PIXEL + j * pxMorceau) % Math.max(1, img.width - pxMorceau);
+      ctx.drawImage(img, sx, 0, pxMorceau, img.height, j * long, 0, long + 0.6, h);
     }
-    ctx.drawImage(kit.socle, x + l / 2 - ls / 2, sol - hs, ls, hs);
+    ctx.restore();
   }
 }
 
@@ -105,7 +128,7 @@ export function loopingDuKit(c: Cadre, pts: readonly Vec[], kit: KitLooping, ray
   const [x0, x1] = visibleX(c);
   if (m.x + r < x0 || m.x - r > x1) return;
   const ctx = c.ctx;
-  piliers(ctx, kit, m, r);
+  for (const cote of [-1, 1]) mat(ctx, kit, m.x + cote * r * ECART_PILIERS, m.y, m.y + r);
   const lr = px(kit.roue.width) * AGRANDI_ROUE;
   const hr = px(kit.roue.height) * AGRANDI_ROUE;
   ctx.drawImage(kit.roue, m.x - lr / 2, m.y - hr / 2, lr, hr);

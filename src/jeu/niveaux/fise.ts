@@ -5,6 +5,7 @@
 import { Tortue } from '../geometrie/tortue';
 import { type Trace } from '../geometrie/trace';
 import { Constructeur } from './constructeur';
+import { moduleGeant } from './fise-ciel';
 import { type Niveau } from './types';
 
 /** hauteur du haut de la méga-rampe, puis du deck du street, au-dessus du bas de la méga-rampe */
@@ -81,19 +82,19 @@ function street(k: Constructeur, quarter: Trace): void {
   k.public(deck, p.x + 100, bout(deck).x - 100);
   k.decor('jury-break', deck, xHubba - 200, { profondeur: 0.7 });
   k.decor('stand-skate', deck, xFunbox - 250, { profondeur: 0.6 });
-  final(k, deck);
+  final(k, moduleGeant(k, deck));
 }
 
 /** Le bowl, le spine et l'arrivée sous l'arche. */
 function final(k: Constructeur, avant: Trace): void {
   const { lip } = k.demiLune(avant, 220, 200, 360);
   k.etoilesLigne(lip.x + 20, lip.y - 170, 5, 34);
-  const t = new Tortue(lip.x, lip.y).droit(500).bosse(400, 120, 130).droit(600);
+  const t = new Tortue(lip.x, lip.y).droit(900).bosse(400, 120, 130).droit(600);
   const xKicker = t.position.x;
   t.droit(2400);
   const sol = k.ajoute(t, 'sol');
-  k.gaps.push({ nom: 'LE TRANSFERT DU SPINE', x0: lip.x + 520, x1: lip.x + 880, vers: sol.id, points: 600 });
-  k.etoilesArc(lip.x + 500, lip.y - 160, 6, 400, 80);
+  k.gaps.push({ nom: 'LE TRANSFERT DU SPINE', x0: lip.x + 920, x1: lip.x + 1280, vers: sol.id, points: 600 });
+  k.etoilesArc(lip.x + 900, lip.y - 160, 6, 400, 80);
   k.tremplin(sol, xKicker, 100, 30);
   k.etoilesSaut(sol, xKicker + 100, 8, 460, 160);
   k.public(sol, lip.x + 100, bout(sol).x - 200);
@@ -112,7 +113,7 @@ export function niveauFise(numero: number): Niveau {
     nom: 'LE FISE',
     ambiance: 'fise',
     depart: tour,
-    tempsReference: 45,
-    paliers: [10000, 20000, 32000],
+    tempsReference: 75,
+    paliers: [17000, 34000, 55000],
   });
 }

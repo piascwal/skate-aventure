@@ -1,11 +1,12 @@
 /* Les plages de Californie (niveau 4) : la promenade du bord de mer, en plein midi. Un snake run pour
    prendre de la vitesse, puis deux lignes : en bas les piscines vides (murs verticaux, air et combos), en haut
    la jetée en planches (barres-garde-corps, trous à sauter, la plus rapide). Ensuite le pipe (deux loopings
-   enchaînés qu'on ne passe qu'avec assez de vitesse), les vagues de béton et la tour du sauveteur (ressort,
+   enchaînés qu'on ne passe qu'avec assez de vitesse), le grand huit (plage-grand-huit.ts), les vagues de béton et la tour du sauveteur (ressort,
    barre en hauteur), puis l'arrivée devant la foule de la plage. */
 import { Tortue } from '../geometrie/tortue';
 import { type Trace } from '../geometrie/trace';
 import { Constructeur } from './constructeur';
+import { bassins, grandHuit } from './plage-grand-huit';
 import { type Niveau } from './types';
 
 /** hauteur de la jetée au-dessus de la promenade */
@@ -119,13 +120,13 @@ export function niveauPlage(): Niveau {
   const depart = promenade(k);
   const apresPiscines = piscines(k, depart);
   jetee(k, depart, apresPiscines);
-  vaguesEtArrivee(k, pipe(k, apresPiscines));
+  vaguesEtArrivee(k, bassins(k, grandHuit(k, pipe(k, apresPiscines))));
   return k.niveau({
     numero: 4,
     nom: 'LA PLAGE',
     ambiance: 'plage',
     depart,
-    tempsReference: 40,
-    paliers: [7000, 15000, 25000],
+    tempsReference: 85,
+    paliers: [15000, 32000, 54000],
   });
 }

@@ -21,7 +21,12 @@ export function dessineSkateur(
   const auSol = c.sol !== null || sk.chute > 0;
   if (pose.horsPlanche) dessinePlancheAuSol(ctx, c.x, c.y, c.sens);
   const image = lecteur.image(pose, a);
-  const place = { x: c.x, y: c.y, angle: auSol || c.rentree ? c.angle : c.angle * 0.5, sens: c.sens };
+  const place = {
+    x: c.x,
+    y: c.y,
+    angle: auSol || c.rentree || c.salto || c.guide ? c.angle : c.angle * 0.5,
+    sens: c.sens,
+  };
   if (pose.planche) dessinePlancheCode(ctx, a, image, place, pose.planche.mouvement, pose.planche.progres);
   dessineImageAnim(ctx, a, image, place);
 }

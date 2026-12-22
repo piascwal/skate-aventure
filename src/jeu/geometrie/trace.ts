@@ -2,8 +2,23 @@
    On y repère une position par son abscisse curviligne `s` (distance depuis le début). */
 import { direction, normaleDe, type Vec } from './vecteur';
 
-/** caisse : conteneur suspendu à une grue (un ressort est posé dessus) */
-export type GenreTrace = 'sol' | 'module' | 'plateforme' | 'rail' | 'caisse';
+/** caisse : conteneur suspendu à une grue (un ressort est posé dessus) ; voute : piste suspendue où l'on
+    roule la tête en bas (niveaux/voltige.ts) */
+export type GenreTrace = 'sol' | 'module' | 'plateforme' | 'rail' | 'caisse' | 'voute';
+
+/** Bord d'une piste de voltige : assez lancé, on s'envole toujours pareil, pour retomber pile sur la suite. */
+export interface Envol {
+  /** bout du tracé concerné : 1 = sa fin, -1 = son début */
+  cote: 1 | -1;
+  /** vitesse donnée au départ, et vitesse minimale pour y avoir droit (sinon, on sort comme d'une rampe) */
+  vitesse: number;
+  mini: number;
+  /** trajectoire fixée jusqu'à la réception (la flèche n'y change rien) */
+  guide: boolean;
+  /** rotation du corps pendant le vol (radians), et sa durée */
+  tour: number;
+  duree: number;
+}
 
 /** Passage d'un tracé à un autre quand on franchit l'abscisse `s` dans le sens `sens`. */
 export interface Lien {
@@ -35,6 +50,10 @@ export interface Trace {
   coping?: boolean;
   /** spine : au-dessus du bout, la flèche vers l'avant fait passer dans la courbe d'en face, en ce point */
   transfert?: Vec;
+  /** piste de voltige : départ réglé d'avance à l'un de ses bouts */
+  envol?: Envol;
+  /** figure comptée dans le combo quand on quitte la piste par son envol */
+  figure?: { nom: string; points: number };
 }
 
 export interface PointTrace {

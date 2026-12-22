@@ -1,7 +1,14 @@
 /* Déplacement en l'air : gravité, léger contrôle, puis réception sur le premier segment traversé
    par les pieds du skateur, du côté où l'on roule (les tracés sont « à sens unique »). */
 import { type Trace, angleSegment, segmentDe } from '../geometrie/trace';
-import { type Vec, direction, normaleDe, rapprocheAngle, scalaire } from '../geometrie/vecteur';
+import {
+  type Vec,
+  angleNormalise,
+  direction,
+  normaleDe,
+  rapprocheAngle,
+  scalaire,
+} from '../geometrie/vecteur';
 import { PHYSIQUE as P } from '../reglages';
 import { type Commande, type Corps, type Terrain, traceDe } from './corps';
 
@@ -59,6 +66,7 @@ function pose(c: Corps, trace: number, s: number, vitesse: number): void {
   c.sol = { trace, s, vitesse };
   c.rentree = null;
   c.guide = false;
+  c.salto = null;
   c.vx = 0;
   c.vy = 0;
 }
@@ -171,6 +179,15 @@ function sortDeLaRampe(c: Corps, terrain: Terrain, cmd: Commande): void {
   c.vx = r.cote * P.sortieRampe;
 }
 
+/** En l'air, le corps tourne comme le veut la voltige en cours, sinon il se redresse peu à peu. */
+function tourne(c: Corps, dt: number): void {
+  if (c.salto) {
+    c.angle += c.salto.vitesse * dt;
+    c.salto = c.salto.temps > dt ? { ...c.salto, temps: c.salto.temps - dt } : null;
+    if (!c.salto) c.angle = angleNormalise(c.angle);
+  } else if (!c.rentree && !c.guide) c.angle = rapprocheAngle(c.angle, 0, P.redressement * dt);
+}
+
 export function avanceAir(c: Corps, terrain: Terrain, cmd: Commande, dt: number): Impact | null {
   sortDeLaRampe(c, terrain, cmd);
   controleAir(c, cmd, dt);
@@ -191,7 +208,7 @@ export function avanceAir(c: Corps, terrain: Terrain, cmd: Commande, dt: number)
     c.x = b.x;
     c.y = b.y;
     if (c.vx !== 0) c.sens = c.vx > 0 ? 1 : -1;
-    if (!c.rentree) c.angle = rapprocheAngle(c.angle, 0, P.redressement * dt);
+    tourne(c, dt);
     return null;
   }
   return atterrit(c, terrain, impact);

@@ -3,6 +3,7 @@
 import { Tortue } from '../geometrie/tortue';
 import { type Trace } from '../geometrie/trace';
 import { Constructeur } from './constructeur';
+import { bordDuVide, cascade } from './niveau4-corniche';
 import { type Niveau } from './types';
 
 const bout = (t: Trace) => t.points[t.points.length - 1]!;
@@ -92,13 +93,13 @@ export function niveau4(): Niveau {
   const sol = sommet(k);
   const piste = pistes(k, sol);
   hauteurs(k, piste);
-  finale(k, piste);
+  finale(k, bordDuVide(k, cascade(k, piste)));
   return k.niveau({
     numero: 6,
     nom: 'LA STATION',
     ambiance: 'neige',
     depart: sol,
     tempsReference: 120,
-    paliers: [8000, 17000, 28000],
+    paliers: [15000, 32000, 53000],
   });
 }

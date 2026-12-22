@@ -36,6 +36,8 @@ export interface Corps {
   rentree: Rentree | null;
   /** saut guidé (transfert de spine) : la trajectoire est fixée, la flèche n'y change rien */
   guide?: boolean;
+  /** rotation voulue en l'air (voltige) : radians par seconde, et temps restant */
+  salto?: { vitesse: number; temps: number } | null;
 }
 
 export interface Terrain {

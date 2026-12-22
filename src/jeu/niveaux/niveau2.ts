@@ -11,9 +11,12 @@ import { ESCALIER_VILLE, MAIN_COURANTE } from './modules-ville';
 import { immeubles, place } from './niveau2-quartiers';
 import { rue } from './niveau2-rue';
 import { type Niveau } from './types';
+import { tremplinDeVol, voute } from './voltige';
 
 /** hauteur des passerelles de l'avenue au-dessus de la rue */
 const ETAGE = 220;
+/** tremplin de la voûte, sur le plat après l'avenue */
+const X_VOUTE = 8900;
 /** escalier du parvis : largeur de l'image, puis hauteur de chute des marches */
 const ESCALIER = { largeur: 220, chute: 65 };
 
@@ -83,6 +86,8 @@ function avenue(k: Constructeur, sol: Trace, x: number): void {
   k.rail(x2 + 200, f.y - 50, 420, 10);
   k.etoilesAuDessus(haut2, x2 + 1150, 40, 6, 40);
   k.public(sol, x + 5600, x + 6300);
+  // entre l'avenue et le parvis : la voûte, la tête en bas au-dessus de la rue
+  voute(k, tremplinDeVol(k, sol, X_VOUTE, 190, 56), 0.34, 380, 16);
 }
 
 /** Le parvis : trois volées de marches, main courante à slider ou marches à sauter. */

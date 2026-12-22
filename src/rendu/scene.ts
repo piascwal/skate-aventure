@@ -84,7 +84,7 @@ function interfaceDuJeu(c: Cadre, p: Partie, v: Visuels, course?: readonly Concu
 }
 
 /** Kits de la banque pour les barres, loopings, rampes et jetées du niveau, et ce qui porte les poteaux. */
-const piecesDuNiveau = (p: Partie, v: Visuels): KitDessin => ({
+export const piecesDuNiveau = (p: Partie, v: Visuels): KitDessin => ({
   rail: kitRail(v.res, p.niveau.ambiance),
   looping: kitLooping(v.res, p.niveau.ambiance),
   rampe: kitRampe(v.res, p.niveau.lieu),

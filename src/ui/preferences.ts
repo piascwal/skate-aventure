@@ -19,6 +19,8 @@ export interface Preferences {
   histoire: boolean;
   /** plein écran et écran à l'horizontale en lançant une partie (désactivable pour jouer en portrait) */
   paysage: boolean;
+  /** vidéos et replay en 3D (désactivable pour la batterie et les téléphones lents) */
+  troisD: boolean;
 }
 
 export interface Progression {
@@ -48,6 +50,7 @@ export const chargePreferences = (): Preferences => {
     ollieJoystick: false,
     histoire: true,
     paysage: true,
+    troisD: true,
     ...lis<Partial<Preferences>>(CLE_PREFS, {}),
   };
   return { ...p, perso: persoDe(p.perso).id };

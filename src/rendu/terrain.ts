@@ -25,6 +25,8 @@ export interface KitDessin {
   supports: readonly Trace[];
   /** tracés dessinés par une image (dessus des murs) : les pieds des barres s'y enfoncent */
   illustres: readonly number[];
+  /** replay en 3D : le sol a son propre volume et rien ne clignote, on ne dessine que le reste */
+  sansSol?: boolean;
 }
 import { motifIllustre, solIllustre } from './sol-illustre';
 import { Motifs, nuance, tuileBeton, tuileBois, tuileNeige } from './textures';
@@ -260,7 +262,7 @@ function rail(c: Cadre, t: Trace, p: Palette, kit?: KitDessin): void {
     const fin = t.points[t.points.length - 1]!;
     if (fin.x < x0 || t.points[0]!.x > x1) return;
     railDuKit(ctx, t, kit.rail, kit);
-    signaleRail(ctx, t.points[0]!, c.temps);
+    if (!kit.sansSol) signaleRail(ctx, t.points[0]!, c.temps);
     return;
   }
   chemin(ctx, t.points);
@@ -277,6 +279,7 @@ function rail(c: Cadre, t: Trace, p: Palette, kit?: KitDessin): void {
   ctx.stroke();
   const a = t.points[0]!;
   const b = t.points[t.points.length - 1]!;
+  if (kit?.sansSol) return;
   signaleRail(ctx, a, c.temps);
   const k = (c.temps * 0.6) % 1.4;
   if (k <= 1) {
@@ -305,8 +308,10 @@ export function dessineTerrain(
   if (!kit?.rail) for (const t of traces) if (t.genre === 'rail') poteaux(c.ctx, t, p);
   for (const t of traces) if (t.genre === 'voute') matsDeVoute(c, t, kit?.supports ?? traces, kit?.looping);
   for (const t of traces) if (t.genre === 'sol') boucles(c, t, p, img, kit?.looping);
-  for (const t of traces) if (t.piscine && kit?.beton) fondDePiscine(c, t, kit.beton);
-  for (const t of traces) if (t.genre === 'sol') sol(c, t, p, img);
+  if (!kit?.sansSol) {
+    for (const t of traces) if (t.piscine && kit?.beton) fondDePiscine(c, t, kit.beton);
+    for (const t of traces) if (t.genre === 'sol') sol(c, t, p, img);
+  }
   for (const t of traces) {
     if (t.genre === 'module' && kit?.rampe) moduleDuKit(c, t, kit.rampe);
     else if (t.genre === 'module') module(c, t, p);

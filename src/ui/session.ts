@@ -12,13 +12,11 @@ import { type Partie, type Son, bilan, creePartie, majPartie } from '../jeu/part
 import { type Talents } from '../jeu/progression';
 import { numeroMouvement } from '../jeu/planches';
 import { Enregistreur } from '../jeu/ralenti';
-import { LectureRalenti } from '../jeu/ralenti-lecture';
 import { PHYSIQUE } from '../jeu/reglages';
 import { type Rang, dureeIntro, poseArrivee, poseIntro, rangDe } from '../jeu/sequences';
 import { type Audio } from '../moteur/audio';
 import { animsDe } from '../moteur/banque';
 import { solSous } from '../rendu/kit-rampe';
-import { dessineComboRalenti } from '../rendu/combo-ralenti';
 import { Effets } from '../rendu/effets';
 import { xDessin } from '../rendu/skateur';
 import { type Fantome } from '../rendu/fantomes';
@@ -26,6 +24,7 @@ import { type Concurrent } from '../rendu/hud-course';
 import { Lecteur } from '../rendu/lecteur';
 import { type Visuels, dessineJeu } from '../rendu/scene';
 import { type Cadre } from '../rendu/vue';
+import { Replay } from './replay';
 import { joueSon } from './sons';
 
 /** Le résultat est affiché un peu après l'arrivée. */
@@ -71,10 +70,10 @@ export class Session {
   private poussiere = 0;
   /** hauteur du sol suivie lentement (le fond s'y accroche) */
   private sol: number;
-  /** meilleur combo de la partie, enregistré pour le ralenti, et sa lecture en cours */
+  /** meilleur combo de la partie, enregistré pour le ralenti, et sa lecture en cours (en 3D si possible) */
   private readonly enregistreur = new Enregistreur();
   private recordCombo = 0;
-  private lecture: LectureRalenti | null = null;
+  private replay: Replay | null = null;
   /** figures du combo en cours déjà enregistrées (pour marquer l'image où chacune commence) */
   private figuresVues = 0;
 
@@ -117,18 +116,20 @@ export class Session {
     return (this.enregistreur.meilleur?.length ?? 0) > 1;
   }
 
-  lanceRalenti(): void {
+  /** `troisD` : filmé en 3D si l'appareil le peut ; sinon, avec le dessin du jeu. */
+  lanceRalenti(troisD = true): void {
     const images = this.enregistreur.meilleur;
-    this.lecture = images ? new LectureRalenti(images) : null;
+    this.replay = images ? new Replay(images, this.partie, troisD) : null;
   }
 
   arreteRalenti(): void {
-    this.lecture = null;
+    this.replay?.libere();
+    this.replay = null;
   }
 
   /** Vitesse suivante du ralenti (0,25, 0,5 ou 1), rendue pour l'afficher sur le bouton. */
   vitesseRalentiSuivante(): number {
-    return this.lecture?.vitesseSuivante() ?? 1;
+    return this.replay?.lecture.vitesseSuivante() ?? 1;
   }
 
   /** Une image pour le ralenti (seulement pendant la course : ni intro, ni arrivée, ni vitrine). */
@@ -138,6 +139,7 @@ export class Session {
     const v = this.etatVisible();
     const record = p.meilleurCombo > this.recordCombo;
     this.recordCombo = p.meilleurCombo;
+    const { sol } = p.skateur.corps;
     const elements = p.skateur.tricks.combo.elements;
     const nouvelle = elements.length > this.figuresVues ? elements.at(-1) : undefined;
     this.figuresVues = elements.length;
@@ -148,6 +150,7 @@ export class Session {
         camY: this.cam.y,
         sol: this.sol,
         dt,
+        ...(sol ? { piste: { trace: sol.trace, s: sol.s } } : {}),
         ...(nouvelle ? { figure: nouvelle.nom, poids: nouvelle.poids ?? 1 } : {}),
       },
       elements.length > 0,
@@ -156,7 +159,7 @@ export class Session {
   }
 
   maj(entree: EntreeJeu, dt: number, vue: { largeur: number; hauteur: number }): void {
-    if (this.lecture) return this.lecture.avance(dt);
+    if (this.replay) return this.replay.maj(dt);
     this.temps += dt;
     const p = this.partie;
     this.suitHorloge(dt);
@@ -309,8 +312,10 @@ export class Session {
   ): void {
     this.visuels = v;
     const { vue, zoom } = vuePour(cadre.largeur, cadre.hauteur);
-    const l = this.lecture;
-    if (l) return this.dessineRalenti(l, { ...cadre, vue, zoom }, v);
+    if (this.replay) {
+      const { cam, pose, lecteur } = this;
+      return this.replay.dessine({ ...cadre, vue, zoom, cam }, v, pose, lecteur);
+    }
     const c = this.partie.skateur.corps;
     const intro = poseIntro(this.temps);
     const x = c.x;
@@ -331,19 +336,5 @@ export class Session {
       },
     );
     c.x = x;
-  }
-
-  private dessineRalenti(l: LectureRalenti, cadre: Omit<Cadre, 'cam' | 'sol'>, v: Visuels): void {
-    const f = l.image;
-    const cam = { ...this.cam, x: f.camX, y: f.camY, secousse: 0 };
-    const c = { ...cadre, cam, sol: f.sol };
-    dessineJeu(c, this.partie, this.pose, this.lecteur, v, {
-      fantomes: [],
-      hud: false,
-      effets: null,
-      ferveur: 1,
-      ralenti: { ...f, nom: '' },
-    });
-    dessineComboRalenti(c, l.noms, l.enPause, this.partie.nomMeilleurCombo);
   }
 }

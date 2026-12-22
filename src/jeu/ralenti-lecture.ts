@@ -24,7 +24,11 @@ export class LectureRalenti {
   private pause = 0;
   noms: Apparition[] = [];
 
-  constructor(readonly images: readonly ImageRalenti[]) {
+  /** `rythme` : vitesse de chaque image par rapport à celle choisie (super ralenti du replay en 3D) */
+  constructor(
+    readonly images: readonly ImageRalenti[],
+    private readonly rythme: readonly number[] = [],
+  ) {
     this.recommence();
   }
 
@@ -43,7 +47,7 @@ export class LectureRalenti {
       if (this.pause >= PAUSE_FIN) this.recommence();
       return;
     }
-    this.t += dt * this.vitesse;
+    this.t += dt * this.vitesse * (this.rythme[this.i] ?? 1);
     while (this.i < this.images.length - 1 && this.t >= this.image.dt) {
       this.t -= this.image.dt;
       this.i++;

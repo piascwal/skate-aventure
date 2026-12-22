@@ -20,6 +20,8 @@ export interface ImageRalenti {
   sol: number;
   /** durée de cette image (s) */
   dt: number;
+  /** piste où l'on roule, et où l'on en est dessus (absente en l'air) */
+  piste?: { trace: number; s: number };
   /** figure qui commence à cette image (son nom) */
   figure?: string;
   /** ce que cette figure ajoute au multiplicateur (1 si absent) */

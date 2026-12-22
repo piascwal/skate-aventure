@@ -108,7 +108,27 @@ function litPieds(a: Anim, colonne: number): Pieds {
   return { x: n ? somme / n : a.largeur / 2, bas, haut };
 }
 
-/** La planche sous les pieds de l'image `image` de `a`, à `progres` (0 à 1) de son mouvement. */
+/** Le dessin de la planche sous l'image `image` de `a`, à `progres` (0 à 1) de son mouvement, et où est son centre
+    par rapport aux pieds du personnage (unités, y vers le bas). */
+export function planchePour(
+  a: Anim,
+  image: number,
+  m: Mouvement,
+  progres: number,
+  planche: Planche = PLANCHE_DE_BASE,
+): { grille: HTMLCanvasElement; cle: string; x: number; y: number } {
+  const k = echelleDe(a);
+  const pi = piedsDe(a, image);
+  const etape = Math.round(progres * ETAPES) % ETAPES;
+  const ecart = ECART_FLIP * Math.sin(Math.PI * progres);
+  const y = PLANCHE_EN_HAUT.has(a.name)
+    ? -(a.sol - pi.haut) * k - SUR_LES_MAINS - ecart
+    : -(a.sol - pi.bas) * k + SOUS_SEMELLE + ecart;
+  const x = (pi.x - a.largeur / 2) * k;
+  return { grille: grilleCanvas(planche, m, etape), cle: `${planche.id}-${m}-${etape}`, x, y };
+}
+
+/** Dessine la planche sous les pieds de l'image `image` de `a`. */
 export function dessinePlancheCode(
   ctx: CanvasRenderingContext2D,
   a: Anim,
@@ -118,20 +138,13 @@ export function dessinePlancheCode(
   progres: number,
   planche: Planche = PLANCHE_DE_BASE,
 ): void {
-  const k = echelleDe(a);
-  const pi = piedsDe(a, image);
-  const etape = Math.round(progres * ETAPES) % ETAPES;
+  const { grille, x, y } = planchePour(a, image, m, progres, planche);
   ctx.save();
   ctx.translate(p.x, p.y);
   ctx.rotate(p.angle);
   ctx.scale(p.sens, 1);
   if (p.alpha !== undefined) ctx.globalAlpha = p.alpha;
   ctx.imageSmoothingEnabled = false;
-  const x = (pi.x - a.largeur / 2) * k;
-  const ecart = ECART_FLIP * Math.sin(Math.PI * progres);
-  const y = PLANCHE_EN_HAUT.has(a.name)
-    ? -(a.sol - pi.haut) * k - SUR_LES_MAINS - ecart
-    : -(a.sol - pi.bas) * k + SOUS_SEMELLE + ecart;
-  ctx.drawImage(grilleCanvas(planche, m, etape), Math.round(x - COTE / 2), Math.round(y - COTE / 2));
+  ctx.drawImage(grille, Math.round(x - COTE / 2), Math.round(y - COTE / 2));
   ctx.restore();
 }

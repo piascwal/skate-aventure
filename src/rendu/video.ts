@@ -105,7 +105,7 @@ function compteur(c: Calque, e: Ecran, t: number, x: number, y: number, l: numbe
   const part = Math.min(1, vues / OBJECTIF);
   boite(c, LIGNE, [x, y + 19, l, 5]);
   boite(c, part >= 1 ? OR : ROUGE, [x, y + 19, Math.max(part ? 2 : 0, l * part), 5]);
-  const but = part >= 1 ? 'OBJECTIF FISE ATTEINT !' : 'OBJECTIF FISE : 1 MILLION';
+  const but = part >= 1 ? 'OBJECTIF ATTEINT !' : 'OBJECTIF : 1 MILLION';
   const clignote = part < 1 || t % 0.4 < 0.28;
   if (clignote) ecrisTexte(ctx, but, x, y + 27, k, part >= 1 ? OR : GRIS, 'gauche', null);
 }
@@ -200,7 +200,9 @@ function page(c: Calque, res: Ressources, e: Ecran, t: number): void {
   carte(c, FOND, NUIT, [-demi, haut, 2 * demi, bas - haut]);
   const [x, y] = [-demi + PAGE.marge, haut + PAGE.marge];
   lecteur(c, res, e, d, [x, y, video, hv]);
-  ecrisTexte(ctx, `VIDÉO ${e.numero} : ${e.titre}`, x, y + hv + 6, k, BLANC, 'gauche', null);
+  const entier = `VIDÉO ${e.numero} : ${e.titre}`;
+  const titre = largeurTexte(entier, k) <= video ? entier : `${e.numero}. ${e.titre}`;
+  ecrisTexte(ctx, titre, x, y + hv + 6, k, BLANC, 'gauche', null);
   ecrisTexte(ctx, 'MAT ET MAR-1', x, y + hv + 16, k, GRIS, 'gauche', null);
   compteur(c, e, t, x, y + hv + 28, video);
   const cx = x + video + 10;

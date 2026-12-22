@@ -4,6 +4,7 @@
 import { Tortue } from '../geometrie/tortue';
 import { type Trace } from '../geometrie/trace';
 import { type Constructeur } from './constructeur';
+import { aSonMur, facadeDeMur } from './murs';
 
 /** hauteur du deck au-dessus du sol du départ */
 const HAUTEUR_DECK = 150;
@@ -17,6 +18,10 @@ const RAYON_DESCENTE = 110;
 /** on se pose sur le deck à cette distance du pied du mur (place pour l'intro à pied) */
 const DEPART_SUR_DECK = 200;
 const PLAT = 0.05;
+/** bloc plein derrière le mur : la caméra en montre un bout, jamais le vide */
+const BLOC = 400;
+/** le public regarde le départ depuis le deck */
+const PUBLIC = { debut: 120, fin: 480 };
 
 /** Le sol part-il à plat de nulle part (ni mur, ni tracé qui y mène) ? */
 function partDeNullePart(sol: Trace): boolean {
@@ -36,7 +41,26 @@ export function deckDeDepart(k: Constructeur, sol: Trace): { trace: number; s: n
   t.droit(LONGUEUR_DECK).rejoint(p.x, p.y, RAYON_DESCENTE);
   const deck = k.ajoute(t, 'sol');
   deck.ferme = true;
+  deck.mur = true;
   k.relie(deck, sol);
+  // le haut du mur, plein jusqu'en bas : hors d'atteinte (le mur ne fait jamais sortir par le haut)
+  const bloc = k.ajoute(new Tortue(x0 - BLOC, haut - HAUTEUR_MUR).droit(BLOC), 'sol');
+  if (aSonMur(k)) {
+    // le mur illustré du lieu (port, ville) habille le bloc, de son dessus jusque sous le sol
+    facadeDeMur(k, x0 - BLOC, haut - HAUTEUR_MUR, BLOC, p.y + HAUTEUR_DECK);
+    k.illustres.push(bloc.id);
+  }
+  k.public(deck, x0 + PUBLIC.debut, x0 + PUBLIC.fin);
   const s = k.sA(deck, x0 + RAYON_MUR + DEPART_SUR_DECK);
   return { trace: deck.id, s };
+}
+
+/** Le départ du niveau : du haut du deck s'il en faut un, sinon en `s` sur le premier tracé. */
+export function departDu(
+  k: Constructeur,
+  sol: Trace,
+  deck: boolean,
+  s: number,
+): { trace: number; s: number } {
+  return (deck && deckDeDepart(k, sol)) || { trace: sol.id, s };
 }

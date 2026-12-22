@@ -159,6 +159,9 @@ sur les pentes, pilotis jusqu’à ce qui porte, croix une fois sur deux) ; son 
 **Mémoire** : les planches d'animation (cases de 256 px) sont réduites une fois à l'échelle d'affichage
 (`reduite` de `rendu/sprite.ts`), cinq fois moins de mémoire d'image ; mesures avec `outils/lag.cjs`.
 La caméra ne dépasse jamais le début du monde (`camera.ts`) : on ne voit plus le vide derrière le départ.
+Chaque niveau part du haut d'un deck (`niveaux/depart.ts`, option `deck` de `Constructeur.niveau`) : on plonge dans
+le niveau par une descente, le public regarde depuis le deck, et un mur ferme le deck à gauche (wall ride, plein
+jusqu'en bas, habillé du mur illustré du lieu s'il en a un). Au hangar, on part sur le deck de gauche (`X_DEPART`).
 
 **Barres** (`rendu/rails.ts`, `rendu/rails-profil.ts`) : un mélange voulu. Les barres posées sur une route vue
 en profondeur gardent le kit un peu décalé (`kit-rail`) ; celles posées sur un module, une mezzanine, ou très

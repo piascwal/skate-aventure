@@ -24,6 +24,8 @@ const MURS: Record<string, ImageMur> = {
 };
 
 const murDu = (k: Constructeur): ImageMur => MURS[k.lieu] ?? MURS.port!;
+/** Le lieu a-t-il son image de mur ? */
+export const aSonMur = (k: Constructeur): boolean => MURS[k.lieu] !== undefined;
 /** ressort au pied d'un mur : assez penché pour arriver sur le dessus avec de l'élan */
 const LANCER: Bond = { angle: 25 };
 /** au plus : la hauteur atteinte par LANCER, moins une marge pour se poser */

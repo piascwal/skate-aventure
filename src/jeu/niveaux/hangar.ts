@@ -54,6 +54,8 @@ const PIED_DES_DECKS = 40;
 /** les murs du bout du monde montent jusque-là, et sont aussi larges qu'une image de mur */
 const HAUT_DU_BOUT = DECK - 460;
 const LARGEUR_BOUT = 437;
+/** on part sur le deck de gauche, au milieu du public */
+const X_DEPART = -480;
 
 /** Mur illustré du lieu sous un deck (à la place de la tranche de sol), et le mur haut qui le ferme. */
 function sousLeDeck(k: Constructeur, deck: Trace, x: number, largeur: number, bout: number): void {
@@ -175,6 +177,8 @@ export function niveauHangar(): Niveau {
     ambiance: 'hangar',
     lieu: 'hangar',
     depart: deck,
+    // sur le deck, pas sur le mur qui le ferme (on y partait la tête en bas, au fond du noir)
+    departS: k.sA(deck, X_DEPART),
     tempsReference: DUREE_RUN,
     chrono: DUREE_RUN,
     contest: REGLES,

@@ -1,5 +1,5 @@
 /* Le meilleur combo revu : en 3D si l'appareil le permet (fichier à part, chargé à la demande), sinon avec le
-   dessin du jeu. Pendant la préparation, la première image du replay en 2D reste à l'écran ; si la 3D manque, met
+   dessin du jeu. Pendant la préparation, l'écran de chargement cache l'image ; si la 3D manque, met
    trop longtemps ou rame, le replay en 2D prend la suite. */
 import { type Pose } from '../jeu/animation';
 import { type Partie } from '../jeu/partie';
@@ -8,12 +8,11 @@ import { LectureRalenti } from '../jeu/ralenti-lecture';
 import { Fluidite } from '../jeu/replay/fluidite';
 import { type Saut, grandsSauts, rythme } from '../jeu/replay/rythme';
 import { dessineComboRalenti } from '../rendu/combo-ralenti';
-import { pixelTexte } from '../rendu/hud';
 import { type Lecteur } from '../rendu/lecteur';
 import type { Replay3D } from '../rendu/papier/replay/replay';
-import { ecrisTexte } from '../rendu/police';
 import { type Visuels, dessineJeu } from '../rendu/scene';
-import { type Cadre, repereEcran } from '../rendu/vue';
+import { type Cadre } from '../rendu/vue';
+import { Chargement } from './chargement';
 
 /** au-delà, on n'attend plus la 3D (s) */
 const PATIENCE = 6;
@@ -25,7 +24,7 @@ export class Replay {
   private readonly fluidite = new Fluidite();
   private en3D: Replay3D | null = null;
   private etat: 'charge' | '3d' | '2d' = 'charge';
-  private demande = false;
+  private chargement: Chargement | null = null;
   private attente = 0;
   private avant = 0;
 
@@ -46,8 +45,9 @@ export class Replay {
   }
 
   private async charge(v: Visuels): Promise<void> {
-    this.demande = true;
+    this.chargement = new Chargement(v.res);
     try {
+      await this.chargement.peint();
       const { Replay3D } = await import('../rendu/papier/replay/replay');
       if (this.etat === 'charge') this.en3D = new Replay3D(this.partie, this.lecture, this.grands, v);
     } catch {
@@ -60,7 +60,9 @@ export class Replay {
     const f = this.lecture.image;
     const cam = { ...cadre.cam, x: f.camX, y: f.camY, secousse: 0 };
     const c = { ...cadre, cam, sol: f.sol };
-    if (!this.dessine3D(c, v))
+    const faite = this.dessine3D(c, v);
+    if (this.etat === 'charge') return;
+    if (!faite)
       dessineJeu(c, this.partie, pose, lecteur, v, {
         fantomes: [],
         hud: false,
@@ -68,7 +70,6 @@ export class Replay {
         ferveur: 1,
         ralenti: { ...f, nom: '' },
       });
-    if (this.etat === 'charge') return this.titre(c);
     const { noms, enPause } = this.lecture;
     dessineComboRalenti(c, noms, enPause);
   }
@@ -76,7 +77,7 @@ export class Replay {
   /** Dessine l'image en 3D ; faux si c'est au dessin du jeu de la faire. */
   private dessine3D(c: Cadre, v: Visuels): boolean {
     if (this.etat === '2d') return false;
-    if (!this.demande) void this.charge(v);
+    if (!this.chargement) void this.charge(v);
     const maintenant = performance.now();
     const ms = maintenant - this.avant;
     this.avant = maintenant;
@@ -92,8 +93,9 @@ export class Replay {
     const r = this.en3D;
     if (!r) return false;
     if (this.etat === 'charge') {
-      if (!r.prepare(c.largeur, c.hauteur)) return false;
+      if (!r.prepare(c.largeur, c.hauteur) || !this.chargement?.assezVu) return false;
       this.etat = '3d';
+      this.chargement.part();
       return this.essaie(c, 0);
     }
     const qualite = this.fluidite.mesure(ms);
@@ -110,16 +112,10 @@ export class Replay {
     return true;
   }
 
-  /** Pendant la préparation : le titre, sur la première image du replay. */
-  private titre(c: Cadre): void {
-    repereEcran(c);
-    const k = pixelTexte(c);
-    ecrisTexte(c.ctx, 'MEILLEUR COMBO', c.largeur / 2, k * 16, k * 3, '#ffd84a', 'centre');
-  }
-
   /** Rend tout ce qu'occupe la 3D ; le replay continue en 2D s'il est encore à l'écran. */
   libere(): void {
     this.etat = '2d';
+    this.chargement?.part();
     this.en3D?.libere();
     this.en3D = null;
   }

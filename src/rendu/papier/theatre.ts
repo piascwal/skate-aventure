@@ -37,28 +37,35 @@ export class Theatre {
 
   constructor(
     private readonly res: Ressources,
-    film: FilmPapier,
+    private readonly film: FilmPapier,
   ) {
     for (const qui of ['mat', 'mar-1'] as const) {
       const a = new ActeurPapier(qui, res, this.textures);
       this.acteurs.set(qui, a);
       this.studio.scene.add(a.groupe);
     }
-    this.prepare(film);
   }
 
-  /** Construit d'avance tous les décors et découpages du film : aucun à-coup pendant qu'il joue. */
-  private prepare(film: FilmPapier): void {
-    for (const plan of film.plans) {
-      for (const d of plan.decors) this.decor(d);
+  /** Construit d'avance tous les décors et découpages du film : aucun à-coup pendant qu'il joue.
+      `souffle` est appelé entre deux morceaux, pour que l'écran de chargement et ses boutons restent vivants. */
+  async prepare(souffle: () => Promise<void>): Promise<void> {
+    for (const plan of this.film.plans) {
+      for (const d of plan.decors) {
+        this.decor(d);
+        await souffle();
+      }
       if (plan.parcours) this.rubans.set(plan, ruban(plan.parcours, plan.decors[0]!.lieu, this.textures));
       for (const p of plan.pistes) {
         const a = animsDe(this.res, p.qui).get(p.anim);
         if (!a) continue;
         for (let i = 0; i < a.frames; i++) if (!p.images || p.images.includes(i)) this.textures.case(a, i);
+        await souffle();
       }
     }
-    for (const t of this.textures.toutes) this.studio.rendu.initTexture(t);
+    for (const t of this.textures.toutes) {
+      this.studio.rendu.initTexture(t);
+      await souffle();
+    }
     this.chauffe();
   }
 

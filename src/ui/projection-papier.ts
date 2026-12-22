@@ -1,6 +1,6 @@
 /* Projection d'un film « livre animé » : charge le théâtre 3D (Three.js, dans un fichier à part) et MAR-1 à la
    première utilisation, puis pose les mots et les bandes de cinéma sur son image. Le film attend que tout soit
-   prêt ; si la 3D ne marche pas sur cet appareil, `echec` est appelé et le film en 2D prend la suite. */
+   prêt, derrière l'écran de chargement ; si la 3D ne marche pas sur cet appareil, `echec` est appelé et le film en 2D prend la suite. */
 import { dureeFilm, imagePapier, planPapierSuivant, sonsEntre } from '../jeu/histoire/papier/etat';
 import { type FilmPapier } from '../jeu/histoire/papier/types';
 import { MAT, persoDe } from '../jeu/persos';
@@ -9,6 +9,7 @@ import { type Ressources, preparePerso } from '../moteur/banque';
 import { type Toile, dessineHabillage } from '../rendu/clip';
 import type { Theatre } from '../rendu/papier/theatre';
 import { BandeSon } from './bande-son';
+import { Chargement, respiration } from './chargement';
 import { joueSon } from './sons';
 
 /** le film n'attend pas la musique plus longtemps que cela, une fois l'image prête (ms) */
@@ -18,7 +19,7 @@ export class ProjectionPapier {
   temps = 0;
   theatre: Theatre | null = null;
   private readonly bande: BandeSon;
-  private demande = false;
+  private chargement: Chargement | null = null;
   private arrete = false;
 
   constructor(
@@ -29,19 +30,29 @@ export class ProjectionPapier {
     this.bande = new BandeSon(audio, film);
   }
 
-  private async prepare(res: Ressources): Promise<void> {
-    const musique = this.bande.prepare();
+  private async prepare(res: Ressources, attente: Chargement): Promise<void> {
+    let theatre: Theatre | null = null;
     try {
+      await attente.peint();
+      const musique = this.bande.prepare();
       const [{ Theatre }] = await Promise.all([
         import('../rendu/papier/theatre'),
         preparePerso(res, persoDe('mar-1'), MAT.id),
       ]);
       if (this.arrete) return;
-      const theatre = new Theatre(res, this.film);
+      theatre = new Theatre(res, this.film);
+      const souffle = respiration();
+      await theatre.prepare(async () => {
+        await souffle();
+        if (this.arrete) throw new Error('film passé');
+      });
       await Promise.race([musique, new Promise((r) => setTimeout(r, PATIENCE))]);
-      if (this.arrete) theatre.libere();
-      else this.theatre = theatre;
+      await attente.attendsAssezVu();
+      if (this.arrete) return theatre.libere();
+      this.theatre = theatre;
+      attente.part();
     } catch {
+      theatre?.libere();
       if (!this.arrete) this.echec();
     }
   }
@@ -64,9 +75,9 @@ export class ProjectionPapier {
   }
 
   dessine(t: Toile, res: Ressources): void {
-    if (!this.demande) {
-      this.demande = true;
-      void this.prepare(res);
+    if (!this.chargement) {
+      this.chargement = new Chargement(res);
+      void this.prepare(res, this.chargement);
     }
     const { ctx, largeur, hauteur } = t;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
@@ -85,6 +96,7 @@ export class ProjectionPapier {
 
   libere(): void {
     this.arrete = true;
+    this.chargement?.part();
     this.bande.libere();
     this.theatre?.libere();
     this.theatre = null;

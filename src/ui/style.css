@@ -305,6 +305,12 @@ button {
   pointer-events: none;
 }
 
+/* écran titre, à l'opposé de la version */
+.version.hors-ligne {
+  right: auto;
+  left: max(8px, env(safe-area-inset-left));
+}
+
 .tableau {
   --n: 1;
   display: grid;

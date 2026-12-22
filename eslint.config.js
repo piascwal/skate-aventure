@@ -24,8 +24,12 @@ export default tseslint.config(
     rules: { 'max-lines-per-function': 'off' },
   },
   {
-    files: ['scripts/**/*.mjs', 'vite.config.ts', 'eslint.config.js'],
+    files: ['scripts/**/*.{mjs,ts}', 'vite.config.ts', 'eslint.config.js'],
     languageOptions: { globals: globals.node },
+  },
+  {
+    files: ['src/hors-ligne/service-worker.js'],
+    languageOptions: { globals: { ...globals.serviceworker, __FICHIERS__: 'readonly' } },
   },
   prettier,
 );

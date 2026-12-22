@@ -1,4 +1,7 @@
-# Skate Aventure
+# Skate and Son
+
+(Le dépôt, l'adresse en ligne et les clés de sauvegarde gardent l'ancien nom, `skate-aventure` : les changer
+casserait les liens et effacerait les records.)
 
 Jeu de skate en 2D, pixel art 8 bits, avec les sensations des jeux de plateforme rapides : pentes qui
 accélèrent, boucles, tremplins, demi-lunes, ressorts et boosters. En l'air, on enchaîne flips et grabs ; la
@@ -78,7 +81,7 @@ un joystick (flèches, stick ou joystick tactile) et trois boutons : Saut, Trick
 npm install
 npm run dev        # récupère les images de sprite-bank puis lance Vite
 npm run check      # types, lint, format, tests
-npm run build      # dist/ (avec version.json)
+npm run build      # dist/ (avec version.json et sw.js)
 ```
 
 `npm run sprites` prend l'étiquette la plus récente de la version majeure de `sprites.json` (`v2` → `v2.x`), la
@@ -95,6 +98,21 @@ aussi ce workflow à chaque nouvelle version (liste `rebuild` de son `version.ym
 La version (`package.json`) et le commit sont injectés au build et affichés sur l'écran titre et dans
 Réglages. Le jeu relit `version.json` au lancement, au retour au premier plan et toutes les 10 minutes : si une
 version plus récente est en ligne, un bandeau « Mettre à jour » s'affiche (jamais pendant une course).
+
+### Application installable, jouable hors ligne
+
+- **Installer** : `public/manifest.webmanifest` (plein écran, paysage) ; le bouton « Installer » du titre
+  (`ui/installer.ts`) n'apparaît que si l'appareil le permet ; sur iPhone il montre les deux gestes à faire. Dans
+  l'application installée, le jeu est déjà en plein écran (`appPleinEcran`) : on ne règle plus que l'orientation.
+- **Logo** : `scripts/icone.mjs` le compose avec les images de la banque (MAT, MAR-1, soleil du port) dans
+  `public/icone/`, à chaque construction (`npm run icone`).
+- **Hors ligne** : `scripts/hors-ligne.ts` relève l'empreinte de chaque fichier de `dist/` et écrit `sw.js` à partir de
+  `src/hors-ligne/service-worker.js`. Tout le jeu (18 Mo) est gardé dans l'appareil à la première visite ; le
+  titre affiche l'avancement, puis « Jouable hors ligne ». Un nouveau fichier du build est gardé sans rien faire, mais
+  rien ne doit être chargé depuis un autre site.
+- **Mise à jour** : seuls les fichiers changés sont téléchargés, en fond ; le bandeau vient quand tout est là, et la
+  relève ne se fait qu'au bouton (ou en fermant puis rouvrant le jeu).
+- À plusieurs, il faut Internet pour se trouver (serveurs de découverte de lan-kit) : sans réseau, l'écran le dit.
 
 ## Architecture
 

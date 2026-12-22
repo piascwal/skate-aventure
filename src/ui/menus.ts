@@ -3,9 +3,11 @@ import { textePixel } from './texte-pixel';
 import { type Contest, classementDe } from '../jeu/contest';
 import { type Suivi, pointsTrouves } from '../jeu/missions/suivi';
 import { type Partie, type bilan } from '../jeu/partie';
+import { appPleinEcran } from '../moteur/application';
 import { chrono } from '../rendu/hud';
 import { listeMissions } from './choix-niveau';
 import { bouton, boutonIcone, el, urlIcone } from './dom';
+import { boutonInstaller, etatHorsLigne } from './installer';
 import { basculePleinEcran } from './reglages';
 
 export interface ActionsTitre {
@@ -23,17 +25,19 @@ export function menuTitre(a: ActionsTitre) {
     el(
       'div',
       { class: 'panneau' },
-      el('h1', { class: 'titre' }, 'SKATE', el('br'), 'AVENTURE'),
+      el('h1', { class: 'titre' }, 'SKATE', el('br'), 'AND SON'),
       bouton('Jouer', a.jouer, 'bouton principal'),
+      boutonInstaller(),
       el(
         'div',
         { class: 'rangee' },
         boutonIcone(urlIcone('trophee'), 'Progression', a.progression),
         boutonIcone(urlIcone('joueurs'), 'À plusieurs', a.plusieurs),
         boutonIcone(urlIcone('reglages'), 'Réglages', a.reglages),
-        boutonIcone(urlIcone('plein-ecran'), 'Plein écran', basculePleinEcran),
+        !appPleinEcran() && boutonIcone(urlIcone('plein-ecran'), 'Plein écran', basculePleinEcran),
       ),
     ),
+    etatHorsLigne(),
     el('div', { class: 'version' }, `v${__VERSION__}`),
   );
 }

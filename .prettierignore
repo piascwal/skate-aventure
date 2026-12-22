@@ -1,5 +1,6 @@
 dist
 node_modules
 public/sprites
+public/icone
 .cache
 package-lock.json

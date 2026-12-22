@@ -11,6 +11,7 @@ import { type KitLooping, loopingDuKit } from './loopings';
 import { type KitRail, railDuKit } from './rails';
 import { matsDeVoute, pisteDeVoute } from './voutes';
 import { type KitRampe, mezzanineDuKit, moduleDuKit } from './kit-rampe';
+import { type KitJetee, jeteeDuKit } from './jetee';
 
 /** pièces de la banque pour les barres et les loopings, et tous les tracés du niveau (les poteaux
     descendent jusqu'à ce qui porte la barre) */
@@ -18,6 +19,7 @@ export interface KitDessin {
   rail?: KitRail | undefined;
   looping?: KitLooping | undefined;
   rampe?: KitRampe | undefined;
+  jetee?: KitJetee | undefined;
   supports: readonly Trace[];
   /** tracés dessinés par une image (dessus des murs) : les pieds des barres s'y enfoncent */
   illustres: readonly number[];
@@ -275,7 +277,8 @@ export function dessineTerrain(
 ): void {
   // les passerelles d'abord : le quai cache le pied de leurs piliers
   for (const t of traces)
-    if (t.genre === 'plateforme' && kit?.rampe) mezzanineDuKit(c, t, kit.rampe, kit.supports);
+    if (t.genre === 'plateforme' && kit?.jetee) jeteeDuKit(c, t, kit.jetee, kit.supports);
+    else if (t.genre === 'plateforme' && kit?.rampe) mezzanineDuKit(c, t, kit.rampe, kit.supports);
     else if (t.genre === 'plateforme' && img) passerelle(c, t);
   // sans le kit, les poteaux passent derrière le quai ; ceux du kit ont une platine posée dessus
   if (!kit?.rail) for (const t of traces) if (t.genre === 'rail') poteaux(c.ctx, t, p);

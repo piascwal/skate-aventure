@@ -128,6 +128,9 @@ escalier) est décrit dans `niveaux/modules-ville.ts` (profil relevé sur l'imag
 de trois quarts). « Jouer » reprend l'histoire au premier niveau pas encore terminé ; « Niveaux » lance directement
 un niveau, sans l'histoire.
 
+**Jetée de la plage** (`rendu/jetee.ts`) : kit `<lieu>-kit-jetee` de la banque sur les plateformes du lieu (plancher cisaillé
+sur les pentes, pilotis jusqu’à ce qui porte, croix une fois sur deux).
+
 **Mémoire** : les planches d'animation (cases de 256 px) sont réduites une fois à l'échelle d'affichage
 (`reduite` de `rendu/sprite.ts`), cinq fois moins de mémoire d'image ; mesures avec `outils/lag.cjs`.
 La caméra ne dépasse jamais le début du monde (`camera.ts`) : on ne voit plus le vide derrière le départ.

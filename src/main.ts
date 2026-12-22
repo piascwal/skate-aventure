@@ -2,6 +2,7 @@
 import { chargeRessources } from './moteur/banque';
 import { creeEcran } from './moteur/ecran';
 import { surveilleVersion } from './moteur/mise-a-jour';
+import { surveilleTaille } from './moteur/taille-ecran';
 import { App } from './ui/app';
 import { installeHabillage } from './ui/habillage';
 import { textePixel } from './ui/texte-pixel';
@@ -23,6 +24,7 @@ function banniereMiseAJour(): void {
 
 async function demarre(): Promise<void> {
   const canvas = document.getElementById('ecran') as HTMLCanvasElement;
+  surveilleTaille();
   installeHabillage();
   const ecran = creeEcran(canvas);
   banniereMiseAJour();

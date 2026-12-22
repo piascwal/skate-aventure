@@ -3,7 +3,8 @@ import { ASTUCES, COMMANDES } from '../jeu/commandes';
 import { appPleinEcran } from '../moteur/application';
 import { type Audio } from '../moteur/audio';
 import { bouton, boutonIcone, el, urlIcone } from './dom';
-import { type Preferences, enregistrePreferences } from './preferences';
+import { textePixel } from './texte-pixel';
+import { type Preferences, type Progression, enregistrePreferences, reinitialise } from './preferences';
 
 export function basculePleinEcran(): void {
   try {
@@ -64,7 +65,11 @@ function lignesSon(prefs: Preferences, audio: Audio): HTMLElement[] {
   ];
 }
 
-function caseACocher(prefs: Preferences, cle: 'histoire' | 'paysage', libelle: string): HTMLElement {
+function caseACocher(
+  prefs: Preferences,
+  cle: 'histoire' | 'troisD' | 'paysage',
+  libelle: string,
+): HTMLElement {
   const c = el('input', { type: 'checkbox', 'aria-label': libelle });
   c.checked = prefs[cle];
   c.addEventListener('change', () => {
@@ -91,10 +96,45 @@ function lignesCommandes(): HTMLElement[] {
   ];
 }
 
-export function menuReglages(prefs: Preferences, audio: Audio, retour: () => void): HTMLElement {
-  return el(
-    'div',
-    { class: 'ecran-menu voile' },
+/** Une confirmation dit d'abord ce qui est effacé et ce qui reste. */
+function ligneReinitialiser(p: Progression, ecran: HTMLElement): HTMLElement {
+  const b = bouton('Réinitialiser la progression', () => {
+    const reglages = [...ecran.childNodes];
+    const revient = () => ecran.replaceChildren(...reglages);
+    const efface = () => {
+      reinitialise(p);
+      b.replaceChildren(textePixel('Progression réinitialisée'));
+      b.disabled = true;
+      revient();
+    };
+    ecran.replaceChildren(
+      el(
+        'div',
+        { class: 'panneau' },
+        el('h2', { class: 'sous-titre' }, 'Repartir de zéro'),
+        el('div', {}, 'Effacés : histoire, défis et stats.'),
+        el('div', {}, 'Gardés : records et réglages.'),
+        el(
+          'div',
+          { class: 'rangee' },
+          bouton('Effacer', efface),
+          bouton('Annuler', revient, 'bouton principal'),
+        ),
+      ),
+    );
+  });
+  return el('div', { class: 'rangee' }, b);
+}
+
+/** `progres` : absent pendant une partie, où l'on ne peut pas réinitialiser la progression. */
+export function menuReglages(
+  prefs: Preferences,
+  audio: Audio,
+  retour: () => void,
+  progres: Progression | null = null,
+): HTMLElement {
+  const ecran = el('div', { class: 'ecran-menu voile' });
+  ecran.append(
     el(
       'div',
       { class: 'panneau' },
@@ -104,11 +144,14 @@ export function menuReglages(prefs: Preferences, audio: Audio, retour: () => voi
         { class: 'reglages' },
         ...lignesSon(prefs, audio),
         caseACocher(prefs, 'paysage', 'Plein écran à l’horizontale'),
-        caseACocher(prefs, 'histoire', 'Histoire'),
+        caseACocher(prefs, 'histoire', 'Vidéos avant les niveaux'),
+        caseACocher(prefs, 'troisD', 'Vidéos en 3D'),
+        progres && ligneReinitialiser(progres, ecran),
         ...lignesCommandes(),
       ),
       el('div', { class: 'discret' }, `v${__VERSION__} · ${__COMMIT__}`),
       bouton('Retour', retour, 'bouton principal'),
     ),
   );
+  return ecran;
 }

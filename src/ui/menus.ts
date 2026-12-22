@@ -141,7 +141,7 @@ export function menuFin(
 }
 
 const ligneMissions = (m: NonNullable<Resultat['missions']>): [string, string] => [
-  m.nouvelles > 0 ? `Missions · +${m.nouvelles} !` : 'Missions',
+  m.nouvelles > 0 ? `Défis · +${m.nouvelles} !` : 'Défis',
   `${m.faites}/${m.total}`,
 ];
 

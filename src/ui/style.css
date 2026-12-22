@@ -407,7 +407,7 @@ button {
   --n: 1;
   display: grid;
   gap: calc(var(--pixel) * 4);
-  width: min(92vw, 640px);
+  width: min(80vw, 640px);
   color: var(--creme);
 }
 
@@ -687,51 +687,120 @@ button {
   background: #0b0b1850;
 }
 
-.numeros {
-  display: flex;
-  justify-content: center;
-  gap: clamp(3px, 1vmin, 8px);
-}
-
-.bouton.numero {
+/* les lieux en colonne, tous visibles sans défiler ; à côté, celui qui est choisi */
+.choix {
   display: grid;
-  justify-items: center;
-  align-content: center;
-  gap: calc(var(--pixel) * 2);
-  min-width: 0;
-  width: clamp(36px, 10.5vw, 60px);
-  min-height: 48px;
-  padding: calc(var(--pixel) * 2) 0;
-}
-
-.numero .compte {
-  color: var(--orange);
-  --px: 1px;
-  --n: 1.5;
-}
-
-.entete-niveau {
-  --n: 1;
-  display: flex;
-  flex-wrap: wrap;
+  grid-template-columns: minmax(0, 0.7fr) minmax(0, 1fr);
   align-items: center;
-  justify-content: center;
-  gap: calc(var(--pixel) * 3) calc(var(--pixel) * 8);
+  justify-items: center;
+  gap: clamp(12px, 3vw, 36px);
+  width: min(100%, 900px);
+  height: 100%;
+  min-height: 0;
+}
+
+.lieux {
+  display: grid;
+  grid-auto-rows: minmax(0, 64px);
+  align-content: center;
+  gap: 5px;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+}
+
+.tuile {
+  --n: 1;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 0;
+  padding: 0 calc(var(--pixel) * 5);
+  overflow: hidden;
+  border: var(--pixel) solid var(--encre);
+  background: var(--bouton);
+  color: var(--creme);
+}
+
+.tuile > .vignette-niveau {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* nom lisible sur toutes les images */
+.tuile::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, #1a1020d0, #1a102000 65%, #1a102080);
+}
+
+.tuile > span {
+  position: relative;
+  z-index: 1;
+}
+
+.tuile .compte {
+  color: var(--creme);
+}
+
+.tuile .compte.complet {
+  color: var(--or);
+}
+
+/* tout tient à côté de la colonne sur un téléphone couché : titre, défis, puis les boutons sur une ligne */
+.detail {
+  gap: clamp(5px, 1.6vmin, 14px);
+  max-width: 100%;
+}
+
+.voile .panneau.detail {
+  padding: 0;
+}
+
+.detail .rangee {
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: calc(var(--pixel) * 4);
+}
+
+.detail .bouton {
+  padding-inline: calc(var(--pixel) * 4);
+}
+
+.detail .bouton .px {
+  flex-wrap: nowrap;
+}
+
+.detail .bouton.principal {
+  padding-inline: calc(var(--pixel) * 8);
+}
+
+.tuile.choisi {
+  border-color: var(--or);
+  color: var(--or);
+}
+
+.tuile.choisi::after {
+  background: linear-gradient(90deg, #1a1020b0, #1a102000 55%);
 }
 
 .missions {
   --n: 1;
   display: grid;
-  grid-auto-flow: column;
-  grid-template-rows: repeat(5, auto);
-  gap: calc(var(--pixel) * 4) calc(var(--pixel) * 9);
+  gap: calc(var(--pixel) * 4);
   color: var(--creme);
 }
 
-.panneau.large .missions {
-  grid-auto-flow: row;
-  grid-template-rows: none;
-  gap: calc(var(--pixel) * 3);
+.ligne-defis {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--pixel) * 3) calc(var(--pixel) * 6);
 }
 
 .mission {
@@ -758,18 +827,14 @@ button {
 }
 
 @media (orientation: portrait) {
-  .missions {
-    grid-auto-flow: row;
-    grid-template-rows: none;
+  .choix {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
   }
 
-  .numeros {
-    display: grid;
-    grid-template-columns: repeat(4, auto);
-  }
-
-  .bouton.numero {
-    width: 17vw;
+  .detail .bouton,
+  .detail .bouton.principal {
+    padding-inline: calc(var(--pixel) * 3);
   }
 }
 

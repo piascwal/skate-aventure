@@ -1,5 +1,5 @@
 /* Les missions à l'écran. Dans le monde : lettres, planche cachée, points de stats et panneau du grab demandé,
-   dessinés en code en gros pixels. Par-dessus : le mot S-K-A-T-E qui se remplit, sous le score, et l'annonce
+   dessinés en code en gros pixels. Par-dessus : le mot S-K-A-T-E, sous le score, quand on vient de prendre une lettre, et l'annonce
    d'une mission réussie, en bas au milieu, loin du skateur et des boutons. */
 import { type Annonce, LETTRES, type Objet, type Suivi } from '../jeu/missions/suivi';
 import { type Vec } from '../jeu/geometrie/vecteur';
@@ -20,7 +20,7 @@ const PX_LETTRE = 3;
 const TOURS = 0.45;
 /** place du mot S-K-A-T-E sous le score (pixels d'interface) ; plus bas quand le jury affiche sa note */
 const Y_MOT = 104;
-const Y_MOT_CONTEST = 140;
+const Y_MOT_CONTEST = 122;
 const CASE = 11;
 const HAUTEUR_ANNONCE = 27;
 const BAS_ANNONCE = 12;
@@ -132,7 +132,7 @@ function annonce(c: Cadre, a: Annonce, k: number): void {
 export function dessineMissions(c: Cadre, s: Suivi, contest: boolean): void {
   repereEcran(c);
   const k = echelleInterface(c.largeur, c.hauteur);
-  if (!s.faites.has('lettres')) mot(c, s, (contest ? Y_MOT_CONTEST : Y_MOT) * k, k);
+  if (s.motVisible > 0) mot(c, s, (contest ? Y_MOT_CONTEST : Y_MOT) * k, k);
   const a = s.annonces[0];
   if (a) annonce(c, a, k);
 }

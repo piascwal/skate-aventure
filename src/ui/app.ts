@@ -24,13 +24,14 @@ import { entreeVide } from '../jeu/entree';
 import { Commandes } from './manettes';
 import { menuFin, menuPause, menuRalenti, menuTitre, resultatDe } from './menus';
 import { JeuPlusieurs } from './jeu-plusieurs';
-import { chargePreferences, chargeProgression } from './preferences';
+import { type Progression, chargePreferences, chargeProgression } from './preferences';
 import * as solo from './solo';
 import { menuProgres } from './progres';
 import { menuReglages, pleinEcranPaysage } from './reglages';
 import { Musique } from './sons';
 import { type OptionsSession, Session } from './session';
 import { optionsCourse, optionsSolo } from './options-partie';
+import { vignetteNiveau } from './vignette-niveau';
 import { type Tactile, brancheBoutonPause, brancheTactile } from './tactile';
 
 type Etat = 'titre' | 'histoire' | 'jeu' | 'pause' | 'fin' | 'salon';
@@ -130,7 +131,7 @@ export class App {
         },
         plusieurs: () => this.plusieurs.ouvre(),
         progression: () => this.montre(menuProgres(this.progres, 0, titre)),
-        reglages: () => this.montre(this.reglages(titre)),
+        reglages: () => this.montre(this.reglages(titre, this.progres)),
       }),
     );
   }
@@ -139,17 +140,17 @@ export class App {
   private choixNiveau(depart: number | null): void {
     this.interface('titre', false, false);
     this.musique.arrete();
-    solo.ouvreChoix(this.progres, this.prefs, depart, {
+    solo.ouvreChoix(this.progres, depart, {
       montre: (e) => this.montre(e),
       vitrine: (niveau) => (this.session = this.vitrine(niveau)),
-      lance: (n) => this.lance(n),
+      vignette: (niveau) => vignetteNiveau(this.visuels, niveau),
       raconte: (n) => this.raconte(n),
       retour: () => this.afficheTitre(),
     });
   }
 
-  private reglages(retour: () => void): HTMLElement {
-    return menuReglages(this.prefs, this.audio, retour);
+  private reglages(retour: () => void, progres: Progression | null = null): HTMLElement {
+    return menuReglages(this.prefs, this.audio, retour, progres);
   }
 
   /** Chapitre de l'histoire avant le niveau `n`, puis le niveau. */
@@ -158,7 +159,8 @@ export class App {
     const rang = (this.progres.rangs[n - 1] as Rang | undefined) ?? null;
     const niveau = NIVEAUX[n - 1]!();
     const film = clipAvant(n, niveau.nom, rang);
-    this.joueChapitre(chapitreAvant(n, rang), niveau.ambiance, () => this.lance(n), film, filmPapierAvant(n));
+    const papier = this.prefs.troisD ? filmPapierAvant(n) : null;
+    this.joueChapitre(chapitreAvant(n, rang), niveau.ambiance, () => this.lance(n), film, papier);
   }
 
   private joueChapitre(
@@ -238,10 +240,10 @@ export class App {
     this.audio.reprend();
   }
 
-  /** Après un niveau : progression s'il y a des points, puis chapitre suivant (ou final). */
+  /** Après un niveau : progression s'il y a des points, puis le niveau suivant et ses défis (ou le film final). */
   private suite(): void {
     const apres = () => {
-      if (this.numero < NIVEAUX.length) return this.raconte(this.numero + 1);
+      if (this.numero < NIVEAUX.length) return this.choixNiveau(this.numero + 1);
       if (!this.prefs.histoire) return this.afficheTitre();
       const rang = this.resultat?.rang ?? null;
       this.joueChapitre(chapitreFinal(rang), 'neige', () => this.afficheTitre(), clipFinal(rang));

@@ -90,13 +90,16 @@ export function dessineCiel(c: Cadre, p: Palette): void {
   if (p.nuages) nuages(c, p.nuages);
 }
 
+/** lieux dont le ciel illustré a déjà son soleil ou sa lune */
+const ASTRE_PEINT: ReadonlySet<Ambiance> = new Set(['san-francisco', 'big-one']);
+
 /** `banque` : ciel (il remplace le dégradé, les étoiles et les nuages) lointain et milieu illustrés, s'ils existent. */
 export function dessineFond(c: Cadre, p: Palette, ambiance: Ambiance, banque?: CouchesIllustrees): void {
   c.ctx.setTransform(1, 0, 0, 1, 0, 0);
   const illustre = banque?.ciel() ?? false;
   if (!illustre) ciel(c, p);
   if (p.nuit && !illustre) etoilesCiel(c);
-  if (ambiance !== 'hangar') astre(c, p);
+  if (ambiance !== 'hangar' && !(illustre && ASTRE_PEINT.has(ambiance))) astre(c, p);
   if (p.nuages && !illustre) nuages(c, p.nuages);
   COUCHES[ambiance](c, p, banque);
 }

@@ -1,7 +1,7 @@
 /* Couches du fond de The Big One, un stade plein, de nuit : le toit de l'enceinte et ses projecteurs, deux étages
    de tribunes où crépitent les flashs, l'écran géant, une méga-rampe sur son échafaudage, puis la barrière de
    piste lumineuse. Tout est dessiné en code, sans marque ni nom d'événement. */
-import { bloc, colonnes, enImage, hasard, horizon } from './fond-outils';
+import { type CouchesIllustrees, bloc, colonnes, enImage, hasard, horizon } from './fond-outils';
 import { type Palette } from './palette';
 import { nuance } from './textures';
 import { type Cadre } from './vue';
@@ -212,10 +212,13 @@ export function barriere(c: Cadre, p: Palette): void {
   });
 }
 
-export function bigOne(c: Cadre, p: Palette): void {
-  toit(c, p);
-  tribune(c, 0.18, 860, 330, '#ff5ab0');
-  tribune(c, 0.25, 420, 330, '#5ae0ff');
-  structures(c);
-  barriere(c, p);
+/** `banque` : le stade et sa méga-rampe, puis le bord de piste illustrés, à la place des couches en code. */
+export function bigOne(c: Cadre, p: Palette, banque?: CouchesIllustrees): void {
+  if (!banque?.lointain()) {
+    toit(c, p);
+    tribune(c, 0.18, 860, 330, '#ff5ab0');
+    tribune(c, 0.25, 420, 330, '#5ae0ff');
+    structures(c);
+  }
+  if (!banque?.milieu((haut) => bloc(c.ctx, '#0c0616', 0, haut, c.largeur, c.hauteur))) barriere(c, p);
 }

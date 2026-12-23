@@ -36,6 +36,12 @@ const NOMS: Readonly<Record<string, string>> = {
   canape: 'COUCH POTATOES',
   yinyang: 'YIN YANG',
   totem: 'TOTEM POLE',
+  fusee: 'ROCKET LAUNCH',
+  drapeau: 'HUMAN FLAG',
+  zombies: 'ZOMBIE TRAIN',
+  tortue: 'TURTLE SHELL',
+  disco: 'DISCO FEVER',
+  penseurs: 'DOUBLE THINKER',
 };
 
 const COULEURS = ['#ffd84a', '#ff6a8a', '#3ae0ff', '#8aff5a', '#ff8a2a', '#c08aff'];

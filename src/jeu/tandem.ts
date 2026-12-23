@@ -42,6 +42,12 @@ const NOMS: Readonly<Record<string, string>> = {
   tortue: 'TURTLE SHELL',
   disco: 'DISCO FEVER',
   penseurs: 'DOUBLE THINKER',
+  peche: 'CATCH OF THE DAY',
+  papa: 'REVERSE DAD',
+  semelles: 'SOLE MATES',
+  bombe: 'DOUBLE CANNONBALL',
+  crabes: 'CRAB STACK',
+  sieste: 'NAP TIME',
 };
 
 const COULEURS = ['#ffd84a', '#ff6a8a', '#3ae0ff', '#8aff5a', '#ff8a2a', '#c08aff'];

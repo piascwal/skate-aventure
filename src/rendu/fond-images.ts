@@ -18,6 +18,7 @@ const ESPACE_PREMIER_PLAN = 4;
 const PREMIER_PLAN_BAS: Record<string, { enfonce: number; visible: number }> = {
   fise: { enfonce: 80, visible: 40 },
   'san-francisco': { enfonce: 112, visible: 40 },
+  'big-one': { enfonce: 80, visible: 40 },
 };
 
 const image = (res: Ressources, id: string): ImageRognee | undefined => res.props.get(id)?.images[0];

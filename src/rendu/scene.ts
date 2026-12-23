@@ -11,6 +11,7 @@ import { type Ressources } from '../moteur/banque';
 import { teinte } from '../moteur/images';
 import { type Effets, etalonnage, lignesVitesse } from './effets';
 import { type Fantome, dessineFantomes } from './fantomes';
+import { type Filmeur } from './filmeur';
 import { dessineAiguillages } from './aiguillages';
 import { dessineAura } from './aura';
 import { etalonneLieu, voileDuLieu } from './etalonnage-lieu';
@@ -60,6 +61,8 @@ export interface Extras {
   ralenti?: Fantome;
   /** personnage du joueur (MAT si absent) */
   perso?: Perso;
+  /** dans l'histoire : l'autre rider, derrière le joueur */
+  filmeur?: Filmeur | null;
   /** à plusieurs : les joueurs, du premier au dernier */
   course?: readonly Concurrent[];
 }
@@ -68,6 +71,7 @@ export interface Extras {
 function joueur(c: Cadre, p: Partie, pose: Pose, lecteur: Lecteur, v: Visuels, x: Extras): void {
   const { ralenti, perso = MAT } = x;
   if (ralenti) return dessineFantomes(c.ctx, [ralenti], v.res, true);
+  x.filmeur?.dessine(c.ctx, v.res, MAT.id);
   dessineAura(c, p);
   dessineSkateur(c.ctx, p.skateur, pose, lecteur, v.res, c.temps, perso);
   dessineBoule(c, p);

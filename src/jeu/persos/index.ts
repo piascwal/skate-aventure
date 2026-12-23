@@ -27,5 +27,8 @@ const MAR1: Perso = {
 
 export const PERSOS: readonly Perso[] = [MAT, MAR1];
 
+/** L'autre rider de l'histoire : celui qui suit et filme. */
+export const autrePerso = (id: string): Perso => PERSOS.find((p) => p.id !== id) ?? MAR1;
+
 /** Le personnage de cet identifiant (MAT s'il est inconnu). */
 export const persoDe = (id: string): Perso => PERSOS.find((p) => p.id === id) ?? MAT;

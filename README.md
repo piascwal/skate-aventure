@@ -168,8 +168,19 @@ précédente ne compte pas. Pendant la partie, le classement en direct s'affiche
 
 **Personnages** (`src/jeu/persos/`) : une fiche par skateur (poses des figures composées, figures spéciales, planche
 dessinée en code). Quand la banque n'a pas une animation pour lui, un `Repli` montre une autre de ses images (MAR-1 :
-slides, handplant, élan, attente). Ajouter ses vraies planches dans la banque suffit : le repli ne sert plus. Les autres
-personnages que MAT ne se chargent qu'en ouvrant « À plusieurs ».
+handplant, élan, attente). Ajouter ses vraies planches dans la banque suffit : le repli ne sert plus. Les autres
+personnages que MAT ne se chargent qu'en ouvrant « Jouer » ou « À plusieurs ».
+
+### Le rider choisi et celui qui filme
+
+« Jouer » demande d'abord qui incarner, MAT ou MAR-1 (`ui/choix-rider.ts`, `Preferences.rider`, à part du choix fait à
+plusieurs). L'autre suit et filme (`jeu/suiveur.ts`, testé sur tous les niveaux) : il repasse là où le joueur vient de
+passer, à sa propre vitesse, tantôt collé, tantôt à la traîne. Il ne compte pas dans la partie (ni score, ni chute, ni
+choc), roule à côté des barres basses, ne fait que des ollies et des flips, attend quand le joueur s'arrête et ne refait
+pas ses détours. Sur la mini-rampe du contest, il filme depuis le plateau.
+
+Ses images sont celles de son skate habituel (`rendu/filmeur.ts`), jusqu'à ce que la banque ait la planche
+`p8_skate_filme` (caméra dans les mains, prompt dans l'atelier) : elle sert alors toute seule.
 
 ### Les missions
 

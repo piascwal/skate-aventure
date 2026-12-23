@@ -1,6 +1,7 @@
 /* Kit de rampes d'un lieu (image « <lieu>-kit-rampe » de la banque, vue de profil) : la bande de surface
    se plie le long de chaque module, le flanc remplit le dessous, un bout de coping marque chaque lèvre
    verticale ; les mezzanines ont leurs bouts et leur milieu raccordable, posés sur des poteaux. */
+import { solSous } from '../jeu/geometrie/support';
 import { type Trace } from '../jeu/geometrie/trace';
 import { type Vec } from '../jeu/geometrie/vecteur';
 import { type ImageRognee } from '../moteur/images';
@@ -144,22 +145,6 @@ function pose(c: Cadre, img: ImageRognee, x: number, y: number, largeur?: number
   const z = 1 / c.zoom;
   const l = largeur ?? img.largeur * z;
   c.ctx.drawImage(img.source, img.sx, img.sy, l / z, img.hauteur, x, y, l, img.hauteur * z);
-}
-
-/** Le sol le plus proche sous (x, y) parmi les tracés qui portent. */
-export function solSous(supports: readonly Trace[], x: number, y: number): number | undefined {
-  let meilleur: number | undefined;
-  for (const t of supports) {
-    if (t.genre !== 'sol' && t.genre !== 'module') continue;
-    for (let i = 0; i + 1 < t.points.length; i++) {
-      const a = t.points[i]!;
-      const b = t.points[i + 1]!;
-      if (x < Math.min(a.x, b.x) || x > Math.max(a.x, b.x) || a.x === b.x) continue;
-      const ys = a.y + ((b.y - a.y) * (x - a.x)) / (b.x - a.x);
-      if (ys > y && (meilleur === undefined || ys < meilleur)) meilleur = ys;
-    }
-  }
-  return meilleur;
 }
 
 function poteau(c: Cadre, kit: KitRampe, x: number, haut: number, bas: number): void {

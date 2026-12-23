@@ -13,6 +13,8 @@ export interface Preferences {
   pseudo: string;
   /** personnage choisi dans le jeu à plusieurs */
   perso: string;
+  /** personnage incarné dans l'histoire (l'autre suit et filme) */
+  rider: string;
   /** les vidéos de l'histoire avant les niveaux */
   histoire: boolean;
   /** les vidéos en 3D (Three.js) ; sinon en 2D, pour ménager la batterie */
@@ -50,12 +52,13 @@ export const chargePreferences = (): Preferences => {
     volume: 0.7,
     pseudo: '',
     perso: 'mat',
+    rider: 'mat',
     histoire: true,
     paysage: true,
     troisD: true,
     ...lis<Partial<Preferences>>(CLE_PREFS, {}),
   };
-  return { ...p, perso: persoDe(p.perso).id };
+  return { ...p, perso: persoDe(p.perso).id, rider: persoDe(p.rider).id };
 };
 export const enregistrePreferences = (p: Preferences): void => ecris(CLE_PREFS, p);
 

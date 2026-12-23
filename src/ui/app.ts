@@ -1,12 +1,9 @@
 /* L'application : écrans (titre, histoire, jeu, pause, fin, progression), boucle, entrées, son, mise à jour. */
 import { type Action } from '../jeu/commandes';
-import { clipAvant, clipFinal } from '../jeu/histoire/clips';
-import { filmPapierAvant, filmPapierFinal } from '../jeu/histoire/papier/films';
-import { type FilmPapier } from '../jeu/histoire/papier/types';
-import { chapitreAvant, chapitreFinal } from '../jeu/histoire/scenario';
 import { NIVEAUX } from '../jeu/niveaux';
-import { type Ambiance, type Niveau } from '../jeu/niveaux/types';
+import { type Niveau } from '../jeu/niveaux/types';
 import { bilan } from '../jeu/partie';
+import { persoDe } from '../jeu/persos';
 import { regleNiveau } from '../jeu/modes';
 import { type Rang } from '../jeu/sequences';
 import { Audio } from '../moteur/audio';
@@ -19,8 +16,10 @@ import { TamponPixels } from '../rendu/pixels';
 import { type Visuels, creeVisuels } from '../rendu/scene';
 import { type Multi } from '../reseau/multi';
 import { type Depart } from '../reseau/protocole';
+import { ouvreChoixRider } from './choix-rider';
 import { Histoire } from './histoire';
 import { entreeVide } from '../jeu/entree';
+import { type ChapitreAJouer, chapitreDeFin, chapitreDuNiveau } from './chapitres';
 import { Commandes } from './manettes';
 import { menuFin, menuPause, menuRalenti, menuTitre, resultatDe } from './menus';
 import { JeuPlusieurs } from './jeu-plusieurs';
@@ -80,7 +79,7 @@ export class App {
   }
 
   private vitrine(niveau = NIVEAUX[0]!()): Session {
-    return new Session(niveau, this.audio, { vitrine: true });
+    return new Session(niveau, this.audio, { vitrine: true, perso: persoDe(this.prefs.rider) });
   }
 
   private creePlusieurs(res: Ressources): JeuPlusieurs {
@@ -127,13 +126,22 @@ export class App {
       menuTitre({
         jouer: () => {
           pleinEcranPaysage(this.prefs);
-          this.choixNiveau(null);
+          this.choixRider();
         },
         plusieurs: () => this.plusieurs.ouvre(),
         progression: () => this.montre(menuProgres(this.progres, 0, titre)),
         reglages: () => this.montre(this.reglages(titre, this.progres)),
       }),
     );
+  }
+
+  /** Début de l'histoire : MAT ou MAR-1, puis le niveau. */
+  private choixRider(): void {
+    ouvreChoixRider(this.prefs, this.visuels.res, {
+      montre: (e) => this.montre(e),
+      suite: () => this.choixNiveau(null),
+      retour: () => this.afficheTitre(),
+    });
   }
 
   /** Choix du niveau et de ses missions (sans départ : le premier niveau pas encore fini). */
@@ -145,7 +153,7 @@ export class App {
       vitrine: (niveau) => (this.session = this.vitrine(niveau)),
       vignette: (niveau) => vignetteNiveau(this.visuels, niveau),
       raconte: (n) => this.raconte(n),
-      retour: () => this.afficheTitre(),
+      retour: () => this.choixRider(),
     });
   }
 
@@ -157,19 +165,11 @@ export class App {
   private raconte(n: number): void {
     if (!this.prefs.histoire) return this.lance(n);
     const rang = (this.progres.rangs[n - 1] as Rang | undefined) ?? null;
-    const niveau = NIVEAUX[n - 1]!();
-    const film = clipAvant(n, niveau.nom, rang);
-    const papier = this.prefs.troisD ? filmPapierAvant(n) : null;
-    this.joueChapitre(chapitreAvant(n, rang), niveau.ambiance, () => this.lance(n), film, papier);
+    const c = chapitreDuNiveau(NIVEAUX[n - 1]!(), rang, this.prefs.troisD);
+    this.joueChapitre(c, () => this.lance(n));
   }
 
-  private joueChapitre(
-    chapitre: ReturnType<typeof chapitreAvant>,
-    ambiance: Ambiance,
-    fin: () => void,
-    film: ReturnType<typeof clipFinal>,
-    papier: FilmPapier | null = null,
-  ): void {
+  private joueChapitre({ chapitre, ambiance, film, papier }: ChapitreAJouer, fin: () => void): void {
     this.interface('histoire', false, false);
     this.musique.arrete();
     this.histoire = new Histoire(
@@ -194,7 +194,7 @@ export class App {
     pleinEcranPaysage(this.prefs);
     this.numero = numero;
     this.resultat = null;
-    this.demarre(NIVEAUX[numero - 1]!(), optionsSolo(this.progres, numero));
+    this.demarre(NIVEAUX[numero - 1]!(), optionsSolo(this.progres, numero, this.prefs));
   }
 
   /** Partie à plusieurs : tout le monde a les mêmes talents, et le chrono suit le temps réel. */
@@ -246,8 +246,7 @@ export class App {
       if (this.numero < NIVEAUX.length) return this.choixNiveau(this.numero + 1);
       if (!this.prefs.histoire) return this.afficheTitre();
       const rang = this.resultat?.rang ?? null;
-      const papier = this.prefs.troisD ? filmPapierFinal(rang === 'S' || rang === 'A') : null;
-      this.joueChapitre(chapitreFinal(rang), 'contest', () => this.afficheTitre(), clipFinal(rang), papier);
+      this.joueChapitre(chapitreDeFin(rang, this.prefs.troisD), () => this.afficheTitre());
     };
     const points = this.resultat?.points ?? 0;
     if (!points && !this.progres.libres) return apres();

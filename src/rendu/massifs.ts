@@ -5,7 +5,7 @@ import { type Vec } from '../jeu/geometrie/vecteur';
 import { type Ambiance, type Massif, type Niveau } from '../jeu/niveaux/types';
 import { type Ressources } from '../moteur/banque';
 import { type ImageRognee } from '../moteur/images';
-import { solSous } from './kit-rampe';
+import { solSous } from '../jeu/geometrie/support';
 import { PALETTES } from './palette';
 import { UNITE_PAR_PIXEL } from './pixels';
 import { hasardGraine, nuance } from './textures';

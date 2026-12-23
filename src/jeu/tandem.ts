@@ -30,6 +30,12 @@ const NOMS: Readonly<Record<string, string>> = {
   brouette: 'WHEELBARROW',
   helico: 'HELICOPTER',
   mouton: 'LEAPFROG',
+  guitare: 'HUMAN GUITAR',
+  surf: 'DAD SURFER',
+  bowling: 'DAD BOWLING',
+  canape: 'COUCH POTATOES',
+  yinyang: 'YIN YANG',
+  totem: 'TOTEM POLE',
 };
 
 const COULEURS = ['#ffd84a', '#ff6a8a', '#3ae0ff', '#8aff5a', '#ff8a2a', '#c08aff'];

@@ -16,8 +16,8 @@ const VUES = bilan({
   de: 186000,
   vers: 640000,
   commentaires: [
-    { t: 0.9, de: 'MAMIE', texte: 'ACHETEZ DES FREINS.' },
-    { t: 2.3, de: 'KIRO', texte: 'PLUS QU’UNE VIDÉO ET VOUS Y ÊTES. THE BIG ONE. J’Y CROIS !' },
+    { t: 0.9, de: 'GARAGE PAULO', texte: 'ACHETEZ DES FREINS.' },
+    { t: 2.3, de: 'LOU', texte: 'PLUS QU’UNE VIDÉO ET VOUS Y ÊTES. THE BIG ONE. J’Y CROIS !' },
   ],
 });
 

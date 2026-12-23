@@ -328,8 +328,9 @@ jusqu'à ce que son image `<lieu>-milieu` arrive dans la banque.
 
 **L'histoire** : le FISE invite ceux dont les vidéos font un million de vues. Un père et son fils, déjà bons tous les
 deux, partent de zéro et tournent une vidéo par lieu. Chaque film commence par la page de la vidéo d'avant (`bilan.ts`,
-`Ecran`) : elle joue (`rendu/extrait.ts`), ses vues remplissent la barre du million, et un certain Kiro, dans les
-commentaires (`rendu/video.ts`, réseau inventé), les met au défi d'aller au lieu suivant. Ils en parlent (`echange.ts`), y
+`Ecran`) : elle joue (`rendu/extrait.ts`), ses vues remplissent la barre du million, et parmi les commentaires
+(`rendu/commentaires.ts`, réseau inventé), un inconnu, jamais le même, les met au défi d'aller au lieu suivant ; la foule
+des autres (`foule.ts`) défile dessous, de plus en plus vite. Ils en parlent (`echange.ts`), y
 roulent, relèvent le défi. À San Francisco, il manque 360 000 vues ; au Big One, ils tombent, croient avoir tout perdu, et
 c'est cette gamelle qui passe le million. Ils se chambrent, rien n'est expliqué ; deux fils muets se répètent : un sticker
 par lieu sur la planche (`rendu/stickers.ts`), et le check, qui gagne un geste par lieu (`check.ts`, `gestes.ts`).

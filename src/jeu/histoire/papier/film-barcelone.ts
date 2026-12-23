@@ -1,4 +1,4 @@
-/* 3. Barcelone. La gamelle a plu, et Kiro a dit « le vieux ». Le père a quelque chose à prouver ; le fils aussi. */
+/* 3. Barcelone. La gamelle a plu, et quelqu'un a dit « le vieux ». Le père a quelque chose à prouver ; le fils aussi. */
 import { mesures } from '../../musique/partition';
 import { bilan } from './bilan';
 import { check } from './check';
@@ -16,7 +16,7 @@ const VUES = bilan({
   vers: 843,
   commentaires: [
     { t: 0.9, de: 'INÈS', texte: 'LE PÈRE TOMBE TRÈS BIEN.' },
-    { t: 2.3, de: 'KIRO', texte: 'J’AVAIS RAISON ! LE VIEUX NE TIENDRA PAS À BARCELONE.' },
+    { t: 2.3, de: 'NURIA', texte: 'LE VIEUX NE TIENDRA PAS À BARCELONE.' },
   ],
 });
 

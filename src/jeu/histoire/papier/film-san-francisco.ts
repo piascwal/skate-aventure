@@ -1,4 +1,4 @@
-/* 5. San Francisco. Kiro commence à y croire : reste la rue la plus raide du monde, et personne n'a de freins. */
+/* 5. San Francisco. On commence à y croire : reste la rue la plus raide du monde, et personne n'a de freins. */
 import { Tortue } from '../../geometrie/tortue';
 import { mesures } from '../../musique/partition';
 import { bilan } from './bilan';
@@ -16,7 +16,7 @@ const VUES = bilan({
   vers: 186000,
   commentaires: [
     { t: 0.9, de: 'MAMIE', texte: 'VOUS ÉTIEZ À L’ENVERS ?!' },
-    { t: 2.3, de: 'KIRO', texte: 'OK, BIEN JOUÉ. ET LES RUES DE SAN FRANCISCO, SANS FREINER ?' },
+    { t: 2.3, de: 'SAM', texte: 'BIEN JOUÉ. ET LES RUES DE SAN FRANCISCO, SANS FREINER ?' },
   ],
 });
 

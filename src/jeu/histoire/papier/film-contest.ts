@@ -15,7 +15,7 @@ const VUES = bilan({
   vers: 12000000,
   commentaires: [
     { t: 0.9, de: 'MAMIE', texte: 'JE SUIS AU PREMIER RANG.' },
-    { t: 2.3, de: 'KIRO', texte: 'MOI AUSSI. CE SOIR, C’EST LE CONTEST : NE TOMBEZ PAS !' },
+    { t: 2.3, de: 'JADE', texte: 'JE SUIS À CÔTÉ, ELLE HURLE. CE SOIR, GAGNEZ LE CONTEST !' },
   ],
 });
 
@@ -34,8 +34,8 @@ const ARRIVEE = traversee({
     { t: mesures(3), x: 10, y: 84, dist: 480, tour: 14, haut: 2 },
   ],
   mots: [
-    ...dit('mat', 'KIRO EST À CÔTÉ DE MAMIE ?', 0.1, 2.1),
-    ...dit('mar-1', 'LE PAUVRE.', 2.1, mesures(3)),
+    ...dit('mat', 'MAMIE EST DANS LE PUBLIC ?', 0.1, 2.1),
+    ...dit('mar-1', 'ON L’ENTEND D’ICI.', 2.1, mesures(3)),
     claque('LE CONTEST', 2.3, mesures(3), { taille: 4 }),
   ],
 });

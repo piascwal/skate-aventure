@@ -16,7 +16,7 @@ const VUES = bilan({
   vers: 9800000,
   commentaires: [
     { t: 0.7, de: 'MAMIE', texte: 'RIEN DE CASSÉ ?' },
-    { t: 1.7, de: 'KIRO', texte: 'JE PLEURE DE RIRE. RESPECT.' },
+    { t: 1.7, de: 'YANIS', texte: 'JE PLEURE DE RIRE. RESPECT.' },
     { t: 3.1, de: 'LE FISE', texte: 'LE MILLION EST PASSÉ. ON VOUS ATTEND !' },
   ],
 });

@@ -1,6 +1,7 @@
 /* Ouverture des films 2 et suivants : la vidéo d'avant est en ligne. Son sticker claque sur la planche, puis on la
    voit à l'écran : elle joue, ses vues grimpent vers le million, et les commentaires disent où aller ensuite. */
 import { mesures } from '../../musique/partition';
+import { foule } from './foule';
 import { joue } from './outils';
 import { scene } from './scenes';
 import { type Commentaire, type GenreExtrait, type LieuPapier, type PlanPapier, type Sticker } from './types';
@@ -50,6 +51,7 @@ export function bilan(x: Bilan): PlanPapier {
       vers: x.vers,
       jusque: ECRAN + GRIMPE,
       commentaires,
+      foule: foule(x.video),
     },
     camera: [
       { t: 0, x: 0, y: 26, dist: 165, tour: -12, haut: 5 },

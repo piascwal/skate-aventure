@@ -1,4 +1,4 @@
-/* 4. Venice Beach. Kiro réclame un looping. Un arrêt devant l'océan, puis ils le prennent ensemble, sans un mot. */
+/* 4. Venice Beach. On leur réclame un looping. Un arrêt devant l'océan, puis ils le prennent ensemble, sans un mot. */
 import { Tortue } from '../../geometrie/tortue';
 import { mesures } from '../../musique/partition';
 import { bilan } from './bilan';
@@ -16,7 +16,7 @@ const VUES = bilan({
   vers: 21400,
   commentaires: [
     { t: 0.9, de: 'LÉO', texte: 'J’AVAIS MISÉ SUR LE PÈRE…' },
-    { t: 2.3, de: 'KIRO', texte: 'PAS MAL. MAIS SANS LOOPING, PAS DE MILLION.' },
+    { t: 2.3, de: 'KAYLA', texte: 'SANS LOOPING, PAS DE MILLION. VENEZ À VENICE BEACH !' },
   ],
 });
 

@@ -1,4 +1,4 @@
-/* 2. Hangar 13. Douze vues, presque toutes de mamie, et un certain Kiro qui les met au défi : au Hangar 13, ils
+/* 2. Hangar 13. Douze vues, presque toutes de mamie, et un inconnu qui les met au défi : au Hangar 13, ils
    tomberont. Le père est sûr que non. */
 import { mesures } from '../../musique/partition';
 import { bilan } from './bilan';
@@ -16,7 +16,7 @@ const VUES = bilan({
   vers: 12,
   commentaires: [
     { t: 1, de: 'MAMIE', texte: 'JE VOUS AI REGARDÉS 9 FOIS !' },
-    { t: 2.5, de: 'KIRO', texte: 'TROP FACILE. AU HANGAR 13, VOUS TOMBEZ.' },
+    { t: 2.5, de: 'TEO13', texte: 'TROP FACILE. AU HANGAR 13, VOUS TOMBEZ.' },
   ],
 });
 
@@ -105,7 +105,7 @@ const ARCHIVE: PlanPapier = {
   ],
   mots: [
     ...dit('mat', 'CELLE-LÀ, JE LA PASSAIS AVANT TA NAISSANCE.', 0.1, PART),
-    ...dit('mar-1', 'KIRO VA ADORER.', TOMBE + 0.5, mesures(5)),
+    ...dit('mar-1', 'ILS VONT ADORER.', TOMBE + 0.5, mesures(5)),
   ],
 };
 

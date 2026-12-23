@@ -86,7 +86,7 @@ const VOYAGE: readonly Sticker[] = [
   'contest',
 ];
 
-/** La planche est pleine, et Kiro a déjà une idée. */
+/** La planche est pleine, et on leur souffle déjà une idée. */
 const DERNIERE = bilan({
   video: 8,
   titre: 'LE CONTEST',
@@ -96,8 +96,8 @@ const DERNIERE = bilan({
   de: 12000000,
   vers: 15000000,
   commentaires: [
-    { t: 0.9, de: 'MAMIE', texte: 'KIRO M’A RAMENÉE. TRÈS GENTIL.' },
-    { t: 2.3, de: 'KIRO', texte: 'ET TOKYO, VOUS OSERIEZ ?' },
+    { t: 0.9, de: 'MAMIE', texte: 'JE N’AI PLUS DE VOIX.' },
+    { t: 2.3, de: 'KENJI', texte: 'ET TOKYO, VOUS OSERIEZ ?' },
   ],
 });
 

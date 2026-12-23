@@ -1,6 +1,7 @@
 /* Films « livre animé » : les personnages et les fonds du jeu sont des découpages de papier debout dans un
    petit théâtre, filmé par une vraie caméra 3D. Description pure (aucun dessin) : ce qu'il y a dans chaque
    plan, et quand. Unités du monde (MAT mesure 48), x vers la droite, y vers le haut, z vers le spectateur. */
+import { type Foule } from './foule';
 import { type Trace } from '../../geometrie/trace';
 import { type Son } from '../../partie';
 import { type Section } from '../../musique/partition';
@@ -127,7 +128,10 @@ export interface Ecran {
   vers: number;
   /** les vues grimpent de `debut` à cet instant */
   jusque: number;
+  /** ceux qu'on a le temps de lire */
   commentaires: readonly Commentaire[];
+  /** tous les autres, qui défilent dessous */
+  foule: Foule;
 }
 
 export interface PlanPapier {

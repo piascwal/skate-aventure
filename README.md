@@ -197,6 +197,9 @@ solo sur une scène trop petite (`duoPossible`) :
   finit d'abord, une longue figure est coupée au bout de `DUO.patience`. À moins de `DUO.tropTard` du sol, Saut prépare le saut suivant.
 - **Figure à deux** : jusqu'à la réception, ils volent côte à côte. Un flip se fait à deux : le sien, et
   la dernière de l'autre (« MELON X KICKFLIP »), ou la même (« TWIN KICKFLIP »). Points × 1,5, et une figure de plus.
+- **Le geste d'abord** (`rendu/ecran-move.ts`) : au contact, le temps se fige, la caméra tient les deux riders sans trembler et le
+  décor s'assombrit derrière un coup de bombe de peinture en gros pixels (`rendu/bombe.ts`). Les riders tiennent la pose, les
+  PLANCHES bougent (`jeu/duo-planches.ts` : BOARD SWAP, BOARD TOSS, AROUND THE WORLD…), tirées à part du move et au temps réel.
 - Pas de bouton en plus : sur écran tactile, le bouton Saut montre le portrait de l'autre quand le relais est possible.
 - **Figure à deux corps** (`jeu/tandem.ts`) : à la place d'un grab, ils s'accrochent l'un à l'autre (PIGGYBACK GRAB,
   DOUBLE SUPERMAN, LEAPFROG…), tant que le bouton est tenu. Une seule image pour les deux (planches `p8_skate_tandem…`

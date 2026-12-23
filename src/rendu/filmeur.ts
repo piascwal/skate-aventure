@@ -86,6 +86,11 @@ export class Filmeur {
     this.duo?.maj(partie, this.suiveur, dt);
   }
 
+  /** Temps réel depuis le contact du move à deux (s) : les planches le suivent. */
+  set contact(depuis: number) {
+    if (this.duo) this.duo.contact = depuis;
+  }
+
   /** Pendant l'intro, il est déjà en place et regarde l'autre arriver à pied. */
   regarde(x: number, dt: number): void {
     this.temps += dt;
@@ -126,6 +131,7 @@ export class Filmeur {
       image: a ? this.lecteur.image(pose, a) : 0,
       planche: numeroMouvement(pose.planche?.mouvement),
       progres: pose.planche?.progres ?? 0,
+      ...(pose.planche?.ecart ? { ecart: pose.planche.ecart } : {}),
     };
   }
 
@@ -142,7 +148,7 @@ export class Filmeur {
     const place = this.duo?.place ?? this.suiveur;
     const image = this.lecteur.image(pose, a);
     const m = pose.planche;
-    if (m) dessinePlancheCode(ctx, a, image, place, m.mouvement, m.progres, this.perso.planche);
+    if (m) dessinePlancheCode(ctx, a, image, place, m.mouvement, m.progres, this.perso.planche, m.ecart);
     dessineImageAnim(ctx, a, image, place);
     if (!this.filme) return this.passeLaCamera(ctx);
     const r = this.reaction.courante;

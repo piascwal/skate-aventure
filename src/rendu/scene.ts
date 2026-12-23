@@ -83,7 +83,8 @@ function joueur(c: Cadre, p: Partie, pose: Pose, lecteur: Lecteur, v: Visuels, x
   const { x: x0, y: y0 } = corps;
   const d = x.filmeur?.decalage;
   if (d) Object.assign(corps, { x: x0 + d.x, y: y0 + d.y });
-  dessineAura(c, p);
+  // pendant un geste à deux, la lueur cacherait l'autre
+  if (!p.duo?.move) dessineAura(c, p);
   dessineSkateur(c.ctx, p.skateur, pose, lecteur, v.res, c.temps, perso);
   dessineBoule(c, p);
   dessineRafale(c, p);

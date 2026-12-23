@@ -1,6 +1,7 @@
 /* Les autres joueurs, vus en fantômes translucides avec leur pseudo (et le joueur lui-même, au ralenti). */
 import { persoDe } from '../jeu/persos';
 import { type Ressources, animsDe } from '../moteur/banque';
+import { type EcartPlanche } from '../jeu/duo-planches';
 import { mouvementDe } from '../jeu/planches';
 import { dessinePlancheCode } from './planche-code';
 import { ecrisTexte } from './police';
@@ -20,6 +21,8 @@ export interface Fantome {
   /** planche dessinée en code (numéro du mouvement, 0 = aucune) et où en est son mouvement */
   planche?: number;
   progres?: number;
+  /** la planche s'éloigne des pieds (move à deux) */
+  ecart?: EcartPlanche;
 }
 
 export function dessineFantomes(
@@ -38,7 +41,7 @@ export function dessineFantomes(
     if (f.horsPlanche) dessinePlancheAuSol(ctx, f.x, f.y, f.sens);
     const image = Math.min(f.image, a.frames - 1);
     const m = mouvementDe(f.planche ?? 0);
-    if (m) dessinePlancheCode(ctx, a, image, f, m, f.progres ?? 0, perso.planche);
+    if (m) dessinePlancheCode(ctx, a, image, f, m, f.progres ?? 0, perso.planche, f.ecart);
     dessineImageAnim(ctx, a, image, f);
     ctx.globalAlpha = 0.9;
     if (!opaque) ecrisTexte(ctx, f.nom, f.x, f.y - 66, 1.5, '#9ff0ff', 'centre');

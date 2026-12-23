@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { creeDuo } from '../src/jeu/duo';
 import { MOVES, TEMPS_MOVE, ralentiDuMove, tireMove } from '../src/jeu/duo-moves';
+import { JEUX, TEMPS_PLANCHES, plancheDuMove, tireJeu } from '../src/jeu/duo-planches';
 import { entreeVide } from '../src/jeu/entree';
 import { NIVEAUX } from '../src/jeu/niveaux';
 import { type Partie, creePartie, majPartie } from '../src/jeu/partie';
@@ -74,7 +75,40 @@ describe('les moves à deux', () => {
 
   it('le temps se fige au contact, puis repart à sa vitesse', () => {
     expect(ralentiDuMove(0)).toBeLessThan(0.1);
-    expect(ralentiDuMove(0.6)).toBe(1);
+    expect(ralentiDuMove(0.75)).toBe(1);
+  });
+});
+
+describe('les planches pendant un move', () => {
+  const move = (id: string) => MOVES.find((m) => m.id === id)!;
+  const jeu = (id: string) => JEUX.find((j) => j.id === id)!;
+
+  it('elles partent des pieds et y reviennent, sauf l’échange qui les mène chez l’autre', () => {
+    for (const j of JEUX)
+      for (const second of [false, true]) {
+        const m = move('high-five');
+        expect(plancheDuMove(j, m, 0, second).ecart.x).toBeCloseTo(0);
+        const fin = plancheDuMove(j, m, TEMPS_PLANCHES - 1e-6, second).ecart;
+        expect(fin.x).toBeCloseTo(j.id === 'swap' ? m.ecart : 0, 2);
+        expect(fin.y).toBeCloseTo(0, 2);
+        const milieu = plancheDuMove(j, m, TEMPS_PLANCHES / 2, second).ecart;
+        expect(Math.hypot(milieu.x, milieu.y)).toBeGreaterThan(10);
+      }
+  });
+
+  it('côte à côte ou dos à dos, chacun envoie la sienne du bon côté', () => {
+    const bout = (id: string, second: boolean) =>
+      Math.sign(plancheDuMove(jeu('swap'), move(id), TEMPS_PLANCHES * 0.9, second).ecart.x);
+    expect([bout('back-to-back', false), bout('back-to-back', true)]).toEqual([-1, -1]);
+    expect([bout('poster-pose', false), bout('poster-pose', true)]).toEqual([-1, 1]);
+  });
+
+  it('l’un sur l’autre, pas d’échange ; le geste reste à l’écran tant qu’elles bougent', () => {
+    for (const id of ['swap', 'toss', 'monde'])
+      expect(tireJeu([id], null, move('human-elevator'), () => 0).id).toBe('kickflip');
+    let jeuEcoule = 0;
+    for (let t = 0; t < TEMPS_PLANCHES; t += DT) jeuEcoule += DT * ralentiDuMove(t);
+    expect(jeuEcoule).toBeLessThan(TEMPS_MOVE.vu - TEMPS_MOVE.contact);
   });
 });
 

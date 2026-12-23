@@ -4,6 +4,7 @@
    côte à côte : un grab les accroche l'un à l'autre (tandem.ts), un flip se fait à deux (« MELON X KICKFLIP » : la sienne, et la
    dernière de l'autre ; « TWIN KICKFLIP » si c'est la même). Le combo n'est jamais coupé. Règles pures, sans dessin. */
 import { type Move, type MoveEnCours, TEMPS_MOVE, tireMove } from './duo-moves';
+import { type JeuDePlanches, tireJeu } from './duo-planches';
 import { type EntreeJeu } from './entree';
 import { type Niveau } from './niveaux/types';
 import { type Partie, message } from './partie';
@@ -49,6 +50,9 @@ export interface Duo {
   /** move à deux en cours, le dernier fait, et ceux qu'on n'a pas encore vus */
   move: MoveEnCours | null;
   dernierMove: Move | null;
+  /** ce que faisaient les planches au dernier relais, et ce qui n'est pas encore sorti */
+  jeu: JeuDePlanches | null;
+  sacJeux: string[];
   sac: string[];
   /** ils viennent de se toucher (vrai jusqu'au relais suivant) */
   contact: boolean;
@@ -77,6 +81,8 @@ export const creeDuo = (actif: Perso, autre: Perso): Duo => ({
   move: null,
   dernierMove: null,
   sac: [],
+  jeu: null,
+  sacJeux: [],
   contact: false,
   demande: null,
   retenue: null,
@@ -132,7 +138,8 @@ function passeLeRelais(p: Partie, d: Duo): void {
   d.derniere = null;
   d.vue = null;
   const move = tireMove(d.sac, d.dernierMove?.id ?? null, t.hasard.tire);
-  d.move = { move, temps: 0 };
+  d.jeu = tireJeu(d.sacJeux, d.jeu?.id ?? null, move, t.hasard.tire);
+  d.move = { move, jeu: d.jeu, temps: 0 };
   d.dernierMove = move;
   d.contact = false;
   t.bloque = true;

@@ -1,6 +1,7 @@
 /* Dessin de la planche en code sous une pose sans planche (figures composées) : la grille de pixels de
    `planche-pixels.ts` est mise en cache par étape du flip, puis posée sous les pieds du personnage, qu'on
    trouve en lisant l'image une fois (pied le plus bas, et milieu des pieds). */
+import { type EcartPlanche } from '../jeu/duo-planches';
 import { type Mouvement, PLANCHE_DE_BASE, type Planche } from '../jeu/planches';
 import { type Anim } from '../moteur/banque';
 import { COTE, pixelsPlanche, rotationDe } from './planche-pixels';
@@ -108,7 +109,7 @@ function litPieds(a: Anim, colonne: number): Pieds {
   return { x: n ? somme / n : a.largeur / 2, bas, haut };
 }
 
-/** Le dessin de la planche sous l'image `image` de `a`, à `progres` (0 à 1) de son mouvement, et où est son centre
+/** `loin` : elle s'éloigne des pieds (move à deux). Le dessin de la planche sous l'image `image` de `a`, à `progres` (0 à 1) de son mouvement, et où est son centre
     par rapport aux pieds du personnage (unités, y vers le bas). */
 export function planchePour(
   a: Anim,
@@ -116,15 +117,16 @@ export function planchePour(
   m: Mouvement,
   progres: number,
   planche: Planche = PLANCHE_DE_BASE,
+  loin?: EcartPlanche,
 ): { grille: HTMLCanvasElement; cle: string; x: number; y: number } {
   const k = echelleDe(a);
   const pi = piedsDe(a, image);
   const etape = Math.round(progres * ETAPES) % ETAPES;
-  const ecart = ECART_FLIP * Math.sin(Math.PI * progres);
+  const ecart = loin?.y ?? ECART_FLIP * Math.sin(Math.PI * progres);
   const y = PLANCHE_EN_HAUT.has(a.name)
     ? -(a.sol - pi.haut) * k - SUR_LES_MAINS - ecart
     : -(a.sol - pi.bas) * k + SOUS_SEMELLE + ecart;
-  const x = (pi.x - a.largeur / 2) * k;
+  const x = (pi.x - a.largeur / 2) * k + (loin?.x ?? 0);
   return { grille: grilleCanvas(planche, m, etape), cle: `${planche.id}-${m}-${etape}`, x, y };
 }
 
@@ -137,8 +139,9 @@ export function dessinePlancheCode(
   m: Mouvement,
   progres: number,
   planche: Planche = PLANCHE_DE_BASE,
+  loin?: EcartPlanche,
 ): void {
-  const { grille, x, y } = planchePour(a, image, m, progres, planche);
+  const { grille, x, y } = planchePour(a, image, m, progres, planche, loin);
   ctx.save();
   ctx.translate(p.x, p.y);
   ctx.rotate(p.angle);

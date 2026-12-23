@@ -21,13 +21,8 @@ export function effetDe(s: Son, p: Partie, e: Effets, cam: Camera): void {
   }
   if (s === 'etoile' || s === 'ressort' || s === 'boost') e.emet('eclat', c.x, c.y - 24, 6);
   if (s === 'objet') e.emet('eclat', c.x, c.y - 24, 20);
-  if (s === 'tag') {
-    e.emet('eclat', c.x, c.y - 30, 26);
-    e.emet('confetti', c.x, c.y - 40, 10);
-    e.eclair = 0.4;
-    cam.secousse = Math.max(cam.secousse, 5);
-    vibre(VIBRATION_MOVE);
-  }
+  // un move à deux : ni éclats, ni éclair, ni secousse, on doit voir le geste (`rendu/ecran-move.ts`)
+  if (s === 'tag') vibre(VIBRATION_MOVE);
   if (s === 'mission') {
     e.emet('confetti', c.x, c.y - 60, 30);
     e.eclair = 0.3;
@@ -43,7 +38,7 @@ export function effetDe(s: Son, p: Partie, e: Effets, cam: Camera): void {
 /** Figure ajoutée à un combo : plus il est long, plus ça secoue et ça brille. */
 function enchaine(p: Partie, e: Effets, cam: Camera): void {
   const n = p.skateur.tricks.combo.elements.length;
-  if (n < 2) return;
+  if (n < 2 || p.duo?.move || p.duo?.tandem) return;
   const c = p.skateur.corps;
   e.emet('eclat', c.x, c.y - 24, Math.min(24, 4 + n * 3));
   cam.secousse = Math.max(cam.secousse, Math.min(5, 0.8 + n * 0.6));

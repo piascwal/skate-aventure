@@ -2,6 +2,7 @@
 import { type Pose, poseDe } from '../jeu/animation';
 import { type Camera, creeCamera, majCamera, vuePour } from '../jeu/camera';
 import { creeDuo, duoPossible, relaisPossible } from '../jeu/duo';
+import { type EcartPlanche } from '../jeu/duo-planches';
 import { ralentiDuMove } from '../jeu/duo-moves';
 import { type EntreeJeu, entreeVide } from '../jeu/entree';
 import { creeSuivi } from '../jeu/missions/suivi';
@@ -39,6 +40,9 @@ const SUIVI_SOL = 3;
 /** ce qu'on voit au-delà du mur qui ferme un niveau à gauche */
 const VUE_DU_MUR = 90;
 
+/** le jeu presque figé par un move à deux : ce que le replay garde de ce temps */
+const PART_FIGEE = 0.5;
+
 export interface EtatVisible {
   x: number;
   y: number;
@@ -50,6 +54,7 @@ export interface EtatVisible {
   /** planche dessinée en code (numéro du mouvement, 0 = aucune) et où en est son mouvement */
   planche: number;
   progres: number;
+  ecart?: EcartPlanche;
 }
 
 export interface OptionsSession {
@@ -87,7 +92,7 @@ export class Session {
   readonly vitrine: boolean;
   private readonly depart: Perso;
   readonly filmeur: Filmeur | null;
-  /** en duo : les moves à deux à l'écran (étoile, nom, coup de zoom, ralenti) */
+  /** en duo : les moves à deux à l'écran (peinture, nom, coup de zoom, ralenti) */
   private readonly move: EcranMove | null;
   private readonly horloge: (() => number) | null;
   /** tours vus (niveau en boucle : la caméra saute au départ au lieu de traverser le niveau) */
@@ -228,7 +233,8 @@ export class Session {
       limites,
       dt,
     );
-    this.enregistre(dt);
+    // le geste d'un move à deux se voit aussi dans le replay
+    this.enregistre(Math.max(dt, reel * PART_FIGEE));
   }
 
   /** Un move à deux fige le jeu un instant (les effets, eux, continuent). */
@@ -236,6 +242,7 @@ export class Session {
     const { duo } = this.partie;
     if (!duo || !this.move) return reel;
     this.move.maj(duo, reel);
+    if (this.filmeur) this.filmeur.contact = this.move.depuis;
     return reel * ralentiDuMove(this.move.depuis);
   }
 
@@ -302,6 +309,7 @@ export class Session {
       horsPlanche: this.pose.horsPlanche,
       planche: numeroMouvement(this.pose.planche?.mouvement),
       progres: this.pose.planche?.progres ?? 0,
+      ...(this.pose.planche?.ecart ? { ecart: this.pose.planche.ecart } : {}),
     };
   }
 

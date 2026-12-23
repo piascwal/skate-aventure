@@ -36,6 +36,16 @@ export function dessineSkateur(
     sens: c.sens,
   };
   const { planche } = pose;
-  if (planche) dessinePlancheCode(ctx, a, image, place, planche.mouvement, planche.progres, perso.planche);
+  if (planche)
+    dessinePlancheCode(
+      ctx,
+      a,
+      image,
+      place,
+      planche.mouvement,
+      planche.progres,
+      perso.planche,
+      planche.ecart,
+    );
   dessineImageAnim(ctx, a, image, place);
 }

@@ -3,6 +3,9 @@
    encaissé et bat le record de la partie, il devient le meilleur, avec une seconde de plus pour la
    réception. Rien n'est dessiné pendant la partie : le coût est négligeable. */
 
+import { type Perso } from './persos/types';
+import { A_DEUX_CORPS } from './tandem';
+
 /** Un rider sur une image : où il est, et sa pose. */
 export interface EtatRalenti {
   /** personnage (celui de la partie si absent) */
@@ -34,6 +37,13 @@ export interface ImageRalenti extends EtatRalenti {
   figure?: string;
   /** ce que cette figure ajoute au multiplicateur (1 si absent) */
   poids?: number;
+}
+
+/** Ce qu'écrit le viseur : celui qui ne roule pas filme l'autre ; à deux dans le plan, leurs deux noms. */
+export function signature(i: ImageRalenti, riders: readonly [Perso, Perso]): string {
+  if (i.ami || i.anim.startsWith(A_DEUX_CORPS)) return riders.map((r) => r.nom).join(' + ');
+  const filmeur = riders.find((r) => r.id !== (i.perso ?? riders[0].id)) ?? riders[1];
+  return `FILMÉ PAR ${filmeur.nom}`;
 }
 
 /** élan gardé avant le combo, et réception gardée après (s) */

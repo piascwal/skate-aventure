@@ -4,6 +4,7 @@ import { type EntreeJeu, entreeVide } from '../src/jeu/entree';
 import { NIVEAUX } from '../src/jeu/niveaux';
 import { type Partie, creePartie, majPartie } from '../src/jeu/partie';
 import { MAT, autrePerso } from '../src/jeu/persos';
+import { type ImageRalenti, signature } from '../src/jeu/ralenti';
 import { creeSuiveur, majSuiveur } from '../src/jeu/suiveur';
 import { TANDEMS, tireTandem } from '../src/jeu/tandem';
 import { FLIPS } from '../src/jeu/tricks/catalogue';
@@ -133,6 +134,38 @@ describe('le duo', () => {
     expect(p.duo!.numero).toBe(1);
   });
 
+  it('le relais se demande pendant la montée, pas en redescendant ; au sommet, une petite marge', () => {
+    const p = enDuo();
+    const essaie = (vy: number) => (lance(p, vy), relaisPossible(p));
+    expect([-500, -20, 60].map(essaie)).toEqual([true, true, true]);
+    expect([100, 300].map(essaie)).toEqual([false, false]);
+    tape(p, 'saut');
+    expect(p.duo!.numero).toBe(0);
+  });
+
+  it.each([0.05, 0.25, 0.45])(
+    'un ollie simple suffit : relais après %s s, puis une figure à deux',
+    (delai) => {
+      const p = enDuo();
+      attend(p, 1);
+      tape(p, 'saut');
+      expect(p.skateur.corps.sol).toBeNull();
+      attend(p, delai);
+      tape(p, 'saut');
+      expect(p.duo!.numero).toBe(1);
+      p.skateur.tricks.suivante = { grab: true, cap: 'neutre' };
+      attend(p, 0.3);
+      expect(p.duo!.tandem).not.toBeNull();
+      let vol = 0;
+      while (!p.skateur.corps.sol && vol < 3) {
+        majPartie(p, entreeVide(), DT);
+        vol += DT;
+      }
+      expect(vol).toBeGreaterThan(0.35);
+      expect(p.skateur.chute).toBeLessThanOrEqual(0);
+    },
+  );
+
   it('un seul relais par saut, jamais au sol ni au ras du sol', () => {
     const p = enDuo();
     attend(p, 0.5);
@@ -206,6 +239,18 @@ describe('le duo', () => {
     expect(p.duo!.numero).toBeGreaterThan(20);
     ecarts.sort((a, b) => a - b);
     expect(ecarts[ecarts.length >> 1]).toBeLessThan(130);
+  });
+});
+
+describe('le viseur du replay', () => {
+  it('dit qui filme, et les deux noms quand ils sont dans le plan', () => {
+    const i = { perso: 'mat', anim: 'p8_sk_roule' } as ImageRalenti;
+    const riders = [MAT, MAR1] as const;
+    expect(signature(i, riders)).toBe(`FILMÉ PAR ${MAR1.nom}`);
+    expect(signature({ ...i, perso: 'mar-1' }, riders)).toBe(`FILMÉ PAR ${MAT.nom}`);
+    const deux = `${MAT.nom} + ${MAR1.nom}`;
+    expect(signature({ ...i, ami: i }, riders)).toBe(deux);
+    expect(signature({ ...i, anim: TANDEMS[0]!.anim }, riders)).toBe(deux);
   });
 });
 

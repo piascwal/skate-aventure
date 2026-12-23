@@ -112,8 +112,8 @@ export const ASTUCES: readonly { titre: string; texte: string }[] = [
     texte: 'Équilibre avec ← → ; un saut le termine. Manual au dernier moment : parfait',
   },
   {
-    titre: 'Duo (Marseille)',
-    texte: 'Saut en l’air : l’autre rider prend le relais, et la figure suivante se fait à deux',
+    titre: 'Duo',
+    texte: 'Saut en l’air, pendant la montée : l’autre rider prend le relais ; puis Trick, une figure à deux',
   },
   { titre: 'Handplant', texte: 'Haut en sortant tout droit d’une rampe, ou contre un mur' },
   { titre: 'Wall ride', texte: 'Foncer dans le mur du bout, puis Saut : on repart, le combo continue' },

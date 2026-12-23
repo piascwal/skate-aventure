@@ -1,5 +1,5 @@
-/* Le duo : les deux riders roulent ensemble, et l'on passe de l'un à l'autre en plein combo. Saut appuyé EN L'AIR :
-   l'autre prend le relais, une fois par saut, avec un petit rebond qui laisse le temps d'une figure. Le relais est un
+/* Le duo : les deux riders roulent ensemble, et l'on passe de l'un à l'autre en plein combo. Saut appuyé EN L'AIR,
+   pendant la montée : l'autre prend le relais, une fois par saut, avec un petit rebond qui laisse le temps d'une figure. Le relais est un
    move à deux (high five, accolade… voir duo-moves.ts), qui compte dans le combo. Jusqu'à la réception, les deux volent
    côte à côte : un grab les accroche l'un à l'autre (tandem.ts), un flip se fait à deux (« MELON X KICKFLIP » : la sienne, et la
    dernière de l'autre ; « TWIN KICKFLIP » si c'est la même). Le combo n'est jamais coupé. Règles pures, sans dessin. */
@@ -10,6 +10,7 @@ import { type Partie, message } from './partie';
 import { type Perso } from './persos/types';
 import { type Commande } from './physique/corps';
 import { tempsEnLAir } from './physique/prevision';
+import { PHYSIQUE } from './reglages';
 import { type Skateur } from './skateur';
 import { TANDEM, type Tandem, tireTandem } from './tandem';
 import { type DefTrick, FLIPS } from './tricks/catalogue';
@@ -20,6 +21,8 @@ import { dureeCourte, estCourte } from './tricks/speciaux';
 export const DUO = {
   /** petit rebond du relais (u/s) : le temps d'un flip, sans s'envoler */
   rebond: 325,
+  /** le relais se demande pendant la montée ; petite marge après le sommet du saut (s), pour rester juste */
+  apresSommet: 0.08,
   /** plus près du sol que ça (s), Saut prépare le saut suivant, il ne passe pas le relais */
   tropTard: 0.2,
   /** attente maximale quand une longue figure est en cours (s) : un flip simple a le temps de finir */
@@ -89,12 +92,16 @@ export const creeDuo = (actif: Perso, autre: Perso): Duo => ({
 /** Partout sauf sur la scène du contest : pas la place d'être deux, et c'est un run en solo devant le jury. */
 export const duoPossible = (n: Niveau): boolean => n.scene === undefined;
 
-/** En l'air, libre de ses mouvements : l'autre peut prendre le relais. */
-export const relaisPossible = (p: Partie): boolean => {
+/** En l'air, libre de ses mouvements : l'autre peut venir. */
+const enVolLibre = (p: Partie): boolean => {
   const sk = p.skateur;
   const libre = !sk.corps.sol && !sk.mur && sk.chute <= 0 && sk.handplant <= 0 && sk.sortieBarre <= 0;
   return p.duo !== null && p.arrivee === null && libre && !p.duo.ensemble;
 };
+
+/** L'autre peut prendre le relais : seulement tant que le saut monte. */
+export const relaisPossible = (p: Partie): boolean =>
+  enVolLibre(p) && p.skateur.corps.vy < PHYSIQUE.gravite * DUO.apresSommet;
 
 const CHUTE_LIBRE: Commande = {
   dir: 0,
@@ -142,11 +149,16 @@ export function demandeRelais(p: Partie, e: EntreeJeu, dt: number): void {
     t.suivante = d.retenue;
     d.retenue = null;
   }
-  if (!relaisPossible(p)) {
+  if (!enVolLibre(p)) {
     d.demande = null;
     return;
   }
-  if (e.saut.appui && tempsEnLAir(p.skateur.corps, p.terrain, CHUTE_LIBRE) > DUO.tropTard) {
+  // demandé à temps pendant un flip, il attend la fin du flip, même si le saut redescend
+  if (
+    e.saut.appui &&
+    relaisPossible(p) &&
+    tempsEnLAir(p.skateur.corps, p.terrain, CHUTE_LIBRE) > DUO.tropTard
+  ) {
     d.demande = 0;
     d.retenue = null;
     t.suivante = null;

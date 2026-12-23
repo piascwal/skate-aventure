@@ -4,7 +4,7 @@
 import { type Pose } from '../jeu/animation';
 import { type Partie } from '../jeu/partie';
 import { type Perso } from '../jeu/persos/types';
-import { type ImageRalenti } from '../jeu/ralenti';
+import { type ImageRalenti, signature } from '../jeu/ralenti';
 import { LectureRalenti } from '../jeu/ralenti-lecture';
 import { Fluidite } from '../jeu/replay/fluidite';
 import { type Saut, grandsSauts, rythme } from '../jeu/replay/rythme';
@@ -34,8 +34,8 @@ export class Replay {
     images: readonly ImageRalenti[],
     private readonly partie: Partie,
     private readonly perso: Perso,
-    /** nom de celui qui a filmé : son viseur est posé sur l'image */
-    private readonly filmeur: string | null,
+    /** en histoire, les deux riders : le viseur de leur caméra est posé sur l'image */
+    private readonly riders: readonly [Perso, Perso] | null,
     troisD = true,
   ) {
     if (!troisD) this.etat = '2d';
@@ -78,7 +78,7 @@ export class Replay {
       });
     const { noms, enPause, filme } = this.lecture;
     const haut = dessineComboRalenti(c, noms, enPause);
-    if (this.filmeur) viseurDuReplay(c, this.filmeur, filme, haut);
+    if (this.riders) viseurDuReplay(c, signature(f, this.riders), filme, haut);
   }
 
   /** Dessine l'image en 3D ; faux si c'est au dessin du jeu de la faire. */

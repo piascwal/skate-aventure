@@ -1,6 +1,7 @@
 /* Ressources tirées de sprite-bank (copiées dans public/sprites par `npm run sprites`) : planches
    d'animation du personnage, objets de décor, passants, icônes. Les fiches donnent tailles et images. */
 import { type Perso } from '../jeu/persos/types';
+import { A_DEUX_CORPS } from '../jeu/tandem';
 import { type ImageRognee, chargeImage, rogne } from './images';
 
 const RACINE = `${import.meta.env.BASE_URL}sprites/`;
@@ -142,8 +143,6 @@ async function chargeAmis(ids: readonly string[]): Promise<Ressources['amis']> {
   );
   return amis;
 }
-
-const A_DEUX_CORPS = 'p8_sk_tandem_';
 
 /** Les animations d'un personnage jouable ; celles que la banque n'a pas pour lui sont remplacées par une autre. */
 async function chargeSkateur(res: Ressources, p: Perso): Promise<void> {

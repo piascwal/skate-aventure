@@ -52,9 +52,9 @@ export function viseurDuFilm(c: Calque, p: Prise, numero: number, t: number): vo
   ecrisTexte(c.ctx, `VIDÉO ${numero}`, x, p.y0 + 8, c.k, OR, 'gauche', NUIT);
 }
 
-/** Sur le replay : c'est l'autre rider qui filme. `haut` : place prise en haut par le combo écrit en entier (pixels),
+/** Sur le replay : c'est l'autre rider qui filme (`texte` : qui). `haut` : place prise en haut par le combo écrit en entier (pixels),
     l'enregistrement est alors fini ; `t` : temps filmé, qui ralentit avec l'image. */
-export function viseurDuReplay(cadre: Cadre, filmeur: string, t: number, haut: number): void {
+export function viseurDuReplay(cadre: Cadre, texte: string, t: number, haut: number): void {
   repereEcran(cadre);
   const { ctx } = cadre;
   const k = pixelTexte(cadre);
@@ -65,6 +65,6 @@ export function viseurDuReplay(cadre: Cadre, filmeur: string, t: number, haut: n
   ctx.scale(k, k);
   coins(c, prise);
   if (!haut) enregistre(c, prise, t, cadre.temps);
-  ecrisTexte(ctx, `FILMÉ PAR ${filmeur}`, prise.x0 + 8, prise.y1 - 15, 1, OR, 'gauche', NUIT);
+  ecrisTexte(ctx, texte, prise.x0 + 8, prise.y1 - 15, 1, OR, 'gauche', NUIT);
   ctx.restore();
 }

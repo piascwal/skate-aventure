@@ -190,7 +190,8 @@ rider doit avoir ces deux planches et `p8_skate_duo`.
 En histoire, tous les niveaux se jouent à deux riders (`jeu/duo.ts`, dessin `rendu/duo.ts`), sauf le contest, un run en
 solo sur une scène trop petite (`duoPossible`) :
 
-- **Relais** : Saut appuyé EN L'AIR, une fois par saut. L'autre arrive, ils font un move à deux, et
+- **Relais** : Saut appuyé EN L'AIR, pendant la montée seulement (`DUO.apresSommet` : petite marge au sommet), une fois
+  par saut. L'autre arrive, ils font un move à deux, et
   le combo continue avec les figures de celui qui arrive. Un petit rebond (`DUO.rebond`) laisse le temps d'un
   flip, sauf quand la trajectoire est réglée d'avance (ressort, rampe verticale, voltige). Un grab est lâché, un flip se
   finit d'abord, une longue figure est coupée au bout de `DUO.patience`. À moins de `DUO.tropTard` du sol, Saut prépare le saut suivant.
@@ -208,7 +209,7 @@ solo sur une scène trop petite (`duoPossible`) :
 - Ajouter un move : une entrée de `MOVES` (place, écart, geste de chaque rider), avec ses images dans la planche
   `p8_skate_duo` de la banque : chaque rider y fait sa moitié du geste, tourné vers la droite.
 - L'autre filme, sur les talons du joueur, et lance la caméra au moment du relais. Un combo à deux se revoit à deux
-  (`ImageRalenti.ami`), sans viseur.
+  (`ImageRalenti.ami`), avec le viseur : leurs deux noms quand ils sont dans le plan, sinon celui qui filme (`signature`).
 - La physique et la caméra restent sur le joueur : seul le dessin change de rider. Jamais de duo à plusieurs.
 
 ### Les missions

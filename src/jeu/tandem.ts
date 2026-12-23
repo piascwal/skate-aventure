@@ -12,6 +12,9 @@ export interface Tandem {
   couleur: string;
 }
 
+/** début du nom des animations où ils sont dessinés à deux */
+export const A_DEUX_CORPS = 'p8_sk_tandem_';
+
 export const TANDEM = {
   /** ses points, par rapport au grab ; en feu, la spéciale rapporte déjà beaucoup */
   bonus: 2.5,
@@ -55,7 +58,7 @@ const COULEURS = ['#ffd84a', '#ff6a8a', '#3ae0ff', '#8aff5a', '#ff8a2a', '#c08af
 export const TANDEMS: readonly Tandem[] = Object.entries(NOMS).map(([id, nom], i) => ({
   id,
   nom,
-  anim: `p8_sk_tandem_${id}`,
+  anim: `${A_DEUX_CORPS}${id}`,
   couleur: COULEURS[i % COULEURS.length]!,
 }));
 

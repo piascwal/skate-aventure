@@ -139,7 +139,7 @@ export class VueDuo {
 export function dessineAstuceDuo(c: Cadre, p: Partie): void {
   const d = p.duo;
   if (!d || d.numero > 0 || p.temps > DUREE_ASTUCE) return;
-  const texte = `SAUT EN L’AIR : ${d.autre.nom} PREND LE RELAIS`;
+  const texte = `SAUT PENDANT LA MONTÉE : ${d.autre.nom} PREND LE RELAIS`;
   const k = Math.max(1, Math.floor((c.largeur * 0.5) / largeurTexte(texte, 1)));
   c.ctx.setTransform(1, 0, 0, 1, 0, 0);
   ecrisTexte(c.ctx, texte, c.largeur / 2, c.hauteur * 0.9, k, '#ffd84a', 'centre');

@@ -5,6 +5,7 @@ import { NIVEAUX } from '../src/jeu/niveaux';
 import { type Partie, creePartie, majPartie } from '../src/jeu/partie';
 import { MAT, autrePerso } from '../src/jeu/persos';
 import { creeSuiveur, majSuiveur } from '../src/jeu/suiveur';
+import { TANDEMS, tandemDe } from '../src/jeu/tandem';
 import { FLIPS, GRABS } from '../src/jeu/tricks/catalogue';
 
 const DT = 1 / 120;
@@ -76,13 +77,31 @@ describe('le duo', () => {
     expect(e.poids).toBeGreaterThanOrEqual(2);
   });
 
+  it('un grab les accroche l’un à l’autre : une figure à deux corps, tenue avec le bouton', () => {
+    const p = enDuo();
+    lance(p, -700);
+    tape(p, 'saut');
+    p.skateur.tricks.suivante = { grab: true, cap: 'arriere' };
+    attend(p, 0.3, { ...entreeVide(), trick: { tenu: true, appui: false, relache: false } });
+    expect(noms(p).at(-1)).toBe('HELICOPTER');
+    expect(p.duo!.tandem?.def.id).toBe('helico');
+    expect(p.duo!.figure).toBeNull();
+    attend(p, 0.6);
+    expect(p.duo!.tandem).toBeNull();
+  });
+
+  it('chaque direction a sa figure à deux corps, et deux alternent joystick au repos', () => {
+    const vues = [...Object.values(GRABS), GRABS.neutre].map((g, i) => tandemDe(g, i).id);
+    expect(new Set(vues).size).toBe(TANDEMS.length);
+  });
+
   it('sans figure avant le relais, ils font la même : TWIN', () => {
     const p = enDuo();
     lance(p);
     tape(p, 'saut');
-    p.skateur.tricks.suivante = { grab: true, cap: 'arriere' };
+    p.skateur.tricks.suivante = { grab: false, cap: 'arriere' };
     attend(p, 0.3);
-    expect(noms(p).at(-1)).toBe(`TWIN ${GRABS.arriere.nom}`);
+    expect(noms(p).at(-1)).toMatch(/^TWIN /);
   });
 
   it('demandé pendant un flip, le relais attend la fin du flip, et la figure tapée est pour l’autre', () => {

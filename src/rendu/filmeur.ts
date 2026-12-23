@@ -130,6 +130,8 @@ export class Filmeur {
   }
 
   dessine(ctx: CanvasRenderingContext2D, res: Ressources): void {
+    // accroché au joueur : il est déjà sur son image
+    if (this.partie.duo?.tandem) return;
     const anims = this.anims(res);
     if (!anims) return;
     const pose = this.pose();

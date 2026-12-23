@@ -1,7 +1,7 @@
 /* Le duo : les deux riders roulent ensemble, et l'on passe de l'un à l'autre en plein combo. Saut appuyé EN L'AIR :
    l'autre prend le relais, une fois par saut, avec un petit rebond qui laisse le temps d'une figure. Le relais est un
    move à deux (high five, accolade… voir duo-moves.ts), qui compte dans le combo. Jusqu'à la réception, les deux volent
-   côte à côte : la figure suivante se fait à deux (« MELON X KICKFLIP » : la sienne, et la
+   côte à côte : un grab les accroche l'un à l'autre (tandem.ts), un flip se fait à deux (« MELON X KICKFLIP » : la sienne, et la
    dernière de l'autre ; « TWIN KICKFLIP » si c'est la même). Le combo n'est jamais coupé. Règles pures, sans dessin. */
 import { type Move, type MoveEnCours, TEMPS_MOVE, tireMove } from './duo-moves';
 import { type EntreeJeu } from './entree';
@@ -10,8 +10,9 @@ import { type Perso } from './persos/types';
 import { type Commande } from './physique/corps';
 import { tempsEnLAir } from './physique/prevision';
 import { type Skateur } from './skateur';
+import { TANDEM, type Tandem, tandemDe } from './tandem';
 import { type DefTrick, FLIPS } from './tricks/catalogue';
-import { ajoute } from './tricks/combo';
+import { type ElementCombo, ajoute } from './tricks/combo';
 import { type EtatTricks, type Figure, dureeFlip } from './tricks/figures';
 import { dureeCourte, estCourte } from './tricks/speciaux';
 
@@ -56,6 +57,8 @@ export interface Duo {
   aRefaire: DefTrick | null;
   /** ce que fait l'autre à côté */
   figure: Figure | null;
+  /** figure à deux corps en cours, et depuis quand (s) */
+  tandem: { def: Tandem; temps: number } | null;
   /** figure de l'actif déjà prise en compte */
   vue: Figure | null;
 }
@@ -74,6 +77,7 @@ export const creeDuo = (actif: Perso, autre: Perso): Duo => ({
   derniere: null,
   aRefaire: null,
   figure: null,
+  tandem: null,
   vue: null,
 });
 
@@ -151,6 +155,34 @@ const nomCourt = (f: DefTrick): string => f.etapes?.at(-1)?.nom ?? f.nom;
 /** Figure que l'autre sait faire aussi (ses poses et ses spéciales ne sont qu'à lui). */
 const commune = (f: DefTrick): boolean => !f.etapes && f.famille !== 'special';
 
+/** Un grab : ils s'accrochent l'un à l'autre, et c'est une seule figure pour les deux corps. */
+function enTandem(p: Partie, d: Duo, f: Figure): void {
+  const t = p.skateur.tricks;
+  const el = t.combo.elements.at(-1);
+  if (!el) return;
+  const def = tandemDe(f.def, d.numero);
+  d.tandem = { def, temps: 0 };
+  d.aRefaire = null;
+  d.figure = null;
+  el.id = `tandem-${def.id}`;
+  el.nom = def.nom;
+  payeEnPlus(t, el, TANDEM.bonus, TANDEM.poids);
+  annonce(p);
+}
+
+function payeEnPlus(t: EtatTricks, el: ElementCombo, bonus: number, poids: number): void {
+  const plus = el.points * (bonus - 1);
+  el.points += plus;
+  t.pointsSaut += plus;
+  el.poids = (el.poids ?? 1) + poids;
+}
+
+/** Au-dessus des deux têtes. */
+function annonce(p: Partie): void {
+  message(p, 'DUO !', 'parfait');
+  p.messages.at(-1)!.y -= DUO.hauteurMessage;
+}
+
 /** La figure qui commence se fait à deux : chacun la sienne, un seul nom, plus de points. */
 function aDeux(p: Partie, d: Duo, f: Figure): void {
   const t = p.skateur.tricks;
@@ -163,13 +195,8 @@ function aDeux(p: Partie, d: Duo, f: Figure): void {
   const nom = (n: string) => (jumelle ? `TWIN ${n}` : `${n} X ${nomCourt(autre)}`);
   el.nom = nom(f.def.nom);
   if (el.fin) el.fin = nom(el.fin);
-  const plus = el.points * (DUO.bonus - 1);
-  el.points += plus;
-  t.pointsSaut += plus;
-  el.poids = (el.poids ?? 1) + DUO.poids;
-  message(p, 'DUO !', 'parfait');
-  // au-dessus des deux têtes
-  p.messages.at(-1)!.y -= DUO.hauteurMessage;
+  payeEnPlus(t, el, DUO.bonus, DUO.poids);
+  annonce(p);
 }
 
 function avanceFigureDeLAutre(d: Duo, t: EtatTricks, dt: number): void {
@@ -180,6 +207,13 @@ function avanceFigureDeLAutre(d: Duo, t: EtatTricks, dt: number): void {
     ? f.temps >= dureeCourte(f.def, dureeFlip(t))
     : f.temps >= DUO.grabMini && !t.figure;
   if (fini) d.figure = null;
+}
+
+/** Ils restent accrochés tant que le grab est tenu, et au moins le temps qu'on les voie. */
+function avanceTandem(d: Duo, t: EtatTricks, dt: number): void {
+  if (!d.tandem) return;
+  d.tandem.temps += dt;
+  if (!t.figure && d.tandem.temps >= TANDEM.duree) d.tandem = null;
 }
 
 /** Le move avance : ils se touchent, tiennent la pose, et la figure demandée peut partir. */
@@ -207,14 +241,19 @@ export function suitDuo(p: Partie, dt: number): void {
     d.move = null;
     t.bloque = false;
     d.figure = null;
+    d.tandem = null;
     d.retenue = null;
     d.aRefaire = null;
   }
   avanceMove(p, d, dt);
   avanceFigureDeLAutre(d, t, dt);
+  avanceTandem(d, t, dt);
   if (!t.combo.elements.length) d.derniere = null;
   if (!t.figure || t.figure === d.vue) return;
   d.vue = t.figure;
   d.derniere = t.figure.def;
-  if (d.ensemble) aDeux(p, d, t.figure);
+  d.tandem = null;
+  if (!d.ensemble) return;
+  if (t.figure.def.famille === 'grab') enTandem(p, d, t.figure);
+  else aDeux(p, d, t.figure);
 }

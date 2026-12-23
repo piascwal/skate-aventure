@@ -77,6 +77,8 @@ export class VueDuo {
     this.avec = duo.ensemble ? 1 : Math.max(0, this.avec - dt / RETOUR);
     const move = duo.move?.move;
     const pas = Math.min(1, PLACEMENT * dt);
+    // accrochés l'un à l'autre, puis il s'écarte
+    if (duo.tandem) this.rel = { x: 0, y: 0 };
     this.rel = approche(this.rel, move ? placeDuMove(move, duo.autre.id) : COTE, pas);
     this.monte = approche(this.monte, { x: 0, y: -(move?.monte?.[duo.actif.id] ?? 0) }, pas);
     const reste = 1 - doux(borne(this.depuis / TEMPS_MOVE.contact, 0, 1));
@@ -99,7 +101,7 @@ export class VueDuo {
 
   /** À côté du joueur (ou en train de reprendre sa place) : on le voit aussi dans le replay. */
   get visible(): boolean {
-    return this.avec > 0;
+    return this.avec > 0 && !this.duo.tandem;
   }
 
   private poseMove(perso: Perso): Pose | null {
@@ -109,8 +111,17 @@ export class VueDuo {
     return { anim, images: [image], cle: `move-${this.duo.numero}`, boucle: false, horsPlanche: false };
   }
 
-  /** Le rider que l'on joue, pendant le move ; null : il fait ses figures. */
+  /** Le rider que l'on joue, pendant le move, ou les deux dans la même image ; null : il fait ses figures. */
   poseActif(): Pose | null {
+    const { tandem, numero } = this.duo;
+    if (tandem)
+      return {
+        anim: tandem.def.anim,
+        cle: `tandem-${numero}`,
+        images: [0],
+        boucle: false,
+        horsPlanche: false,
+      };
     return this.poseMove(this.duo.actif);
   }
 

@@ -3,7 +3,7 @@
    derrière. Seul le dessin bouge : la physique et la caméra restent sur le joueur. */
 import { type Pose, poseFigure } from '../jeu/animation';
 import { type Duo } from '../jeu/duo';
-import { type Geste, type Move, TEMPS_MOVE, gesteDuMove } from '../jeu/duo-moves';
+import { type Move, TEMPS_MOVE } from '../jeu/duo-moves';
 import { borne, rapprocheAngle } from '../jeu/geometrie/vecteur';
 import { type Partie } from '../jeu/partie';
 import { type Perso } from '../jeu/persos/types';
@@ -41,17 +41,6 @@ const placeDuMove = (m: Move, autre: string): Point => ({
 const approche = (p: Point, but: Point, k: number): Point => ({
   x: p.x + (but.x - p.x) * k,
   y: p.y + (but.y - p.y) * k,
-});
-
-/** La pose d'un geste à deux ; sans planche sur l'image, elle est dessinée en code, à plat sous les pieds. */
-export const poseGeste = (g: Geste, cle: string, fps?: number): Pose => ({
-  anim: g.anim,
-  images: g.images,
-  cle,
-  boucle: true,
-  horsPlanche: false,
-  ...(fps ? { fps } : {}),
-  ...(g.sansPlanche ? { planche: { mouvement: 'kickflip', progres: 0 } } : {}),
 });
 
 export class VueDuo {
@@ -113,21 +102,22 @@ export class VueDuo {
     return this.avec > 0;
   }
 
-  private poseMove(perso: Perso, a: (anim: string) => boolean): Pose | null {
-    const m = this.duo.move?.move;
-    if (!m) return null;
-    return poseGeste(gesteDuMove(m, perso.id, a), `move-${this.duo.numero}`);
+  private poseMove(perso: Perso): Pose | null {
+    const geste = this.duo.move?.move.gestes[perso.id];
+    if (!geste) return null;
+    const { anim, image } = geste;
+    return { anim, images: [image], cle: `move-${this.duo.numero}`, boucle: false, horsPlanche: false };
   }
 
   /** Le rider que l'on joue, pendant le move ; null : il fait ses figures. */
-  poseActif(a: (anim: string) => boolean): Pose | null {
-    return this.poseMove(this.duo.actif, a);
+  poseActif(): Pose | null {
+    return this.poseMove(this.duo.actif);
   }
 
   /** L'autre, en l'air avec le joueur : le move, sa figure, ou un ollie ; null : il fait ses propres gestes. */
-  pose(p: Partie, a: (anim: string) => boolean): Pose | null {
+  pose(p: Partie): Pose | null {
     if (!this.duo.ensemble) return null;
-    const move = this.poseMove(this.duo.autre, a);
+    const move = this.poseMove(this.duo.autre);
     if (move) return move;
     const { figure, numero } = this.duo;
     if (figure) return poseFigure(figure, `duo-${figure.def.id}-${numero}`, dureeFlip(p.skateur.tricks));

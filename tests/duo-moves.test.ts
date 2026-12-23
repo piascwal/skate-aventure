@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { creeDuo } from '../src/jeu/duo';
-import { MOVES, TEMPS_MOVE, gesteDuMove, ralentiDuMove, tireMove } from '../src/jeu/duo-moves';
+import { MOVES, TEMPS_MOVE, ralentiDuMove, tireMove } from '../src/jeu/duo-moves';
 import { entreeVide } from '../src/jeu/entree';
 import { NIVEAUX } from '../src/jeu/niveaux';
 import { type Partie, creePartie, majPartie } from '../src/jeu/partie';
@@ -39,12 +39,8 @@ describe('les moves à deux', () => {
     }
   });
 
-  it('chacun a un geste pour les deux riders, et prend l’image de la banque dès qu’elle existe', () => {
-    for (const m of MOVES) {
-      expect(Object.keys(m.gestes).sort()).toEqual(['mar-1', 'mat']);
-      if (m.banque) expect(gesteDuMove(m, 'mat', () => true).anim).toBe(m.banque);
-      expect(gesteDuMove(m, 'mat', () => false)).toBe(m.gestes.mat);
-    }
+  it('chacun a un geste pour les deux riders', () => {
+    for (const m of MOVES) expect(Object.keys(m.gestes).sort()).toEqual(['mar-1', 'mat']);
   });
 
   it('ils se touchent une seule fois, le move compte dans le combo, puis se termine', () => {

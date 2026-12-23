@@ -1,14 +1,11 @@
 /* Les moves à deux : à chaque relais, les deux riders se rejoignent en l'air et font un geste ensemble (tape dans la
    main, accolade, dos à dos…). Chaque move est une figure du combo, avec son nom et ses points. On les voit tous
    avant d'en revoir un, et jamais deux fois le même de suite. Règles pures, sans dessin.
-   Les gestes sont composés avec les images de la banque ; dès qu'elle a celle de la planche `p8_skate_duo`
-   (`banque`), c'est elle qui sert. */
+   Chaque geste est la moitié du move (planche `p8_skate_duo` de la banque) : le dessin met les deux face à face. */
 
 export interface Geste {
   anim: string;
-  images: readonly number[];
-  /** l'image n'a pas de planche : elle se dessine en code sous les pieds */
-  sansPlanche?: boolean;
+  image: number;
 }
 
 /** L'autre est devant et lui fait face, derrière et lui tourne le dos, ou à côté dans le même sens. */
@@ -25,57 +22,50 @@ export interface Move {
   /** hauteur du contact au-dessus des pieds (u) */
   contact: number;
   couleur: string;
-  /** image du move dans la banque, quand elle y sera */
-  banque: string;
   gestes: Readonly<Record<string, Geste>>;
 }
 
-const corps = (anim: string, ...images: number[]): Geste => ({ anim, images, sansPlanche: true });
-const surPlanche = (anim: string, ...images: number[]): Geste => ({ anim, images });
+/** Les deux font le même geste, dessiné pour chacun dans la banque. */
+const ensemble = (nom: string): Move['gestes'] => ({
+  mat: { anim: `p8_sk_duo_${nom}`, image: 0 },
+  'mar-1': { anim: `p8_sk_duo_${nom}`, image: 0 },
+});
 
 export const MOVES: readonly Move[] = [
   {
-    ...{ id: 'high-five', nom: 'HIGH FIVE', place: 'face', ecart: 29, contact: 35 },
-    ...{ couleur: '#ffd84a', banque: 'p8_sk_duo_tope' },
-    gestes: { mat: corps('p8_tope', 1), 'mar-1': surPlanche('p8_sk_indy', 1) },
+    ...{ id: 'high-five', nom: 'HIGH FIVE', place: 'face', ecart: 41, contact: 39 },
+    ...{ couleur: '#ffd84a', gestes: ensemble('tope') },
   },
   {
-    ...{ id: 'bear-hug', nom: 'BEAR HUG', place: 'face', ecart: 15, contact: 28 },
-    ...{ couleur: '#ff6a8a', banque: 'p8_sk_duo_calin' },
-    gestes: { mat: corps('p8_calin', 1), 'mar-1': corps('p8_victoire', 1) },
+    ...{ id: 'bear-hug', nom: 'BEAR HUG', place: 'face', ecart: 18, contact: 28 },
+    ...{ couleur: '#ff6a8a', gestes: ensemble('calin') },
   },
   {
-    ...{ id: 'fist-bump', nom: 'FIST BUMP', place: 'face', ecart: 36, contact: 26 },
-    ...{ couleur: '#ff8a2a', banque: 'p8_sk_duo_poing' },
-    monte: { 'mar-1': 3 },
-    gestes: { mat: corps('p8_coup', 1), 'mar-1': corps('p8_coup', 1) },
+    ...{ id: 'fist-bump', nom: 'FIST BUMP', place: 'face', ecart: 45, contact: 29 },
+    ...{ couleur: '#ff8a2a', gestes: ensemble('poing') },
   },
   {
-    ...{ id: 'human-elevator', nom: 'HUMAN ELEVATOR', place: 'cote', ecart: 0, contact: 44 },
-    ...{ couleur: '#8aff5a', banque: 'p8_sk_duo_porte' },
-    monte: { 'mar-1': 45 },
-    gestes: { mat: corps('p8_victoire', 0), 'mar-1': corps('p8_victoire', 1) },
+    // MAT porte la planche de son fils, et son fils dessus ; un peu plus bas que le saut, pour rester sous le score
+    ...{ id: 'human-elevator', nom: 'HUMAN ELEVATOR', place: 'cote', ecart: 0, contact: 34 },
+    ...{ couleur: '#8aff5a', gestes: ensemble('porte') },
+    monte: { mat: -12, 'mar-1': 35 },
   },
   {
-    ...{ id: 'chest-bump', nom: 'CHEST BUMP', place: 'face', ecart: 18, contact: 28 },
-    ...{ couleur: '#ff4a4a', banque: 'p8_sk_duo_torse' },
-    gestes: { mat: corps('p8_joie', 1), 'mar-1': corps('p8_saut', 1) },
+    ...{ id: 'chest-bump', nom: 'CHEST BUMP', place: 'face', ecart: 22, contact: 26 },
+    ...{ couleur: '#ff4a4a', gestes: ensemble('torse') },
   },
   {
-    ...{ id: 'back-to-back', nom: 'BACK TO BACK', place: 'dos', ecart: 19, contact: 28 },
-    ...{ couleur: '#3ae0ff', banque: 'p8_sk_duo_dos' },
-    gestes: { mat: corps('p8_fierte', 0), 'mar-1': surPlanche('p8_sk_manual', 1) },
+    ...{ id: 'back-to-back', nom: 'BACK TO BACK', place: 'dos', ecart: 15, contact: 28 },
+    ...{ couleur: '#3ae0ff', gestes: ensemble('dos') },
   },
   {
-    ...{ id: 'high-ten', nom: 'HIGH TEN', place: 'face', ecart: 26, contact: 43 },
-    ...{ couleur: '#ffd84a', banque: 'p8_sk_duo_tope' },
-    monte: { 'mar-1': 9 },
-    gestes: { mat: corps('p8_victoire', 1), 'mar-1': corps('p8_victoire', 1) },
+    ...{ id: 'high-ten', nom: 'HIGH TEN', place: 'face', ecart: 33, contact: 45 },
+    ...{ couleur: '#ffd84a', gestes: ensemble('porte') },
   },
   {
-    ...{ id: 'poster-pose', nom: 'POSTER POSE', place: 'cote', ecart: 32, contact: 30 },
-    ...{ couleur: '#c08aff', banque: '' },
-    gestes: { mat: surPlanche('p8_sk_fete', 0), 'mar-1': surPlanche('p8_sk_indy', 1) },
+    ...{ id: 'poster-pose', nom: 'POSTER POSE', place: 'cote', ecart: 34, contact: 30 },
+    ...{ couleur: '#c08aff' },
+    gestes: { mat: { anim: 'p8_sk_fete', image: 0 }, 'mar-1': { anim: 'p8_sk_indy', image: 1 } },
   },
 ];
 
@@ -106,10 +96,4 @@ export function tireMove(sac: string[], dernier: string | null, tire: () => numb
   const id = choix[Math.min(choix.length - 1, Math.floor(tire() * choix.length))]!;
   sac.splice(sac.indexOf(id), 1);
   return MOVES.find((m) => m.id === id)!;
-}
-
-/** Le geste de ce rider, avec son image de la banque si elle existe. */
-export function gesteDuMove(m: Move, perso: string, a: (anim: string) => boolean): Geste {
-  if (m.banque && a(m.banque)) return { anim: m.banque, images: [0] };
-  return m.gestes[perso] ?? surPlanche('p8_sk_ollie', 3);
 }

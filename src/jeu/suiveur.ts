@@ -45,7 +45,7 @@ export const SUIVEUR = {
 const TELEPORT = 300;
 const PAS_MINI = 3;
 const DERRIERE = 70;
-export const DUREE_FLIP_SUIVEUR = TRICKS.dureeFlip * 1.25;
+const DUREE_FLIP = TRICKS.dureeFlip * 1.25;
 const REDRESSEMENT = 14;
 const VITESSE_RECUL = 110;
 const CHUTE = 900;
@@ -309,7 +309,7 @@ function gesteEnLAir(s: Suiveur, sk: Skateur, dt: number): void {
   s.enLAir += dt;
   if (s.flip) {
     s.tempsFlip += dt;
-    if (s.tempsFlip < DUREE_FLIP_SUIVEUR) return;
+    if (s.tempsFlip < DUREE_FLIP) return;
     s.flip = null;
     return change(s, 'saut');
   }

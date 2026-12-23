@@ -181,10 +181,9 @@ choc), roule à côté des barres basses, ne fait que des ollies et des flips, a
 pas ses détours. Sur la mini-rampe du contest, il filme depuis le plateau.
 
 Il filme caméra à la main, et il réagit (`jeu/reaction.ts`) : content ou fou de joie sur un beau combo, surpris ou apeuré
-quand le joueur tombe, puis moqueur, avec une bulle. Tant qu'un rider n'a pas sa planche
-`p8_skate_filme_vie` (prompt dans l'atelier), ses réactions sont composées avec les images de la banque et la caméra est dessinée en code dans sa
-main (`rendu/camera-main.ts` : gestes, réactions, position de la main sur chaque image) ; chaque planche sert toute seule
-dès qu'elle arrive.
+quand le joueur tombe, puis moqueur, avec une bulle. Ses images sont
+dans la banque : `p8_skate_filme` (il roule, pousse, saute, attend) et `p8_skate_filme_vie` (ses réactions). Un nouveau
+rider doit avoir ces deux planches et `p8_skate_duo`.
 
 ### Le duo (essai, Marseille seulement)
 
@@ -202,8 +201,8 @@ Un niveau marqué `duo` (`Niveau.duo`) se joue à deux riders, en histoire (`jeu
 - **On le sent** (`rendu/ecran-move.ts`) : le jeu se fige un instant puis reprend au ralenti, la caméra zoome, une étoile
   éclate derrière les riders, le nom claque en bas, et le téléphone ou la manette vibre (`moteur/vibration.ts`, réglage
   « Vibrations » ; un iPhone ne le permet pas, l'écran suffit).
-- Ajouter un move : une entrée de `MOVES` (place, écart, geste de chaque rider). Les images de la planche `p8_skate_duo`
-  remplacent ces gestes composés dès qu'elles sont dans la banque.
+- Ajouter un move : une entrée de `MOVES` (place, écart, geste de chaque rider), avec ses images dans la planche
+  `p8_skate_duo` de la banque : chaque rider y fait sa moitié du geste, tourné vers la droite.
 - L'autre filme, sur les talons du joueur, et lance la caméra au moment du relais. Un combo à deux se revoit à deux
   (`ImageRalenti.ami`), sans viseur.
 - La physique et la caméra restent sur le joueur : seul le dessin change de rider. Jamais de duo à plusieurs.

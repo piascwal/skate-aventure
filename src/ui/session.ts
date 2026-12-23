@@ -201,7 +201,7 @@ export class Session {
     this.pose =
       intro?.pose ??
       (p.arrivee !== null ? poseArrivee(p.arrivee, this.rang) : null) ??
-      this.filmeur?.poseActif(this.visuels?.res ?? null) ??
+      this.filmeur?.poseActif() ??
       poseDe(p.skateur, p.niveau.ambiance);
     this.lecteur.avance(this.pose, dt);
     this.effetsContinus(dt);

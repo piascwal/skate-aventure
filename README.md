@@ -48,7 +48,8 @@ un joystick (flèches, stick ou joystick tactile) et trois boutons : Saut, Trick
   peint par le dessin du jeu sur des dalles transparentes (`dalles.ts`, 26 au plus sur la carte graphique). La caméra
   part du cadrage du jeu, change de prise à chaque figure, tourne autour des plus grands sauts (super ralenti,
   `rythme.ts`) et se remet de face sur une paroi. Ce qui passerait devant le skateur est percé (`percee.ts`).
-  Three.js n'est chargé qu'à l'ouverture ; tout est rendu au retour. Sans WebGL, si ça rame (`fluidite.ts`) ou avec le
+  Dans l'histoire, c'est l'autre rider qui a filmé : son viseur (`rendu/viseur.ts`, le même que dans les films) est posé sur
+  l'image, et lui n'y est jamais. Three.js n'est chargé qu'à l'ouverture ; tout est rendu au retour. Sans WebGL, si ça rame (`fluidite.ts`) ou avec le
   réglage `troisD` coupé, c'est le ralenti dessiné par le jeu.
 - **Écran de chargement** (`ui/chargement.ts`) : avant une vidéo ou le replay en 3D, MAT roule devant le port dès l'appui.
   Seuls des calques bougent (`animate` sur `transform` et `opacity`) : le navigateur les anime même quand la préparation

@@ -23,17 +23,29 @@ export class LectureRalenti {
   /** temps passé dans la pause de fin (0 = on joue) */
   private pause = 0;
   noms: Apparition[] = [];
+  /** instant où commence chaque image */
+  private readonly debuts: number[] = [];
 
   /** `rythme` : vitesse de chaque image par rapport à celle choisie (super ralenti du replay en 3D) */
   constructor(
     readonly images: readonly ImageRalenti[],
     private readonly rythme: readonly number[] = [],
   ) {
+    let debut = 0;
+    for (const i of images) {
+      this.debuts.push(debut);
+      debut += i.dt;
+    }
     this.recommence();
   }
 
   get image(): ImageRalenti {
     return this.images[this.i]!;
+  }
+
+  /** temps filmé depuis le début du combo (s) : il ralentit avec l'image */
+  get filme(): number {
+    return this.debuts[this.i]! + this.t;
   }
 
   get enPause(): boolean {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { creeDuo, relaisPossible } from '../src/jeu/duo';
+import { creeDuo, duoPossible, relaisPossible } from '../src/jeu/duo';
 import { type EntreeJeu, entreeVide } from '../src/jeu/entree';
 import { NIVEAUX } from '../src/jeu/niveaux';
 import { type Partie, creePartie, majPartie } from '../src/jeu/partie';
@@ -213,6 +213,42 @@ describe('sans duo', () => {
   it('Saut en l’air ne change rien', () => {
     const p = creePartie(NIVEAUX[1]!());
     expect(relaisPossible(p)).toBe(false);
-    expect(NIVEAUX.map((n) => n().duo ?? false)).toEqual([true, ...NIVEAUX.slice(1).map(() => false)]);
   });
+
+  it('les deux riders roulent ensemble dans tous les niveaux, sauf au contest', () => {
+    const niveaux = NIVEAUX.map((n) => n());
+    expect(niveaux.filter((n) => !duoPossible(n)).map((n) => n.contest !== undefined)).toEqual([true]);
+  });
+
+  it.each(NIVEAUX.map((n) => [n().nom, n] as const).filter(([, n]) => duoPossible(n())))(
+    '%s : on y passe le relais et on y fait des figures à deux',
+    (_, cree) => {
+      const p = creePartie(cree());
+      p.duo = creeDuo(MAT, MAR1);
+      let graine = 7;
+      const tire = () => (graine = (graine * 16807) % 2147483647) / 2147483647;
+      p.skateur.tricks.hasard.tire = tire;
+      let tandems = 0;
+      let auSol = 0;
+      let avant: unknown = null;
+      for (let i = 0; i < 90 / DT && p.arrivee === null; i++) {
+        const e = { ...entreeVide(), dirX: 1 as const };
+        const k = i % 150;
+        if (!p.duo.ensemble && !p.skateur.corps.sol && k % 40 === 0)
+          e.saut = { tenu: true, appui: true, relache: false };
+        else if (p.skateur.corps.sol && k > 100)
+          e.saut = { tenu: k < 149, appui: k === 101, relache: k === 149 };
+        if (p.duo.ensemble && tire() < 0.1) p.skateur.tricks.suivante = { grab: true, cap: 'neutre' };
+        majPartie(p, e, DT);
+        if (p.duo.tandem && p.duo.tandem !== avant) tandems++;
+        avant = p.duo.tandem;
+        // retombés (ou repartis de la balise) : l'autre reprend sa place dès l'image suivante
+        auSol = p.skateur.corps.sol ? auSol + 1 : 0;
+        if (auSol > 1) expect(p.duo.ensemble).toBe(false);
+        expect(Number.isFinite(p.skateur.corps.x + p.skateur.corps.y)).toBe(true);
+      }
+      expect(p.duo.numero).toBeGreaterThan(3);
+      expect(tandems).toBeGreaterThan(1);
+    },
+  );
 });

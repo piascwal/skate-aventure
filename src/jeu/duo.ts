@@ -5,6 +5,7 @@
    dernière de l'autre ; « TWIN KICKFLIP » si c'est la même). Le combo n'est jamais coupé. Règles pures, sans dessin. */
 import { type Move, type MoveEnCours, TEMPS_MOVE, tireMove } from './duo-moves';
 import { type EntreeJeu } from './entree';
+import { type Niveau } from './niveaux/types';
 import { type Partie, message } from './partie';
 import { type Perso } from './persos/types';
 import { type Commande } from './physique/corps';
@@ -84,6 +85,9 @@ export const creeDuo = (actif: Perso, autre: Perso): Duo => ({
   sacTandem: [],
   vue: null,
 });
+
+/** Partout sauf sur la scène du contest : pas la place d'être deux, et c'est un run en solo devant le jury. */
+export const duoPossible = (n: Niveau): boolean => n.scene === undefined;
 
 /** En l'air, libre de ses mouvements : l'autre peut prendre le relais. */
 export const relaisPossible = (p: Partie): boolean => {

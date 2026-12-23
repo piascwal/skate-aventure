@@ -148,6 +148,6 @@ export function dessineJeu(c0: Cadre, p: Partie, pose: Pose, lecteur: Lecteur, v
   const corps = p.skateur.corps;
   if (x.hud && !lieu) lignesVitesse(c, vitesseDe(corps) / PHYSIQUE.vitesseMax, corps.sens);
   etalonnage(c, { ...palette, voile: voileDuLieu(lieu) ?? palette.voile }, x.effets?.eclair ?? 0, !lieu);
-  if (p.duo) x.move?.devant(c, p.duo);
   if (x.hud) interfaceDuJeu(c, p, v, x.course);
+  if (p.duo) x.move?.devant(c, p.duo);
 }

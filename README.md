@@ -185,9 +185,10 @@ quand le joueur tombe, puis moqueur, avec une bulle. Ses images sont
 dans la banque : `p8_skate_filme` (il roule, pousse, saute, attend) et `p8_skate_filme_vie` (ses réactions). Un nouveau
 rider doit avoir ces deux planches et `p8_skate_duo`.
 
-### Le duo (essai, Marseille seulement)
+### Le duo
 
-Un niveau marqué `duo` (`Niveau.duo`) se joue à deux riders, en histoire (`jeu/duo.ts`, dessin `rendu/duo.ts`) :
+En histoire, tous les niveaux se jouent à deux riders (`jeu/duo.ts`, dessin `rendu/duo.ts`), sauf le contest, un run en
+solo sur une scène trop petite (`duoPossible`) :
 
 - **Relais** : Saut appuyé EN L'AIR, une fois par saut. L'autre arrive, ils font un move à deux, et
   le combo continue avec les figures de celui qui arrive. Un petit rebond (`DUO.rebond`) laisse le temps d'un

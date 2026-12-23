@@ -1,7 +1,7 @@
 /* Une partie en cours à l'écran : intro, jeu, arrivée ; caméra, animation, sons et effets. */
 import { type Pose, poseDe } from '../jeu/animation';
 import { type Camera, creeCamera, majCamera, vuePour } from '../jeu/camera';
-import { creeDuo, relaisPossible } from '../jeu/duo';
+import { creeDuo, duoPossible, relaisPossible } from '../jeu/duo';
 import { ralentiDuMove } from '../jeu/duo-moves';
 import { type EntreeJeu, entreeVide } from '../jeu/entree';
 import { creeSuivi } from '../jeu/missions/suivi';
@@ -102,7 +102,7 @@ export class Session {
     this.depart = perso;
     this.horloge = horloge ?? null;
     this.partie = creePartie(niveau, talents, perso.style);
-    if (niveau.duo && filmeur) this.partie.duo = creeDuo(perso, filmeur);
+    if (filmeur && duoPossible(niveau)) this.partie.duo = creeDuo(perso, filmeur);
     this.move = this.partie.duo ? new EcranMove() : null;
     this.filmeur = filmeur ? new Filmeur(this.partie, filmeur) : null;
     if (acquis) this.partie.missions = creeSuivi(niveau, acquis);

@@ -203,7 +203,7 @@ export function niveau1(): Niveau {
   modulesIllustres(k, sol, escalier);
   cheminsDuBas(k, sol);
   lignesDuPort(k);
-  const niveau = k.niveau({
+  return k.niveau({
     numero: 1,
     nom: 'MARSEILLE',
     ambiance: 'couchant',
@@ -213,5 +213,4 @@ export function niveau1(): Niveau {
     tempsReference: 420,
     paliers: [26000, 55000, 95000],
   });
-  return { ...niveau, duo: true };
 }

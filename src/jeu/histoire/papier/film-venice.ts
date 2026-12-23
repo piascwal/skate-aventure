@@ -1,4 +1,4 @@
-/* 4. Venice Beach. Vingt mille vues, l'océan, et un looping pris ensemble du premier coup. */
+/* 4. Venice Beach. On leur réclame un looping. Un arrêt devant l'océan, puis ils le prennent ensemble, sans un mot. */
 import { Tortue } from '../../geometrie/tortue';
 import { mesures } from '../../musique/partition';
 import { bilan } from './bilan';
@@ -8,14 +8,15 @@ import { scene, traversee } from './scenes';
 import { type FilmPapier, type PlanPapier } from './types';
 
 const VUES = bilan({
-  clip: 3,
+  video: 3,
   titre: 'BARCELONE',
+  extrait: 'course',
   stickers: ['port', 'hangar', 'ville'],
   de: 843,
   vers: 21400,
   commentaires: [
-    { t: 2.1, de: 'LÉO', texte: 'J’AVAIS MISÉ SUR LE PÈRE…' },
-    { t: 3.3, de: 'JADE', texte: 'CETTE MUSIQUE !!!' },
+    { t: 0.9, de: 'LÉO', texte: 'J’AVAIS MISÉ SUR LE PÈRE…' },
+    { t: 2.3, de: 'KAYLA', texte: 'SANS LOOPING, PAS DE MILLION. VENEZ À VENICE BEACH !' },
   ],
 });
 
@@ -33,7 +34,11 @@ const ARRIVEE = traversee({
     { t: 2.2, x: 0, y: 40, dist: 340, tour: 4, haut: 1 },
     { t: mesures(3), x: 10, y: 70, dist: 440, tour: 26, haut: 12 },
   ],
-  mots: [claque('VENICE BEACH', 2.3, mesures(3))],
+  mots: [
+    ...dit('mat', 'ÇA SE TROUVE OÙ, UN LOOPING ?', 0.1, 2.1),
+    ...dit('mar-1', 'LÀ OÙ IL FAIT BEAU.', 2.1, mesures(3)),
+    claque('VENICE BEACH', 2.3, mesures(3)),
+  ],
 });
 
 const REPONSE = 2.35;
@@ -90,5 +95,5 @@ const LOOPING: PlanPapier = {
 
 export const FILM_VENICE: FilmPapier = {
   ton: 3,
-  plans: [VUES, ARRIVEE, PAUSE, LOOPING, check({ lieu: 'plage', gestes: 4, clip: 4 })],
+  plans: [VUES, ARRIVEE, PAUSE, LOOPING, check({ lieu: 'plage', gestes: 4, video: 4 })],
 };

@@ -72,7 +72,72 @@ const PLAGE: Materiau = {
   sous: '#160a1d',
 };
 
-const MATERIAUX: Record<string, Materiau> = { port: PORT, ville: VILLE, hangar: HANGAR, plage: PLAGE };
+/** rues de San Francisco : bitume gris, trottoir crème, rails du tramway */
+const SAN_FRANCISCO: Materiau = {
+  dessus: '#a39a9c',
+  dessusFond: '#857c82',
+  lisere: '#fbf0e0',
+  tiret: '#d8482e',
+  tranche: '#8c7f84',
+  poutre: '#5a4038',
+  acier: '#3a2a30',
+  reflet: '#fdeee0',
+  rivet: '#b8a8a4',
+  sous: '#2a2024',
+};
+
+/** le stade : bois clair de la méga-rampe, sol violet sombre */
+const BIG_ONE: Materiau = {
+  dessus: '#4a3a78',
+  dessusFond: '#33265a',
+  lisere: '#ffe14a',
+  tiret: '#5ae0ff',
+  tranche: '#2c1d50',
+  poutre: '#1a0d38',
+  acier: '#0e0620',
+  reflet: '#fff0c4',
+  rivet: '#7a5ab0',
+  sous: '#0a0518',
+};
+
+/** bord de rivière en plein été : béton blanchi de soleil */
+const FISE: Materiau = {
+  dessus: '#dccfb8',
+  dessusFond: '#c0b094',
+  lisere: '#ffffff',
+  tiret: '#d88a48',
+  tranche: '#c4b498',
+  poutre: '#7a6a5a',
+  acier: '#4a3e40',
+  reflet: '#fff8e0',
+  rivet: '#a8987e',
+  sous: '#2a2234',
+};
+
+/** la scène du contest : plancher noir, bords très éclairés */
+const CONTEST: Materiau = {
+  dessus: '#565a72',
+  dessusFond: '#3a3e54',
+  lisere: '#f4e8ff',
+  tiret: '#ff3a6a',
+  tranche: '#2a2c40',
+  poutre: '#16182a',
+  acier: '#0a0a14',
+  reflet: '#c4c3c8',
+  rivet: '#8f98b0',
+  sous: '#07070f',
+};
+
+const MATERIAUX: Record<string, Materiau> = {
+  port: PORT,
+  ville: VILLE,
+  hangar: HANGAR,
+  plage: PLAGE,
+  'san-francisco': SAN_FRANCISCO,
+  'big-one': BIG_ONE,
+  fise: FISE,
+  contest: CONTEST,
+};
 
 let actuel = PORT;
 

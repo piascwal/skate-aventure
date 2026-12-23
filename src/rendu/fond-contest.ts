@@ -10,12 +10,12 @@ import { nuance } from './textures';
 import { type Cadre } from './vue';
 
 /** milieu de la rampe dans le monde : la mairie et le jury sont centrés derrière le spine */
-const MILIEU = 535;
+export const MILIEU = 535;
 
 /** Abscisse à l'écran d'un point du monde vu dans une couche de profondeur donnée. */
 const ecranX = (c: Cadre, x: number, prof: number): number => c.largeur / 2 + (x - c.cam.x) * c.zoom * prof;
 
-function immeubles(c: Cadre, p: Palette): void {
+export function immeubles(c: Cadre, p: Palette): void {
   const base = horizon(c, 0.14, 120);
   colonnes(c, 0.14, 170, (i, x, z) => {
     const h = 260 + hasard(i + 4) * 260;
@@ -49,7 +49,7 @@ function panneau(
 }
 
 /** L'hôtel de ville : grande façade de verre bleu, bande bleue au premier étage, hall éclairé, son nom. */
-function mairie(c: Cadre, p: Palette): void {
+export function mairie(c: Cadre, p: Palette): void {
   const z = c.zoom * MAIRIE.prof;
   const base = horizon(c, MAIRIE.prof, 120);
   const x0 = ecranX(c, MILIEU, MAIRIE.prof) - (MAIRIE.largeur / 2) * z;
@@ -77,7 +77,7 @@ function mairie(c: Cadre, p: Palette): void {
 }
 
 /** Les galeries basses de chaque côté de la place, éclairées de l'intérieur, et les arbres derrière. */
-function galeries(c: Cadre, p: Palette): void {
+export function galeries(c: Cadre, p: Palette): void {
   const base = horizon(c, 0.4, 100);
   const z = c.zoom * 0.4;
   const demi = 640;
@@ -97,10 +97,10 @@ function galeries(c: Cadre, p: Palette): void {
   });
 }
 
-const PROF_FOULE = 0.72;
+export const PROF_FOULE = 0.72;
 
 /** Le jury sur son estrade noire, au milieu de la foule, juste derrière le spine. */
-function jury(c: Cadre): void {
+export function jury(c: Cadre): void {
   const z = c.zoom * PROF_FOULE;
   const x = ecranX(c, MILIEU, PROF_FOULE);
   const pied = horizon(c, PROF_FOULE, 30) - 158 * z;
@@ -118,7 +118,7 @@ function jury(c: Cadre): void {
 }
 
 /** Le portique arrière : deux poteaux et une poutre en treillis, avec la rangée de projecteurs. */
-function portiqueArriere(c: Cadre): void {
+export function portiqueArriere(c: Cadre): void {
   const prof = 0.8;
   const u = c.zoom * prof;
   const demi = 700 * u;

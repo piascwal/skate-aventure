@@ -82,7 +82,15 @@ function nuages(c: Cadre, couleur: string): void {
   }
 }
 
-/** `banque` : ciel (il remplace le dégradé, les étoiles et les nuages) et lointain illustrés, s'ils existent. */
+/** Le ciel seul : dégradé tramé, étoiles, astre et nuages. */
+export function dessineCiel(c: Cadre, p: Palette): void {
+  ciel(c, p);
+  if (p.nuit) etoilesCiel(c);
+  astre(c, p);
+  if (p.nuages) nuages(c, p.nuages);
+}
+
+/** `banque` : ciel (il remplace le dégradé, les étoiles et les nuages) lointain et milieu illustrés, s'ils existent. */
 export function dessineFond(c: Cadre, p: Palette, ambiance: Ambiance, banque?: CouchesIllustrees): void {
   c.ctx.setTransform(1, 0, 0, 1, 0, 0);
   const illustre = banque?.ciel() ?? false;
@@ -90,5 +98,5 @@ export function dessineFond(c: Cadre, p: Palette, ambiance: Ambiance, banque?: C
   if (p.nuit && !illustre) etoilesCiel(c);
   if (ambiance !== 'hangar') astre(c, p);
   if (p.nuages && !illustre) nuages(c, p.nuages);
-  COUCHES[ambiance](c, p, banque?.lointain);
+  COUCHES[ambiance](c, p, banque);
 }

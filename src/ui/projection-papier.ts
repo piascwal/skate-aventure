@@ -93,7 +93,7 @@ export class ProjectionPapier {
     ctx.drawImage(toile, 0, 0, largeur, hauteur);
     ctx.imageSmoothingEnabled = false;
     const { mots, flash, volet, plan } = image;
-    const dessus = (c: Calque) => dessineVideo(c, plan, image.t);
+    const dessus = (c: Calque) => dessineVideo(c, res, plan, image.t);
     dessineHabillage(t, { mots, bandeau: 'fin', flash, volet, dessus });
   }
 

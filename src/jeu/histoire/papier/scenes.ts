@@ -79,7 +79,7 @@ export interface Ligne {
   mots: readonly Mot[];
   sauts: PisteDuo;
   camera: readonly PriseCamera[];
-  /** numéro du clip qu'ils tournent : on voit alors dans leur viseur */
+  /** numéro de la vidéo qu'ils tournent : on voit alors dans leur viseur */
   viseur?: number;
   /** course : avance du fils sur son père, au départ et à l'arrivée (derrière, sinon) */
   avance?: readonly [number, number];

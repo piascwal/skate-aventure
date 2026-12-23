@@ -8,7 +8,7 @@ import { plage } from './fond-plage';
 import { sanFrancisco } from './fond-san-francisco';
 import { contest } from './fond-contest';
 import { fise } from './fond-fise';
-import { bloc, colonnes, fenetres, hasard, horizon, tag } from './fond-outils';
+import { type CouchesIllustrees, bloc, colonnes, fenetres, hasard, horizon, tag } from './fond-outils';
 import { type Palette } from './palette';
 import { nuance } from './textures';
 import { type Cadre } from './vue';
@@ -118,7 +118,7 @@ function ville(c: Cadre, p: Palette): void {
   });
 }
 
-export const COUCHES: Record<Ambiance, (c: Cadre, p: Palette, lointain?: () => boolean) => void> = {
+export const COUCHES: Record<Ambiance, (c: Cadre, p: Palette, banque?: CouchesIllustrees) => void> = {
   jour: port,
   couchant: ville,
   hangar,

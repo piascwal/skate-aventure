@@ -14,7 +14,7 @@ const MAISONS = ['#f0b8a8', '#a8d4c4', '#f4d8a0', '#b8c4e4', '#e8a08c', '#d8cce8
 
 const pli = (i: number, n: number): number => Math.abs((((i % n) + n) % n) - n / 2);
 
-function baie(c: Cadre, p: Palette): void {
+export function baie(c: Cadre, p: Palette): void {
   colonnes(c, 0.06, 900, (i, x, z) => {
     const base = horizon(c, 0.06, 40);
     const h = 500 + hasard(i + 3) * 500;
@@ -41,7 +41,7 @@ function baie(c: Cadre, p: Palette): void {
 }
 
 /** Le pont suspendu : deux tours à étages, un câble en chaînette et ses suspentes. */
-function pont(c: Cadre): void {
+export function pont(c: Cadre): void {
   const base = horizon(c, 0.12, 60);
   colonnes(c, 0.12, 7600, (_i, x, z) => {
     const [t1, t2, L, tablier, haut] = [1500, 4100, 5600, 460, 1180];
@@ -66,7 +66,7 @@ function pont(c: Cadre): void {
 }
 
 /** Bancs de brouillard qui dérivent, en bandes aux bouts arrondis. */
-function brouillard(c: Cadre, prof: number, y: number, force: number, graine: number): void {
+export function brouillard(c: Cadre, prof: number, y: number, force: number, graine: number): void {
   const base = horizon(c, prof, y);
   const { ctx } = c;
   ctx.globalAlpha = force;
@@ -82,7 +82,7 @@ function brouillard(c: Cadre, prof: number, y: number, force: number, graine: nu
 }
 
 /** Les tours du centre, pâles dans la brume, dont une en pyramide. */
-function centre(c: Cadre, p: Palette): void {
+export function centre(c: Cadre, p: Palette): void {
   const base = horizon(c, 0.2, 60);
   colonnes(c, 0.2, 150, (i, x, z) => {
     const quartier = pli(i, 26);
@@ -149,7 +149,7 @@ function maison(c: Cadre, i: number, x: number, base: number, z: number, trait: 
 }
 
 /** Les rues en pente : chaque maison est une marche plus haut ou plus bas que sa voisine. */
-function maisons(c: Cadre, p: Palette): void {
+export function maisons(c: Cadre, p: Palette): void {
   colonnes(c, 0.36, 122, (i, x, z) => {
     const base = horizon(c, 0.36, 10) - (pli(i, 14) * 26 - 60) * z;
     const n = ((i % 42) + 42) % 42;
@@ -162,7 +162,7 @@ function maisons(c: Cadre, p: Palette): void {
 }
 
 /** Le tramway à câble qui descend la rue, avec ses passagers accrochés dehors. */
-function tramway(c: Cadre): void {
+export function tramway(c: Cadre): void {
   const z = c.zoom * 0.5;
   const y = horizon(c, 0.5, 20);
   const periode = 3400 * z;
@@ -184,7 +184,7 @@ function tramway(c: Cadre): void {
 }
 
 /** Au plus près : le mur du trottoir et ses garages, une bouche à incendie, les poteaux et leurs fils. */
-function trottoir(c: Cadre, p: Palette): void {
+export function trottoir(c: Cadre, p: Palette): void {
   const base = horizon(c, 0.6, 40);
   colonnes(c, 0.6, 170, (i, x, z) => {
     const haut = base - (44 + pli(i, 6) * 12) * z;

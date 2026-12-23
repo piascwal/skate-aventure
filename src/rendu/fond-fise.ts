@@ -1,7 +1,7 @@
 /* Couches du fond du FISE, en fin d'après-midi dorée : la ville au loin, les platanes du bord de la rivière,
    la structure de la méga-rampe et l'écran géant, les mâts à drapeaux, puis les gradins pleins à craquer au
    premier plan. Tout est dessiné en code, en gros pixels. */
-import { bloc, colonnes, hasard, horizon } from './fond-outils';
+import { type CouchesIllustrees, bloc, colonnes, hasard, horizon } from './fond-outils';
 import { type Palette } from './palette';
 import { nuance } from './textures';
 import { type Cadre } from './vue';
@@ -9,7 +9,7 @@ import { type Cadre } from './vue';
 const DRAPEAUX = ['#ff3a6a', '#3ae0ff', '#ffe14a', '#ffffff'];
 const PUBLIC = ['#ff5a6a', '#3ab0ff', '#ffe14a', '#ffffff', '#8aff5a', '#ff8a2a', '#c88aff'];
 
-function villeLointaine(c: Cadre, p: Palette): void {
+export function villeLointaine(c: Cadre, p: Palette): void {
   const base = horizon(c, 0.1, 40);
   colonnes(c, 0.1, 70, (i, x, z) => {
     const h = 60 + hasard(i + 4) * 140;
@@ -20,7 +20,7 @@ function villeLointaine(c: Cadre, p: Palette): void {
   });
 }
 
-function platanes(c: Cadre): void {
+export function platanes(c: Cadre): void {
   const base = horizon(c, 0.22, 40);
   colonnes(c, 0.22, 120, (i, x, z) => {
     bloc(c.ctx, '#d8ccb0', x + 56 * z, base - 90 * z, 10 * z, 90 * z);
@@ -31,7 +31,7 @@ function platanes(c: Cadre): void {
 }
 
 /** Structure de la méga-rampe au loin, écran géant et mâts à drapeaux. */
-function structures(c: Cadre, p: Palette): void {
+export function structures(c: Cadre, p: Palette): void {
   const base = horizon(c, 0.35, 40);
   colonnes(c, 0.35, 1400, (i, x, z) => {
     for (let n = 0; n < 8; n++)
@@ -54,7 +54,7 @@ function structures(c: Cadre, p: Palette): void {
 }
 
 /** Gradins pleins : rangées de spectateurs en points de couleur, qui sautent un peu. */
-function gradins(c: Cadre, p: Palette): void {
+export function gradins(c: Cadre, p: Palette): void {
   const base = horizon(c, 0.6, 40);
   colonnes(c, 0.6, 200, (i, x, z) => {
     for (let r = 0; r < 4; r++) {
@@ -73,27 +73,24 @@ function gradins(c: Cadre, p: Palette): void {
   });
 }
 
-/** La berge de ce côté-ci de l'eau, sous les gradins : herbe sèche et terre battue, en touffes régulières. */
-function berge(c: Cadre): void {
-  const base = horizon(c, 0.6, 40) - 4 * c.zoom * 0.6;
-  bloc(c.ctx, '#cdb27a', 0, base, c.largeur, c.hauteur);
-  bloc(c.ctx, '#8f9a4c', 0, base, c.largeur, 7 * c.zoom);
-  bloc(c.ctx, '#5a4a6a', 0, base, c.largeur, Math.max(1, c.zoom));
+/** La berge de ce côté-ci de l'eau, à partir de `haut` : terre battue et touffes d'herbe sèche. */
+function berge(c: Cadre, haut: number): void {
+  bloc(c.ctx, '#cdb27a', 0, haut, c.largeur, c.hauteur);
   colonnes(c, 0.6, 26, (i, x, z) => {
-    const y = base + (12 + hasard(i) * 150) * z;
+    const y = haut + (12 + hasard(i) * 150) * z;
     bloc(c.ctx, hasard(i + 3) < 0.5 ? '#a9a058' : '#b89a66', x, y, (8 + hasard(i + 1) * 14) * z, 2 * z);
-    bloc(c.ctx, '#8f9a4c', x + 9 * z, base + 7 * c.zoom, (6 + hasard(i + 2) * 12) * z, 3 * z);
   });
 }
 
-/** `lointain` : les berges du Lez illustrées (banque), à la place de la ville et des platanes en code. */
-export function fise(c: Cadre, p: Palette, lointain?: () => boolean): void {
-  const illustre = lointain?.() ?? false;
+/** `banque` : les berges du Lez, puis les gradins et les tentes, à la place des couches en code. */
+export function fise(c: Cadre, p: Palette, banque?: CouchesIllustrees): void {
+  const illustre = banque?.lointain() ?? false;
   if (!illustre) {
     villeLointaine(c, p);
     platanes(c);
   }
+  if (banque?.milieu((haut) => berge(c, haut))) return;
   structures(c, p);
-  if (illustre) berge(c);
+  if (illustre) berge(c, horizon(c, 0.6, 40));
   gradins(c, p);
 }

@@ -7,12 +7,12 @@ import { DUREE_VOLET, type EtatMot, etatsDesMots, facile, impulsion } from '../c
 import {
   type ClePapier,
   type DecorPapier,
+  type Ecran,
   type FilmPapier,
   type PistePapier,
   type PlanPapier,
   type PriseCamera,
   type QuiPapier,
-  type Telephone,
 } from './types';
 
 export interface EtatActeurPapier {
@@ -103,10 +103,14 @@ function surLeParcours(p: Trace, a: ClePapier, b: ClePapier, u: number): Lieu {
 function lieuDe(piste: PistePapier, plan: PlanPapier, t: number): Lieu {
   const [a, b, brut] = encadre(piste.cles, t);
   const u = facile(b.f ?? 'lineaire', brut);
-  if (piste.surPiste && plan.parcours) return surLeParcours(plan.parcours, a, b, u);
+  const saut = 4 * (b.arc ?? 0) * brut * (1 - brut);
+  if (piste.surPiste && plan.parcours) {
+    const sol = surLeParcours(plan.parcours, a, b, u);
+    return { ...sol, y: sol.y + saut };
+  }
   return {
     x: mele(a.x ?? 0, b.x ?? 0, u),
-    y: mele(a.y ?? 0, b.y ?? 0, u) + 4 * (b.arc ?? 0) * brut * (1 - brut),
+    y: mele(a.y ?? 0, b.y ?? 0, u) + saut,
     z: mele(a.z ?? 0, b.z ?? 0, u),
     angle: mele(a.a ?? 0, b.a ?? 0, u),
   };
@@ -206,7 +210,7 @@ export function sectionsDuFilm(f: FilmPapier): Section[] {
 }
 
 /** Vues affichées à l'instant t : elles partent doucement, puis s'emballent. */
-export function vuesA(tel: Telephone, t: number): number {
+export function vuesA(tel: Ecran, t: number): number {
   const u = Math.max(0, Math.min(1, (t - tel.debut) / (tel.jusque - tel.debut)));
   return Math.round(tel.de + (tel.vers - tel.de) * u ** 3);
 }

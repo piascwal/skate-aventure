@@ -7,6 +7,8 @@ import { type Cadre } from './vue';
 export interface CouchesIllustrees {
   ciel: () => boolean;
   lointain: () => boolean;
+  /** `sous` peint ce qu'on voit sous la couche, à partir de la hauteur donnée */
+  milieu: (sous: (haut: number) => void) => boolean;
 }
 
 export const hasard = (n: number): number => {

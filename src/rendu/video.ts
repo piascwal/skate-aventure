@@ -1,25 +1,30 @@
-/* Leur vidéo, posée sur l'image des films : le viseur de la caméra quand ils tournent un clip, et le téléphone où les
-   vues grimpent et où les commentaires tombent. Aucun vrai réseau : l'interface est inventée. */
+/* Leur vidéo, posée sur l'image des films : le viseur de la caméra quand ils la tournent, puis la page où elle joue,
+   avec ses vues, l'objectif du million et ses commentaires. Aucun vrai réseau : l'interface est inventée. */
 import { vuesA } from '../jeu/histoire/papier/etat';
-import { type PlanPapier, type Telephone } from '../jeu/histoire/papier/types';
-import { decoupe } from '../jeu/histoire/recits';
+import { type Ecran, type PlanPapier } from '../jeu/histoire/papier/types';
+import { type Ressources } from '../moteur/banque';
 import { type Calque } from './clip';
+import { commentaires } from './commentaires';
+import { EXTRAIT, imageExtrait, lecture } from './extrait';
+import {
+  BLANC,
+  boite,
+  type Boite,
+  ENTREE,
+  FOND,
+  GRIS,
+  LIGNE,
+  MILLION,
+  nombre,
+  NUIT,
+  OR,
+  ROUGE,
+  surgit,
+} from './page-video';
 import { ecrisTexte, largeurTexte } from './police';
-import { TAILLE_STICKER, dessineMotif } from './stickers';
 
-const BLANC = '#fff2d6';
-const NUIT = '#1a1a24';
-const ROUGE = '#ff4a3c';
-const OR = '#ffd84a';
 /** hauteur des bandes de cinéma, à ne pas recouvrir */
 const BANDES = { haut: 8, bas: 32 };
-
-type Boite = readonly [x: number, y: number, l: number, h: number];
-
-function boite(c: Calque, couleur: string, [x, y, l, h]: Boite): void {
-  c.ctx.fillStyle = couleur;
-  c.ctx.fillRect(x, y, l, h);
-}
 
 /** Boîte aux coins coupés, avec son contour. */
 function carte(c: Calque, fond: string, bord: string, [x, y, l, h]: Boite): void {
@@ -29,7 +34,7 @@ function carte(c: Calque, fond: string, bord: string, [x, y, l, h]: Boite): void
   boite(c, fond, [x + 2 * k, y + 2 * k, l - 4 * k, h - 4 * k]);
 }
 
-function viseur(c: Calque, clip: number, t: number): void {
+function viseur(c: Calque, numero: number, t: number): void {
   const { ctx, l, h, k } = c;
   const [x0, y0, x1, y1] = [-l + 14, -h + BANDES.haut + 8, l - 14, h - BANDES.bas - 8];
   const bras = 18;
@@ -47,81 +52,83 @@ function viseur(c: Calque, clip: number, t: number): void {
   const s = Math.floor(t);
   const images = String(Math.floor((t % 1) * 30)).padStart(2, '0');
   ecrisTexte(ctx, `00:0${s}:${images}`, x1 - 8, y0 + 8, k, BLANC, 'droite', NUIT);
-  ecrisTexte(ctx, `CLIP ${clip}`, x0 + 30 + largeurTexte('REC', k), y0 + 8, k, OR, 'gauche', NUIT);
+  ecrisTexte(ctx, `VIDÉO ${numero}`, x0 + 30 + largeurTexte('REC', k), y0 + 8, k, OR, 'gauche', NUIT);
 }
 
-/** 21400 → « 21 400 » */
-const nombre = (n: number): string => String(n).replace(/\B(?=(\d{3})+$)/g, ' ');
+const PAGE = { demi: 226, marge: 8, video: 190, sousVideo: 66 };
+const OBJECTIF = MILLION;
 
-const TEL = { l: 88, h: 126, droite: 14, vignette: 48 };
-const ENTREE = 0.3;
-/** petit rebond d'entrée : 0 hors champ, 1 en place */
-const surgit = (u: number): number => (u >= 1 ? 1 : 1 + 2.7 * (u - 1) ** 3 + 1.7 * (u - 1) ** 2);
-
-function vignette(c: Calque, tel: Telephone, [x, y, l, h]: Boite): void {
-  const { ctx } = c;
-  ctx.save();
-  ctx.beginPath();
-  ctx.rect(x, y, l, h);
-  ctx.clip();
-  const e = l / TAILLE_STICKER;
-  ctx.translate(x, y + h / 2 - (TAILLE_STICKER * e) / 2);
-  ctx.scale(e, e);
-  dessineMotif(ctx, tel.lieu);
-  ctx.restore();
-  const [cx, cy] = [x + l / 2, y + h / 2];
-  boite(c, 'rgba(26,26,36,0.75)', [cx - 11, cy - 9, 22, 18]);
-  for (let i = 0; i < 5; i++) boite(c, BLANC, [cx - 4 + i * 2, cy - 5 + i, 2, 10 - 2 * i]);
+/** Le lecteur : l'extrait qui joue, le bouton et la barre de lecture. */
+function lecteur(c: Calque, res: Ressources, e: Ecran, t: number, [x, y, l, h]: Boite): void {
+  const { ctx, k } = c;
+  boite(c, '#000', [x - k, y - k, l + 2 * k, h + 2 * k]);
+  ctx.drawImage(imageExtrait(res, e, t), 0, 0, EXTRAIT.l, EXTRAIT.h, x, y, l, h);
+  boite(c, 'rgba(10,8,20,0.7)', [x, y + h - 9, l, 9]);
+  for (const d of [0, 4]) boite(c, BLANC, [x + 4 + d, y + h - 7, 2, 5]);
+  const [bx, bl] = [x + 15, l - 21];
+  boite(c, GRIS, [bx, y + h - 5, bl, 2]);
+  boite(c, ROUGE, [bx, y + h - 5, bl * lecture(t), 2]);
+  boite(c, BLANC, [bx + bl * lecture(t) - 1, y + h - 7, 3, 5]);
 }
 
-function telephone(c: Calque, tel: Telephone, t: number): void {
-  const d = t - tel.debut;
+/** Les vues, et la barre qui se remplit jusqu'au million demandé par le FISE. */
+function compteur(c: Calque, e: Ecran, t: number, x: number, y: number, l: number): void {
+  const { ctx, k } = c;
+  const vues = vuesA(e, t);
+  const texte = nombre(vues);
+  const arrete = t >= e.jusque;
+  const couleur = arrete ? OR : BLANC;
+  ecrisTexte(ctx, texte, x, y, 2 * k, couleur, 'gauche', null);
+  ecrisTexte(
+    ctx,
+    vues > 1 ? 'VUES' : 'VUE',
+    x + largeurTexte(texte, 2 * k) + 6 * k,
+    y + 7 * k,
+    k,
+    GRIS,
+    'gauche',
+    null,
+  );
+  const part = Math.min(1, vues / OBJECTIF);
+  boite(c, LIGNE, [x, y + 19, l, 5]);
+  boite(c, part >= 1 ? OR : ROUGE, [x, y + 19, Math.max(part ? 2 : 0, l * part), 5]);
+  const but = part >= 1 ? 'OBJECTIF ATTEINT !' : 'OBJECTIF : 1 MILLION';
+  const clignote = part < 1 || t % 0.4 < 0.28;
+  if (clignote) ecrisTexte(ctx, but, x, y + 27, k, part >= 1 ? OR : GRIS, 'gauche', null);
+}
+
+/** La page de leur vidéo : à gauche elle joue, à droite on la commente. */
+function page(c: Calque, res: Ressources, e: Ecran, t: number): void {
+  const d = t - e.debut;
   if (d <= 0) return;
   const { ctx, l, h, k } = c;
-  const x = Math.min(l, 190) - TEL.droite - TEL.l;
-  const milieu = (BANDES.haut - BANDES.bas) / 2;
-  const y = milieu - TEL.h / 2 + (1 - surgit(Math.min(1, d / ENTREE))) * (h + TEL.h);
-  carte(c, '#2a2438', NUIT, [x, y, TEL.l, TEL.h]);
-  vignette(c, tel, [x + 6, y + 8, TEL.l - 12, TEL.vignette]);
-  const cx = x + TEL.l / 2;
-  ecrisTexte(ctx, `CLIP ${tel.clip}`, cx, y + 62, k, OR, 'centre', null);
-  ecrisTexte(ctx, tel.titre, cx, y + 73, k, BLANC, 'centre', null);
-  const vues = nombre(vuesA(tel, t));
-  const monte = t < tel.jusque;
-  // le compteur grossit d'un coup quand il s'arrête
-  const gros = Math.max(1, Math.round((t - tel.jusque < 0.15 && !monte ? 3 : 2.2) / k)) * k;
-  const place = largeurTexte(vues, gros) > TEL.l - 8 ? 2 * k : gros;
-  ecrisTexte(ctx, vues, cx, y + 88, place, monte ? BLANC : OR, 'centre', NUIT);
-  ecrisTexte(ctx, 'VUES', cx, y + 109, k, BLANC, 'centre', null);
+  const demi = Math.min(l - 4, PAGE.demi);
+  const libre = { haut: -h + BANDES.haut + 3, bas: h - 6 };
+  const autour = 2 * PAGE.marge + PAGE.sousVideo;
+  const place = libre.bas - libre.haut - autour;
+  const video = Math.min(PAGE.video, demi, (place * EXTRAIT.l) / EXTRAIT.h);
+  const hv = (video * EXTRAIT.h) / EXTRAIT.l;
+  const haut = Math.round((libre.haut + libre.bas - hv - autour) / 2);
+  const bas = haut + hv + autour;
+  const dy = (1 - surgit(Math.min(1, d / ENTREE))) * 2 * h;
+  ctx.save();
+  ctx.translate(0, Math.round(dy));
+  carte(c, FOND, NUIT, [-demi, haut, 2 * demi, bas - haut]);
+  const [x, y] = [-demi + PAGE.marge, haut + PAGE.marge];
+  lecteur(c, res, e, d, [x, y, video, hv]);
+  const entier = `VIDÉO ${e.numero} : ${e.titre}`;
+  const titre = largeurTexte(entier, k) <= video ? entier : `${e.numero}. ${e.titre}`;
+  ecrisTexte(ctx, titre, x, y + hv + 6, k, BLANC, 'gauche', null);
+  ecrisTexte(ctx, 'MAT ET MAR-1', x, y + hv + 16, k, GRIS, 'gauche', null);
+  compteur(c, e, t, x, y + hv + 28, video);
+  const cx = x + video + 10;
+  const cl = demi - PAGE.marge - cx;
+  boite(c, LIGNE, [cx - 5, y, k, bas - haut - 2 * PAGE.marge]);
+  commentaires(c, res, e, t, [cx, y, cl, bas - PAGE.marge - y]);
+  ctx.restore();
 }
 
-const BULLE = { l: 164, marge: 7, ligne: 11 };
-
-/** Les commentaires, l'un sous l'autre, à gauche du téléphone. */
-function commentaires(c: Calque, tel: Telephone, t: number): void {
-  const { ctx, l, h, k } = c;
-  const x = -Math.min(l, 190) + 12;
-  let y = -h + BANDES.haut + 8;
-  for (const m of tel.commentaires) {
-    const lignes = decoupe(m.texte, Math.floor((BULLE.l - 2 * BULLE.marge) / (6 * k)));
-    const haut = (lignes.length + 1) * BULLE.ligne + 2 * BULLE.marge - 3;
-    const d = t - m.t;
-    if (d > 0) {
-      const dx = (1 - surgit(Math.min(1, d / ENTREE))) * -(l + BULLE.l);
-      carte(c, BLANC, NUIT, [x + dx, y, BULLE.l, haut]);
-      const gauche = x + dx + BULLE.marge;
-      ecrisTexte(ctx, m.de, gauche, y + BULLE.marge, k, '#c2402f', 'gauche', null);
-      lignes.forEach((texte, i) =>
-        ecrisTexte(ctx, texte, gauche, y + BULLE.marge + (i + 1) * BULLE.ligne, k, NUIT, 'gauche', null),
-      );
-    }
-    y += haut + 6;
-  }
-}
-
-export function dessineVideo(c: Calque, plan: PlanPapier, t: number): void {
+export function dessineVideo(c: Calque, res: Ressources, plan: PlanPapier, t: number): void {
   if (plan.viseur) viseur(c, plan.viseur, t);
-  if (!plan.telephone) return;
-  telephone(c, plan.telephone, t);
-  commentaires(c, plan.telephone, t);
+  if (plan.ecran) page(c, res, plan.ecran, t);
 }

@@ -1,7 +1,7 @@
 /* L'application : écrans (titre, histoire, jeu, pause, fin, progression), boucle, entrées, son, mise à jour. */
 import { type Action } from '../jeu/commandes';
 import { clipAvant, clipFinal } from '../jeu/histoire/clips';
-import { filmPapierAvant } from '../jeu/histoire/papier/films';
+import { filmPapierAvant, filmPapierFinal } from '../jeu/histoire/papier/films';
 import { type FilmPapier } from '../jeu/histoire/papier/types';
 import { chapitreAvant, chapitreFinal } from '../jeu/histoire/scenario';
 import { NIVEAUX } from '../jeu/niveaux';
@@ -246,7 +246,8 @@ export class App {
       if (this.numero < NIVEAUX.length) return this.choixNiveau(this.numero + 1);
       if (!this.prefs.histoire) return this.afficheTitre();
       const rang = this.resultat?.rang ?? null;
-      this.joueChapitre(chapitreFinal(rang), 'contest', () => this.afficheTitre(), clipFinal(rang));
+      const papier = this.prefs.troisD ? filmPapierFinal(rang === 'S' || rang === 'A') : null;
+      this.joueChapitre(chapitreFinal(rang), 'contest', () => this.afficheTitre(), clipFinal(rang), papier);
     };
     const points = this.resultat?.points ?? 0;
     if (!points && !this.progres.libres) return apres();

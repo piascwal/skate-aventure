@@ -257,7 +257,8 @@ peint, tramway à câble. La chaussée (trottoir, rails) vient de `Palette.rue` 
 
 **The Big One** (`niveaux/big-one.ts`, niveau 6) : un stade plein, de nuit, et sa méga-rampe : planches sur échafaudage
 (`Palette.echafaudage`), tribunes, écran géant (`rendu/fond-big-one.ts`). Aucune marque ni nom d'événement réel. Ces deux
-lieux ont une arche d'arrivée dessinée en code (`rendu/arche.ts`).
+lieux, Marseille et Barcelone ont une arche d'arrivée à damier dessinée en code (`rendu/arche.ts`) : celle du festival
+est réservée au FISE.
 
 **Ordre des niveaux** : les sauvegardes sont rangées par numéro de niveau. Changer l'ordre demande d'augmenter `PARCOURS`
 et de compléter `remetEnOrdre` (`ui/preferences.ts`, vérifié par `tests/parcours.test.ts`), et la version du protocole.
@@ -321,13 +322,18 @@ filmés par une vraie caméra (`PriseCamera` : point visé, distance, tour, haut
 déplient (`DecorPapier.ouvre` / `ferme`), un `parcours` écrit à la tortue devient un ruban (looping). La description des
 plans est pure et testée (`etat.ts`). Three.js est un fichier à part, téléchargé au premier film seulement
 (`ui/projection-papier.ts`), et toute sa mémoire est rendue à la fin ; sans 3D, le film en 2D du niveau prend la suite.
-Niveaux faits : 1 à 4 (`film-<ville>.ts`) ; les autres gardent leur film en 2D (`papier/films.ts` fait le choix).
+Chaque niveau a son film (`film-<lieu>.ts`), et la fin en a deux, contest gagné ou non (`film-fin.ts`) ; `papier/films.ts`
+fait le choix. Un lieu sans images prend ses feuilles dans le fond dessiné en code du niveau (`rendu/papier/couches-code.ts`),
+jusqu'à ce que son image `<lieu>-milieu` arrive dans la banque.
 
-**L'histoire** : un père et son fils, déjà bons tous les deux, filment leur vidéo de skate pour être invités au FISE : un
-lieu, un clip. Ils se chambrent, rien n'est jamais expliqué. Quatre fils se retrouvent dans chaque film (15 à 23 s) : les
-vues du clip d'avant et ses commentaires (`bilan.ts`, téléphone dessiné par `rendu/video.ts`, réseau inventé), le sticker
-du lieu qui claque sur la planche (`rendu/stickers.ts`), le clip vu dans le viseur (`PlanPapier.viseur`) et le check, qui
-gagne un geste par lieu (`check.ts`).
+**L'histoire** : le FISE invite ceux dont les vidéos font un million de vues. Un père et son fils, déjà bons tous les
+deux, partent de zéro et tournent une vidéo par lieu. Chaque film commence par la page de la vidéo d'avant (`bilan.ts`,
+`Ecran`) : elle joue (`rendu/extrait.ts`), ses vues remplissent la barre du million, et parmi les commentaires
+(`rendu/commentaires.ts`, réseau inventé), un inconnu, jamais le même, les met au défi d'aller au lieu suivant ; la foule
+des autres (`foule.ts`) défile dessous, de plus en plus vite. Ils en parlent (`echange.ts`), y
+roulent, relèvent le défi. À San Francisco, il manque 360 000 vues ; au Big One, ils tombent, croient avoir tout perdu, et
+c'est cette gamelle qui passe le million. Ils se chambrent, rien n'est expliqué ; deux fils muets se répètent : un sticker
+par lieu sur la planche (`rendu/stickers.ts`), et le check, qui gagne un geste par lieu (`check.ts`, `gestes.ts`).
 
 **Bande son des films** (`jeu/musique/partition.ts`, `moteur/orchestre/`, `ui/bande-son.ts`) : un morceau punk rock à
 cuivres, original, écrit en notes et synthétisé par le téléphone (aucun fichier audio, donc rien de plus à garder hors

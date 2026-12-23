@@ -1,6 +1,7 @@
 /* Films « livre animé » : les personnages et les fonds du jeu sont des découpages de papier debout dans un
    petit théâtre, filmé par une vraie caméra 3D. Description pure (aucun dessin) : ce qu'il y a dans chaque
    plan, et quand. Unités du monde (MAT mesure 48), x vers la droite, y vers le haut, z vers le spectateur. */
+import { type Foule } from './foule';
 import { type Trace } from '../../geometrie/trace';
 import { type Son } from '../../partie';
 import { type Section } from '../../musique/partition';
@@ -9,7 +10,8 @@ import { type Facile, type Mot } from '../clip';
 export type QuiPapier = 'mat' | 'mar-1';
 
 /** Lieu illustré du jeu (props « <lieu>-ciel », « -lointain », « -milieu », « -sol »…). */
-export type LieuPapier = 'port' | 'hangar' | 'ville' | 'plage';
+export type LieuPapier =
+  'port' | 'hangar' | 'ville' | 'plage' | 'san-francisco' | 'big-one' | 'fise' | 'contest';
 
 /** Position d'un acteur à l'instant t du plan. */
 export interface ClePapier {
@@ -91,7 +93,7 @@ export interface Affiche {
   lignes: readonly string[];
 }
 
-/** Un sticker par lieu, gagné quand son clip est tourné. */
+/** Un sticker par lieu, gagné quand sa vidéo est tournée. */
 export type Sticker = LieuPapier;
 
 /** La planche de l'équipe, en très gros, face à la caméra : le dernier sticker vient s'y coller. */
@@ -105,17 +107,31 @@ export interface PlancheStickers {
   colle: number;
 }
 
-/** Le téléphone : les vues du clip précédent grimpent, les commentaires tombent. */
-export interface Telephone {
+/** Ce qu'on voit dans leur vidéo quand elle joue : un saut, la gamelle du père, la course… */
+export type GenreExtrait = 'saut' | 'gamelle' | 'course' | 'looping' | 'pente' | 'crash' | 'duo';
+
+export interface Commentaire {
+  t: number;
+  de: string;
+  texte: string;
+}
+
+/** Leur vidéo en ligne : elle joue, ses vues grimpent, et les commentaires arrivent à côté. */
+export interface Ecran {
   debut: number;
-  clip: number;
+  /** numéro de la vidéo */
+  numero: number;
   lieu: Sticker;
   titre: string;
+  extrait: GenreExtrait;
   de: number;
   vers: number;
   /** les vues grimpent de `debut` à cet instant */
   jusque: number;
-  commentaires: readonly { t: number; de: string; texte: string }[];
+  /** ceux qu'on a le temps de lire */
+  commentaires: readonly Commentaire[];
+  /** tous les autres, qui défilent dessous */
+  foule: Foule;
 }
 
 export interface PlanPapier {
@@ -127,11 +143,13 @@ export interface PlanPapier {
   mots: readonly Mot[];
   /** piste en ruban (tremplin, looping…) */
   parcours?: Trace;
+  /** la piste est pleine jusqu'au sol (une rue en pente, une méga-rampe), pas suspendue */
+  plein?: boolean;
   /** affiche de papier qui tombe du ciel */
   affiche?: Affiche;
   planche?: PlancheStickers;
-  telephone?: Telephone;
-  /** vu dans le viseur de leur caméra : numéro du clip qu'ils tournent */
+  ecran?: Ecran;
+  /** vu dans le viseur de leur caméra : numéro de la vidéo qu'ils tournent */
   viseur?: number;
   /** bruitages du jeu, à leur instant */
   sons?: readonly (readonly [number, Son])[];

@@ -40,6 +40,18 @@ describe('films « livre animé »', () => {
       }
   });
 
+  it('les commentaires viennent d’inconnus toujours différents, sauf mamie, et de plus en plus nombreux', () => {
+    const ecrans = FILMS_PAPIER.flatMap((f) => f.plans.flatMap((p) => p.ecran ?? []));
+    const videos = [...new Map(ecrans.map((e) => [e.numero, e])).values()];
+    const noms = videos.flatMap((e) => e.commentaires.map((c) => c.de)).filter((n) => n !== 'MAMIE');
+    expect(new Set(noms).size).toBe(noms.length);
+    videos.forEach((e, i) => {
+      expect(e.foule.total).toBeGreaterThan(videos[i - 1]?.foule.total ?? 5);
+      expect(e.foule.total).toBeLessThan(e.vers);
+      for (const [, texte] of e.foule.gens) expect(texte.length, texte).toBeLessThanOrEqual(28);
+    });
+  });
+
   it('en roulant, personne ne se téléporte à l’intérieur d’un plan', () => {
     const DT = 1 / 60;
     for (const film of FILMS_PAPIER)

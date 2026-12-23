@@ -155,6 +155,14 @@ function lointainIllustre(c: Cadre, res: Ressources, id: string): boolean {
 export const couchesIllustrees = (c: Cadre, res: Ressources, id: string): CouchesIllustrees => ({
   ciel: () => cielIllustre(c, res, id),
   lointain: () => lointainIllustre(c, res, id),
+  milieu: (sous) => {
+    const img = image(res, `${id}-milieu`);
+    if (!img) return false;
+    const bas = Math.round(ligneSol(c, VERTICAL.milieu) + ENFONCE.milieu);
+    couche(c, img, PARALLAXE.milieu, bas);
+    if (bas < c.hauteur) sous(bas);
+    return true;
+  },
 });
 
 /** Dessine ciel, lointain et milieu ; faux si le lieu n'a pas d'illustrations dans la banque. */

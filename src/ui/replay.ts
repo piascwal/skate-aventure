@@ -12,6 +12,7 @@ import { dessineComboRalenti } from '../rendu/combo-ralenti';
 import { type Lecteur } from '../rendu/lecteur';
 import type { Replay3D } from '../rendu/papier/replay/replay';
 import { type Visuels, dessineJeu } from '../rendu/scene';
+import { viseurDuReplay } from '../rendu/viseur';
 import { type Cadre } from '../rendu/vue';
 import { Chargement } from './chargement';
 
@@ -33,6 +34,8 @@ export class Replay {
     images: readonly ImageRalenti[],
     private readonly partie: Partie,
     private readonly perso: Perso,
+    /** nom de celui qui a filmé : son viseur est posé sur l'image */
+    private readonly filmeur: string | null,
     troisD = true,
   ) {
     if (!troisD) this.etat = '2d';
@@ -73,8 +76,9 @@ export class Replay {
         ferveur: 1,
         ralenti: { ...f, nom: '', perso: this.perso.id },
       });
-    const { noms, enPause } = this.lecture;
-    dessineComboRalenti(c, noms, enPause);
+    const { noms, enPause, filme } = this.lecture;
+    const haut = dessineComboRalenti(c, noms, enPause);
+    if (this.filmeur) viseurDuReplay(c, this.filmeur, filme, haut);
   }
 
   /** Dessine l'image en 3D ; faux si c'est au dessin du jeu de la faire. */

@@ -22,6 +22,7 @@ import {
   surgit,
 } from './page-video';
 import { ecrisTexte, largeurTexte } from './police';
+import { viseurDuFilm } from './viseur';
 
 /** hauteur des bandes de cinéma, à ne pas recouvrir */
 const BANDES = { haut: 8, bas: 32 };
@@ -34,26 +35,13 @@ function carte(c: Calque, fond: string, bord: string, [x, y, l, h]: Boite): void
   boite(c, fond, [x + 2 * k, y + 2 * k, l - 4 * k, h - 4 * k]);
 }
 
-function viseur(c: Calque, numero: number, t: number): void {
-  const { ctx, l, h, k } = c;
-  const [x0, y0, x1, y1] = [-l + 14, -h + BANDES.haut + 8, l - 14, h - BANDES.bas - 8];
-  const bras = 18;
-  for (const [x, y, sx, sy] of [
-    [x0, y0, 1, 1],
-    [x1, y0, -1, 1],
-    [x0, y1, 1, -1],
-    [x1, y1, -1, -1],
-  ] as const) {
-    boite(c, BLANC, [sx > 0 ? x : x - bras, y, bras, 2 * k]);
-    boite(c, BLANC, [x, sy > 0 ? y : y - bras, 2 * k, bras]);
-  }
-  if (t % 1 < 0.6) boite(c, ROUGE, [x0 + 8, y0 + 8, 7, 7]);
-  ecrisTexte(ctx, 'REC', x0 + 19, y0 + 8, k, BLANC, 'gauche', NUIT);
-  const s = Math.floor(t);
-  const images = String(Math.floor((t % 1) * 30)).padStart(2, '0');
-  ecrisTexte(ctx, `00:0${s}:${images}`, x1 - 8, y0 + 8, k, BLANC, 'droite', NUIT);
-  ecrisTexte(ctx, `VIDÉO ${numero}`, x0 + 30 + largeurTexte('REC', k), y0 + 8, k, OR, 'gauche', NUIT);
-}
+/** Le cadre de leur caméra, entre les bandes de cinéma. */
+const prise = ({ l, h }: Calque) => ({
+  x0: -l + 14,
+  y0: -h + BANDES.haut + 8,
+  x1: l - 14,
+  y1: h - BANDES.bas - 8,
+});
 
 const PAGE = { demi: 226, marge: 8, video: 190, sousVideo: 66 };
 const OBJECTIF = MILLION;
@@ -129,6 +117,6 @@ function page(c: Calque, res: Ressources, e: Ecran, t: number): void {
 }
 
 export function dessineVideo(c: Calque, res: Ressources, plan: PlanPapier, t: number): void {
-  if (plan.viseur) viseur(c, plan.viseur, t);
+  if (plan.viseur) viseurDuFilm(c, prise(c), plan.viseur, t);
   if (plan.ecran) page(c, res, plan.ecran, t);
 }

@@ -124,7 +124,8 @@ export class Session {
   /** `troisD` : filmé en 3D si l'appareil le peut ; sinon, avec le dessin du jeu. */
   lanceRalenti(troisD = true): void {
     const images = this.enregistreur.meilleur;
-    this.replay = images ? new Replay(images, this.partie, this.perso, troisD) : null;
+    const filmeur = this.filmeur?.perso.nom ?? null;
+    this.replay = images ? new Replay(images, this.partie, this.perso, filmeur, troisD) : null;
   }
 
   arreteRalenti(): void {

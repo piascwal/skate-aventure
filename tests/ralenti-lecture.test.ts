@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { type ImageRalenti } from '../src/jeu/ralenti';
 import { LectureRalenti, PAUSE_FIN, VITESSES } from '../src/jeu/ralenti-lecture';
+import { tempsFilme } from '../src/rendu/viseur';
 
 const image = (figure?: string): ImageRalenti => ({
   x: 0,
@@ -40,5 +41,22 @@ describe('lecture du ralenti', () => {
     l.avance(0.15);
     expect(l.noms).toEqual([]);
     expect([l.vitesseSuivante(), l.vitesseSuivante()]).toEqual([VITESSES[2], VITESSES[0]]);
+  });
+
+  it('le temps filmé suit le ralenti et repart à zéro avec le combo', () => {
+    const l = new LectureRalenti([image(), image('KICKFLIP'), image(), image()]);
+    l.vitesse = 0.5;
+    l.avance(0.3);
+    expect(l.filme).toBeCloseTo(0.15);
+    l.avance(1);
+    expect(l.enPause).toBe(true);
+    l.avance(PAUSE_FIN);
+    expect(l.filme).toBe(0);
+  });
+
+  it('le compteur du viseur passe les dix secondes et la minute', () => {
+    expect(tempsFilme(0)).toBe('00:00:00');
+    expect(tempsFilme(12.5)).toBe('00:12:15');
+    expect(tempsFilme(61)).toBe('01:01:00');
   });
 });

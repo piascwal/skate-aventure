@@ -384,9 +384,11 @@ button {
   font-size: 0.75em;
 }
 
-/* ralenti du plus gros combo : le jeu se voit en entier, deux petits boutons dans le coin bas droit */
+/* ralenti du plus gros combo : le jeu se voit en entier, deux petits boutons dans le coin bas droit,
+   à l'intérieur du viseur dessiné par le jeu */
 .ecran-menu.ralenti {
   place-items: end end;
+  padding: 0 max(7vmin, env(safe-area-inset-right)) max(7vmin, env(safe-area-inset-bottom)) 0;
   background: none;
 }
 

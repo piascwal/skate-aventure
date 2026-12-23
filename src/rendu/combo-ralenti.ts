@@ -65,8 +65,8 @@ function figures(c: Cadre, noms: readonly Apparition[], k: number): void {
   });
 }
 
-/** Toutes les figures du combo ; un très long combo s'écrit plus petit, pour laisser le skateur visible. */
-function comboEntier(c: Cadre, noms: readonly Apparition[], k: number): void {
+/** Toutes les figures du combo, et la hauteur prise ; un très long combo s'écrit plus petit, pour laisser le skateur visible. */
+function comboEntier(c: Cadre, noms: readonly Apparition[], k: number): number {
   const nom = noms.map((n) => n.nom).join(' + ');
   const large = c.largeur * 0.88;
   const grand = enLignes(nom, k * 2, large).length <= LIGNES_EN_GRAND;
@@ -78,11 +78,14 @@ function comboEntier(c: Cadre, noms: readonly Apparition[], k: number): void {
   c.ctx.fillRect(0, k * 4, c.largeur, haut);
   ecrisTexte(c.ctx, 'MEILLEUR COMBO', c.largeur / 2, k * 7, k * 1.5, CYAN, 'centre');
   lignes.forEach((l, i) => ecrisTexte(c.ctx, l, c.largeur / 2, k * 17 + i * pas, taille, OR, 'centre'));
+  return k * 4 + haut;
 }
 
-export function dessineComboRalenti(c: Cadre, noms: readonly Apparition[], enPause: boolean): void {
+/** Rend la hauteur du bandeau qui couvre le haut de l'écran (0 pendant le combo). */
+export function dessineComboRalenti(c: Cadre, noms: readonly Apparition[], enPause: boolean): number {
   repereEcran(c);
   const k = pixelTexte(c);
-  if (enPause) comboEntier(c, noms, k);
-  else figures(c, noms, k);
+  if (enPause) return comboEntier(c, noms, k);
+  figures(c, noms, k);
+  return 0;
 }

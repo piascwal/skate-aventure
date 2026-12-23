@@ -193,9 +193,12 @@ Un niveau marqué `duo` (`Niveau.duo`) se joue à deux riders, en histoire (`jeu
   le combo continue avec les figures de celui qui arrive. Un petit rebond (`DUO.rebond`) laisse le temps d'un
   flip, sauf quand la trajectoire est réglée d'avance (ressort, rampe verticale, voltige). Un grab est lâché, un flip se
   finit d'abord, une longue figure est coupée au bout de `DUO.patience`. À moins de `DUO.tropTard` du sol, Saut prépare le saut suivant.
-- **Figure à deux** : jusqu'à la réception, ils volent côte à côte. La figure suivante se fait à deux : la sienne, et
+- **Figure à deux** : jusqu'à la réception, ils volent côte à côte. Un flip se fait à deux : le sien, et
   la dernière de l'autre (« MELON X KICKFLIP »), ou la même (« TWIN KICKFLIP »). Points × 1,5, et une figure de plus.
 - Pas de bouton en plus : sur écran tactile, le bouton Saut montre le portrait de l'autre quand le relais est possible.
+- **Figure à deux corps** (`jeu/tandem.ts`) : à la place d'un grab, ils s'accrochent l'un à l'autre (PIGGYBACK GRAB,
+  DOUBLE SUPERMAN, LEAPFROG…), tant que le bouton est tenu. Une seule image pour les deux (planches `p8_skate_tandem…`
+  de la banque, rangées avec MAT). Elles sortent toutes avant de revenir. Ajouter une figure : une ligne dans `NOMS`.
 - **Le relais est un move à deux** (`jeu/duo-moves.ts`) : HIGH FIVE, BEAR HUG, HUMAN ELEVATOR… 250 points et deux figures
   au multiplicateur. On les voit tous avant d'en revoir un. Une figure tapée trop tôt attend que le geste ait été vu.
 - **On le sent** (`rendu/ecran-move.ts`) : le jeu se fige un instant puis reprend au ralenti, la caméra zoome, une étoile

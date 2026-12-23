@@ -5,8 +5,8 @@ import { NIVEAUX } from '../src/jeu/niveaux';
 import { type Partie, creePartie, majPartie } from '../src/jeu/partie';
 import { MAT, autrePerso } from '../src/jeu/persos';
 import { creeSuiveur, majSuiveur } from '../src/jeu/suiveur';
-import { TANDEMS, tandemDe } from '../src/jeu/tandem';
-import { FLIPS, GRABS } from '../src/jeu/tricks/catalogue';
+import { TANDEMS, tireTandem } from '../src/jeu/tandem';
+import { FLIPS } from '../src/jeu/tricks/catalogue';
 
 const DT = 1 / 120;
 const MAR1 = autrePerso('mat');
@@ -83,15 +83,16 @@ describe('le duo', () => {
     tape(p, 'saut');
     p.skateur.tricks.suivante = { grab: true, cap: 'arriere' };
     attend(p, 0.3, { ...entreeVide(), trick: { tenu: true, appui: false, relache: false } });
-    expect(noms(p).at(-1)).toBe('HELICOPTER');
-    expect(p.duo!.tandem?.def.id).toBe('helico');
+    expect(noms(p).at(-1)).toBe(p.duo!.tandem!.def.nom);
     expect(p.duo!.figure).toBeNull();
     attend(p, 0.6);
     expect(p.duo!.tandem).toBeNull();
   });
 
-  it('chaque direction a sa figure à deux corps, et deux alternent joystick au repos', () => {
-    const vues = [...Object.values(GRABS), GRABS.neutre].map((g, i) => tandemDe(g, i).id);
+  it('les figures à deux corps sortent toutes avant de revenir', () => {
+    const sac: string[] = [];
+    let dernier: string | null = null;
+    const vues = TANDEMS.map(() => (dernier = tireTandem(sac, dernier, Math.random).id));
     expect(new Set(vues).size).toBe(TANDEMS.length);
   });
 

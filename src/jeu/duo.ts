@@ -10,7 +10,7 @@ import { type Perso } from './persos/types';
 import { type Commande } from './physique/corps';
 import { tempsEnLAir } from './physique/prevision';
 import { type Skateur } from './skateur';
-import { TANDEM, type Tandem, tandemDe } from './tandem';
+import { TANDEM, type Tandem, tireTandem } from './tandem';
 import { type DefTrick, FLIPS } from './tricks/catalogue';
 import { type ElementCombo, ajoute } from './tricks/combo';
 import { type EtatTricks, type Figure, dureeFlip } from './tricks/figures';
@@ -59,6 +59,8 @@ export interface Duo {
   figure: Figure | null;
   /** figure à deux corps en cours, et depuis quand (s) */
   tandem: { def: Tandem; temps: number } | null;
+  dernierTandem: string | null;
+  sacTandem: string[];
   /** figure de l'actif déjà prise en compte */
   vue: Figure | null;
 }
@@ -78,6 +80,8 @@ export const creeDuo = (actif: Perso, autre: Perso): Duo => ({
   aRefaire: null,
   figure: null,
   tandem: null,
+  dernierTandem: null,
+  sacTandem: [],
   vue: null,
 });
 
@@ -155,19 +159,23 @@ const nomCourt = (f: DefTrick): string => f.etapes?.at(-1)?.nom ?? f.nom;
 /** Figure que l'autre sait faire aussi (ses poses et ses spéciales ne sont qu'à lui). */
 const commune = (f: DefTrick): boolean => !f.etapes && f.famille !== 'special';
 
+/** ce qui sort avec le bouton Grab (en feu, une spéciale) */
+const AU_GRAB: ReadonlySet<string> = new Set(['grab', 'special']);
+
 /** Un grab : ils s'accrochent l'un à l'autre, et c'est une seule figure pour les deux corps. */
 function enTandem(p: Partie, d: Duo, f: Figure): void {
   const t = p.skateur.tricks;
   const el = t.combo.elements.at(-1);
   if (!el) return;
-  const def = tandemDe(f.def, d.numero);
+  const def = tireTandem(d.sacTandem, d.dernierTandem, t.hasard.tire);
+  d.dernierTandem = def.id;
   d.tandem = { def, temps: 0 };
   d.aRefaire = null;
   d.figure = null;
   el.id = `tandem-${def.id}`;
   el.nom = def.nom;
-  payeEnPlus(t, el, TANDEM.bonus, TANDEM.poids);
-  annonce(p);
+  delete el.fin;
+  payeEnPlus(t, el, f.def.famille === 'special' ? TANDEM.bonusSpecial : TANDEM.bonus, TANDEM.poids);
 }
 
 function payeEnPlus(t: EtatTricks, el: ElementCombo, bonus: number, poids: number): void {
@@ -254,6 +262,6 @@ export function suitDuo(p: Partie, dt: number): void {
   d.derniere = t.figure.def;
   d.tandem = null;
   if (!d.ensemble) return;
-  if (t.figure.def.famille === 'grab') enTandem(p, d, t.figure);
+  if (AU_GRAB.has(t.figure.def.famille)) enTandem(p, d, t.figure);
   else aDeux(p, d, t.figure);
 }

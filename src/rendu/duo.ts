@@ -118,8 +118,7 @@ export class VueDuo {
       return {
         anim: tandem.def.anim,
         cle: `tandem-${numero}`,
-        images: [0],
-        boucle: false,
+        boucle: true,
         horsPlanche: false,
       };
     return this.poseMove(this.duo.actif);

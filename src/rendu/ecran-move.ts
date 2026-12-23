@@ -1,4 +1,4 @@
-/* Un move à deux se sent à l'écran, même sans vibration (iPhone) : derrière les riders, le décor s'assombrit et une
+/* Un move à deux, ou une figure à deux corps, se sent à l'écran, même sans vibration (iPhone) : derrière les riders, le décor s'assombrit et une
    étoile d'affiche éclate au point de contact ; en bas, le nom du move claque en grand ; l'image donne un coup de
    zoom. Tout dure un instant et rien ne passe devant les riders. */
 import { type Camera } from '../jeu/camera';
@@ -38,18 +38,32 @@ function etoile(ctx: CanvasRenderingContext2D, rayon: number, creux: number, tou
   ctx.fill();
 }
 
+type Effet = Pick<Move, 'nom' | 'place' | 'ecart' | 'contact' | 'couleur'>;
+
+/** hauteur du milieu des deux corps, sur une figure à deux corps */
+const MILIEU_TANDEM = 28;
+
 export class EcranMove {
-  private move: Move | null = null;
+  private move: Effet | null = null;
   private numero = 0;
+  private tandem: Duo['tandem'] = null;
   /** temps réel depuis le contact (s) */
   depuis = 99;
 
-  /** Vrai au moment précis du contact. */
+  /** Vrai au moment précis du contact, ou quand ils s'accrochent. */
   maj(d: Duo, dt: number): boolean {
     this.depuis += dt;
+    if (d.tandem !== this.tandem) {
+      this.tandem = d.tandem;
+      if (d.tandem) return this.montre({ ...d.tandem.def, place: 'cote', ecart: 0, contact: MILIEU_TANDEM });
+    }
     if (!d.contact || d.numero === this.numero) return false;
     this.numero = d.numero;
-    this.move = d.dernierMove;
+    return d.dernierMove !== null && this.montre(d.dernierMove);
+  }
+
+  private montre(m: Effet): true {
+    this.move = m;
     this.depuis = 0;
     return true;
   }

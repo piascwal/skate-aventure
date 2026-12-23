@@ -2,6 +2,7 @@
    main, accolade, dos à dos…). Chaque move est une figure du combo, avec son nom et ses points. On les voit tous
    avant d'en revoir un, et jamais deux fois le même de suite. Règles pures, sans dessin.
    Chaque geste est la moitié du move (planche `p8_skate_duo` de la banque) : le dessin met les deux face à face. */
+import { tireDuSac } from './sac';
 
 export interface Geste {
   anim: string;
@@ -89,11 +90,6 @@ export interface MoveEnCours {
   temps: number;
 }
 
-/** Tire le prochain move du sac ; vide, le sac est rempli de tous les moves (sauf que le dernier ne revient pas aussitôt). */
-export function tireMove(sac: string[], dernier: string | null, tire: () => number): Move {
-  if (!sac.length) sac.push(...MOVES.map((m) => m.id));
-  const choix = sac.filter((id) => id !== dernier);
-  const id = choix[Math.min(choix.length - 1, Math.floor(tire() * choix.length))]!;
-  sac.splice(sac.indexOf(id), 1);
-  return MOVES.find((m) => m.id === id)!;
-}
+/** Le prochain move : ils sortent tous avant de revenir. */
+export const tireMove = (sac: string[], dernier: string | null, tire: () => number): Move =>
+  tireDuSac(MOVES, sac, dernier, tire);

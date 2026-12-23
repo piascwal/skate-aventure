@@ -1,7 +1,11 @@
 /* L'effet visuel de chaque son du jeu : poussière, éclats, confettis, éclair et secousse de la caméra. */
 import { type Camera } from '../jeu/camera';
 import { type Partie, type Son } from '../jeu/partie';
+import { vibre } from '../moteur/vibration';
 import { type Effets } from '../rendu/effets';
+
+/** un move à deux : une claque, puis le contrecoup (ms) */
+const VIBRATION_MOVE = [45, 35, 70];
 
 /** Effet visuel de chaque son du jeu (réception, chute, étoile…). */
 export function effetDe(s: Son, p: Partie, e: Effets, cam: Camera): void {
@@ -19,8 +23,10 @@ export function effetDe(s: Son, p: Partie, e: Effets, cam: Camera): void {
   if (s === 'objet') e.emet('eclat', c.x, c.y - 24, 20);
   if (s === 'tag') {
     e.emet('eclat', c.x, c.y - 30, 26);
-    e.eclair = 0.25;
-    cam.secousse = Math.max(cam.secousse, 3);
+    e.emet('confetti', c.x, c.y - 40, 10);
+    e.eclair = 0.4;
+    cam.secousse = Math.max(cam.secousse, 5);
+    vibre(VIBRATION_MOVE);
   }
   if (s === 'mission') {
     e.emet('confetti', c.x, c.y - 60, 30);

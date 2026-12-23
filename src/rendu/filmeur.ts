@@ -1,49 +1,70 @@
-/* L'autre rider à l'écran : il suit le joueur en le filmant (règles dans jeu/suiveur.ts). La banque n'a pas encore
-   ses images avec la caméra (planche `p8_skate_filme`) : en attendant, il prend celles de son skate habituel.
-   Dès que la planche arrive, elle sert toute seule. */
+/* L'autre rider à l'écran : il suit le joueur en le filmant (règles dans jeu/suiveur.ts) et réagit à ce qu'il voit
+   (jeu/reaction.ts). La banque n'a pas encore ses images avec la caméra (planches `p8_skate_filme` et
+   `p8_skate_filme_vie`) : en attendant, ses gestes sont composés et la caméra dessinée dans sa main. Dès qu'une planche
+   arrive, elle sert toute seule. */
 import { type Pose } from '../jeu/animation';
 import { type Partie } from '../jeu/partie';
 import { MAT } from '../jeu/persos';
 import { type Perso } from '../jeu/persos/types';
-import { type GesteSuiveur, type Suiveur, creeSuiveur, majSuiveur } from '../jeu/suiveur';
-import { numeroMouvement } from '../jeu/planches';
+import { type EtatReaction, type GenreReaction, creeReaction, majReaction } from '../jeu/reaction';
+import { DUREE_FLIP_SUIVEUR, type GesteSuiveur, type Suiveur, creeSuiveur, majSuiveur } from '../jeu/suiveur';
+import { type Mouvement, numeroMouvement } from '../jeu/planches';
 import { type EtatRalenti } from '../jeu/ralenti';
-import { TRICKS } from '../jeu/reglages';
-import { type Anim, type Ressources } from '../moteur/banque';
-import { VueDuo } from './duo';
+import { type Anim, type Ressources, animsDe } from '../moteur/banque';
+import { dessineBulle } from './bulle';
+import {
+  GESTES_CAMERA,
+  GESTES_REACTION,
+  PLANCHES_FILMEUR,
+  dessineCamera,
+  dessineCameraEnMain,
+} from './camera-main';
+import { VueDuo, poseGeste } from './duo';
 import { Lecteur } from './lecteur';
 import { dessinePlancheCode } from './planche-code';
-import { dessineImageAnim } from './sprite';
+import { type Placement, dessineImageAnim } from './sprite';
 
 /** au contest, il filme depuis le plateau, à cette distance du départ */
 const POSTE = -100;
 
-type Geste = Pick<Pose, 'anim' | 'images' | 'fps' | 'boucle'>;
+/** la caméra lancée : durée, hauteur des mains et de la cloche (u) */
+const LANCER = { duree: 0.42, main: 26, haut: 46 };
+/** où pointe sa bulle, au-dessus de sa tête (u) */
+const TETE = 56;
+/** il saute de joie, il tremble ou il se tord de rire : le corps bouge (u, et fois par seconde) */
+const SAUTILLE = { haut: 9, rythme: 3 };
+const TREMBLE = { large: 1.5, rythme: 14 };
 
-const FILME: Record<GesteSuiveur, Geste> = {
+const FILME: Record<GesteSuiveur, Pick<Pose, 'anim' | 'images' | 'boucle'>> = {
   roule: { anim: 'p8_sk_filme_roule', boucle: true },
   pousse: { anim: 'p8_sk_filme_pousse', boucle: true },
   bas: { anim: 'p8_sk_filme_bas', boucle: true },
-  saut: { anim: 'p8_sk_filme_saut', boucle: false, images: [1, 2, 3] },
+  saut: { anim: 'p8_sk_filme_saut', boucle: false },
   flip: { anim: 'p8_sk_filme_flip', boucle: false },
   attend: { anim: 'p8_sk_filme_attend', boucle: true },
 };
 
-const SANS_CAMERA: Record<Exclude<GesteSuiveur, 'flip'>, Geste> = {
-  roule: { anim: 'p8_sk_roule', boucle: true },
-  pousse: { anim: 'p8_sk_pousse', boucle: true },
-  bas: { anim: 'p8_sk_ollie', boucle: false, images: [0] },
-  saut: { anim: 'p8_sk_ollie', boucle: false, images: [1, 2, 3] },
-  attend: { anim: 'p8_sk_roule', boucle: true },
-};
-
-/** Le geste avec la caméra si la banque l'a pour lui, sinon le même sans caméra. */
-export function gesteDe(s: Pick<Suiveur, 'geste' | 'flip'>, a: (anim: string) => boolean): Geste {
+/** Le geste avec l'image de la banque si elle l'a pour lui, sinon un geste composé, la caméra dessinée dans sa main. */
+export function gesteDe(
+  s: Pick<Suiveur, 'geste' | 'flip' | 'tempsFlip'>,
+  a: (anim: string) => boolean,
+  perso: string,
+  cle = '',
+): Pose {
   const filme = FILME[s.geste];
-  if (a(filme.anim)) return filme;
-  if (s.geste !== 'flip') return SANS_CAMERA[s.geste];
-  const images = [1, 2, 3];
-  return { anim: `p8_sk_${s.flip}`, boucle: false, images, fps: images.length / TRICKS.dureeFlip };
+  if (a(filme.anim)) return { ...filme, cle, horsPlanche: false };
+  const pose = poseGeste((GESTES_CAMERA[perso] ?? GESTES_CAMERA.mat!)[s.geste], cle);
+  if (s.geste === 'saut') pose.boucle = false;
+  if (s.geste !== 'flip' || !pose.planche) return pose;
+  const progres = Math.min(1, s.tempsFlip / DUREE_FLIP_SUIVEUR);
+  return { ...pose, planche: { mouvement: (s.flip ?? 'kickflip') as Mouvement, progres } };
+}
+
+/** Sa réaction : l'image de la banque si elle l'a, sinon un geste composé. */
+export function gesteReaction(genre: GenreReaction, a: (anim: string) => boolean, perso: string): Pose {
+  const banque = `p8_sk_filme_${genre}`;
+  if (a(banque)) return { anim: banque, cle: genre, boucle: true, horsPlanche: false };
+  return poseGeste((GESTES_REACTION[perso] ?? GESTES_REACTION.mat!)[genre], genre);
 }
 
 export class Filmeur {
@@ -51,6 +72,9 @@ export class Filmeur {
   private readonly lecteur = new Lecteur();
   private readonly duo: VueDuo | null;
   private temps = 0;
+  /** temps total (voyant de la caméra, sautillements) */
+  private horloge = 0;
+  readonly reaction: EtatReaction = creeReaction();
 
   constructor(
     private readonly partie: Partie,
@@ -76,6 +100,8 @@ export class Filmeur {
 
   maj(partie: Partie, dt: number): void {
     this.temps += dt;
+    this.horloge += dt;
+    majReaction(this.reaction, partie, dt);
     majSuiveur(this.suiveur, partie.skateur, partie.terrain, dt);
     this.duo?.maj(partie, this.suiveur, dt);
   }
@@ -83,6 +109,7 @@ export class Filmeur {
   /** Pendant l'intro, il est déjà en place et regarde l'autre arriver à pied. */
   regarde(x: number, dt: number): void {
     this.temps += dt;
+    this.horloge += dt;
     this.suiveur.sens = x < this.suiveur.x ? -1 : 1;
     this.duo?.maj(this.partie, this.suiveur, 0);
   }
@@ -92,13 +119,40 @@ export class Filmeur {
     return this.perso.id === MAT.id ? res.anims : res.amis.get(this.perso.id);
   }
 
+  /** Le rider que l'on joue, pendant un move à deux ; null : il fait ses figures. */
+  poseActif(res: Ressources | null): Pose | null {
+    const { duo } = this.partie;
+    if (!duo || !this.duo) return null;
+    return this.duo.poseActif((n) => res !== null && animsDe(res, duo.actif.id).has(n));
+  }
+
   private pose(anims: Map<string, Anim>): Pose {
-    const s = this.suiveur;
-    const enDuo = this.duo?.pose(this.partie);
-    if (enDuo) return enDuo;
-    // en duo, il a les mains libres : jamais la caméra
-    const a = (n: string) => !this.duo && anims.has(n);
-    return { ...gesteDe(s, a), cle: `${s.numero}`, horsPlanche: false };
+    const a = (n: string) => anims.has(n);
+    const { courante } = this.reaction;
+    return (
+      this.duo?.pose(this.partie, a) ??
+      (courante
+        ? gesteReaction(courante.genre, a, this.perso.id)
+        : gesteDe(this.suiveur, a, this.perso.id, `${this.suiveur.numero}`))
+    );
+  }
+
+  /** Il ne filme plus dès qu'il rejoint le joueur : un move à deux se fait les mains libres. */
+  private get filme(): boolean {
+    return !this.partie.duo?.ensemble;
+  }
+
+  /** Il s'anime en réagissant : sautille de joie, tremble de peur. */
+  private anime(p: Placement): Placement {
+    const genre = this.filme ? this.reaction.courante?.genre : undefined;
+    const t = this.horloge;
+    if (genre === 'fou' || genre === 'content') {
+      const haut = SAUTILLE.haut * (genre === 'fou' ? 1 : 0.4);
+      return { ...p, y: p.y - Math.abs(Math.sin(t * SAUTILLE.rythme * Math.PI)) * haut };
+    }
+    if (genre === 'peur' || genre === 'moque')
+      return { ...p, x: p.x + Math.sign(Math.sin(t * TREMBLE.rythme * Math.PI)) * (TREMBLE.large / 2) };
+    return p;
   }
 
   /** En duo, quand il vole à côté du joueur : son état, pour le replay. */
@@ -124,10 +178,28 @@ export class Filmeur {
     if (!a) return;
     this.lecteur.avance(pose, this.temps);
     this.temps = 0;
-    const place = this.duo?.place ?? this.suiveur;
+    const place = this.anime(this.duo?.place ?? this.suiveur);
     const image = this.lecteur.image(pose, a);
     const m = pose.planche;
-    if (m) dessinePlancheCode(ctx, a, image, place, m.mouvement, m.progres, this.perso.planche);
+    const planche = (this.filme && PLANCHES_FILMEUR[this.perso.id]) || this.perso.planche;
+    if (m) dessinePlancheCode(ctx, a, image, place, m.mouvement, m.progres, planche);
     dessineImageAnim(ctx, a, image, place);
+    if (!this.filme) return this.passeLaCamera(ctx);
+    dessineCameraEnMain(ctx, a, image, this.perso.id, place, this.horloge);
+    const r = this.reaction.courante;
+    if (r) dessineBulle(ctx, r.texte, place.x, place.y - TETE, place.sens > 0 ? -1 : 1, r.temps);
+  }
+
+  /** Au relais, celui qui arrive lance la caméra en l'air à l'autre, qui la range dans son dos. */
+  private passeLaCamera(ctx: CanvasRenderingContext2D): void {
+    const t = (this.duo?.depuis ?? 1) / LANCER.duree;
+    if (!this.duo || t >= 1) return;
+    const { corps } = this.partie.skateur;
+    const { x, y, sens } = this.duo.place;
+    const d = this.duo.decalage;
+    const de = { x: corps.x + d.x, y: corps.y + d.y - LANCER.main };
+    const a = { x, y: y - LANCER.main };
+    const p = { x: de.x + (a.x - de.x) * t, y: de.y + (a.y - de.y) * t - LANCER.haut * 4 * t * (1 - t) };
+    dessineCamera(ctx, { ...p, angle: t * Math.PI * 4, sens }, { x: 0, y: 0 }, this.horloge);
   }
 }

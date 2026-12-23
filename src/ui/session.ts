@@ -2,6 +2,7 @@
 import { type Pose, poseDe } from '../jeu/animation';
 import { type Camera, creeCamera, majCamera, vuePour } from '../jeu/camera';
 import { creeDuo, relaisPossible } from '../jeu/duo';
+import { ralentiDuMove } from '../jeu/duo-moves';
 import { type EntreeJeu, entreeVide } from '../jeu/entree';
 import { creeSuivi } from '../jeu/missions/suivi';
 import { type Acquis } from '../jeu/missions/types';
@@ -18,6 +19,7 @@ import { type Rang, dureeIntro, poseArrivee, poseIntro, rangDe } from '../jeu/se
 import { type Audio } from '../moteur/audio';
 import { animsDe } from '../moteur/banque';
 import { solSous } from '../jeu/geometrie/support';
+import { EcranMove } from '../rendu/ecran-move';
 import { Filmeur } from '../rendu/filmeur';
 import { Effets } from '../rendu/effets';
 import { xDessin } from '../rendu/skateur';
@@ -85,6 +87,8 @@ export class Session {
   readonly vitrine: boolean;
   private readonly depart: Perso;
   readonly filmeur: Filmeur | null;
+  /** en duo : les moves à deux à l'écran (étoile, nom, coup de zoom, ralenti) */
+  private readonly move: EcranMove | null;
   private readonly horloge: (() => number) | null;
   /** tours vus (niveau en boucle : la caméra saute au départ au lieu de traverser le niveau) */
   private tours = 0;
@@ -99,6 +103,7 @@ export class Session {
     this.horloge = horloge ?? null;
     this.partie = creePartie(niveau, talents, perso.style);
     if (niveau.duo && filmeur) this.partie.duo = creeDuo(perso, filmeur);
+    this.move = this.partie.duo ? new EcranMove() : null;
     this.filmeur = filmeur ? new Filmeur(this.partie, filmeur) : null;
     if (acquis) this.partie.missions = creeSuivi(niveau, acquis);
     const c = this.partie.skateur.corps;
@@ -181,8 +186,9 @@ export class Session {
     );
   }
 
-  maj(entree: EntreeJeu, dt: number, vue: { largeur: number; hauteur: number }): void {
-    if (this.replay) return this.replay.maj(dt);
+  maj(entree: EntreeJeu, reel: number, vue: { largeur: number; hauteur: number }): void {
+    if (this.replay) return this.replay.maj(reel);
+    const dt = this.dureeDeJeu(reel);
     this.temps += dt;
     const p = this.partie;
     this.suitHorloge(dt);
@@ -195,11 +201,12 @@ export class Session {
     this.pose =
       intro?.pose ??
       (p.arrivee !== null ? poseArrivee(p.arrivee, this.rang) : null) ??
+      this.filmeur?.poseActif(this.visuels?.res ?? null) ??
       poseDe(p.skateur, p.niveau.ambiance);
     this.lecteur.avance(this.pose, dt);
     this.effetsContinus(dt);
     this.sons(sol?.vitesse ?? 0);
-    this.effets.maj(dt);
+    this.effets.maj(reel);
     const c = p.skateur.corps;
     // le fond suit le quai (pas une passerelle, un module ou un rail au-dessus)
     const piste = sol && p.niveau.traces[sol.trace];
@@ -223,6 +230,14 @@ export class Session {
       dt,
     );
     this.enregistre(dt);
+  }
+
+  /** Un move à deux fige le jeu un instant (les effets, eux, continuent). */
+  private dureeDeJeu(reel: number): number {
+    const { duo } = this.partie;
+    if (!duo || !this.move) return reel;
+    this.move.maj(duo, reel);
+    return reel * ralentiDuMove(this.move.depuis);
   }
 
   /** Rattrape le temps réel, pendant l'intro puis pendant la partie. */
@@ -307,22 +322,17 @@ export class Session {
     const intro = poseIntro(this.temps);
     const x = c.x;
     if (intro) c.x -= intro.recul;
-    dessineJeu(
-      { ...cadre, cam: this.cam, vue, zoom, sol: this.sol },
-      this.partie,
-      this.pose,
-      this.lecteur,
-      v,
-      {
-        fantomes,
-        perso: this.perso,
-        filmeur: this.filmeur,
-        ...(course ? { course } : {}),
-        hud: !this.vitrine,
-        effets: this.effets,
-        ferveur: this.vitrine ? 0.3 : this.partie.ferveur,
-      },
-    );
+    const vise = this.move?.cadre(zoom, this.cam, this.partie) ?? { zoom, cam: this.cam };
+    dessineJeu({ ...cadre, ...vise, vue, sol: this.sol }, this.partie, this.pose, this.lecteur, v, {
+      fantomes,
+      perso: this.perso,
+      filmeur: this.filmeur,
+      move: this.move,
+      ...(course ? { course } : {}),
+      hud: !this.vitrine,
+      effets: this.effets,
+      ferveur: this.vitrine ? 0.3 : this.partie.ferveur,
+    });
     c.x = x;
   }
 }

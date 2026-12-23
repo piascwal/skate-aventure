@@ -8,6 +8,7 @@ import { regleNiveau } from '../jeu/modes';
 import { type Rang } from '../jeu/sequences';
 import { Audio } from '../moteur/audio';
 import { type Ressources } from '../moteur/banque';
+import { regleVibration } from '../moteur/vibration';
 import { surveilleArrierePlan, surveilleSon } from '../moteur/arriere-plan';
 import { lanceBoucle } from '../moteur/boucle';
 import { type Ecran } from '../moteur/ecran';
@@ -65,6 +66,7 @@ export class App {
     this.visuels = creeVisuels(res);
     this.plusieurs = this.creePlusieurs(res);
     this.audio.regle(this.prefs.volume, !this.prefs.son);
+    regleVibration(this.prefs.vibration);
     this.commandes.entrees.surAppui = (a) => this.surAppui(a);
     this.tactile = brancheTactile(this.commandes.entrees);
     brancheBoutonPause(this.boutonPause, () => this.pause());

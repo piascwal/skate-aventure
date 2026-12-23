@@ -54,7 +54,7 @@ describe('le duo', () => {
     const avant = noms(p);
     expect(avant).toHaveLength(1);
     tape(p, 'saut');
-    expect(noms(p)).toEqual([...avant, 'TAG']);
+    expect(noms(p)).toEqual([...avant, p.duo!.dernierMove!.nom]);
     expect(p.duo!.actif.id).toBe('mar-1');
     expect(p.skateur.tricks.style).toBe(MAR1.style);
     expect(p.duo!.ensemble).toBe(true);
@@ -69,6 +69,7 @@ describe('le duo', () => {
     const id = p.duo!.derniere!.id;
     tape(p, 'saut');
     tape(p, 'trick');
+    attend(p, 0.24);
     const e = t.combo.elements.at(-1)!;
     expect(p.duo!.figure!.def.id).toBe(id);
     expect(e.nom).toMatch(/ X |^TWIN /);
@@ -80,7 +81,7 @@ describe('le duo', () => {
     lance(p);
     tape(p, 'saut');
     p.skateur.tricks.suivante = { grab: true, cap: 'arriere' };
-    majPartie(p, { ...appuie('trick') }, DT);
+    attend(p, 0.3);
     expect(noms(p).at(-1)).toBe(`TWIN ${GRABS.arriere.nom}`);
   });
 
@@ -92,10 +93,10 @@ describe('le duo', () => {
     tape(p, 'saut');
     expect(p.duo!.numero).toBe(0);
     tape(p, 'trick');
-    attend(p, 0.4);
+    attend(p, 0.6);
     expect(p.duo!.numero).toBe(1);
     expect(noms(p)).toHaveLength(3);
-    expect(noms(p)[1]).toBe('TAG');
+    expect(noms(p)[1]).toBe(p.duo!.dernierMove!.nom);
     expect(noms(p)[0]).toBe(FLIPS.neutre.nom);
     expect(noms(p)[2]).toContain('KICKFLIP');
   });

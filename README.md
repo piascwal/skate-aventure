@@ -180,21 +180,31 @@ passer, à sa propre vitesse, tantôt collé, tantôt à la traîne. Il ne compt
 choc), roule à côté des barres basses, ne fait que des ollies et des flips, attend quand le joueur s'arrête et ne refait
 pas ses détours. Sur la mini-rampe du contest, il filme depuis le plateau.
 
-Ses images sont celles de son skate habituel (`rendu/filmeur.ts`), jusqu'à ce que la banque ait la planche
-`p8_skate_filme` (caméra dans les mains, prompt dans l'atelier) : elle sert alors toute seule.
+Il filme caméra à la main, et il réagit (`jeu/reaction.ts`) : content ou fou de joie sur un beau combo, surpris ou apeuré
+quand le joueur tombe, puis moqueur, avec une bulle. En attendant les planches `p8_skate_filme` et `p8_skate_filme_vie`
+(prompts dans l'atelier), ses gestes sont composés avec les images de la banque et la caméra est dessinée en code dans sa
+main (`rendu/camera-main.ts` : gestes, réactions, position de la main sur chaque image) ; chaque planche sert toute seule
+dès qu'elle arrive.
 
 ### Le duo (essai, Marseille seulement)
 
 Un niveau marqué `duo` (`Niveau.duo`) se joue à deux riders, en histoire (`jeu/duo.ts`, dessin `rendu/duo.ts`) :
 
-- **Relais** : Saut appuyé EN L'AIR, une fois par saut. L'autre arrive, ils se croisent en se tapant dans la main, et
-  le combo continue (« TAG ») avec les figures de celui qui arrive. Un petit rebond (`DUO.rebond`) laisse le temps d'un
+- **Relais** : Saut appuyé EN L'AIR, une fois par saut. L'autre arrive, ils font un move à deux, et
+  le combo continue avec les figures de celui qui arrive. Un petit rebond (`DUO.rebond`) laisse le temps d'un
   flip, sauf quand la trajectoire est réglée d'avance (ressort, rampe verticale, voltige). Un grab est lâché, un flip se
   finit d'abord, une longue figure est coupée au bout de `DUO.patience`. À moins de `DUO.tropTard` du sol, Saut prépare le saut suivant.
 - **Figure à deux** : jusqu'à la réception, ils volent côte à côte. La figure suivante se fait à deux : la sienne, et
   la dernière de l'autre (« MELON X KICKFLIP »), ou la même (« TWIN KICKFLIP »). Points × 1,5, et une figure de plus.
 - Pas de bouton en plus : sur écran tactile, le bouton Saut montre le portrait de l'autre quand le relais est possible.
-- L'autre ne filme pas : il roule sur les talons du joueur, les mains libres. Un combo à deux se revoit à deux
+- **Le relais est un move à deux** (`jeu/duo-moves.ts`) : HIGH FIVE, BEAR HUG, HUMAN ELEVATOR… 250 points et deux figures
+  au multiplicateur. On les voit tous avant d'en revoir un. Une figure tapée trop tôt attend que le geste ait été vu.
+- **On le sent** (`rendu/ecran-move.ts`) : le jeu se fige un instant puis reprend au ralenti, la caméra zoome, une étoile
+  éclate derrière les riders, le nom claque en bas, et le téléphone ou la manette vibre (`moteur/vibration.ts`, réglage
+  « Vibrations » ; un iPhone ne le permet pas, l'écran suffit).
+- Ajouter un move : une entrée de `MOVES` (place, écart, geste de chaque rider). Les images de la planche `p8_skate_duo`
+  remplacent ces gestes composés dès qu'elles sont dans la banque.
+- L'autre filme, sur les talons du joueur, et lance la caméra au moment du relais. Un combo à deux se revoit à deux
   (`ImageRalenti.ami`), sans viseur.
 - La physique et la caméra restent sur le joueur : seul le dessin change de rider. Jamais de duo à plusieurs.
 

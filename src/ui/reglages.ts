@@ -2,6 +2,7 @@
 import { ASTUCES, COMMANDES } from '../jeu/commandes';
 import { appPleinEcran } from '../moteur/application';
 import { type Audio } from '../moteur/audio';
+import { regleVibration, vibrationPossible } from '../moteur/vibration';
 import { bouton, boutonIcone, el, urlIcone } from './dom';
 import { textePixel } from './texte-pixel';
 import { type Preferences, type Progression, enregistrePreferences, reinitialise } from './preferences';
@@ -67,7 +68,7 @@ function lignesSon(prefs: Preferences, audio: Audio): HTMLElement[] {
 
 function caseACocher(
   prefs: Preferences,
-  cle: 'histoire' | 'troisD' | 'paysage',
+  cle: 'histoire' | 'troisD' | 'paysage' | 'vibration',
   libelle: string,
 ): HTMLElement {
   const c = el('input', { type: 'checkbox', 'aria-label': libelle });
@@ -76,6 +77,7 @@ function caseACocher(
     prefs[cle] = c.checked;
     enregistrePreferences(prefs);
     if (cle === 'paysage') orienteApp(prefs);
+    if (cle === 'vibration') regleVibration(prefs.vibration);
   });
   return el('label', { class: 'ligne' }, libelle, c);
 }
@@ -144,6 +146,7 @@ export function menuReglages(
         { class: 'reglages' },
         ...lignesSon(prefs, audio),
         caseACocher(prefs, 'paysage', 'Plein écran à l’horizontale'),
+        vibrationPossible() && caseACocher(prefs, 'vibration', 'Vibrations'),
         caseACocher(prefs, 'histoire', 'Vidéos avant les niveaux'),
         caseACocher(prefs, 'troisD', 'Vidéos en 3D'),
         progres && ligneReinitialiser(progres, ecran),

@@ -63,6 +63,8 @@ export interface EtatTricks {
   arme: boolean;
   /** figure demandée pendant la précédente : elle s'enchaîne dès que celle-ci finit */
   suivante: { grab: boolean; cap: Cap } | null;
+  /** les deux riders se rejoignent (duo) : une figure demandée attend son tour */
+  bloque: boolean;
   depuisFin: number;
   tempsAir: number;
   /** points des figures de ce saut (pour le bonus de réception parfaite) */
@@ -88,6 +90,7 @@ export const etatTricks = (talents: Talents = TALENTS_NEUTRES, style: Style = MA
   figure: null,
   arme: false,
   suivante: null,
+  bloque: false,
   depuisFin: 99,
   tempsAir: 0,
   pointsSaut: 0,
@@ -196,7 +199,8 @@ export function majAir(e: EtatTricks, entree: EntreeTricks, dt: number): void {
   if (e.figure) retiens(e, e.figure, entree);
   if (e.figure) avanceFigure(e, e.figure, entree, dt);
   else e.depuisFin += dt;
-  if (e.figure) return;
+  if (e.bloque && (entree.flip || entree.grabAppui)) e.suivante = { grab: !entree.flip, cap: entree.cap };
+  if (e.figure || e.bloque) return;
   const s = e.suivante;
   e.suivante = null;
   if (s) commenceSelon(e, s.grab ? tenue(e, s.cap) : null, s.cap, entree);

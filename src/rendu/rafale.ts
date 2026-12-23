@@ -24,7 +24,8 @@ function suit(p: Partie, temps: number): number {
 export function dessineRafale(c: Cadre, p: Partie): void {
   const n = suit(p, c.temps);
   const age = c.temps - etat.depuis;
-  if (age < 0 || age > DUREE) return;
+  // un move à deux a son propre effet, derrière les riders
+  if (age < 0 || age > DUREE || p.duo?.move) return;
   repereMonde(c);
   const f = age / DUREE;
   const m = centre(p);

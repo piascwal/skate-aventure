@@ -1,7 +1,9 @@
 /* Le duo : les deux riders roulent ensemble, et l'on passe de l'un à l'autre en plein combo. Saut appuyé EN L'AIR :
-   l'autre prend le relais (« TAG »), une fois par saut, avec un petit rebond qui laisse le temps d'une figure. Jusqu'à
-   la réception, les deux volent côte à côte : la figure suivante se fait à deux (« MELON X KICKFLIP » : la sienne, et la
+   l'autre prend le relais, une fois par saut, avec un petit rebond qui laisse le temps d'une figure. Le relais est un
+   move à deux (high five, accolade… voir duo-moves.ts), qui compte dans le combo. Jusqu'à la réception, les deux volent
+   côte à côte : la figure suivante se fait à deux (« MELON X KICKFLIP » : la sienne, et la
    dernière de l'autre ; « TWIN KICKFLIP » si c'est la même). Le combo n'est jamais coupé. Règles pures, sans dessin. */
+import { type Move, type MoveEnCours, TEMPS_MOVE, tireMove } from './duo-moves';
 import { type EntreeJeu } from './entree';
 import { type Partie, message } from './partie';
 import { type Perso } from './persos/types';
@@ -15,12 +17,15 @@ import { dureeCourte, estCourte } from './tricks/speciaux';
 
 export const DUO = {
   /** petit rebond du relais (u/s) : le temps d'un flip, sans s'envoler */
-  rebond: 300,
+  rebond: 325,
   /** plus près du sol que ça (s), Saut prépare le saut suivant, il ne passe pas le relais */
   tropTard: 0.2,
   /** attente maximale quand une longue figure est en cours (s) : un flip simple a le temps de finir */
   patience: 0.32,
-  points: 100,
+  /** le move à deux : ses points, sa part du multiplicateur, et ce qu'il donne au public */
+  points: 250,
+  poidsMove: 2,
+  ferveur: 0.1,
   /** une figure à deux : ses points, et une figure de plus au multiplicateur */
   bonus: 1.5,
   poids: 1,
@@ -36,6 +41,12 @@ export interface Duo {
   numero: number;
   /** du relais à la réception : ils volent côte à côte */
   ensemble: boolean;
+  /** move à deux en cours, le dernier fait, et ceux qu'on n'a pas encore vus */
+  move: MoveEnCours | null;
+  dernierMove: Move | null;
+  sac: string[];
+  /** ils viennent de se toucher (vrai jusqu'au relais suivant) */
+  contact: boolean;
   /** relais demandé pendant un flip : temps d'attente (s), jusqu'à la fin du flip ou `DUO.patience` */
   demande: number | null;
   /** figure demandée pendant cette attente : elle est pour celui qui arrive */
@@ -54,6 +65,10 @@ export const creeDuo = (actif: Perso, autre: Perso): Duo => ({
   autre,
   numero: 0,
   ensemble: false,
+  move: null,
+  dernierMove: null,
+  sac: [],
+  contact: false,
   demande: null,
   retenue: null,
   derniere: null,
@@ -97,9 +112,13 @@ function passeLeRelais(p: Partie, d: Duo): void {
   d.aRefaire = d.derniere;
   d.derniere = null;
   d.vue = null;
-  ajoute(t.combo, 'tag', 'TAG', DUO.points * t.talents.points);
+  const move = tireMove(d.sac, d.dernierMove?.id ?? null, t.hasard.tire);
+  d.move = { move, temps: 0 };
+  d.dernierMove = move;
+  d.contact = false;
+  t.bloque = true;
+  ajoute(t.combo, `duo-${move.id}`, move.nom, DUO.points * t.talents.points, { poids: DUO.poidsMove });
   rebondit(p.skateur);
-  p.sons.push('tag');
 }
 
 /** Avant le skateur : Saut en l'air passe le relais (un grab est lâché, un flip se finit d'abord, une longue figure est coupée). */
@@ -163,6 +182,21 @@ function avanceFigureDeLAutre(d: Duo, t: EtatTricks, dt: number): void {
   if (fini) d.figure = null;
 }
 
+/** Le move avance : ils se touchent, tiennent la pose, et la figure demandée peut partir. */
+function avanceMove(p: Partie, d: Duo, dt: number): void {
+  const m = d.move;
+  if (!m) return;
+  const t = p.skateur.tricks;
+  m.temps += dt;
+  if (!d.contact && m.temps >= TEMPS_MOVE.contact) {
+    d.contact = true;
+    p.ferveur = Math.min(1, p.ferveur + DUO.ferveur);
+    p.sons.push('tag');
+  }
+  if (m.temps >= TEMPS_MOVE.vu) t.bloque = false;
+  if (m.temps >= TEMPS_MOVE.fin || t.figure) d.move = null;
+}
+
 /** Après le skateur : la figure à deux commence, avance, et s'arrête à la réception. */
 export function suitDuo(p: Partie, dt: number): void {
   const d = p.duo;
@@ -170,10 +204,13 @@ export function suitDuo(p: Partie, dt: number): void {
   const { corps, chute, tricks: t } = p.skateur;
   if (corps.sol || chute > 0) {
     d.ensemble = false;
+    d.move = null;
+    t.bloque = false;
     d.figure = null;
     d.retenue = null;
     d.aRefaire = null;
   }
+  avanceMove(p, d, dt);
   avanceFigureDeLAutre(d, t, dt);
   if (!t.combo.elements.length) d.derniere = null;
   if (!t.figure || t.figure === d.vue) return;

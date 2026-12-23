@@ -21,6 +21,8 @@ export interface Preferences {
   troisD: boolean;
   /** plein écran et écran à l'horizontale en lançant une partie (désactivable pour jouer en portrait) */
   paysage: boolean;
+  /** le téléphone vibre sur les moves à deux */
+  vibration: boolean;
 }
 
 export interface Progression {
@@ -56,6 +58,7 @@ export const chargePreferences = (): Preferences => {
     histoire: true,
     paysage: true,
     troisD: true,
+    vibration: true,
     ...lis<Partial<Preferences>>(CLE_PREFS, {}),
   };
   return { ...p, perso: persoDe(p.perso).id, rider: persoDe(p.rider).id };

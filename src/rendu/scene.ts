@@ -11,6 +11,7 @@ import { type Ressources } from '../moteur/banque';
 import { teinte } from '../moteur/images';
 import { type Effets, etalonnage, lignesVitesse } from './effets';
 import { type Fantome, dessineFantomes } from './fantomes';
+import { type EcranMove } from './ecran-move';
 import { type Filmeur } from './filmeur';
 import { dessineAiguillages } from './aiguillages';
 import { dessineAura } from './aura';
@@ -64,6 +65,8 @@ export interface Extras {
   perso?: Perso;
   /** dans l'histoire : l'autre rider, derrière le joueur */
   filmeur?: Filmeur | null;
+  /** en duo : l'effet à l'écran des moves à deux */
+  move?: EcranMove | null;
   /** à plusieurs : les joueurs, du premier au dernier */
   course?: readonly Concurrent[];
 }
@@ -72,6 +75,8 @@ export interface Extras {
 function joueur(c: Cadre, p: Partie, pose: Pose, lecteur: Lecteur, v: Visuels, x: Extras): void {
   const { ralenti, perso = MAT } = x;
   if (ralenti) return dessineFantomes(c.ctx, ralenti, v.res, true);
+  x.move?.fond(c, p);
+  repereMonde(c);
   x.filmeur?.dessine(c.ctx, v.res);
   // au relais du duo, il arrive de la place de l'autre
   const { corps } = p.skateur;
@@ -143,5 +148,6 @@ export function dessineJeu(c0: Cadre, p: Partie, pose: Pose, lecteur: Lecteur, v
   const corps = p.skateur.corps;
   if (x.hud && !lieu) lignesVitesse(c, vitesseDe(corps) / PHYSIQUE.vitesseMax, corps.sens);
   etalonnage(c, { ...palette, voile: voileDuLieu(lieu) ?? palette.voile }, x.effets?.eclair ?? 0, !lieu);
+  if (p.duo) x.move?.devant(c, p.duo);
   if (x.hud) interfaceDuJeu(c, p, v, x.course);
 }

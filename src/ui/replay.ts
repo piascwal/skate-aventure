@@ -3,6 +3,7 @@
    trop longtemps ou rame, le replay en 2D prend la suite. */
 import { type Pose } from '../jeu/animation';
 import { type Partie } from '../jeu/partie';
+import { type Perso } from '../jeu/persos/types';
 import { type ImageRalenti } from '../jeu/ralenti';
 import { LectureRalenti } from '../jeu/ralenti-lecture';
 import { Fluidite } from '../jeu/replay/fluidite';
@@ -31,6 +32,7 @@ export class Replay {
   constructor(
     images: readonly ImageRalenti[],
     private readonly partie: Partie,
+    private readonly perso: Perso,
     troisD = true,
   ) {
     if (!troisD) this.etat = '2d';
@@ -49,7 +51,8 @@ export class Replay {
     try {
       await this.chargement.peint();
       const { Replay3D } = await import('../rendu/papier/replay/replay');
-      if (this.etat === 'charge') this.en3D = new Replay3D(this.partie, this.lecture, this.grands, v);
+      if (this.etat === 'charge')
+        this.en3D = new Replay3D(this.partie, this.lecture, this.grands, v, this.perso);
     } catch {
       this.libere();
     }
@@ -68,7 +71,7 @@ export class Replay {
         hud: false,
         effets: null,
         ferveur: 1,
-        ralenti: { ...f, nom: '' },
+        ralenti: { ...f, nom: '', perso: this.perso.id },
       });
     const { noms, enPause } = this.lecture;
     dessineComboRalenti(c, noms, enPause);

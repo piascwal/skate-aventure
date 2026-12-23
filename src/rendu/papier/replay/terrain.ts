@@ -6,7 +6,7 @@ import { type Vec } from '../../../jeu/geometrie/vecteur';
 import { type Niveau } from '../../../jeu/niveaux/types';
 import { profondeurSur } from '../../../jeu/replay/profondeur';
 import { type Ressources } from '../../../moteur/banque';
-import { solSous } from '../../kit-rampe';
+import { solSous } from '../../../jeu/geometrie/support';
 import { choisitMateriau, materiau } from '../../materiaux';
 import { PALETTES, type Palette } from '../../palette';
 import { UNITE_PAR_PIXEL } from '../../pixels';

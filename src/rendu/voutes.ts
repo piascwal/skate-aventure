@@ -2,7 +2,7 @@
    piste, doublée d'une poutre à l'extérieur ; des mâts en treillis, derrière, la portent depuis le sol. */
 import { type Trace } from '../jeu/geometrie/trace';
 import { type Vec } from '../jeu/geometrie/vecteur';
-import { solSous } from './kit-rampe';
+import { solSous } from '../jeu/geometrie/support';
 import { type KitLooping, bandePliee, mat } from './loopings';
 import { type Cadre, visibleX } from './vue';
 

@@ -1,5 +1,5 @@
 /* MAR-1, le hockeyeur : ses figures à lui, et ce qui remplace les planches de MAT qu'il n'a pas encore dans la
-   banque (slides, handplant, élan, attente…), composé avec ses propres images. */
+   banque (handplant, élan, attente…), composé avec ses propres images. */
 import { type DefTrick } from '../tricks/catalogue';
 import { type PoseCorps, corps } from '../tricks/poses';
 import { type Mouvement } from '../planches';
@@ -18,6 +18,12 @@ export const POSES_MAR1: readonly PoseCorps[] = [
   corps('benched', 'BENCHED', 'p8_ko', [2], 110),
   corps('glassbanger', 'GLASS BANGER', 'p8_grimper', [0, 1], 80),
   corps('overtime', 'OVERTIME', 'p8_saut', [1], 60),
+  corps('dizzy', 'DIZZY', 'p8_etourdi', [0, 1], 70),
+  corps('shocker', 'SHOCKER', 'p8_electrocute', [0, 1], 120),
+  corps('hotpants', 'HOT PANTS', 'p8_brule', [0, 1], 100),
+  corps('pancake', 'PANCAKE', 'p8_aplati', [0], 90),
+  corps('blackice', 'BLACK ICE', 'p8_glisse_tombe', [0, 1, 1, 2], 90),
+  corps('gameover', 'GAME OVER', 'p8_defaite_retro', [0], 90),
 ];
 
 const special = (
@@ -45,11 +51,6 @@ const repli = (anim: string, images: readonly number[], renverse = false): Repli
 const repos = repli('p8_repos', [0, 1]);
 
 export const REPLIS_MAR1: Readonly<Record<string, Repli>> = {
-  // slides : la planche à plat, en travers, sur le nez, ou sur l'arrière
-  p8_sk_5050: repli('p8_sk_manual', [1, 1]),
-  p8_sk_boardslide: repli('p8_sk_ollie', [3, 3]),
-  p8_sk_noseslide: repli('p8_sk_kickflip', [2, 2]),
-  p8_sk_crooked: repli('p8_sk_manual', [0, 0]),
   // la main sur la planche, tête en bas : un invert
   p8_sk_handplant: repli('p8_sk_melon', [1, 1, 1, 1], true),
   p8_sk_wallride: repli('p8_sk_ollie', [1, 1, 1, 1]),
@@ -80,11 +81,13 @@ export const REPLIS_MAR1: Readonly<Record<string, Repli>> = {
 };
 
 /** Ses planches n'ont pas toutes la même taille de tête : échelles qui la gardent constante (tête mesurée à
-    57 px en roulant, 50 dans l'ollie, 64 dans les planches sans skate, 68 dans les grabs). */
+    57 px en roulant, 50 dans l'ollie, 64 dans les planches sans skate, 62 dans les gags, 61 dans les slides, 68 dans les grabs). */
 export const ECHELLES_MAR1: Readonly<Record<string, number>> = {
   p8_skate_grabs: 57 / 68,
   p8_base: 57 / 64,
   p8_actions: 57 / 64,
+  p8_gags: 57 / 62,
+  p8_skate_street: 57 / 61,
   p8_sk_ollie: 57 / 50,
   p8_sk_reception: 57 / 50,
 };

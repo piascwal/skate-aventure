@@ -1,7 +1,8 @@
 /* Le skateur du replay : la feuille découpée des films, sa planche dessinée en code sur une feuille à part, et
    l'empreinte de sa pose laissée dans le décor à chaque figure, qui raconte tout le combo à la fin. */
 import { Group, Mesh, MeshBasicMaterial, PlaneGeometry } from 'three';
-import { MAT } from '../../../jeu/persos';
+import { type Perso } from '../../../jeu/persos/types';
+import { type QuiPapier } from '../../../jeu/histoire/papier/types';
 import { mouvementDe } from '../../../jeu/planches';
 import { type ImageRalenti } from '../../../jeu/ralenti';
 import { HAUTEUR_SKATEUR } from '../../../jeu/reglages';
@@ -28,8 +29,9 @@ export class SkateurReplay {
   constructor(
     private readonly res: Ressources,
     private readonly textures: Textures,
+    private readonly perso: Perso,
   ) {
-    this.acteur = new ActeurPapier('mat', res, textures);
+    this.acteur = new ActeurPapier(perso.id as QuiPapier, res, textures, 1);
     this.planche = new Mesh(this.forme, new MeshBasicMaterial({ alphaTest: DECOUPE }));
     this.planche.material.side = 2;
     this.planche.castShadow = true;
@@ -47,7 +49,7 @@ export class SkateurReplay {
   }
 
   private anim(i: ImageRalenti): { a: Anim; image: number } | null {
-    const anims = animsDe(this.res, MAT.id);
+    const anims = animsDe(this.res, this.perso.id);
     const a = anims.get(i.anim) ?? anims.get('p8_sk_roule');
     return a ? { a, image: Math.min(i.image, a.frames - 1) } : null;
   }
@@ -62,7 +64,7 @@ export class SkateurReplay {
   }
 
   private decoupePlanche(a: Anim, image: number, m: NonNullable<ReturnType<typeof mouvementDe>>, p: number) {
-    const { grille, cle, x, y } = planchePour(a, image, m, p, MAT.planche);
+    const { grille, cle, x, y } = planchePour(a, image, m, p, this.perso.planche);
     return { d: this.textures.dessin(`planche-${cle}`, () => grille), x, y };
   }
 
@@ -81,7 +83,7 @@ export class SkateurReplay {
     const envers = x.a.renverse ? HAUTEUR_SKATEUR : 0;
     this.acteur.maj(
       {
-        qui: 'mat',
+        qui: this.acteur.qui,
         anim: x.a === this.acteurAnim(i) ? i.anim : 'p8_sk_roule',
         temps: 0,
         images: [x.image],
@@ -104,7 +106,7 @@ export class SkateurReplay {
   }
 
   private acteurAnim(i: ImageRalenti): Anim | undefined {
-    return animsDe(this.res, MAT.id).get(i.anim);
+    return animsDe(this.res, this.perso.id).get(i.anim);
   }
 
   /** Laisse l'empreinte de cette pose dans le décor. */

@@ -34,6 +34,7 @@ export class ActeurPapier {
     readonly qui: QuiPapier,
     private readonly res: Ressources,
     private readonly textures: Textures,
+    private readonly taille = TAILLES[qui],
   ) {
     const forme = new PlaneGeometry(1, 1);
     this.feuille = new Mesh(forme, new MeshLambertMaterial({ alphaTest: DECOUPE, side: DoubleSide }));
@@ -48,7 +49,7 @@ export class ActeurPapier {
 
   private pose(a: Anim, image: number): void {
     const d = this.textures.case(a, image);
-    const k = echelleDe(a) * TAILLES[this.qui];
+    const k = echelleDe(a) * this.taille;
     for (const m of [this.feuille, this.dos]) {
       if (m.material.map !== d.texture) {
         const neuf = !m.material.map;

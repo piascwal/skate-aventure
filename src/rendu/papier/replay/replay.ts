@@ -3,6 +3,7 @@
    avec Three.js ; tout ce qu'il occupe est rendu à la fin (`libere`). */
 import { Vector3 } from 'three';
 import { type Partie } from '../../../jeu/partie';
+import { type Perso } from '../../../jeu/persos/types';
 import { CameraReplay } from '../../../jeu/replay/camera';
 import { profondeurs } from '../../../jeu/replay/profondeur';
 import { type Saut } from '../../../jeu/replay/rythme';
@@ -72,6 +73,7 @@ export class Replay3D {
     private readonly lecture: LectureRalenti,
     grands: readonly Saut[],
     visuels: Visuels,
+    perso: Perso,
   ) {
     const { images } = lecture;
     const n = partie.niveau;
@@ -91,7 +93,7 @@ export class Replay3D {
     const vus = [bornes[0] - 600, bornes[1] + 600] as const;
     const places = placesDuPublic(n.publics, res, PALETTES[n.ambiance], n.lieu ?? n.ambiance, vus);
     this.foule = new FouleReplay(places, this.textures);
-    this.skateur = new SkateurReplay(res, this.textures);
+    this.skateur = new SkateurReplay(res, this.textures, perso);
     this.lueur = new Lueur(n.ambiance);
     const { scene, rendu } = this.studio;
     const monde = this.foule.groupe;

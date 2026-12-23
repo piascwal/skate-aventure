@@ -16,7 +16,8 @@ import { PHYSIQUE } from '../jeu/reglages';
 import { type Rang, dureeIntro, poseArrivee, poseIntro, rangDe } from '../jeu/sequences';
 import { type Audio } from '../moteur/audio';
 import { animsDe } from '../moteur/banque';
-import { solSous } from '../rendu/kit-rampe';
+import { solSous } from '../jeu/geometrie/support';
+import { Filmeur } from '../rendu/filmeur';
 import { Effets } from '../rendu/effets';
 import { xDessin } from '../rendu/skateur';
 import { type Fantome } from '../rendu/fantomes';
@@ -52,6 +53,8 @@ export interface OptionsSession {
   vitrine?: boolean;
   talents?: Talents;
   perso?: Perso;
+  /** dans l'histoire : l'autre rider, qui suit et filme */
+  filmeur?: Perso;
   /** missions déjà réussies sur ce niveau (sans elles, la partie n'a pas de missions) */
   acquis?: Acquis;
   /** à plusieurs : temps réel (s) depuis le départ ; le chrono le suit même si le téléphone rame ou se met en
@@ -79,6 +82,7 @@ export class Session {
 
   readonly vitrine: boolean;
   readonly perso: Perso;
+  readonly filmeur: Filmeur | null;
   private readonly horloge: (() => number) | null;
   /** tours vus (niveau en boucle : la caméra saute au départ au lieu de traverser le niveau) */
   private tours = 0;
@@ -86,12 +90,13 @@ export class Session {
   constructor(
     niveau: Niveau,
     private readonly audio: Audio,
-    { vitrine = false, talents, perso = MAT, acquis, horloge }: OptionsSession = {},
+    { vitrine = false, talents, perso = MAT, filmeur, acquis, horloge }: OptionsSession = {},
   ) {
     this.vitrine = vitrine;
     this.perso = perso;
     this.horloge = horloge ?? null;
     this.partie = creePartie(niveau, talents, perso.style);
+    this.filmeur = filmeur ? new Filmeur(this.partie, filmeur) : null;
     if (acquis) this.partie.missions = creeSuivi(niveau, acquis);
     const c = this.partie.skateur.corps;
     this.cam = creeCamera(c.x + 60, c.y - 40);
@@ -119,7 +124,7 @@ export class Session {
   /** `troisD` : filmé en 3D si l'appareil le peut ; sinon, avec le dessin du jeu. */
   lanceRalenti(troisD = true): void {
     const images = this.enregistreur.meilleur;
-    this.replay = images ? new Replay(images, this.partie, troisD) : null;
+    this.replay = images ? new Replay(images, this.partie, this.perso, troisD) : null;
   }
 
   arreteRalenti(): void {
@@ -165,6 +170,8 @@ export class Session {
     this.suitHorloge(dt);
     const intro = poseIntro(this.temps);
     if (!intro) majPartie(p, this.vitrine ? entreeVide() : entree, dt);
+    if (intro) this.filmeur?.regarde(p.skateur.corps.x - intro.recul, dt);
+    else this.filmeur?.maj(p, dt);
     if (p.tours !== this.tours) this.reprendAuDepart();
     const sol = p.skateur.corps.sol;
     this.pose =
@@ -328,6 +335,7 @@ export class Session {
       {
         fantomes,
         perso: this.perso,
+        filmeur: this.filmeur,
         ...(course ? { course } : {}),
         hud: !this.vitrine,
         effets: this.effets,

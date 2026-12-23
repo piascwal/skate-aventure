@@ -5,7 +5,7 @@ import { type Trace } from '../jeu/geometrie/trace';
 import { type Vec } from '../jeu/geometrie/vecteur';
 import { type ImageRognee } from '../moteur/images';
 import { type Ressources } from '../moteur/banque';
-import { solSous } from './kit-rampe';
+import { solSous } from '../jeu/geometrie/support';
 import { UNITE_PAR_PIXEL } from './pixels';
 import { type Cadre, visibleX } from './vue';
 

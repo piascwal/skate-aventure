@@ -1,12 +1,15 @@
 /* Les moves à deux : à chaque relais, les deux riders se rejoignent en l'air et font un geste ensemble (tape dans la
    main, accolade, dos à dos…). Chaque move est une figure du combo, avec son nom et ses points. On les voit tous
    avant d'en revoir un, et jamais deux fois le même de suite. Règles pures, sans dessin.
-   Chaque geste est la moitié du move (planche `p8_skate_duo` de la banque) : le dessin met les deux face à face. */
+   Chaque geste est la moitié du move (planche `p8_skate_duo_corps` de la banque) : le dessin met les deux face à face. */
+import { type JeuDePlanches } from './duo-planches';
 import { tireDuSac } from './sac';
 
 export interface Geste {
   anim: string;
   image: number;
+  /** l'image n'a pas de planche : le jeu la dessine, et elle bouge (`duo-planches.ts`) */
+  planche?: boolean;
 }
 
 /** L'autre est devant et lui fait face, derrière et lui tourne le dos, ou à côté dans le même sens. */
@@ -28,8 +31,8 @@ export interface Move {
 
 /** Les deux font le même geste, dessiné pour chacun dans la banque. */
 const ensemble = (nom: string): Move['gestes'] => ({
-  mat: { anim: `p8_sk_duo_${nom}`, image: 0 },
-  'mar-1': { anim: `p8_sk_duo_${nom}`, image: 0 },
+  mat: { anim: `p8_sk_duo_corps_${nom}`, image: 0, planche: true },
+  'mar-1': { anim: `p8_sk_duo_corps_${nom}`, image: 0, planche: true },
 });
 
 export const MOVES: readonly Move[] = [
@@ -48,7 +51,8 @@ export const MOVES: readonly Move[] = [
   {
     // MAT porte la planche de son fils, et son fils dessus ; un peu plus bas que le saut, pour rester sous le score
     ...{ id: 'human-elevator', nom: 'HUMAN ELEVATOR', place: 'cote', ecart: 0, contact: 34 },
-    ...{ couleur: '#8aff5a', gestes: ensemble('porte') },
+    ...{ couleur: '#8aff5a' },
+    gestes: { mat: ensemble('porte').mat!, 'mar-1': { anim: 'p8_sk_duo_porte', image: 0 } },
     monte: { mat: -12, 'mar-1': 35 },
   },
   {
@@ -66,7 +70,10 @@ export const MOVES: readonly Move[] = [
   {
     ...{ id: 'poster-pose', nom: 'POSTER POSE', place: 'cote', ecart: 34, contact: 30 },
     ...{ couleur: '#c08aff' },
-    gestes: { mat: { anim: 'p8_sk_fete', image: 0 }, 'mar-1': { anim: 'p8_sk_indy', image: 1 } },
+    gestes: {
+      mat: { anim: 'p8_victoire', image: 1, planche: true },
+      'mar-1': { anim: 'p8_victoire', image: 1, planche: true },
+    },
   },
 ];
 
@@ -78,15 +85,17 @@ export const TEMPS_MOVE = {
   fin: 0.44,
 } as const;
 
-/** Au contact, le temps se fige puis repart : facteur appliqué au jeu, d'après le temps réel depuis le contact (s). */
+/** Au contact, le temps se fige, le temps de lire le geste, puis repart : facteur appliqué au jeu, d'après le temps réel depuis le contact (s). */
 export function ralentiDuMove(depuis: number): number {
-  if (depuis < 0.09) return 0.06;
-  if (depuis < 0.3) return 0.35;
-  return Math.min(1, 0.35 + (depuis - 0.3) * 5);
+  if (depuis < 0.3) return 0.05;
+  if (depuis < 0.55) return 0.3;
+  return Math.min(1, 0.3 + (depuis - 0.55) * 5);
 }
 
 export interface MoveEnCours {
   move: Move;
+  /** ce que font les planches pendant ce temps */
+  jeu: JeuDePlanches;
   temps: number;
 }
 

@@ -4,6 +4,7 @@
 import { type Pose, poseFigure } from '../jeu/animation';
 import { type Duo } from '../jeu/duo';
 import { type Move, TEMPS_MOVE } from '../jeu/duo-moves';
+import { plancheDuMove } from '../jeu/duo-planches';
 import { borne, rapprocheAngle } from '../jeu/geometrie/vecteur';
 import { type Partie } from '../jeu/partie';
 import { type Perso } from '../jeu/persos/types';
@@ -54,6 +55,8 @@ export class VueDuo {
   private rel: Point = { x: 0, y: 0 };
   /** temps depuis le relais (s de jeu) */
   depuis = 99;
+  /** temps réel depuis le contact (s) */
+  contact = 99;
   private vu = 0;
   private ici: Placement = { x: 0, y: 0, angle: 0, sens: 1 };
 
@@ -105,10 +108,14 @@ export class VueDuo {
   }
 
   private poseMove(perso: Perso): Pose | null {
-    const geste = this.duo.move?.move.gestes[perso.id];
-    if (!geste) return null;
+    const { move: m, contact, autre, numero } = this.duo;
+    const geste = m?.move.gestes[perso.id];
+    if (!m || !geste) return null;
     const { anim, image } = geste;
-    return { anim, images: [image], cle: `move-${this.duo.numero}`, boucle: false, horsPlanche: false };
+    const pose: Pose = { anim, images: [image], cle: `move-${numero}`, boucle: false, horsPlanche: false };
+    if (!geste.planche) return pose;
+    const depuis = contact ? this.contact : 0;
+    return { ...pose, planche: plancheDuMove(m.jeu, m.move, depuis, perso.id === autre.id) };
   }
 
   /** Le rider que l'on joue, pendant le move, ou les deux dans la même image ; null : il fait ses figures. */

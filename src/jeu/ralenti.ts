@@ -3,7 +3,10 @@
    encaissé et bat le record de la partie, il devient le meilleur, avec une seconde de plus pour la
    réception. Rien n'est dessiné pendant la partie : le coût est négligeable. */
 
-export interface ImageRalenti {
+/** Un rider sur une image : où il est, et sa pose. */
+export interface EtatRalenti {
+  /** personnage (celui de la partie si absent) */
+  perso?: string;
   x: number;
   y: number;
   angle: number;
@@ -14,6 +17,11 @@ export interface ImageRalenti {
   /** planche dessinée en code (numéro du mouvement, 0 = aucune) et où en est son mouvement */
   planche: number;
   progres: number;
+}
+
+export interface ImageRalenti extends EtatRalenti {
+  /** en duo : l'autre rider, quand il vole à côté */
+  ami?: EtatRalenti;
   camX: number;
   camY: number;
   /** hauteur du sol suivie par le fond */

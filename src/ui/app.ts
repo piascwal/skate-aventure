@@ -294,6 +294,7 @@ export class App {
     const entree = enPause ? entreeVide() : lues;
     if (this.etat === 'histoire') return this.histoire?.maj(dt);
     this.session.maj(entree, dt, vuePour(this.ecran.largeur, this.ecran.hauteur).vue);
+    this.tactile.relais(this.session.relais, this.visuels.res);
     solo.enregistreMissions(this.progres, this.session);
     if (this.multi && this.etat !== 'salon') this.majCourse(this.multi, dt);
     if ((this.etat === 'jeu' || enPause) && this.session.resultatPret) this.fin();

@@ -96,6 +96,8 @@ export interface Niveau {
   boucle?: boolean;
   /** contest de tricks : plusieurs runs notés par le jury (la note remplace le total) */
   contest?: ReglesContest;
+  /** les deux riders y roulent en duo : on passe de l'un à l'autre en plein combo (histoire) */
+  duo?: boolean;
   /** scène en hauteur dessinée sous les tracés, avec le public devant (contest) */
   scene?: Scene;
   /** temps de référence (s) : en dessous, bonus de temps */

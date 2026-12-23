@@ -20,7 +20,7 @@ import { FondReplay } from './fond';
 import { FouleReplay } from './foule';
 import { Lueur } from './lueur';
 import { Percee } from './percee';
-import { SkateurReplay } from './skateur';
+import { RidersReplay } from './riders';
 import { TerrainReplay } from './terrain';
 
 const DEGRE = Math.PI / 180;
@@ -55,7 +55,7 @@ export class Replay3D {
   private readonly dalles: Dalles;
   private readonly eclats = new Eclats();
   private readonly percee = new Percee();
-  private readonly skateur: SkateurReplay;
+  private readonly skateur: RidersReplay;
   private readonly lueur: Lueur;
   private avant = -1;
   private ferveur = 0.3;
@@ -93,7 +93,7 @@ export class Replay3D {
     const vus = [bornes[0] - 600, bornes[1] + 600] as const;
     const places = placesDuPublic(n.publics, res, PALETTES[n.ambiance], n.lieu ?? n.ambiance, vus);
     this.foule = new FouleReplay(places, this.textures);
-    this.skateur = new SkateurReplay(res, this.textures, perso);
+    this.skateur = new RidersReplay(images, res, this.textures, perso);
     this.lueur = new Lueur(n.ambiance);
     const { scene, rendu } = this.studio;
     const monde = this.foule.groupe;
@@ -118,13 +118,8 @@ export class Replay3D {
   /** Un peu de préparation à chaque image de l'écran ; vrai quand le replay peut commencer sans à-coup. */
   prepare(largeur: number, hauteur: number): boolean {
     const { images } = this.lecture;
-    for (let n = 0; n < POSES_PAR_IMAGE && this.posees < images.length; this.posees++) {
-      const [a, b] = [images[this.posees]!, images[this.posees - 1]];
-      if (b && a.anim === b.anim && a.image === b.image && a.planche === b.planche && a.progres === b.progres)
-        continue;
-      this.skateur.prepare(a);
-      n++;
-    }
+    for (let n = 0; n < POSES_PAR_IMAGE && this.posees < images.length; this.posees++)
+      if (this.skateur.prepare(images[this.posees]!, images[this.posees - 1])) n++;
     if (this.posees < images.length) return false;
     for (let s = 0; s <= PRET; s += PAS_PRET) if (!this.prepareDalles(s, DALLES_PAR_IMAGE)) return false;
     if (!this.chaud) {
@@ -137,7 +132,7 @@ export class Replay3D {
   /** Une image à blanc : la carte graphique reçoit tout avant que le replay commence. */
   private chauffe(): void {
     for (const t of this.textures.toutes) this.studio.rendu.initTexture(t);
-    this.skateur.chauffe(this.lecture.images[0]!);
+    this.skateur.chauffe(this.lecture.images);
     this.studio.image();
     this.recommence();
     this.chaud = true;

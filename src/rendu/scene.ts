@@ -15,6 +15,7 @@ import { type Filmeur } from './filmeur';
 import { dessineAiguillages } from './aiguillages';
 import { dessineAura } from './aura';
 import { etalonneLieu, voileDuLieu } from './etalonnage-lieu';
+import { dessineAstuceDuo } from './duo';
 import { dessineBoule } from './boule';
 import { dessineRafale } from './rafale';
 import { dessineFond } from './fond';
@@ -57,8 +58,8 @@ export interface Extras {
   effets: Effets | null;
   /** excitation du public (0 à 1) */
   ferveur: number;
-  /** ralenti du meilleur combo : le skateur enregistré remplace celui de la partie */
-  ralenti?: Fantome;
+  /** ralenti du meilleur combo : le skateur enregistré (et l'autre, en duo) remplace celui de la partie */
+  ralenti?: readonly Fantome[];
   /** personnage du joueur (MAT si absent) */
   perso?: Perso;
   /** dans l'histoire : l'autre rider, derrière le joueur */
@@ -70,18 +71,25 @@ export interface Extras {
 /** Le skateur de la partie, ou celui du ralenti à sa place. */
 function joueur(c: Cadre, p: Partie, pose: Pose, lecteur: Lecteur, v: Visuels, x: Extras): void {
   const { ralenti, perso = MAT } = x;
-  if (ralenti) return dessineFantomes(c.ctx, [ralenti], v.res, true);
-  x.filmeur?.dessine(c.ctx, v.res, MAT.id);
+  if (ralenti) return dessineFantomes(c.ctx, ralenti, v.res, true);
+  x.filmeur?.dessine(c.ctx, v.res);
+  // au relais du duo, il arrive de la place de l'autre
+  const { corps } = p.skateur;
+  const { x: x0, y: y0 } = corps;
+  const d = x.filmeur?.decalage;
+  if (d) Object.assign(corps, { x: x0 + d.x, y: y0 + d.y });
   dessineAura(c, p);
   dessineSkateur(c.ctx, p.skateur, pose, lecteur, v.res, c.temps, perso);
   dessineBoule(c, p);
   dessineRafale(c, p);
+  Object.assign(corps, { x: x0, y: y0 });
 }
 
 /** Score, chrono, combo et, pour un contest, la note du jury. */
 function interfaceDuJeu(c: Cadre, p: Partie, v: Visuels, course?: readonly Concurrent[]): void {
   const kit = v.res.props.get('hud-skate');
   dessineHud(c, p, v.icones, kit ? (cc, pp) => dessineHudKit(cc, pp, kit) : undefined);
+  dessineAstuceDuo(c, p);
   if (p.contest) dessineContest(c, p.contest);
   if (p.missions) dessineMissions(c, p.missions, p.contest !== null);
   if (course) dessineCourse(c, course);

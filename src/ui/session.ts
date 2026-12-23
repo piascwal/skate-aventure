@@ -1,6 +1,7 @@
 /* Une partie en cours à l'écran : intro, jeu, arrivée ; caméra, animation, sons et effets. */
 import { type Pose, poseDe } from '../jeu/animation';
 import { type Camera, creeCamera, majCamera, vuePour } from '../jeu/camera';
+import { creeDuo, relaisPossible } from '../jeu/duo';
 import { type EntreeJeu, entreeVide } from '../jeu/entree';
 import { creeSuivi } from '../jeu/missions/suivi';
 import { type Acquis } from '../jeu/missions/types';
@@ -8,7 +9,7 @@ import { type Niveau } from '../jeu/niveaux/types';
 import { type Resultat } from '../jeu/modes';
 import { MAT } from '../jeu/persos';
 import { type Perso } from '../jeu/persos/types';
-import { type Partie, type Son, bilan, creePartie, majPartie } from '../jeu/partie';
+import { type Partie, bilan, creePartie, majPartie } from '../jeu/partie';
 import { type Talents } from '../jeu/progression';
 import { numeroMouvement } from '../jeu/planches';
 import { Enregistreur } from '../jeu/ralenti';
@@ -26,6 +27,7 @@ import { Lecteur } from '../rendu/lecteur';
 import { type Visuels, dessineJeu } from '../rendu/scene';
 import { type Cadre } from '../rendu/vue';
 import { Replay } from './replay';
+import { effetDe } from './effets-jeu';
 import { joueSon } from './sons';
 
 /** Le résultat est affiché un peu après l'arrivée. */
@@ -81,7 +83,7 @@ export class Session {
   private figuresVues = 0;
 
   readonly vitrine: boolean;
-  readonly perso: Perso;
+  private readonly depart: Perso;
   readonly filmeur: Filmeur | null;
   private readonly horloge: (() => number) | null;
   /** tours vus (niveau en boucle : la caméra saute au départ au lieu de traverser le niveau) */
@@ -93,9 +95,10 @@ export class Session {
     { vitrine = false, talents, perso = MAT, filmeur, acquis, horloge }: OptionsSession = {},
   ) {
     this.vitrine = vitrine;
-    this.perso = perso;
+    this.depart = perso;
     this.horloge = horloge ?? null;
     this.partie = creePartie(niveau, talents, perso.style);
+    if (niveau.duo && filmeur) this.partie.duo = creeDuo(perso, filmeur);
     this.filmeur = filmeur ? new Filmeur(this.partie, filmeur) : null;
     if (acquis) this.partie.missions = creeSuivi(niveau, acquis);
     const c = this.partie.skateur.corps;
@@ -103,6 +106,16 @@ export class Session {
     this.sol = niveau.scene?.plancher ?? c.y;
     this.pose = poseDe(this.partie.skateur, niveau.ambiance);
     if (vitrine) this.temps = dureeIntro;
+  }
+
+  /** Le rider que l'on joue (en duo, il change à chaque relais). */
+  get perso(): Perso {
+    return this.partie.duo?.actif ?? this.depart;
+  }
+
+  /** En duo : celui qui peut prendre le relais maintenant. */
+  get relais(): Perso | null {
+    return !this.enIntro && relaisPossible(this.partie) ? this.partie.duo!.autre : null;
   }
 
   get enIntro(): boolean {
@@ -124,7 +137,8 @@ export class Session {
   /** `troisD` : filmé en 3D si l'appareil le peut ; sinon, avec le dessin du jeu. */
   lanceRalenti(troisD = true): void {
     const images = this.enregistreur.meilleur;
-    const filmeur = this.filmeur?.perso.nom ?? null;
+    // un combo à deux : personne ne filme
+    const filmeur = images?.some((i) => i.ami) ? null : (this.filmeur?.perso.nom ?? null);
     this.replay = images ? new Replay(images, this.partie, this.perso, filmeur, troisD) : null;
   }
 
@@ -143,6 +157,7 @@ export class Session {
     const p = this.partie;
     if (this.vitrine || this.enIntro || p.arrivee !== null) return;
     const v = this.etatVisible();
+    const ami = this.visuels && this.filmeur?.etatEnDuo(this.visuels.res);
     const record = p.meilleurCombo > this.recordCombo;
     this.recordCombo = p.meilleurCombo;
     const { sol } = p.skateur.corps;
@@ -152,6 +167,8 @@ export class Session {
     this.enregistreur.enregistre(
       {
         ...v,
+        perso: this.perso.id,
+        ...(ami ? { ami } : {}),
         camX: this.cam.x,
         camY: this.cam.y,
         sol: this.sol,
@@ -244,48 +261,10 @@ export class Session {
     }
   }
 
-  /** Effet visuel de chaque son du jeu (réception, chute, étoile…). */
-  private effetDe(s: Son): void {
-    const sk = this.partie.skateur;
-    const c = sk.corps;
-    const e = this.effets;
-    if (s === 'reception' || s === 'ollie') e.emet('poussiere', c.x, c.y, s === 'ollie' ? 5 : 10, c.sens);
-    if (s === 'chute') {
-      e.emet('poussiere', c.x, c.y, 18, c.sens);
-      this.cam.secousse = 6;
-    }
-    if (s === 'parfait') {
-      e.emet('eclat', c.x, c.y - 24, 16);
-      e.eclair = 0.35;
-    }
-    if (s === 'etoile' || s === 'ressort' || s === 'boost') e.emet('eclat', c.x, c.y - 24, 6);
-    if (s === 'objet') e.emet('eclat', c.x, c.y - 24, 20);
-    if (s === 'mission') {
-      e.emet('confetti', c.x, c.y - 60, 30);
-      e.eclair = 0.3;
-    }
-    if (s === 'acclamation') {
-      e.emet('confetti', c.x, c.y - 60, 40);
-      this.cam.secousse = 2.5;
-    }
-    if (s === 'paf' || s === 'perte') this.cam.secousse = 4;
-    if (s === 'trick') this.enchaine();
-  }
-
-  /** Figure ajoutée à un combo : plus il est long, plus ça secoue et ça brille. */
-  private enchaine(): void {
-    const n = this.partie.skateur.tricks.combo.elements.length;
-    if (n < 2) return;
-    const c = this.partie.skateur.corps;
-    this.effets.emet('eclat', c.x, c.y - 24, Math.min(24, 4 + n * 3));
-    this.cam.secousse = Math.max(this.cam.secousse, Math.min(5, 0.8 + n * 0.6));
-    if (n >= 4) this.effets.eclair = Math.max(this.effets.eclair, Math.min(0.3, 0.06 * n));
-  }
-
   private sons(vitesse: number): void {
     for (const s of this.partie.sons) {
       joueSon(this.audio, s);
-      this.effetDe(s);
+      effetDe(s, this.partie, this.effets, this.cam);
     }
     this.partie.sons.length = 0;
     const roule = this.partie.skateur.corps.sol !== null && !this.vitrine;
@@ -297,10 +276,11 @@ export class Session {
   /** Où en est le skateur, pour les autres joueurs (pendant l'intro, il arrive à pied). */
   etatVisible(): EtatVisible {
     const c = this.partie.skateur.corps;
+    const d = this.filmeur?.decalage;
     const a = this.visuels && animsDe(this.visuels.res, this.perso.id).get(this.pose.anim);
     return {
-      x: xDessin(c, this.pose) - (poseIntro(this.temps)?.recul ?? 0),
-      y: c.y,
+      x: xDessin(c, this.pose) - (poseIntro(this.temps)?.recul ?? 0) + (d?.x ?? 0),
+      y: c.y + (d?.y ?? 0),
       angle: this.pose.droite ? 0 : c.angle,
       sens: c.sens,
       anim: this.pose.anim,

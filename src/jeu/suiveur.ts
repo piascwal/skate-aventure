@@ -16,6 +16,8 @@ export const SUIVEUR = {
   chanceLoin: 0.28,
   dureePres: [2.5, 5.5],
   dureeLoin: [1.2, 2.4],
+  /** en duo, il ne traîne jamais */
+  duo: [48, 85],
   /** jamais plus près que ça du joueur */
   mini: 34,
   /** accélération et freinage au sol ; loin derrière, il met le paquet */
@@ -79,6 +81,8 @@ export interface Suiveur {
   vitesse: number;
   /** posté à cet endroit (contest) : il filme sans bouger */
   poste: boolean;
+  /** en duo : toujours sur les talons du joueur, prêt à prendre le relais */
+  duo: boolean;
   chemin: Pas[];
   d: number;
   ecart: number;
@@ -145,6 +149,7 @@ export function creeSuiveur(
     numero: 0,
     vitesse: 0,
     poste,
+    duo: false,
     chemin: [],
     d: 0,
     ecart: SUIVEUR.pres[0],
@@ -209,8 +214,9 @@ function iciEtOubli(s: Suiveur): Pas {
 function changeDEcart(s: Suiveur, dt: number): void {
   s.resteEcart -= dt;
   if (s.resteEcart > 0) return;
-  const loin = s.ecart < SUIVEUR.loin[0] && s.tire() < SUIVEUR.chanceLoin;
-  s.ecart = entre(loin ? SUIVEUR.loin : SUIVEUR.pres, s.tire());
+  const pres = s.duo ? SUIVEUR.duo : SUIVEUR.pres;
+  const loin = !s.duo && s.ecart < SUIVEUR.loin[0] && s.tire() < SUIVEUR.chanceLoin;
+  s.ecart = entre(loin ? SUIVEUR.loin : pres, s.tire());
   s.resteEcart = entre(loin ? SUIVEUR.dureeLoin : SUIVEUR.dureePres, s.tire());
 }
 

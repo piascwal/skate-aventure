@@ -74,7 +74,7 @@ export class Replay {
         hud: false,
         effets: null,
         ferveur: 1,
-        ralenti: { ...f, nom: '', perso: this.perso.id },
+        ralenti: [...(f.ami ? [f.ami] : []), f].map((r) => ({ perso: this.perso.id, ...r, nom: '' })),
       });
     const { noms, enPause, filme } = this.lecture;
     const haut = dessineComboRalenti(c, noms, enPause);

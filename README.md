@@ -183,6 +183,21 @@ pas ses détours. Sur la mini-rampe du contest, il filme depuis le plateau.
 Ses images sont celles de son skate habituel (`rendu/filmeur.ts`), jusqu'à ce que la banque ait la planche
 `p8_skate_filme` (caméra dans les mains, prompt dans l'atelier) : elle sert alors toute seule.
 
+### Le duo (essai, Marseille seulement)
+
+Un niveau marqué `duo` (`Niveau.duo`) se joue à deux riders, en histoire (`jeu/duo.ts`, dessin `rendu/duo.ts`) :
+
+- **Relais** : Saut appuyé EN L'AIR, une fois par saut. L'autre arrive, ils se croisent en se tapant dans la main, et
+  le combo continue (« TAG ») avec les figures de celui qui arrive. Un petit rebond (`DUO.rebond`) laisse le temps d'un
+  flip, sauf quand la trajectoire est réglée d'avance (ressort, rampe verticale, voltige). Un grab est lâché, un flip se
+  finit d'abord, une longue figure est coupée au bout de `DUO.patience`. À moins de `DUO.tropTard` du sol, Saut prépare le saut suivant.
+- **Figure à deux** : jusqu'à la réception, ils volent côte à côte. La figure suivante se fait à deux : la sienne, et
+  la dernière de l'autre (« MELON X KICKFLIP »), ou la même (« TWIN KICKFLIP »). Points × 1,5, et une figure de plus.
+- Pas de bouton en plus : sur écran tactile, le bouton Saut montre le portrait de l'autre quand le relais est possible.
+- L'autre ne filme pas : il roule sur les talons du joueur, les mains libres. Un combo à deux se revoit à deux
+  (`ImageRalenti.ami`), sans viseur.
+- La physique et la caméra restent sur le joueur : seul le dessin change de rider. Jamais de duo à plusieurs.
+
 ### Les missions
 
 `src/jeu/missions/` : neuf par niveau (huit au hangar et au contest, qui n'ont pas d'arrivée). Trois paliers de score

@@ -13,6 +13,7 @@ const n = (t: number, freq: number, duree: number, extra: Partial<Note> = {}): N
 const BRUITAGES: Partial<Record<Son, readonly Note[]>> = {
   ollie: [n(0, 220, 0.08, { vers: 520, volume: 0.25 })],
   trick: [n(0, 660, 0.06, { vers: 990, onde: 'triangle', volume: 0.2 })],
+  tag: [n(0, 587, 0.05), n(0.05, 880, 0.05), n(0.1, 1175, 0.16, { onde: 'triangle' })],
   parfait: [n(0, 784, 0.08), n(0.08, 1047, 0.08), n(0.16, 1319, 0.14)],
   banque: [n(0, 523, 0.07), n(0.07, 659, 0.07), n(0.14, 784, 0.07), n(0.21, 1047, 0.18)],
   etoile: [n(0, 1319, 0.05, { volume: 0.18 }), n(0.05, 1976, 0.12, { volume: 0.18 })],
@@ -53,6 +54,8 @@ function acclame(audio: Audio): void {
 
 export function joueSon(audio: Audio, son: Son): void {
   if (son === 'reception') return audio.souffle(0.12, 400, 0.35);
+  // une claque dans la main
+  if (son === 'tag') audio.souffle(0.07, 2200, 0.5);
   if (son === 'acclamation') return acclame(audio);
   if (son === 'chute') {
     audio.souffle(0.35, 250, 0.5);

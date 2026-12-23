@@ -9,7 +9,7 @@ import { type Mouvement } from './planches';
 import { TRICKS } from './reglages';
 import { type Skateur } from './skateur';
 import { etapeA } from './tricks/composees';
-import { dureeFlip } from './tricks/figures';
+import { type Figure, dureeFlip } from './tricks/figures';
 
 export interface Pose {
   anim: string;
@@ -63,25 +63,25 @@ function poseSpeciale(d: DefTrick, temps: number): Pose {
   });
 }
 
+/** Pose d'une figure en l'air ; `cle` la distingue de la précédente, `duree` : celle d'un flip. */
+export function poseFigure(f: Figure, cle: string, duree: number): Pose {
+  const { def } = f;
+  if (def.famille === 'special') return poseSpeciale(def, f.temps);
+  if (def.famille === 'flip') {
+    if (def.etapes) return poseComposee(def.etapes, f.temps / duree, cle);
+    const fps = def.images.length / TRICKS.dureeFlip;
+    return pose(def.anim, false, { images: def.images, fps, cle });
+  }
+  return pose(def.anim, false, { images: f.tenu ? def.images : [2], cle: `${def.id}-${f.tenu}` });
+}
+
 function poseEnLAir(sk: Skateur): Pose {
   if (sk.handplant > 0) {
     const image = imageHandplant(sk);
     return pose(HANDPLANT.anim, false, { images: [image], cle: `handplant-${image}` });
   }
   const f = sk.tricks.figure;
-  if (f) {
-    if (f.def.famille === 'special') return poseSpeciale(f.def, f.temps);
-    if (f.def.famille === 'flip') {
-      const cle = `${f.def.id}-${sk.tricks.combo.elements.length}`;
-      if (f.def.etapes) return poseComposee(f.def.etapes, f.temps / dureeFlip(sk.tricks), cle);
-      return pose(f.def.anim, false, {
-        images: f.def.images,
-        fps: f.def.images.length / TRICKS.dureeFlip,
-        cle,
-      });
-    }
-    return pose(f.def.anim, false, { images: f.tenu ? f.def.images : [2], cle: `${f.def.id}-${f.tenu}` });
-  }
+  if (f) return poseFigure(f, `${f.def.id}-${sk.tricks.combo.elements.length}`, dureeFlip(sk.tricks));
   if (sk.propulse) return pose('p8_sk_boneless', false, { images: [1, 2] });
   if (sk.depuisDecollage < 0.3) return pose('p8_sk_ollie', false, { images: [1, 2, 3], cle: 'ollie' });
   return pose('p8_sk_ollie', false, { images: [3], cle: 'en-l-air' });

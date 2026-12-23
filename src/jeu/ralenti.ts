@@ -3,6 +3,7 @@
    encaissé et bat le record de la partie, il devient le meilleur, avec une seconde de plus pour la
    réception. Rien n'est dessiné pendant la partie : le coût est négligeable. */
 
+import { type EcartPlanche } from './duo-planches';
 import { type Perso } from './persos/types';
 import { A_DEUX_CORPS } from './tandem';
 
@@ -20,6 +21,8 @@ export interface EtatRalenti {
   /** planche dessinée en code (numéro du mouvement, 0 = aucune) et où en est son mouvement */
   planche: number;
   progres: number;
+  /** la planche s'éloigne des pieds (move à deux) */
+  ecart?: EcartPlanche;
 }
 
 export interface ImageRalenti extends EtatRalenti {

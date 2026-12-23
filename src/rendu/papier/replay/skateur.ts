@@ -64,11 +64,16 @@ export class SkateurReplay {
     if (!x) return;
     this.textures.case(x.a, x.image);
     const m = mouvementDe(i.planche);
-    if (m) this.decoupePlanche(x.a, x.image, m, i.progres);
+    if (m) this.decoupePlanche(x.a, x.image, m, i);
   }
 
-  private decoupePlanche(a: Anim, image: number, m: NonNullable<ReturnType<typeof mouvementDe>>, p: number) {
-    const { grille, cle, x, y } = planchePour(a, image, m, p, this.perso.planche);
+  private decoupePlanche(
+    a: Anim,
+    image: number,
+    m: NonNullable<ReturnType<typeof mouvementDe>>,
+    i: EtatRalenti,
+  ) {
+    const { grille, cle, x, y } = planchePour(a, image, m, i.progres, this.perso.planche, i.ecart);
     return { d: this.textures.dessin(`planche-${cle}`, () => grille), x, y };
   }
 
@@ -104,7 +109,7 @@ export class SkateurReplay {
     const m = mouvementDe(i.planche);
     this.planche.visible = m !== null;
     if (!m) return;
-    const p = this.decoupePlanche(x.a, x.image, m, i.progres);
+    const p = this.decoupePlanche(x.a, x.image, m, i);
     this.pose(this.planche, p.d, p.d.largeur, p.d.hauteur);
     this.planche.position.set(p.x, -p.y, i.sens === 1 ? -0.4 : 0.4);
   }

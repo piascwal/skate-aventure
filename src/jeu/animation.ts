@@ -5,6 +5,7 @@ import { type DefTrick, type Etape } from './tricks/catalogue';
 import { WALLRIDE } from './mur';
 import { HANDPLANT, imageHandplant } from './handplant';
 import { type Ambiance } from './niveaux/types';
+import { type EcartPlanche } from './duo-planches';
 import { type Mouvement } from './planches';
 import { TRICKS } from './reglages';
 import { type Skateur } from './skateur';
@@ -25,7 +26,7 @@ export interface Pose {
   /** l'image se dessine droite contre le mur (sa planche y est déjà collée), sans suivre la pente */
   droite?: boolean;
   /** planche dessinée en code sous les pieds (figure composée), et où en est son mouvement (0 à 1) */
-  planche?: { mouvement: Mouvement; progres: number };
+  planche?: { mouvement: Mouvement; progres: number; ecart?: EcartPlanche };
 }
 
 /** une pose composée à deux images (panique, électrocuté…) les alterne à cette cadence */

@@ -2,6 +2,8 @@
    (deux étages), le parvis et ses trois volées de marches, les immeubles qu'on gravit de ressort en
    ressort (la rue continue dessous), la place du marché et son double looping, puis la demi-lune et
    l'arrivée. Mobilier de rue illustré (niveau2-rue.ts), murs d'immeubles (murs.ts). */
+import { escalesDeLaVille } from './escales';
+import { LONGUEUR_BOUQUET } from './bouquets';
 import { Tortue } from '../geometrie/tortue';
 import { type Trace } from '../geometrie/trace';
 import { type Vec } from '../geometrie/vecteur';
@@ -50,7 +52,7 @@ function plan(k: Constructeur): Plan {
   t.droit(9200).bosse(400, 60).droit(700);
   t.boucle(125).droit(220).boucle(125).droit(500).pente(400, -80, 100);
   const pl = t.position.x;
-  t.droit(8200);
+  t.droit(8200 + LONGUEUR_BOUQUET);
   return { sol: k.ajoute(t, 'sol'), avenue, marches: m, immeubles: imm, place: pl };
 }
 
@@ -125,6 +127,7 @@ export function niveau2(): Niveau {
   immeubles(k, p.sol, p.immeubles);
   place(k, p.sol, p.place);
   lignesDeLaVille(k);
+  escalesDeLaVille(k);
   return k.niveau({
     numero: 3,
     nom: 'BARCELONE',
@@ -132,7 +135,7 @@ export function niveau2(): Niveau {
     lieu: 'ville',
     depart: p.sol,
     deck: true,
-    tempsReference: 220,
+    tempsReference: 228,
     paliers: [18000, 38000, 65000],
   });
 }

@@ -349,9 +349,19 @@ enchaîner : `voute` (plafond pris vers l'avant, « SKY ARCH »), `creux` (« SK
 suivante) et `boucleVolante` (looping suspendu pris à la verticale, « SKY LOOP ») ; `palier` pose la plateforme où
 l'on retombe. Chaque vol est réglé d'avance (`Trace.envol` : vitesse, rotation, trajectoire guidée) et la piste
 suivante est posée là où il arrive. Trop lent (`mini`), on sort comme d'une rampe et l'on retombe sur le sol, qui
-continue toujours dessous ; joystick vers le bas : on n'y monte pas. Le combo n'est pas encaissé d'une piste à
-l'autre. Où : port (avant le phare), ville (après l'avenue), plage (grand huit, bassins : `plage-grand-huit.ts`),
-The Big One (`big-one-tour.ts`), San Francisco (`san-francisco-rues.ts`), FISE (`fise-ciel.ts`).
+continue toujours dessous ; joystick vers le bas : on n'y monte pas. Avec l'accès `'toujours'`, le tremplin est sur
+le chemin : on le prend sans rien choisir. Le combo n'est pas encaissé d'une piste à l'autre.
+
+**Enchaînements** (`niveaux/enchainements.ts`) : des modules suspendus séparés par des vides où l'on place un trick ou un
+relais. Le départ de chaque vol est réglé (`envol.libre` : même vitesse, même pente), puis le joueur est libre.
+`marche` (« SKY STEP », avec une barre si l'on veut), `serpent` (« SKY SNAKE », piste en vagues), `jumelles` (« SKY TWIN »,
+deux loopings) et `fusee` (« SKY ROCKET », un looping qui recrache vers le haut). Les plats sont longs : un relais au
+dernier moment rallonge le vol et l'on s'y pose quand même (`tests/enchainements.test.ts`).
+Où : `niveaux/bouquets.ts` finit chaque niveau à traverser par un long enchaînement, sur le chemin et différent
+partout ; `niveaux/escales.ts` en sème de plus courtes au sol et sur les lignes hautes ; plus celles d'origine : port,
+ville, `plage-grand-huit.ts`, `big-one-tour.ts`, `san-francisco-rues.ts`, `fise-ciel.ts`. Pas au hangar ni au contest.
+`tests/lignes.test.ts` vérifie que qui tient juste la droite en prend au moins 8 par niveau, et que chaque tremplin,
+lancé ou presque arrêté, mène à la sienne.
 
 **Rails** (`rendu/rails.ts`) : dessinés avec le kit `kit-rail` de la banque (tube répété le long de la barre,
 colliers, poteaux étirés jusqu'au support donné par `appui`). Les pièces neutres sont teintées selon l'ambiance

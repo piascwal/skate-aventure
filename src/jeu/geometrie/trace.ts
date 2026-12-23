@@ -15,6 +15,8 @@ export interface Envol {
   mini: number;
   /** trajectoire fixée jusqu'à la réception (la flèche n'y change rien) */
   guide: boolean;
+  /** vol à tricks entre deux modules : même départ pour tous, puis le joueur est libre (tricks, relais) */
+  libre?: boolean;
   /** rotation du corps pendant le vol (radians), et sa durée */
   tour: number;
   duree: number;

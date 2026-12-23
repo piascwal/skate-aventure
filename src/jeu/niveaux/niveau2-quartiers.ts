@@ -1,5 +1,6 @@
 /* Niveau 2, seconde moitié : les immeubles (murs gravis de ressort en ressort, toits reliés par des sauts
    nommés, la rue continue dessous), puis la place du marché, la demi-lune et l'arrivée. */
+import { LONGUEUR_BOUQUET, bouquetDeLaVille } from './bouquets';
 import { Tortue } from '../geometrie/tortue';
 import { type Trace } from '../geometrie/trace';
 import { type Constructeur } from './constructeur';
@@ -74,6 +75,7 @@ export function place(k: Constructeur, sol: Trace, x: number): void {
   k.pnj('skateur', sol, x + 2000, x + 2400);
   k.pnj('roller', sol, x + 3500, x + 3800);
   k.boost(sol, fin - 200);
+  bouquetDeLaVille(k, sol, sol.points[sol.points.length - 1]!.x - LONGUEUR_BOUQUET - 200);
   arrivee(k, sol);
 }
 

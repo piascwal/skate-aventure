@@ -3,6 +3,8 @@
    la jetée en planches (barres-garde-corps, trous à sauter, la plus rapide). Ensuite le pipe (deux loopings
    enchaînés qu'on ne passe qu'avec assez de vitesse), le grand huit (plage-grand-huit.ts), les vagues de béton et la tour du sauveteur (ressort,
    barre en hauteur), puis l'arrivée devant la foule de la plage. */
+import { escalesDeLaPlage } from './escales';
+import { LONGUEUR_BOUQUET, bouquetDeLaPlage } from './bouquets';
 import { Tortue } from '../geometrie/tortue';
 import { type Trace } from '../geometrie/trace';
 import { Constructeur } from './constructeur';
@@ -99,7 +101,11 @@ function vaguesEtArrivee(k: Constructeur, avant: Trace): void {
   const p = bout(avant);
   const t = new Tortue(p.x, p.y).droit(200);
   for (let i = 0; i < 3; i++) t.bosse(520, 110, 160).droit(160);
-  t.droit(500).pente(600, -160, 180).droit(400).bosse(400, 70).droit(2200);
+  t.droit(500)
+    .pente(600, -160, 180)
+    .droit(400)
+    .bosse(400, 70)
+    .droit(2200 + LONGUEUR_BOUQUET);
   const sol = k.ajoute(t, 'sol');
   k.relie(avant, sol);
   const xv = p.x + 200;
@@ -118,6 +124,7 @@ function vaguesEtArrivee(k: Constructeur, avant: Trace): void {
   const fin = bout(sol).x;
   k.public(sol, fin - 1900, fin - 200);
   k.decor('stand-bmx', sol, fin - 1300, { profondeur: 0.6 });
+  bouquetDeLaPlage(k, sol, fin - 1000 - LONGUEUR_BOUQUET);
   k.arrivee(sol, fin - 700);
 }
 
@@ -129,6 +136,7 @@ export function niveauPlage(): Niveau {
   jetee(k, depart, apresPiscines);
   vaguesEtArrivee(k, bassins(k, grandHuit(k, pipe(k, apresPiscines))));
   lignesDeLaPlage(k);
+  escalesDeLaPlage(k);
   return k.niveau({
     numero: 4,
     nom: 'VENICE BEACH',
@@ -136,7 +144,7 @@ export function niveauPlage(): Niveau {
     lieu: 'plage',
     depart,
     deck: true,
-    tempsReference: 85,
+    tempsReference: 94,
     paliers: [15000, 32000, 54000],
   });
 }

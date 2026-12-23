@@ -277,6 +277,8 @@ function montre(s: Suiveur, dt: number): Pas {
   s.x = a.x + (b.x - a.x) * k;
   s.y = a.y + (b.y - a.y) * k + s.dessous * s.colle;
   s.angle = rapprocheAngle(s.angle, b.angle, REDRESSEMENT * dt);
+  // demi-tour : il reste du même côté du joueur, puis se remet derrière en douceur
+  if (s.sens !== b.sens) s.recul = -s.recul;
   s.sens = b.sens;
   const trop = posable(a) ? Math.max(0, SUIVEUR.mini - (dernier(s).d - s.d)) : 0;
   s.recul += borne(trop - s.recul, -VITESSE_RECUL * dt, VITESSE_RECUL * dt);

@@ -18,6 +18,8 @@ const DEMI_MAT = 16;
 /** ligne haute : écart visé entre deux mâts, et distance du premier à son bout */
 const ECART_MATS = 520;
 const BOUT = 60;
+/** une Sky Line plus longue que ça porte sur plus de deux mâts, comme une ligne haute */
+const LONGUE = 1000;
 
 interface Appui extends Vec {
   bas: number;
@@ -43,7 +45,7 @@ function mesure(t: Trace, supports: readonly Trace[]): Mesure {
   const xs = t.points.map((p) => p.x);
   const x0 = Math.min(...xs);
   const x1 = Math.max(...xs);
-  const xsMats = t.haute ? matsDeLigne(x0, x1) : MATS.map((k) => x0 + (x1 - x0) * k);
+  const xsMats = t.haute || x1 - x0 > LONGUE ? matsDeLigne(x0, x1) : MATS.map((k) => x0 + (x1 - x0) * k);
   const appuis = xsMats.flatMap((x) => {
     const y = Math.min(...t.points.filter((p) => Math.abs(p.x - x) < DEMI_MAT).map((p) => p.y));
     const bas = solSous(supports, x, y);

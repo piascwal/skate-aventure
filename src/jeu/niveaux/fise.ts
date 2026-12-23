@@ -2,6 +2,8 @@
    plongée, tremplin géant au-dessus de la table (le méga-gap), réception, puis le quarter géant : la flèche vers
    l'avant au-dessus fait sortir sur le deck du parcours street, sinon on y retombe pour un autre air. Le street
    course : escaliers et rampes, funbox, hubba, bowl, spine, et l'arrivée sous l'arche, devant les gradins. */
+import { escalesDuFise } from './escales';
+import { LONGUEUR_BOUQUET, bouquetDuFise } from './bouquets';
 import { Tortue } from '../geometrie/tortue';
 import { type Trace } from '../geometrie/trace';
 import { Constructeur } from './constructeur';
@@ -90,12 +92,16 @@ function street(k: Constructeur, quarter: Trace): void {
 function final(k: Constructeur, avant: Trace): void {
   const { lip } = k.demiLune(avant, 220, 200, 360);
   k.etoilesLigne(lip.x + 20, lip.y - 170, 5, 34);
-  const t = new Tortue(lip.x, lip.y).droit(900).bosse(400, 120, 130).droit(600);
+  const t = new Tortue(lip.x, lip.y)
+    .droit(900)
+    .bosse(400, 120, 130)
+    .droit(600 + LONGUEUR_BOUQUET);
   const xKicker = t.position.x;
   t.droit(2400);
   const sol = k.ajoute(t, 'sol');
   k.gaps.push({ nom: 'LE TRANSFERT DU SPINE', x0: lip.x + 920, x1: lip.x + 1280, vers: sol.id, points: 600 });
   k.etoilesArc(lip.x + 900, lip.y - 160, 6, 400, 80);
+  bouquetDuFise(k, sol, xKicker - LONGUEUR_BOUQUET - 200);
   k.tremplin(sol, xKicker, 100, 30);
   k.etoilesSaut(sol, xKicker + 100, 8, 460, 160);
   k.public(sol, lip.x + 100, bout(sol).x - 200);
@@ -110,13 +116,14 @@ export function niveauFise(numero: number): Niveau {
   const { tour, quarter } = megaRampe(k);
   street(k, quarter);
   lignesDuFise(k);
+  escalesDuFise(k);
   return k.niveau({
     numero,
     nom: 'FISE DE MONTPELLIER',
     ambiance: 'fise',
     depart: tour,
     deck: true,
-    tempsReference: 75,
+    tempsReference: 89,
     paliers: [17000, 34000, 55000],
   });
 }

@@ -8,25 +8,25 @@ import { Tortue } from '../geometrie/tortue';
 import { type Trace } from '../geometrie/trace';
 import { type Vec } from '../geometrie/vecteur';
 import { PHYSIQUE } from '../reglages';
-import { type Constructeur } from './constructeur';
+import { type Acces, type Constructeur } from './constructeur';
 
 const PAS = 1 / 120;
 const DEGRE = Math.PI / 180;
 /** vitesse des vols guidés, et vitesse à avoir au bord du tremplin pour y avoir droit */
-const VITESSE = 1000;
+export const VITESSE = 1000;
 const MINI = 480;
 /** vitesse en quittant une voûte ou une boucle : la même pour tous, le vol qui suit laisse placer un trick */
 const VITESSE_SORTIE = 800;
 /** un palier commence un peu avant le point de chute (on peut freiner en l'air) */
 const RECUL_PALIER = 160;
 /** la piste est un peu plus couchée que la trajectoire : on s'y pose en douceur, presque sans perdre de vitesse */
-const RACCORD = 12;
+export const RACCORD = 12;
 /** bout de piste avant le point de réception */
 const EVASEMENT = 50;
 /** durée du rétablissement quand on quitte la dernière piste (vol libre) */
 const RETABLISSEMENT = 0.5;
 const ELAN = 280;
-const ELAN_COURT = 70;
+const ELAN_COURT = 24;
 
 /** Une piste et son bout, dans le sens où on la parcourt (`cap` en degrés, 0 = droite, -90 = haut). */
 export interface Piste {
@@ -42,7 +42,7 @@ interface Arrivee extends Vec {
 }
 
 /** Où l'on est, et vers où l'on va, après `duree` de vol. */
-function vole(depart: Piste, vitesse: number, duree: number): Arrivee {
+export function vole(depart: Piste, vitesse: number, duree: number): Arrivee {
   const vx = Math.cos(depart.cap * DEGRE) * vitesse;
   let vy = Math.sin(depart.cap * DEGRE) * vitesse;
   const p = { ...depart.bout };
@@ -55,7 +55,13 @@ function vole(depart: Piste, vitesse: number, duree: number): Arrivee {
 }
 
 /** Règle l'envol au bout de `de` et renvoie le point d'arrivée ; `tour` : rotation du corps en degrés. */
-function vers(k: Constructeur, de: Piste, vitesse: number, duree: number, tour: (a: Arrivee) => number) {
+export function vers(
+  k: Constructeur,
+  de: Piste,
+  vitesse: number,
+  duree: number,
+  tour: (a: Arrivee) => number,
+) {
   const a = vole(de, vitesse, duree);
   de.trace.envol = { cote: de.cote, vitesse, mini: MINI, guide: true, tour: tour(a) * DEGRE, duree };
   for (const f of [0.3, 0.6]) {
@@ -66,7 +72,7 @@ function vers(k: Constructeur, de: Piste, vitesse: number, duree: number, tour: 
 }
 
 /** Vol libre au bout de la dernière piste : on se rétablit, le joueur reprend la main. */
-function lache(p: Piste, tour: number): void {
+export function lache(p: Piste, tour: number): void {
   p.trace.envol = {
     cote: p.cote,
     vitesse: VITESSE_SORTIE,
@@ -78,22 +84,23 @@ function lache(p: Piste, tour: number): void {
 }
 
 /** Début de la piste sur laquelle on se pose en `a`, au cap `cap`. */
-function pisteEn(a: Vec, cap: number): Tortue {
+export function pisteEn(a: Vec, cap: number): Tortue {
   const [cx, cy] = [Math.cos(cap * DEGRE), Math.sin(cap * DEGRE)];
   return new Tortue(a.x - cx * EVASEMENT, a.y - cy * EVASEMENT, cap).droit(EVASEMENT);
 }
 
-/** Tremplin posé sur le sol en x, avec le booster qui y lance : monte jusqu'à `degres`. Avec `choix`, on ne le
-    prend que joystick vers le haut. */
+/** Tremplin posé sur le sol en x, avec le booster qui y lance : monte jusqu'à `degres`. `choix` : 'haut', on ne
+    le prend que joystick vers le haut ; 'toujours', il est sur le chemin, on le prend sans rien choisir. */
 export function tremplinDeVol(
   k: Constructeur,
   sol: Trace,
   x: number,
   rayon: number,
   degres: number,
-  choix?: 'haut',
+  choix?: Acces,
 ): Piste {
-  // deux boosters : on a l'élan même si l'on retombe d'un saut entre les deux
+  // deux boosters : on a l'élan même si l'on retombe d'un saut entre les deux, et le second, tout au pied,
+  // relance qui arrive trop lentement et redescend de la rampe
   k.boost(sol, x - ELAN);
   k.boost(sol, x - ELAN_COURT);
   k.etoilesSol(sol, x - ELAN + 40, 5);

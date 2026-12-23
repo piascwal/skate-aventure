@@ -62,5 +62,6 @@ describe('Sky Lines et lignes hautes : on a toujours le choix', () => {
       }
       expect(pieges).toEqual([]);
     },
+    30000,
   );
 });

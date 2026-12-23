@@ -40,7 +40,7 @@ const gap = (nom: string) => ({ id: `gap-${nom}`, nom });
 export const FICHES: Readonly<Record<string, FicheMissions>> = {
   MARSEILLE: {
     combo: 8000,
-    chrono: 95,
+    chrono: 111,
     grab: { ...STALEFISH, lieu: 'L’ESCALIER DU CHANTIER' },
     passage: gap('SKY LOOP'),
     lettres: [
@@ -69,7 +69,7 @@ export const FICHES: Readonly<Record<string, FicheMissions>> = {
   },
   BARCELONE: {
     combo: 10000,
-    chrono: 74,
+    chrono: 82,
     grab: { ...TAIL_GRAB, lieu: 'LE GRAND ESCALIER' },
     passage: gap('LE SAUT DE L’IMMEUBLE'),
     lettres: [
@@ -87,7 +87,7 @@ export const FICHES: Readonly<Record<string, FicheMissions>> = {
   },
   'VENICE BEACH': {
     combo: 12000,
-    chrono: 45,
+    chrono: 54,
     grab: { ...METHOD, lieu: 'LE GRAND TROU DE LA JETÉE' },
     passage: gap('LE GRAND BASSIN'),
     lettres: [
@@ -102,7 +102,7 @@ export const FICHES: Readonly<Record<string, FicheMissions>> = {
   },
   'THE BIG ONE': {
     combo: 12000,
-    chrono: 36,
+    chrono: 53,
     grab: { ...STALEFISH, lieu: 'AU-DESSUS DU BOWL' },
     passage: gap('LE GRAND VIDE'),
     lettres: [
@@ -112,12 +112,15 @@ export const FICHES: Readonly<Record<string, FicheMissions>> = {
       haute(17100, SAUT),
       sol(19700, ROULE),
     ],
-    planche: { modele: planche('eclair', 'BOLT', '#7a3cf0', '#ffe03c', '#26264a'), place: haute(9300, HAUT) },
+    planche: {
+      modele: planche('eclair', 'BOLT', '#7a3cf0', '#ffe03c', '#26264a'),
+      place: haute(11600, HAUT),
+    },
     stats: [haute(7100, SAUT), haute(13500, ROULE), sol(18200, ROULE)],
   },
   'SAN FRANCISCO': {
     combo: 15000,
-    chrono: 34,
+    chrono: 45,
     grab: { ...METHOD, lieu: 'LE CARREFOUR' },
     passage: gap('AU-DESSUS DE LA BAIE'),
     lettres: [
@@ -135,7 +138,7 @@ export const FICHES: Readonly<Record<string, FicheMissions>> = {
   },
   'FISE DE MONTPELLIER': {
     combo: 20000,
-    chrono: 36,
+    chrono: 50,
     grab: { ...TAIL_GRAB, lieu: 'LE MÉGA GAP' },
     passage: gap('LA DERNIÈRE MARCHE'),
     lettres: [

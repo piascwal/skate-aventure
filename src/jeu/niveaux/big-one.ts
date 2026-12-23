@@ -1,5 +1,7 @@
 /* Niveau 6 : The Big One, un stade plein, de nuit, et sa méga-rampe. Du public tout du long, sous
    les projecteurs : quarter pipes, funbox, rails à slider, bowl, grande boucle et demi-lune finale. */
+import { escalesDuStade } from './escales';
+import { LONGUEUR_BOUQUET, bouquetDuBigOne } from './bouquets';
 import { Tortue } from '../geometrie/tortue';
 import { type Trace } from '../geometrie/trace';
 import { Constructeur } from './constructeur';
@@ -58,7 +60,7 @@ function bowlEtFin(k: Constructeur, avant: Trace): void {
   k.etoilesLigne(lip.x + 40, lip.y - 160, 4, 34);
   k.public(avant, p.x - 900, p.x - 20);
   const f = new Tortue(lip.x, lip.y).droit(400).pente(700, 220, 220).droit(400).bosse(420, 90).droit(300);
-  f.pente(500, -240, 200).droit(1100);
+  f.pente(500, -240, 200).droit(1100 + LONGUEUR_BOUQUET);
   const sol = k.ajoute(f, 'sol');
   k.balise(sol, lip.x + 200);
   k.etoilesSol(sol, lip.x + 60, 6);
@@ -67,8 +69,11 @@ function bowlEtFin(k: Constructeur, avant: Trace): void {
   k.tremplin(sol, lip.x + 2500, 90, 32);
   k.etoilesSaut(sol, lip.x + 2580, 7, 380, 130);
   k.public(sol, lip.x + 2400, lip.x + 3700);
-  k.decor('jury-break', sol, lip.x + 3200, { profondeur: 0.7 });
-  k.arrivee(sol, lip.x + 3450);
+  bouquetDuBigOne(k, sol, lip.x + 2900);
+  const x = lip.x + LONGUEUR_BOUQUET;
+  k.public(sol, x + 2400, x + 3700);
+  k.decor('jury-break', sol, x + 3200, { profondeur: 0.7 });
+  k.arrivee(sol, x + 3450);
 }
 
 export function niveauBigOne(): Niveau {
@@ -76,13 +81,14 @@ export function niveauBigOne(): Niveau {
   const sol = entree(k);
   bowlEtFin(k, grandeVoute(k, tour(k, funbox(k, sol))));
   lignesDuStade(k);
+  escalesDuStade(k);
   return k.niveau({
     numero: 6,
     nom: 'THE BIG ONE',
     ambiance: 'big-one',
     depart: sol,
     deck: true,
-    tempsReference: 115,
+    tempsReference: 132,
     paliers: [14000, 30000, 50000],
   });
 }

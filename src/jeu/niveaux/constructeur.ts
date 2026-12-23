@@ -53,6 +53,9 @@ export interface InfosNiveau {
   deck?: boolean;
 }
 
+/** Comment on prend une branche : en tenant le haut, ou toujours (elle est sur le chemin). Sans rien : sauf vers le bas. */
+export type Acces = 'haut' | 'toujours';
+
 export class Constructeur {
   readonly traces: Trace[] = [];
   readonly objets: ObjetNiveau[] = [];
@@ -104,10 +107,11 @@ export class Constructeur {
   }
 
   /** Embranchement : en roulant sur `sol` en x, on prend `branche` (une montée, une barre), sauf
-      joystick vers le bas, ou seulement joystick vers le haut (ou le bas) avec `choix`. La branche doit commencer au niveau du sol en x. */
-  embranche(sol: Trace, branche: Trace, x: number, choix?: 'haut' | 'bas'): void {
+      joystick vers le bas, ou seulement joystick vers le haut (ou le bas) avec `choix`, ou quoi qu'il tienne
+      avec 'toujours'. La branche doit commencer au niveau du sol en x. */
+  embranche(sol: Trace, branche: Trace, x: number, choix?: Acces | 'bas'): void {
     const s = this.sA(sol, x);
-    const prise = choix ? { choix } : { aiguillage: true };
+    const prise = choix === 'toujours' ? {} : choix ? { choix } : { aiguillage: true };
     sol.liens.push({ s, sens: 1, vers: branche.id, sVers: 0, ...prise });
     branche.liens.push({ s: 0, sens: -1, vers: sol.id, sVers: s });
   }

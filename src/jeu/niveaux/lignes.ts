@@ -8,7 +8,7 @@
    Un trou se franchit avec de l'élan ou un saut ; le rater n'arrête rien, on continue sur la ligne du dessous. */
 import { Tortue } from '../geometrie/tortue';
 import { type Trace } from '../geometrie/trace';
-import { type Constructeur } from './constructeur';
+import { type Acces, type Constructeur } from './constructeur';
 import { type Piste, boucleVolante, tremplinDeVol, voute } from './voltige';
 
 /** Un morceau de ligne. `trou` : largeur du vide, la suite étant `chute` plus bas (positif = plus bas). */
@@ -138,6 +138,6 @@ export function sautEnVoute(k: Constructeur, de: Trace, x: number): Piste {
 
 /** Looping suspendu au-dessus d'une ligne : la suivante commence 210 plus loin et 205 plus haut
     (plus près, un saut droit vers le haut depuis le tremplin retomberait dessus). */
-export function sautEnBoucle(k: Constructeur, de: Trace, x: number, choix?: 'haut'): Piste {
+export function sautEnBoucle(k: Constructeur, de: Trace, x: number, choix?: Acces): Piste {
   return boucleVolante(k, tremplinDeVol(k, de, x, 150, 90, choix), 0.34, 170);
 }

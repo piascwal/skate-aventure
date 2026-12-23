@@ -60,12 +60,13 @@ function envole(c: Corps, t: Trace, vitesse: number): boolean {
   return true;
 }
 
-/** Assez lancé vers le bord d'un tremplin de voltige, et tout près. */
+/** Assez lancé vers le bord d'un tremplin de voltige ou d'un module suspendu, et tout près. */
 export function versUnEnvol(c: Corps, terrain: Terrain): boolean {
   const sol = c.sol;
   const t = sol && traceDe(terrain, sol.trace);
   const e = t?.envol;
-  if (!sol || !e?.guide || Math.sign(sol.vitesse) !== e.cote || Math.abs(sol.vitesse) < e.mini) return false;
+  if (!sol || !(e?.guide || e?.libre) || Math.sign(sol.vitesse) !== e.cote || Math.abs(sol.vitesse) < e.mini)
+    return false;
   return (e.cote === 1 ? t!.longueur - sol.s : sol.s) < P.zoneEnvol;
 }
 

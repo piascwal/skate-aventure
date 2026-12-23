@@ -3,6 +3,8 @@
    des docks : on y saute (rampe ou ressort), plus rapide et plus riche, mais un trou peut faire
    retomber sur le quai. Puis la tour de ressorts et les toits, le chantier naval (niveau1-hauteurs.ts),
    la demi-lune et l'arrivée devant le public. Joystick vers le bas aux embranchements : on reste en bas. */
+import { escalesDuPort } from './escales';
+import { LONGUEUR_BOUQUET, bouquetDuPort } from './bouquets';
 import { Tortue } from '../geometrie/tortue';
 import { type Trace } from '../geometrie/trace';
 import { type Vec } from '../geometrie/vecteur';
@@ -29,6 +31,8 @@ const ESCALIER = { largeur: 180, marches: 148, hauteur: 72.6, debut: 0.16 };
 
 const BOOST_AVANT_BOUCLE = 260;
 
+const bout = (t: Trace) => t.points[t.points.length - 1]!;
+
 /** Le quai, d'un bout à l'autre du niveau ; rend aussi le haut de l'escalier du chantier. */
 function quai(k: Constructeur): { sol: Trace; escalier: Vec } {
   const t = new Tortue(-260, -200).droit(450).pente(420, -200, 120).droit(320).boucle(115).droit(500);
@@ -48,7 +52,11 @@ function quai(k: Constructeur): { sol: Trace; escalier: Vec } {
   const avantLaJetee = t.position.x;
   t.boucle(130).droit(11000);
   // la criée : une bosse, une descente, puis le grand quai de la criée
-  t.droit(1500).bosse(400, 60).droit(2600).pente(400, -80, 90).droit(9000);
+  t.droit(1500)
+    .bosse(400, 60)
+    .droit(2600)
+    .pente(400, -80, 90)
+    .droit(9000 + LONGUEUR_BOUQUET);
   const sol = k.ajoute(t, 'sol');
   k.boost(sol, avantLaJetee - BOOST_AVANT_BOUCLE);
   return { sol, escalier };
@@ -199,10 +207,12 @@ export function niveau1(): Niveau {
   chantier(k, sol, X_CHANTIER, X_CHANTIER + 6200);
   jetee(k, sol, X_JETEE);
   criee(k, sol);
+  bouquetDuPort(k, sol, bout(sol).x - LONGUEUR_BOUQUET - 500);
   arrivee(k, sol);
   modulesIllustres(k, sol, escalier);
   cheminsDuBas(k, sol);
   lignesDuPort(k);
+  escalesDuPort(k);
   return k.niveau({
     numero: 1,
     nom: 'MARSEILLE',
@@ -210,7 +220,7 @@ export function niveau1(): Niveau {
     lieu: 'port',
     depart: sol,
     deck: true,
-    tempsReference: 420,
+    tempsReference: 436,
     paliers: [26000, 55000, 95000],
   });
 }

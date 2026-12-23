@@ -1,5 +1,7 @@
 /* Niveau 5 : San Francisco. Une longue descente dans les rues les plus raides : grande vitesse, boucles,
    trous, rails en pente, demi-lune, et un dernier grand saut avant l'arrivée. */
+import { escalesDesCollines } from './escales';
+import { LONGUEUR_BOUQUET, bouquetDesCollines } from './bouquets';
 import { Tortue } from '../geometrie/tortue';
 import { type Trace } from '../geometrie/trace';
 import { Constructeur } from './constructeur';
@@ -59,12 +61,20 @@ function hauteurs(k: Constructeur, sol: Trace): void {
   k.etoilesLigne(x + 520, y - 90, 5, 40);
 }
 
+/** plat entre le bouquet et le dernier tremplin : on y reprend son élan */
+const ELAN_FINAL = 1200;
+
 function finale(k: Constructeur, avant: Trace): void {
   const p = bout(avant);
   const { lip } = k.demiLune(avant, 200, 170, 300);
   k.etoilesLigne(lip.x + 30, lip.y - 170, 5, 34);
   k.public(avant, p.x - 700, p.x - 20);
-  const f = new Tortue(lip.x, lip.y).droit(500).pente(900, -360, 260).droit(200).boucle(130).droit(600);
+  const f = new Tortue(lip.x, lip.y)
+    .droit(500)
+    .pente(900, -360, 260)
+    .droit(200)
+    .boucle(130)
+    .droit(600 + LONGUEUR_BOUQUET + ELAN_FINAL);
   f.courbeVers(400, -18).droit(120);
   const sol = k.ajoute(f, 'sol');
   k.balise(sol, lip.x + 300);
@@ -73,6 +83,8 @@ function finale(k: Constructeur, avant: Trace): void {
   k.etoilesSur(sol, s, s + 820, 14);
   k.boost(sol, lip.x + 1550);
   const fin = bout(sol);
+  bouquetDesCollines(k, sol, fin.x - 900 - LONGUEUR_BOUQUET - ELAN_FINAL);
+  k.boost(sol, fin.x - 800);
   const arrivee = k.ajoute(new Tortue(fin.x + 700, fin.y + 120).droit(900), 'sol');
   k.etoilesSaut(sol, fin.x - 40, 9, 720, 240);
   k.arrivee(arrivee, fin.x + 1200);
@@ -89,13 +101,14 @@ export function niveauSanFrancisco(): Niveau {
   hauteurs(k, piste);
   finale(k, dessusDeLaBaie(k, cascade(k, piste)));
   lignesDesToits(k);
+  escalesDesCollines(k);
   return k.niveau({
     numero: 5,
     nom: 'SAN FRANCISCO',
     ambiance: 'san-francisco',
     depart: sol,
     deck: true,
-    tempsReference: 120,
+    tempsReference: 131,
     paliers: [15000, 32000, 53000],
   });
 }

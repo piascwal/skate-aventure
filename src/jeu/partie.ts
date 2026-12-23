@@ -8,6 +8,8 @@ import {
   runSuivant,
   suitHauteur,
 } from './contest';
+import { type Duo, demandeRelais, suitDuo } from './duo';
+import { majFeu } from './feu';
 import { Grille } from './geometrie/grille';
 import { type EntreeJeu, entreeVide } from './entree';
 import { type SuiviLooping, compteGap, compteLooping, gapFranchi, suitLooping } from './gaps';
@@ -39,6 +41,7 @@ export type Son =
   | 'arrivee'
   | 'acclamation'
   | 'objet'
+  | 'tag'
   | 'mission';
 
 export interface Message {
@@ -77,6 +80,8 @@ export interface Partie {
   contest: Contest | null;
   /** missions du niveau (histoire seulement : rien à plusieurs) */
   missions: Suivi | null;
+  /** les deux riders ensemble, relais compris (histoire, niveaux en duo) */
+  duo: Duo | null;
   /** l'arrivée vient d'être passée dans un niveau en boucle : on repart du début */
   tourFini: boolean;
   /** tours complets d'un niveau en boucle */
@@ -106,6 +111,7 @@ export function creePartie(niveau: Niveau, talents: Talents = TALENTS_NEUTRES, s
     looping: null,
     contest: niveau.contest ? creeContest(niveau.contest) : null,
     missions: null,
+    duo: null,
     tourFini: false,
     tours: 0,
   };
@@ -238,23 +244,6 @@ function freine(p: Partie, dt: number): void {
   if (sol) sol.vitesse *= 1 - Math.min(1, JEU.freinArrivee * dt);
 }
 
-/** Jauge pleine : le public reste en feu un moment et débloque les figures spéciales, puis retombe. */
-function majFeu(p: Partie, dt: number): void {
-  const t = p.skateur.tricks;
-  if (t.enFeu > 0) {
-    t.enFeu -= dt;
-    p.ferveur = t.enFeu > 0 ? 1 : JEU.ferveurApresFeu;
-    return;
-  }
-  if (p.ferveur >= 1) {
-    t.enFeu = JEU.dureeFeu;
-    p.sons.push('acclamation');
-    message(p, 'EN FEU !', 'parfait');
-    return;
-  }
-  p.ferveur = Math.max(0, p.ferveur - JEU.baisseFerveur * dt);
-}
-
 /** Temps affiché : ce qui reste d'un run chronométré, sinon le temps écoulé. */
 export const tempsAffiche = (p: Partie): number =>
   p.niveau.chrono === undefined ? p.temps : Math.max(0, p.niveau.chrono - p.temps);
@@ -319,7 +308,10 @@ export function majPartie(p: Partie, entree: EntreeJeu, dt: number): void {
   else if (!finie) p.temps += dt;
   if (!finie) finDuChrono(p);
   const avant = p.skateur.corps.sol?.trace;
-  majSkateur(p.skateur, p.terrain, finie ? entreeVide() : entree, dt);
+  const e = finie ? entreeVide() : entree;
+  demandeRelais(p, e, dt);
+  majSkateur(p.skateur, p.terrain, e, dt);
+  suitDuo(p, dt);
   if (avant !== undefined && !p.skateur.corps.sol) p.decollage = p.skateur.corps.x;
   if (avant !== undefined && p.skateur.signaux.includes('voltige')) voltige(p, avant);
   borneAuMonde(p);

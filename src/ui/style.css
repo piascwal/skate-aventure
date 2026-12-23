@@ -149,6 +149,20 @@ button {
   background-image: var(--img-bouton-manual);
 }
 
+.touche.saut.relais {
+  opacity: 1;
+  background-image: none;
+  border: var(--pixel) solid #ffd84a;
+  background-color: #1a1020;
+}
+
+.touche.saut .vignette-perso {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
 .touche.appuye {
   opacity: 1;
   filter: brightness(1.25);

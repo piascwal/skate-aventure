@@ -143,9 +143,13 @@ async function chargeAmis(ids: readonly string[]): Promise<Ressources['amis']> {
   return amis;
 }
 
+const A_DEUX_CORPS = 'p8_sk_tandem_';
+
 /** Les animations d'un personnage jouable ; celles que la banque n'a pas pour lui sont remplacées par une autre. */
 async function chargeSkateur(res: Ressources, p: Perso): Promise<void> {
   const anims = await chargeAnims(p.id, p);
+  // les figures où ils sont dessinés à deux sont rangées avec MAT, quel que soit celui que l'on joue
+  for (const [nom, a] of res.anims) if (nom.startsWith(A_DEUX_CORPS)) anims.set(nom, a);
   for (const [nom, r] of Object.entries(p.replis)) {
     const source = anims.get(r.anim);
     if (!source || anims.has(nom)) continue;

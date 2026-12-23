@@ -4,7 +4,7 @@ import { Group, Mesh, MeshBasicMaterial, PlaneGeometry } from 'three';
 import { type Perso } from '../../../jeu/persos/types';
 import { type QuiPapier } from '../../../jeu/histoire/papier/types';
 import { mouvementDe } from '../../../jeu/planches';
-import { type ImageRalenti } from '../../../jeu/ralenti';
+import { type EtatRalenti } from '../../../jeu/ralenti';
 import { HAUTEUR_SKATEUR } from '../../../jeu/reglages';
 import { type Anim, type Ressources, animsDe } from '../../../moteur/banque';
 import { planchePour } from '../../planche-code';
@@ -48,14 +48,18 @@ export class SkateurReplay {
     }
   }
 
-  private anim(i: ImageRalenti): { a: Anim; image: number } | null {
+  private anim(i: EtatRalenti): { a: Anim; image: number } | null {
     const anims = animsDe(this.res, this.perso.id);
     const a = anims.get(i.anim) ?? anims.get('p8_sk_roule');
     return a ? { a, image: Math.min(i.image, a.frames - 1) } : null;
   }
 
+  montre(visible: boolean): void {
+    this.acteur.groupe.visible = visible;
+  }
+
   /** Découpe d'avance la pose de cette image (et sa planche). */
-  prepare(i: ImageRalenti): void {
+  prepare(i: EtatRalenti): void {
     const x = this.anim(i);
     if (!x) return;
     this.textures.case(x.a, x.image);
@@ -76,7 +80,7 @@ export class SkateurReplay {
   }
 
   /** Place le skateur ; `tour` : angle de la caméra (radians). */
-  maj(i: ImageRalenti, z: number, tour: number, dt: number): void {
+  maj(i: EtatRalenti, z: number, tour: number, dt: number): void {
     const x = this.anim(i);
     if (!x) return;
     // une animation à l'envers tourne autour du milieu du corps
@@ -105,12 +109,12 @@ export class SkateurReplay {
     this.planche.position.set(p.x, -p.y, i.sens === 1 ? -0.4 : 0.4);
   }
 
-  private acteurAnim(i: ImageRalenti): Anim | undefined {
+  private acteurAnim(i: EtatRalenti): Anim | undefined {
     return animsDe(this.res, this.perso.id).get(i.anim);
   }
 
   /** Laisse l'empreinte de cette pose dans le décor. */
-  empreinte(i: ImageRalenti, z: number): void {
+  empreinte(i: EtatRalenti, z: number): void {
     const x = this.anim(i);
     if (!x) return;
     const f = this.empreintes[this.pas++ % this.empreintes.length]!;
@@ -124,7 +128,7 @@ export class SkateurReplay {
   }
 
   /** Montre tout ce qui sert plus tard (planche, empreintes), pour que la carte graphique le connaisse d'avance. */
-  chauffe(i: ImageRalenti): void {
+  chauffe(i: EtatRalenti): void {
     this.maj({ ...i, planche: 1 }, 0, 0, 0);
     for (let n = 0; n < EMPREINTES.nombre; n++) this.empreinte(i, 0);
   }

@@ -8,6 +8,7 @@ import { regleNiveau } from '../jeu/modes';
 import { type Rang } from '../jeu/sequences';
 import { Audio } from '../moteur/audio';
 import { type Ressources } from '../moteur/banque';
+import { regleVibration } from '../moteur/vibration';
 import { surveilleArrierePlan, surveilleSon } from '../moteur/arriere-plan';
 import { lanceBoucle } from '../moteur/boucle';
 import { type Ecran } from '../moteur/ecran';
@@ -65,6 +66,7 @@ export class App {
     this.visuels = creeVisuels(res);
     this.plusieurs = this.creePlusieurs(res);
     this.audio.regle(this.prefs.volume, !this.prefs.son);
+    regleVibration(this.prefs.vibration);
     this.commandes.entrees.surAppui = (a) => this.surAppui(a);
     this.tactile = brancheTactile(this.commandes.entrees);
     brancheBoutonPause(this.boutonPause, () => this.pause());
@@ -294,6 +296,7 @@ export class App {
     const entree = enPause ? entreeVide() : lues;
     if (this.etat === 'histoire') return this.histoire?.maj(dt);
     this.session.maj(entree, dt, vuePour(this.ecran.largeur, this.ecran.hauteur).vue);
+    this.tactile.relais(this.session.relais, this.visuels.res);
     solo.enregistreMissions(this.progres, this.session);
     if (this.multi && this.etat !== 'salon') this.majCourse(this.multi, dt);
     if ((this.etat === 'jeu' || enPause) && this.session.resultatPret) this.fin();

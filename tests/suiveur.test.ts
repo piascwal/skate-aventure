@@ -119,10 +119,8 @@ describe('l’autre rider suit et filme', () => {
     expect(s.sens).toBe(-1);
   });
 
-  it('avec la planche « il filme », ses images servent ; sinon, celles de son skate', () => {
-    expect(gesteDe({ geste: 'roule', flip: null }, () => true).anim).toBe('p8_sk_filme_roule');
-    expect(gesteDe({ geste: 'roule', flip: null }, () => false).anim).toBe('p8_sk_roule');
-    expect(gesteDe({ geste: 'flip', flip: 'heelflip' }, () => false).anim).toBe('p8_sk_heelflip');
+  it('chaque geste a son image, caméra à la main', () => {
+    expect(gesteDe({ geste: 'roule', numero: 1 }).anim).toBe('p8_sk_filme_roule');
   });
 
   it('MAT et MAR-1 se filment l’un l’autre', () => {

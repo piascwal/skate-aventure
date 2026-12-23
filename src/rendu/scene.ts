@@ -126,7 +126,7 @@ export function dessineJeu(c0: Cadre, p: Partie, pose: Pose, lecteur: Lecteur, v
   dessineFantomes(c.ctx, x.fantomes, v.res);
   joueur(c, p, pose, lecteur, v, x);
   x.effets?.dessine(c);
-  if (lieu) dessinePremierPlan(c, v.res, lieu);
+  dessinePremierPlan(c, v.res, lieu ?? ambiance);
   if (scene) dessinePublicDevant(c, scene, x.ferveur);
   const corps = p.skateur.corps;
   if (x.hud && !lieu) lignesVitesse(c, vitesseDe(corps) / PHYSIQUE.vitesseMax, corps.sens);

@@ -1,7 +1,7 @@
 /* Couches du fond de San Francisco, un matin de brume : la baie et ses collines, le grand pont suspendu rouge qui
    sort du brouillard, les tours du centre, les rangées de maisons en bois peint qui montent et descendent avec
    les rues, le tramway à câble, puis les garages et les poteaux du trottoir. Tout est dessiné en code. */
-import { bloc, colonnes, enImage, hasard, horizon } from './fond-outils';
+import { type CouchesIllustrees, bloc, colonnes, enImage, hasard, horizon } from './fond-outils';
 import { type Palette } from './palette';
 import { nuance } from './textures';
 import { type Cadre } from './vue';
@@ -213,12 +213,24 @@ export function trottoir(c: Cadre, p: Palette): void {
   });
 }
 
-export function sanFrancisco(c: Cadre, p: Palette): void {
-  baie(c, p);
-  pont(c);
-  brouillard(c, 0.12, -620, 0.8, 1);
-  centre(c, p);
-  brouillard(c, 0.2, -250, 0.6, 40);
+/** Le bitume de la rue, sous la rangée de maisons illustrée, quand la piste plonge. */
+function rue(c: Cadre, haut: number): void {
+  bloc(c.ctx, '#102530', 0, haut, c.largeur, c.hauteur);
+  colonnes(c, 0.45, 60, (i, x, z) =>
+    bloc(c.ctx, '#24434e', x, haut + (10 + hasard(i) * 90) * z, 26 * z, 2 * z),
+  );
+}
+
+/** `banque` : la baie, puis les maisons et le tramway illustrés, à la place des couches en code. */
+export function sanFrancisco(c: Cadre, p: Palette, banque?: CouchesIllustrees): void {
+  if (!banque?.lointain()) {
+    baie(c, p);
+    pont(c);
+    brouillard(c, 0.12, -620, 0.8, 1);
+    centre(c, p);
+    brouillard(c, 0.2, -250, 0.6, 40);
+  }
+  if (banque?.milieu((haut) => rue(c, haut))) return;
   maisons(c, p);
   tramway(c);
   trottoir(c, p);

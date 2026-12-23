@@ -14,6 +14,11 @@ const ENFONCE = { lointain: -44, milieu: 3, premier: 150 } as const;
 const VERTICAL = { lointain: 0.7, milieu: 1, premier: 1.2 } as const;
 /** le premier plan ne revient qu'une fois sur quatre largeurs : il ne doit pas cacher la piste */
 const ESPACE_PREMIER_PLAN = 4;
+/** premiers plans bas, remontés pour dépasser au bord de l'écran, toujours sous la ligne de roulage */
+const PREMIER_PLAN_BAS: Record<string, { enfonce: number; visible: number }> = {
+  fise: { enfonce: 80, visible: 40 },
+  'san-francisco': { enfonce: 112, visible: 40 },
+};
 
 const image = (res: Ressources, id: string): ImageRognee | undefined => res.props.get(id)?.images[0];
 
@@ -193,6 +198,8 @@ export function dessinePremierPlan(c: Cadre, res: Ressources, lieu: string): voi
   const img = image(res, `${lieu}-premier-plan`);
   if (!img) return;
   c.ctx.setTransform(1, 0, 0, 1, 0, 0);
-  const bas = Math.max(c.hauteur + 8, ligneSol(c, VERTICAL.premier) + ENFONCE.premier);
+  const reglage = PREMIER_PLAN_BAS[lieu];
+  const plancher = c.hauteur + (reglage ? img.hauteur - reglage.visible : 8);
+  const bas = Math.max(plancher, ligneSol(c, VERTICAL.premier) + (reglage?.enfonce ?? ENFONCE.premier));
   couche(c, img, PARALLAXE.premier, bas, ESPACE_PREMIER_PLAN);
 }

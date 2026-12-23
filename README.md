@@ -181,8 +181,8 @@ choc), roule à côté des barres basses, ne fait que des ollies et des flips, a
 pas ses détours. Sur la mini-rampe du contest, il filme depuis le plateau.
 
 Il filme caméra à la main, et il réagit (`jeu/reaction.ts`) : content ou fou de joie sur un beau combo, surpris ou apeuré
-quand le joueur tombe, puis moqueur, avec une bulle. En attendant la planche `p8_skate_filme_vie`
-(prompts dans l'atelier), ses gestes sont composés avec les images de la banque et la caméra est dessinée en code dans sa
+quand le joueur tombe, puis moqueur, avec une bulle. Tant qu'un rider n'a pas sa planche
+`p8_skate_filme_vie` (prompt dans l'atelier), ses réactions sont composées avec les images de la banque et la caméra est dessinée en code dans sa
 main (`rendu/camera-main.ts` : gestes, réactions, position de la main sur chaque image) ; chaque planche sert toute seule
 dès qu'elle arrive.
 

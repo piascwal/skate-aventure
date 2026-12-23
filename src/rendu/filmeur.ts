@@ -143,8 +143,9 @@ export class Filmeur {
   }
 
   /** Il s'anime en réagissant : sautille de joie, tremble de peur. */
-  private anime(p: Placement): Placement {
-    const genre = this.filme ? this.reaction.courante?.genre : undefined;
+  private anime(p: Placement, dessine: boolean): Placement {
+    // les images de la banque bougent déjà toutes seules
+    const genre = this.filme && !dessine ? this.reaction.courante?.genre : undefined;
     const t = this.horloge;
     if (genre === 'fou' || genre === 'content') {
       const haut = SAUTILLE.haut * (genre === 'fou' ? 1 : 0.4);
@@ -178,7 +179,7 @@ export class Filmeur {
     if (!a) return;
     this.lecteur.avance(pose, this.temps);
     this.temps = 0;
-    const place = this.anime(this.duo?.place ?? this.suiveur);
+    const place = this.anime(this.duo?.place ?? this.suiveur, pose.anim.startsWith('p8_sk_filme'));
     const image = this.lecteur.image(pose, a);
     const m = pose.planche;
     const planche = (this.filme && PLANCHES_FILMEUR[this.perso.id]) || this.perso.planche;

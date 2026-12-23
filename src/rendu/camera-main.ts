@@ -46,6 +46,7 @@ export const GESTES_CAMERA: Readonly<Record<string, Readonly<Record<GesteSuiveur
 export const GESTES_REACTION: Readonly<Record<string, Readonly<Record<GenreReaction, GesteMove>>>> = {
   mat: {
     content: g('p8_joie', [1, 2], true),
+    respect: g('p8_joie', [1], true),
     fou: g('p8_victoire', [1, 0], true),
     surpris: g('p8_surprise', [0, 1], true),
     peur: g('p8_peur', [0, 1], true),
@@ -53,6 +54,7 @@ export const GESTES_REACTION: Readonly<Record<string, Readonly<Record<GenreReact
   },
   'mar-1': {
     content: g('p8_lancer', [0], true),
+    respect: g('p8_lancer', [0], true),
     fou: g('p8_victoire', [1], true),
     surpris: g('p8_glisse_tombe', [0], true),
     peur: g('p8_glisse_tombe', [1], true),

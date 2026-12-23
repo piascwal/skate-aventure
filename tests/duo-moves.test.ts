@@ -89,6 +89,7 @@ describe('celui qui filme réagit', () => {
     for (const [points, genre] of [
       [100, undefined],
       [500, 'content'],
+      [1400, 'content'],
       [3000, 'fou'],
     ] as const) {
       const p = partie();

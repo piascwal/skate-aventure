@@ -3,12 +3,14 @@
 import { type Partie } from './partie';
 import { TRICKS } from './reglages';
 
-export type GenreReaction = 'content' | 'fou' | 'surpris' | 'peur' | 'moque';
+export type GenreReaction = 'content' | 'respect' | 'fou' | 'surpris' | 'peur' | 'moque';
 
 export const REACTION = {
   /** combo encaissé d'au moins autant de points : content ; au-delà de `TRICKS.grosCombo` : il devient fou */
   beauCombo: 350,
-  duree: { content: 1.5, fou: 2, surpris: 0.8, peur: 0.9, moque: 1.7 },
+  duree: { content: 1.5, respect: 1.4, fou: 2, surpris: 0.8, peur: 0.9, moque: 1.7 },
+  /** un beau combo sans être énorme : parfois juste un pouce levé (chance) */
+  chanceRespect: 0.4,
   /** après la frayeur, il se moque (chance) */
   chanceMoque: 0.75,
 } as const;
@@ -16,6 +18,7 @@ export const REACTION = {
 /** Ce qu'il dit : court, entre bons potes. */
 export const REPLIQUES: Readonly<Record<GenreReaction, readonly string[]>> = {
   content: ['YEAH !', 'PROPRE !', 'DANS LA BOÎTE !', 'JOLI !'],
+  respect: ['RESPECT !', 'LA CLASSE !', 'PAS MAL !'],
   fou: ['ÉNORME !', 'MAIS NON ?!', 'LÉGENDAIRE !'],
   surpris: ['OH !', 'OUPS !', 'AÏE !'],
   peur: ['OUH LÀ !', 'ÇA VA ?!', 'ATTENTION !'],
@@ -59,7 +62,9 @@ export function majReaction(e: EtatReaction, p: Partie, dt: number): void {
   e.score = p.score;
   e.tombe = tombe;
   if (debut) return reagit(e, e.tire() < 0.5 ? 'surpris' : 'peur');
-  if (gagne >= REACTION.beauCombo) return reagit(e, gagne >= TRICKS.grosCombo ? 'fou' : 'content');
+  if (gagne >= TRICKS.grosCombo) return reagit(e, 'fou');
+  if (gagne >= REACTION.beauCombo)
+    return reagit(e, e.tire() < 1 - REACTION.chanceRespect ? 'content' : 'respect');
   const r = e.courante;
   if (!r) return;
   r.temps += dt;

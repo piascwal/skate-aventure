@@ -7,6 +7,10 @@ import { type Cadre } from './vue';
 export interface CouchesIllustrees {
   ciel: () => boolean;
   lointain: () => boolean;
+  /** image « <id>-<nom> » dont le centre n'existe qu'une fois : ses côtés seuls se répètent (`x` : centre à l'écran) */
+  unique: (nom: string, x: number, bas: number) => boolean;
+  /** image « <id>-<nom> » répétée en largeur, à la profondeur donnée */
+  bande: (nom: string, profondeur: number, bas: number) => boolean;
   /** `sous` peint ce qu'on voit sous la couche, à partir de la hauteur donnée */
   milieu: (sous: (haut: number) => void) => boolean;
 }

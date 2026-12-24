@@ -8,6 +8,7 @@ import { type Vec } from '../jeu/geometrie/vecteur';
 import { type Ressources } from '../moteur/banque';
 import { bloc, hasard } from './fond-outils';
 import { huitBits } from './huit-bits';
+import { plateauDuJury } from './plateau-jury';
 import { ecrisTexte } from './police';
 import { type Cadre, repereMonde } from './vue';
 
@@ -116,25 +117,23 @@ function drapeaux(c: Cadre, x0: number, pas: number, y: number): void {
   });
 }
 
-/** Ceux qui attendent leur tour sur les plateaux : passants de la banque, et leur place depuis le bord. */
-const RIDERS = ['champion', 'habitue', 'skateur', 'influenceur', 'roller', 'bmx', 'supporter', 'etudiant'];
+/** Ceux qui attendent leur tour sur le plateau de droite (à gauche, c'est le jury) : passants de la banque, et leur place depuis le bord. */
+const RIDERS = ['roller', 'bmx', 'skateur', 'champion'];
 const HAUTEUR_RIDER = 46;
 
-function riders(c: Cadre, res: Ressources, bordX: number, cote: number, y: number, ferveur: number): void {
-  const n = 4;
-  for (let i = 0; i < n; i++) {
-    const g = i + (cote > 0 ? 4 : 0);
-    const img = res.pnjs.get(RIDERS[g % RIDERS.length]!)?.images[0];
-    if (!img) continue;
+function riders(c: Cadre, res: Ressources, bordX: number, y: number, ferveur: number): void {
+  RIDERS.forEach((id, i) => {
+    const img = res.pnjs.get(id)?.images[0];
+    if (!img) return;
     const art = huitBits(img, (HAUTEUR_RIDER * 41) / 48);
     const l = (art.largeur / art.hauteur) * HAUTEUR_RIDER;
-    const saut = Math.max(0, Math.sin(c.temps * 7 + g * 2)) * ferveur * 6;
+    const saut = Math.max(0, Math.sin(c.temps * 7 + i * 2)) * ferveur * 6;
     c.ctx.save();
-    c.ctx.translate(bordX + cote * (48 + i * 46), y - FUITE.haut + 6 - saut);
-    c.ctx.scale(-cote, 1);
+    c.ctx.translate(bordX + 48 + i * 46, y - FUITE.haut + 6 - saut);
+    c.ctx.scale(-1, 1);
     c.ctx.drawImage(art.source, 0, 0, art.largeur, art.hauteur, -l / 2, -HAUTEUR_RIDER, l, HAUTEUR_RIDER);
     c.ctx.restore();
-  }
+  });
 }
 
 /** Devant de la scène : noir, avec son bandeau (aucune marque réelle). */
@@ -223,8 +222,8 @@ export function dessineScene(
   bloc(c.ctx, NOIR, crete.x, crete.y, rampes[1]!.points[0]!.x - crete.x, s.plancher - crete.y);
   plateau(c, s, gauche, s.x0);
   plateau(c, s, droite, s.x1);
-  riders(c, res, gauche, -1, s.coping, ferveur);
-  riders(c, res, droite, 1, s.coping, ferveur);
+  plateauDuJury(c, gauche, s.coping - FUITE.haut, ferveur);
+  riders(c, res, droite, s.coping, ferveur);
   for (const id of s.plateaux) renvoi(c, traces[id]!);
   for (const t of rampes) {
     const a = t.points[0]!;

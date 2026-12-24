@@ -2,7 +2,7 @@
    les projecteurs ; devant, le public vu de dos, qui lève les bras ou filme. Les rangées de derrière sont peintes une
    fois sur des bandes répétées (des centaines de têtes pour quelques images à dessiner). */
 import { type Scene } from '../jeu/niveaux/types';
-import { bloc, hasard } from './fond-outils';
+import { type CouchesIllustrees, bloc, hasard } from './fond-outils';
 import { graine } from './scene-contest';
 import { nuance as calculeNuance } from './textures';
 import { type Cadre, repereMonde, visibleX } from './vue';
@@ -73,7 +73,7 @@ export function fouleDerriere(c: Cadre, base: number, gauche: number, z: number)
 }
 
 /** Flashs des téléphones dans la foule. */
-function flashs(c: Cadre, base: number, gauche: number, z: number): void {
+export function flashs(c: Cadre, base: number, gauche: number, z: number): void {
   const t = Math.floor(c.temps * 5);
   for (let i = 0; i < 3; i++) {
     const x = (((hasard(t + i * 9) * c.largeur * 1.3 + gauche) % c.largeur) + c.largeur) % c.largeur;
@@ -119,11 +119,25 @@ function deDos(c: Cadre, x: number, y: number, n: number, ombre: number, ferveur
   }
 }
 
+/** foule de dos illustrée : haut des têtes sous le plancher (u), hauteur de l'image sous ce niveau (pixels) */
+const DE_DOS = { y: 52, corps: 66, parallaxe: 1.07, saut: 4 };
+
+/** Le public de dos de la banque, qui sautille avec la ferveur ; faux si l'image n'existe pas. */
+function deDosIllustre(c: Cadre, haut: number, ferveur: number, banque?: CouchesIllustrees): boolean {
+  c.ctx.setTransform(1, 0, 0, 1, 0, 0);
+  const saut = Math.abs(Math.sin(c.temps * 6)) * ferveur * DE_DOS.saut;
+  const bas = haut + DE_DOS.y * c.zoom + DE_DOS.corps - saut;
+  if (!banque?.bande('public', DE_DOS.parallaxe, bas)) return false;
+  bloc(c.ctx, '#08080f', 0, Math.round(bas), c.largeur, c.hauteur);
+  return true;
+}
+
 /** Le public devant la scène, sur la place : après le skateur, toujours sous le fond de la rampe. */
-export function dessinePublicDevant(c: Cadre, s: Scene, ferveur: number): void {
+export function dessinePublicDevant(c: Cadre, s: Scene, ferveur: number, banque?: CouchesIllustrees): void {
   const dy = c.hauteur / 2 - c.cam.y * c.zoom;
   // rien à dessiner quand la scène est sous le bas de l'écran
   if (dy + (s.plancher + 30) * c.zoom > c.hauteur) return;
+  if (deDosIllustre(c, dy + s.plancher * c.zoom, ferveur, banque)) return repereMonde(c);
   RANGS.forEach((r, rang) => {
     const z = c.zoom * r.parallaxe;
     c.ctx.setTransform(z, 0, 0, c.zoom, c.largeur / 2 - c.cam.x * z, dy);

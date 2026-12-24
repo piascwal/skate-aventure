@@ -1,15 +1,15 @@
 /* Couches du fond du contest, place Georges-Frêche à Montpellier, la nuit (d'après les photos) : la ville sombre,
    l'hôtel de ville (une grande façade de verre bleu nuit, son hall éclairé), les galeries basses et les arbres de
-   chaque côté de la place, la foule serrée derrière la scène, le portique arrière et ses projecteurs, le jury. */
-import { bloc, colonnes, fenetres, hasard, horizon } from './fond-outils';
-import { fouleDerriere } from './foule';
+   chaque côté de la place, la foule serrée derrière la scène, le portique arrière et ses projecteurs. */
+import { type CouchesIllustrees, bloc, colonnes, fenetres, hasard, horizon } from './fond-outils';
+import { flashs, fouleDerriere } from './foule';
 import { type Palette } from './palette';
 import { ecrisTexte } from './police';
 import { lampes, treillis } from './scene-contest';
 import { nuance } from './textures';
 import { type Cadre } from './vue';
 
-/** milieu de la rampe dans le monde : la mairie et le jury sont centrés derrière le spine */
+/** milieu de la rampe dans le monde : la mairie est centrée derrière le spine */
 export const MILIEU = 535;
 
 /** Abscisse à l'écran d'un point du monde vu dans une couche de profondeur donnée. */
@@ -26,6 +26,9 @@ export function immeubles(c: Cadre, p: Palette): void {
 }
 
 const MAIRIE = { prof: 0.26, largeur: 1150, hauteur: 900, travees: 18, etages: 13 };
+/** bas de l'image de la mairie (unités du monde), et hauteur de son nom au-dessus (pixels) */
+const BAS_ILLUSTRE = -62;
+const HAUTEUR_DU_NOM = 42;
 const BLEUS = ['#16275c', '#1a2e6a', '#122050', '#1f3678'];
 
 /** Panneau de verre d'une travée : plus clair dans le renfoncement du milieu, quelques bureaux allumés. */
@@ -98,24 +101,8 @@ export function galeries(c: Cadre, p: Palette): void {
 }
 
 export const PROF_FOULE = 0.72;
-
-/** Le jury sur son estrade noire, au milieu de la foule, juste derrière le spine. */
-export function jury(c: Cadre): void {
-  const z = c.zoom * PROF_FOULE;
-  const x = ecranX(c, MILIEU, PROF_FOULE);
-  const pied = horizon(c, PROF_FOULE, 30) - 158 * z;
-  bloc(c.ctx, '#0d0d16', x - 74 * z, pied, 148 * z, 180 * z);
-  for (let j = 0; j < 3; j++) {
-    const jx = x + (-46 + j * 46) * z;
-    const hoche = Math.round(Math.sin(c.temps * 2 + j * 2)) * z;
-    bloc(c.ctx, ['#8a8c9c', '#24465a', '#7a5a34'][j]!, jx - 11 * z, pied - 20 * z, 22 * z, 22 * z);
-    bloc(c.ctx, ['#d8a488', '#8a5a4c', '#e4b89c'][j]!, jx - 6 * z, pied - 34 * z + hoche, 12 * z, 15 * z);
-    bloc(c.ctx, '#1c1418', jx - 7 * z, pied - 37 * z + hoche, 14 * z, 6 * z);
-  }
-  bloc(c.ctx, '#1a1a28', x - 74 * z, pied - 4 * z, 148 * z, 26 * z);
-  bloc(c.ctx, '#c42a3c', x - 74 * z, pied - 6 * z, 148 * z, 3 * z);
-  ecrisTexte(c.ctx, 'JURY', x, pied + 3 * z, Math.max(1, Math.round(1.8 * z)), '#ffffff', 'centre', null);
-}
+/** la foule illustrée est relevée : son premier rang dépasse au-dessus du fond de la rampe */
+const FOULE_RELEVEE = 26;
 
 /** Le portique arrière : deux poteaux et une poutre en treillis, avec la rangée de projecteurs. */
 export function portiqueArriere(c: Cadre): void {
@@ -130,14 +117,29 @@ export function portiqueArriere(c: Cadre): void {
   lampes(c, x - demi, haut + 17 * u, 2 * demi, 15, u);
 }
 
-export function contest(c: Cadre, p: Palette): void {
-  immeubles(c, p);
-  mairie(c, p);
-  galeries(c, p);
+/** L'hôtel de ville illustré, posé juste au-dessus de la foule, son nom écrit avec la police du jeu. */
+function mairieIllustree(c: Cadre, banque?: CouchesIllustrees): boolean {
+  const x = ecranX(c, MILIEU, MAIRIE.prof);
+  const bas = horizon(c, MAIRIE.prof, BAS_ILLUSTRE);
+  if (!banque?.unique('mairie', x, bas)) return false;
+  // la place, qu'on voit entre la mairie et la foule quand la caméra monte avec un saut
+  bloc(c.ctx, '#060a16', 0, Math.round(bas), c.largeur, c.hauteur);
+  ecrisTexte(c.ctx, 'HÔTEL DE VILLE', x, bas - HAUTEUR_DU_NOM, 1, '#c8dcff', 'centre', null);
+  return true;
+}
+
+/** `banque` : la place et l'hôtel de ville illustrés, à la place des trois couches lointaines en code. */
+export function contest(c: Cadre, p: Palette, banque?: CouchesIllustrees): void {
+  if (!mairieIllustree(c, banque)) {
+    immeubles(c, p);
+    mairie(c, p);
+    galeries(c, p);
+  }
   const z = c.zoom * PROF_FOULE;
   const base = horizon(c, PROF_FOULE, 40);
-  bloc(c.ctx, '#0a0a14', 0, base - 165 * z, c.largeur, c.hauteur);
-  fouleDerriere(c, base, ecranX(c, 0, PROF_FOULE), z);
-  jury(c);
+  bloc(c.ctx, '#0a0a14', 0, base - (banque ? 60 : 165) * z, c.largeur, c.hauteur);
+  const gauche = ecranX(c, 0, PROF_FOULE);
+  if (banque?.bande('foule', PROF_FOULE, base - FOULE_RELEVEE * z)) flashs(c, base, gauche, z * 0.6);
+  else fouleDerriere(c, base, gauche, z);
   portiqueArriere(c);
 }

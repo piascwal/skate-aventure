@@ -89,8 +89,6 @@ function plateau(c: Cadre, s: Scene, bordX: number, finX: number): void {
   bloc(c.ctx, '#6c6c76', x0, y - FUITE.haut, l, 2);
   bloc(c.ctx, NOIR, x0, y, l, s.plancher - y + 3);
   bloc(c.ctx, '#b8b8c2', x0, y - 1, l, 3);
-  bloc(c.ctx, NOIR_CLAIR, x0 + 14, y + 14, l - 28, 44);
-  ecrisTexte(c.ctx, 'SPINE RAMP', x0 + l / 2, y + 27, 2.6, '#e8e8f0', 'centre', null);
   // panneau du bout, avec la petite courbe où l'on rebondit
   bloc(c.ctx, NOIR, finX - (cote > 0 ? 2 : 14), y - 54, 16, 56);
   bloc(c.ctx, '#3a3a4c', finX - (cote > 0 ? 2 : 14), y - 54, 16, 2);
@@ -136,14 +134,7 @@ function riders(c: Cadre, res: Ressources, bordX: number, y: number, ferveur: nu
   });
 }
 
-/** Devant de la scène : noir, avec son bandeau (aucune marque réelle). */
-const BANDEAU = [
-  { mot: 'CONTEST', couleur: '#ffffff' },
-  { mot: 'MONTPELLIER', couleur: '#ffb43a' },
-  { mot: 'SAMEDI SOIR', couleur: '#ff5a6a' },
-  { mot: 'SPINE RAMP', couleur: '#5ac8ff' },
-];
-
+/** Devant de la scène : noir et uni, sans aucun texte. */
 function devant(c: Cadre, s: Scene): void {
   bloc(c.ctx, '#08080f', s.x0 - 3000, s.place - 40, s.x1 - s.x0 + 6000, 700);
   const x0 = s.x0 - 60;
@@ -151,11 +142,6 @@ function devant(c: Cadre, s: Scene): void {
   bloc(c.ctx, '#2c2c3c', x0, s.plancher + 2, l, 6);
   bloc(c.ctx, NOIR, x0, s.plancher + 8, l, s.place - s.plancher);
   bloc(c.ctx, NOIR_CLAIR, x0, s.plancher + 12, l, EPAISSEUR_SCENE - 10);
-  const pas = 210;
-  for (let i = 0; (i + 0.5) * pas < l; i++) {
-    const b = BANDEAU[i % BANDEAU.length]!;
-    ecrisTexte(c.ctx, b.mot, x0 + (i + 0.5) * pas, s.plancher + 18, 1.8, b.couleur, 'centre', null);
-  }
 }
 
 /** Poutre en treillis entre deux points à la même hauteur, ou poteau en treillis. */
@@ -222,7 +208,7 @@ export function dessineScene(
   bloc(c.ctx, NOIR, crete.x, crete.y, rampes[1]!.points[0]!.x - crete.x, s.plancher - crete.y);
   plateau(c, s, gauche, s.x0);
   plateau(c, s, droite, s.x1);
-  plateauDuJury(c, gauche, s.coping - FUITE.haut, ferveur);
+  plateauDuJury(c, res, gauche, s.coping - FUITE.haut, ferveur);
   riders(c, res, droite, s.coping, ferveur);
   for (const id of s.plateaux) renvoi(c, traces[id]!);
   for (const t of rampes) {

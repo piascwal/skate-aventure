@@ -81,7 +81,7 @@ const ROLES: Record<GenreExtrait, (t: number) => Role[]> = {
 };
 /** genres où le décor ne défile pas (looping), ou s'arrête à cet instant (chutes) */
 const ARRET: Partial<Record<GenreExtrait, number>> = { looping: 0, gamelle: 1.7, crash: 1.6 };
-/** au contest, on filme à côté de l'estrade du jury */
+/** au contest, on filme loin de la mairie */
 const DEPART: Partial<Record<LieuPapier, number>> = { contest: 1100 };
 /** la rue penche */
 const PENTE = 13;

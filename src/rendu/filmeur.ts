@@ -16,8 +16,8 @@ import { Lecteur } from './lecteur';
 import { dessinePlancheCode } from './planche-code';
 import { dessineImageAnim } from './sprite';
 
-/** au contest, il filme depuis le plateau, à cette distance du départ */
-const POSTE = -100;
+/** au contest, il filme depuis le plateau, à cette distance du départ (sans cacher le jury) */
+const POSTE = -45;
 
 /** la caméra lancée : durée, hauteur des mains et de la cloche (u) */
 const LANCER = { duree: 0.42, main: 26, haut: 46 };

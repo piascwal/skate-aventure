@@ -145,7 +145,7 @@ export function dessineJeu(c0: Cadre, p: Partie, pose: Pose, lecteur: Lecteur, v
   joueur(c, p, pose, lecteur, v, x);
   x.effets?.dessine(c);
   dessinePremierPlan(c, v.res, lieu ?? ambiance);
-  if (scene) dessinePublicDevant(c, scene, x.ferveur);
+  if (scene) dessinePublicDevant(c, scene, x.ferveur, couchesIllustrees(c, v.res, ambiance));
   const corps = p.skateur.corps;
   if (x.hud && !lieu) lignesVitesse(c, vitesseDe(corps) / PHYSIQUE.vitesseMax, corps.sens);
   etalonnage(c, { ...palette, voile: voileDuLieu(lieu) ?? palette.voile }, x.effets?.eclair ?? 0, !lieu);

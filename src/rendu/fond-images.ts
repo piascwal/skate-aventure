@@ -157,10 +157,40 @@ function lointainIllustre(c: Cadre, res: Ressources, id: string): boolean {
   return true;
 }
 
+/** part de la largeur de l'image, de chaque côté du bâtiment central, qui se répète (arbres et pavillons) */
+const COTE_REPETE = 0.1875;
+
+/** Une image posée une fois, centrée en `x` ; à sa droite et à sa gauche, seuls ses deux bords continuent. */
+function unique(c: Cadre, img: ImageRognee | undefined, x: number, bas: number): boolean {
+  if (!img) return false;
+  const l = img.largeur;
+  const y = Math.round(bas) - img.hauteur;
+  const cote = Math.round(l * COTE_REPETE);
+  const g = Math.round(x - l / 2);
+  const bande = (sx: number, large: number, dx: number) =>
+    c.ctx.drawImage(img.source, img.sx + sx, img.sy, large, img.hauteur, dx, y, large, img.hauteur);
+  for (let d = g + l; d < c.largeur; d += 2 * cote) {
+    bande(0, cote, d);
+    bande(l - cote, cote, d + cote);
+  }
+  for (let d = g - 2 * cote; d + 2 * cote > 0; d -= 2 * cote) {
+    bande(0, cote, d);
+    bande(l - cote, cote, d + cote);
+  }
+  bande(0, l, g);
+  return true;
+}
+
 /** Les couches de la banque d'un niveau dont le reste du fond est dessiné en code. */
 export const couchesIllustrees = (c: Cadre, res: Ressources, id: string): CouchesIllustrees => ({
   ciel: () => cielIllustre(c, res, id),
   lointain: () => lointainIllustre(c, res, id),
+  unique: (nom, x, bas) => unique(c, image(res, `${id}-${nom}`), x, bas),
+  bande: (nom, profondeur, bas) => {
+    const img = image(res, `${id}-${nom}`);
+    if (img) couche(c, img, profondeur, Math.round(bas));
+    return img !== undefined;
+  },
   milieu: (sous) => {
     const img = image(res, `${id}-milieu`);
     if (!img) return false;

@@ -91,7 +91,7 @@ export function dessineCiel(c: Cadre, p: Palette): void {
 }
 
 /** lieux dont le ciel illustré a déjà son soleil ou sa lune */
-const ASTRE_PEINT: ReadonlySet<Ambiance> = new Set(['san-francisco', 'big-one']);
+const ASTRE_PEINT: ReadonlySet<Ambiance> = new Set(['san-francisco', 'big-one', 'contest']);
 
 /** `banque` : ciel (il remplace le dégradé, les étoiles et les nuages) lointain et milieu illustrés, s'ils existent. */
 export function dessineFond(c: Cadre, p: Palette, ambiance: Ambiance, banque?: CouchesIllustrees): void {

@@ -8,6 +8,7 @@ import { type Vec } from '../jeu/geometrie/vecteur';
 import { type Ressources } from '../moteur/banque';
 import { bloc, hasard } from './fond-outils';
 import { huitBits } from './huit-bits';
+import { plateauDuJury } from './plateau-jury';
 import { ecrisTexte } from './police';
 import { type Cadre, repereMonde } from './vue';
 
@@ -88,8 +89,6 @@ function plateau(c: Cadre, s: Scene, bordX: number, finX: number): void {
   bloc(c.ctx, '#6c6c76', x0, y - FUITE.haut, l, 2);
   bloc(c.ctx, NOIR, x0, y, l, s.plancher - y + 3);
   bloc(c.ctx, '#b8b8c2', x0, y - 1, l, 3);
-  bloc(c.ctx, NOIR_CLAIR, x0 + 14, y + 14, l - 28, 44);
-  ecrisTexte(c.ctx, 'SPINE RAMP', x0 + l / 2, y + 27, 2.6, '#e8e8f0', 'centre', null);
   // panneau du bout, avec la petite courbe où l'on rebondit
   bloc(c.ctx, NOIR, finX - (cote > 0 ? 2 : 14), y - 54, 16, 56);
   bloc(c.ctx, '#3a3a4c', finX - (cote > 0 ? 2 : 14), y - 54, 16, 2);
@@ -116,35 +115,26 @@ function drapeaux(c: Cadre, x0: number, pas: number, y: number): void {
   });
 }
 
-/** Ceux qui attendent leur tour sur les plateaux : passants de la banque, et leur place depuis le bord. */
-const RIDERS = ['champion', 'habitue', 'skateur', 'influenceur', 'roller', 'bmx', 'supporter', 'etudiant'];
+/** Ceux qui attendent leur tour sur le plateau de droite (à gauche, c'est le jury) : passants de la banque, et leur place depuis le bord. */
+const RIDERS = ['roller', 'bmx', 'skateur', 'champion'];
 const HAUTEUR_RIDER = 46;
 
-function riders(c: Cadre, res: Ressources, bordX: number, cote: number, y: number, ferveur: number): void {
-  const n = 4;
-  for (let i = 0; i < n; i++) {
-    const g = i + (cote > 0 ? 4 : 0);
-    const img = res.pnjs.get(RIDERS[g % RIDERS.length]!)?.images[0];
-    if (!img) continue;
+function riders(c: Cadre, res: Ressources, bordX: number, y: number, ferveur: number): void {
+  RIDERS.forEach((id, i) => {
+    const img = res.pnjs.get(id)?.images[0];
+    if (!img) return;
     const art = huitBits(img, (HAUTEUR_RIDER * 41) / 48);
     const l = (art.largeur / art.hauteur) * HAUTEUR_RIDER;
-    const saut = Math.max(0, Math.sin(c.temps * 7 + g * 2)) * ferveur * 6;
+    const saut = Math.max(0, Math.sin(c.temps * 7 + i * 2)) * ferveur * 6;
     c.ctx.save();
-    c.ctx.translate(bordX + cote * (48 + i * 46), y - FUITE.haut + 6 - saut);
-    c.ctx.scale(-cote, 1);
+    c.ctx.translate(bordX + 48 + i * 46, y - FUITE.haut + 6 - saut);
+    c.ctx.scale(-1, 1);
     c.ctx.drawImage(art.source, 0, 0, art.largeur, art.hauteur, -l / 2, -HAUTEUR_RIDER, l, HAUTEUR_RIDER);
     c.ctx.restore();
-  }
+  });
 }
 
-/** Devant de la scène : noir, avec son bandeau (aucune marque réelle). */
-const BANDEAU = [
-  { mot: 'CONTEST', couleur: '#ffffff' },
-  { mot: 'MONTPELLIER', couleur: '#ffb43a' },
-  { mot: 'SAMEDI SOIR', couleur: '#ff5a6a' },
-  { mot: 'SPINE RAMP', couleur: '#5ac8ff' },
-];
-
+/** Devant de la scène : noir et uni, sans aucun texte. */
 function devant(c: Cadre, s: Scene): void {
   bloc(c.ctx, '#08080f', s.x0 - 3000, s.place - 40, s.x1 - s.x0 + 6000, 700);
   const x0 = s.x0 - 60;
@@ -152,11 +142,6 @@ function devant(c: Cadre, s: Scene): void {
   bloc(c.ctx, '#2c2c3c', x0, s.plancher + 2, l, 6);
   bloc(c.ctx, NOIR, x0, s.plancher + 8, l, s.place - s.plancher);
   bloc(c.ctx, NOIR_CLAIR, x0, s.plancher + 12, l, EPAISSEUR_SCENE - 10);
-  const pas = 210;
-  for (let i = 0; (i + 0.5) * pas < l; i++) {
-    const b = BANDEAU[i % BANDEAU.length]!;
-    ecrisTexte(c.ctx, b.mot, x0 + (i + 0.5) * pas, s.plancher + 18, 1.8, b.couleur, 'centre', null);
-  }
 }
 
 /** Poutre en treillis entre deux points à la même hauteur, ou poteau en treillis. */
@@ -223,8 +208,8 @@ export function dessineScene(
   bloc(c.ctx, NOIR, crete.x, crete.y, rampes[1]!.points[0]!.x - crete.x, s.plancher - crete.y);
   plateau(c, s, gauche, s.x0);
   plateau(c, s, droite, s.x1);
-  riders(c, res, gauche, -1, s.coping, ferveur);
-  riders(c, res, droite, 1, s.coping, ferveur);
+  plateauDuJury(c, res, gauche, s.coping - FUITE.haut, ferveur);
+  riders(c, res, droite, s.coping, ferveur);
   for (const id of s.plateaux) renvoi(c, traces[id]!);
   for (const t of rampes) {
     const a = t.points[0]!;

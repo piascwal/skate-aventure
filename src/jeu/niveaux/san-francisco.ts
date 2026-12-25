@@ -109,6 +109,6 @@ export function niveauSanFrancisco(): Niveau {
     depart: sol,
     deck: true,
     tempsReference: 131,
-    paliers: [15000, 32000, 53000],
+    paliers: [60000, 150000, 400000],
   });
 }

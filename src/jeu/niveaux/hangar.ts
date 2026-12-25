@@ -19,7 +19,7 @@ const REGLES: ReglesContest = {
   runs: 1,
   duree: DUREE_RUN,
   coping: DECK,
-  objectifs: { variete: 36, combo: 50000, hauteur: 260, posees: 20 },
+  objectifs: { variete: 36, combo: 150000, hauteur: 260, posees: 20 },
   rivaux: [
     { nom: 'JADE', note: 80 },
     { nom: 'TAO', note: 71 },

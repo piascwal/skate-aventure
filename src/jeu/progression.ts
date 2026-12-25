@@ -1,4 +1,4 @@
-/* Progression du skateur au fil de l'histoire : des points de stats trouvés dans les niveaux (chacun une seule
+/* Progression d'un personnage en arcade : des points de stats trouvés dans les niveaux (chacun une seule
    fois), répartis par le joueur entre quatre talents qui changent vraiment la façon de rouler. Logique pure. */
 
 export type Stat = 'vitesse' | 'pop' | 'equilibre' | 'style';
@@ -14,6 +14,13 @@ export const STATS: readonly { id: Stat; nom: string }[] = [
 
 export const STAT_MAX = 6;
 export const STATS_DEPART: Stats = { vitesse: 1, pop: 1, equilibre: 1, style: 1 };
+/** Dans l'histoire, les deux riders ont tout dès le début : aucun point à chercher. */
+export const STATS_PLEINES: Stats = {
+  vitesse: STAT_MAX,
+  pop: STAT_MAX,
+  equilibre: STAT_MAX,
+  style: STAT_MAX,
+};
 
 /** Multiplicateurs appliqués aux réglages de base, selon les stats. */
 export interface Talents {

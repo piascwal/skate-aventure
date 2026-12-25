@@ -24,6 +24,8 @@ const SUR_LES_MAINS = 3;
 
 /** une planche à trouver est plus grosse que sous les pieds */
 const GROSSIE = 1.5;
+/** vue de face, la planche est couchée : on ne garde que sa bande (pixels) */
+const HAUTEUR_DE_FACE = 14;
 
 const grilles = new Map<string, HTMLCanvasElement>();
 /** par image de la banque : deux personnages ont des animations du même nom */
@@ -62,6 +64,17 @@ export function dessinePlancheSeule(
   const etape = Math.floor(tour * ETAPES) % ETAPES;
   const l = COTE * GROSSIE;
   ctx.drawImage(grilleCanvas(p, 'treflip', etape), Math.round(x - l / 2), Math.round(y - l / 2), l, l);
+}
+
+/** Planche immobile, son dessous vers nous (menu des planches) ; `cachee` : seulement son ombre. */
+export function plancheDeFace(p: Planche, cachee: boolean): HTMLCanvasElement {
+  const canvas = document.createElement('canvas');
+  canvas.className = `vignette-planche${cachee ? ' cachee' : ''}`;
+  canvas.width = COTE;
+  canvas.height = HAUTEUR_DE_FACE;
+  const haut = (HAUTEUR_DE_FACE - COTE) / 2;
+  canvas.getContext('2d')?.drawImage(grilleCanvas(p, 'kickflip', ETAPES * 0.75), 0, haut);
+  return canvas;
 }
 
 /** Pied le plus bas et milieu des pieds d'une image (en pixels de la case), lus une fois. */

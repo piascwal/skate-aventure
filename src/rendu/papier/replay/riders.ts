@@ -29,7 +29,9 @@ export class RidersReplay {
   ) {
     const ids = new Set(images.flatMap((i) => [this.id(i), ...(i.ami ? [this.id(i.ami)] : [])]));
     for (const id of ids) {
-      const r = new SkateurReplay(res, textures, persoDe(id));
+      const p = persoDe(id);
+      const planche = images.find((i) => this.id(i) === id)?.modele ?? p.planche;
+      const r = new SkateurReplay(res, textures, { ...p, planche });
       this.riders.set(id, r);
       this.groupe.add(r.groupe);
     }

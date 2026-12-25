@@ -145,6 +145,6 @@ export function niveauPlage(): Niveau {
     depart,
     deck: true,
     tempsReference: 94,
-    paliers: [15000, 32000, 54000],
+    paliers: [45000, 150000, 400000],
   });
 }

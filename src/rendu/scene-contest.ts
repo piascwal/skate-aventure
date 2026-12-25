@@ -1,15 +1,14 @@
 /* La scène du contest, d'après les photos de la mini-rampe du FISE la nuit : une scène noire en hauteur, deux
    courbes gris clair dos à dos, très éclairées, vues un peu d'en haut (la surface a une profondeur, comme les
    sols illustrés), des plateaux noirs où attendent les riders et un cadreur, et devant, une grande structure
-   métallique carrée avec sa rangée de projecteurs. Dessiné en code, en attendant les images. */
+   métallique carrée avec sa rangée de projecteurs (pièces de la banque). La rampe, elle, reste dessinée en code. */
 import { type Scene } from '../jeu/niveaux/types';
 import { type Trace } from '../jeu/geometrie/trace';
 import { type Vec } from '../jeu/geometrie/vecteur';
 import { type Ressources } from '../moteur/banque';
 import { bloc, hasard } from './fond-outils';
-import { huitBits } from './huit-bits';
-import { plateauDuJury } from './plateau-jury';
-import { ecrisTexte } from './police';
+import { type Humeur, plateauDuJury } from './plateau-jury';
+import { type KitPortique, drapeau, portiqueAvant } from './portique';
 import { type Cadre, repereMonde } from './vue';
 
 const NOIR = '#0d0d16';
@@ -101,35 +100,39 @@ function renvoi(c: Cadre, t: Trace): void {
   c.ctx.stroke();
 }
 
-/** Drapeaux en plume derrière chaque plateau. */
-function drapeaux(c: Cadre, x0: number, pas: number, y: number): void {
-  ['RIDE', 'FISE', 'MTP'].forEach((mot, i) => {
-    const x = x0 + i * pas;
-    const vent = Math.round(Math.sin(c.temps * 2.4 + i) * 2);
-    bloc(c.ctx, ACIER_OMBRE, x, y - 128, 2, 110);
-    bloc(c.ctx, i === 1 ? '#c42a3c' : '#14141f', x + 2, y - 126, 20 + vent, 74);
-    bloc(c.ctx, i === 1 ? '#e85a5a' : '#2c2c3e', x + 2, y - 126, 20 + vent, 2);
-    [...mot].forEach((l, n) =>
-      ecrisTexte(c.ctx, l, x + 12, y - 120 + n * 16, 1.8, '#f0f0f8', 'centre', null),
-    );
-  });
+/** Drapeaux unis derrière chaque plateau : jaune, noir, jaune. */
+function drapeaux(c: Cadre, kit: KitPortique, x0: number, pas: number, y: number): void {
+  for (let i = 0; i < 3; i++) drapeau(c.ctx, kit, x0 + i * pas, y - 14, i === 1);
 }
 
-/** Ceux qui attendent leur tour sur le plateau de droite (à gauche, c'est le jury) : passants de la banque, et leur place depuis le bord. */
-const RIDERS = ['roller', 'bmx', 'skateur', 'champion'];
-const HAUTEUR_RIDER = 46;
+/** Ceux qui attendent leur tour sur le plateau de droite (à gauche, c'est le jury), et celui qui les filme. */
+const RIDERS = ['contest-rider-skate', 'contest-cadreur', 'contest-rider-bmx', 'contest-rider-trottinette'];
+/** pixels de leurs images : axe du corps et ligne des pieds dans la case ; `unite` : unités du monde par pixel */
+const CASE_RIDER = { axe: 38, pieds: 92, unite: 0.64 };
+/** excitation du public à partir de laquelle ils encouragent, et rythme des encouragements */
+const ENCOURAGE = { ferveur: 0.35, rythme: 1.3 };
 
 function riders(c: Cadre, res: Ressources, bordX: number, y: number, ferveur: number): void {
   RIDERS.forEach((id, i) => {
-    const img = res.pnjs.get(id)?.images[0];
+    const encourage = ferveur > ENCOURAGE.ferveur && Math.sin(c.temps * ENCOURAGE.rythme + i * 2.4) > -0.5;
+    const img = res.pnjs.get(id)?.images[encourage ? 1 : 0];
     if (!img) return;
-    const art = huitBits(img, (HAUTEUR_RIDER * 41) / 48);
-    const l = (art.largeur / art.hauteur) * HAUTEUR_RIDER;
+    const u = CASE_RIDER.unite;
     const saut = Math.max(0, Math.sin(c.temps * 7 + i * 2)) * ferveur * 6;
     c.ctx.save();
-    c.ctx.translate(bordX + 48 + i * 46, y - FUITE.haut + 6 - saut);
+    c.ctx.translate(bordX + 40 + i * 54, y - FUITE.haut + 6 - saut);
     c.ctx.scale(-1, 1);
-    c.ctx.drawImage(art.source, 0, 0, art.largeur, art.hauteur, -l / 2, -HAUTEUR_RIDER, l, HAUTEUR_RIDER);
+    c.ctx.drawImage(
+      img.source,
+      img.sx,
+      img.sy,
+      img.largeur,
+      img.hauteur,
+      (img.sx - CASE_RIDER.axe) * u,
+      (img.sy - CASE_RIDER.pieds) * u,
+      img.largeur * u,
+      img.hauteur * u,
+    );
     c.ctx.restore();
   });
 }
@@ -137,8 +140,8 @@ function riders(c: Cadre, res: Ressources, bordX: number, y: number, ferveur: nu
 /** Devant de la scène : noir et uni, sans aucun texte. */
 function devant(c: Cadre, s: Scene): void {
   bloc(c.ctx, '#08080f', s.x0 - 3000, s.place - 40, s.x1 - s.x0 + 6000, 700);
-  const x0 = s.x0 - 60;
-  const l = s.x1 - s.x0 + 120;
+  const x0 = s.x0 - 120;
+  const l = s.x1 - s.x0 + 240;
   bloc(c.ctx, '#2c2c3c', x0, s.plancher + 2, l, 6);
   bloc(c.ctx, NOIR, x0, s.plancher + 8, l, s.place - s.plancher);
   bloc(c.ctx, NOIR_CLAIR, x0, s.plancher + 12, l, EPAISSEUR_SCENE - 10);
@@ -177,14 +180,17 @@ export function lampes(c: Cadre, x: number, y: number, l: number, n: number, u =
   }
 }
 
-/** Hauteur du portique avant, au-dessus des plus hauts sauts. */
-const PORTIQUE = 270;
+/** Hauteur du portique avant au-dessus des plateaux (plus que les plus hauts sauts), écart de ses tours, échelle. */
+const PORTIQUE = { haut: 270, ecart: 60, echelle: 0.7 };
 
-function portique(c: Cadre, s: Scene): void {
-  const haut = s.coping - PORTIQUE;
-  for (const x of [s.x0 - 46, s.x1 + 28]) treillis(c, x, haut - 24, 18, s.plancher - haut + 24);
-  treillis(c, s.x0 - 60, haut, s.x1 - s.x0 + 120, 18);
-  lampes(c, s.x0, haut + 21, s.x1 - s.x0, 17);
+function portique(c: Cadre, kit: KitPortique, s: Scene): void {
+  portiqueAvant(c.ctx, kit, {
+    gauche: s.x0 - PORTIQUE.ecart,
+    droite: s.x1 + PORTIQUE.ecart,
+    haut: s.coping - PORTIQUE.haut,
+    bas: s.plancher + 6,
+    e: PORTIQUE.echelle,
+  });
 }
 
 /** Tout ce qui porte la piste, et la piste : dessiné avant le skateur. */
@@ -193,23 +199,23 @@ export function dessineScene(
   traces: readonly Trace[],
   s: Scene,
   res: Ressources,
-  ferveur: number,
+  humeur: Humeur,
 ): void {
   repereMonde(c);
   devant(c, s);
-  portique(c, s);
+  const kit = res.props.get('contest-portique')?.images;
+  if (kit) portique(c, kit, s);
   const rampes = s.rampes.map((id) => traces[id]!);
   const gauche = rampes[0]!.points[0]!.x;
   const droite = rampes[1]!.points.at(-1)!.x;
-  drapeaux(c, s.x0 + 8, 74, s.coping);
-  drapeaux(c, droite + 60, 74, s.coping);
+  if (kit) for (const x of [s.x0 + 8, droite + 60]) drapeaux(c, kit, x, 74, s.coping);
   // l'arête du spine, pleine entre les deux courbes
   const crete = rampes[0]!.points.at(-1)!;
   bloc(c.ctx, NOIR, crete.x, crete.y, rampes[1]!.points[0]!.x - crete.x, s.plancher - crete.y);
   plateau(c, s, gauche, s.x0);
   plateau(c, s, droite, s.x1);
-  plateauDuJury(c, res, gauche, s.coping - FUITE.haut, ferveur);
-  riders(c, res, droite, s.coping, ferveur);
+  plateauDuJury(c, res, gauche, s.coping - FUITE.haut, humeur);
+  riders(c, res, droite, s.coping, humeur.ferveur);
   for (const id of s.plateaux) renvoi(c, traces[id]!);
   for (const t of rampes) {
     const a = t.points[0]!;

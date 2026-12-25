@@ -1,4 +1,5 @@
 /* Outils communs aux couches du fond : colonnes en parallaxe, ligne d'horizon, tags sur les murs. */
+import { type ImageRognee } from '../moteur/images';
 import { ecrisTexte } from './police';
 import { nuance } from './textures';
 import { type Cadre } from './vue';
@@ -11,6 +12,8 @@ export interface CouchesIllustrees {
   unique: (nom: string, x: number, bas: number) => boolean;
   /** image « <id>-<nom> » répétée en largeur, à la profondeur donnée */
   bande: (nom: string, profondeur: number, bas: number) => boolean;
+  /** les pièces détachées de « <id>-<nom> », dans l'ordre de sa fiche */
+  pieces: (nom: string) => readonly ImageRognee[] | undefined;
   /** `sous` peint ce qu'on voit sous la couche, à partir de la hauteur donnée */
   milieu: (sous: (haut: number) => void) => boolean;
 }

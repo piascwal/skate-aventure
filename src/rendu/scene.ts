@@ -133,7 +133,8 @@ export function dessineJeu(c0: Cadre, p: Partie, pose: Pose, lecteur: Lecteur, v
   repereMonde(c);
   const traces = p.niveau.traces.filter((t) => !p.niveau.illustres.includes(t.id) && !(t.haute && t.massif));
   const sol = lieu ? v.res.props.get(`${lieu}-sol`)?.images[0] : undefined;
-  if (scene) dessineScene(c, p.niveau.traces, scene, v.res, x.ferveur);
+  const humeur = { ferveur: x.ferveur, chute: p.skateur.chute > 0 && !x.ralenti };
+  if (scene) dessineScene(c, p.niveau.traces, scene, v.res, humeur);
   dessineTerrain(c, traces, palette, sol, pieces);
   repereMonde(c);
   dessineAiguillages(c, traces);

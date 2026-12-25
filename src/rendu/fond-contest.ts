@@ -5,6 +5,7 @@ import { type CouchesIllustrees, bloc, colonnes, fenetres, hasard, horizon } fro
 import { flashs, fouleDerriere } from './foule';
 import { type Palette } from './palette';
 import { ecrisTexte } from './police';
+import { type KitPortique, portiqueDuFond } from './portique';
 import { lampes, treillis } from './scene-contest';
 import { nuance } from './textures';
 import { type Cadre } from './vue';
@@ -104,18 +105,24 @@ export const PROF_FOULE = 0.72;
 /** la foule illustrée est relevée : son premier rang dépasse au-dessus du fond de la rampe */
 const FOULE_RELEVEE = 26;
 
-/** Le portique arrière : deux poteaux et une poutre en treillis, avec la rangée de projecteurs. */
-export function portiqueArriere(c: Cadre): void {
-  const prof = 0.8;
-  const u = c.zoom * prof;
-  const demi = 700 * u;
-  const x = ecranX(c, MILIEU, prof);
-  const base = horizon(c, prof, 40);
-  const haut = base - 285 * u;
-  for (const px of [x - demi, x + demi - 14 * u]) treillis(c, px, haut, 14 * u, 285 * u);
-  treillis(c, x - demi, haut, 2 * demi, 14 * u);
-  lampes(c, x - demi, haut + 17 * u, 2 * demi, 15, u);
+const PORTIQUE = { prof: 0.8, demi: 700, hauteur: 285, lampes: 15 };
+
+/** Le portique arrière, avec sa rangée de projecteurs : pièces de la banque, ou treillis dessiné en code (films). */
+function portique(c: Cadre, kit?: KitPortique): void {
+  const u = c.zoom * PORTIQUE.prof;
+  const demi = PORTIQUE.demi * u;
+  const x = ecranX(c, MILIEU, PORTIQUE.prof);
+  const base = horizon(c, PORTIQUE.prof, 40);
+  const haut = base - PORTIQUE.hauteur * u;
+  if (kit) portiqueDuFond(c.ctx, kit, { gauche: x - demi, droite: x + demi, haut, bas: base, e: 0.55 * u });
+  else {
+    for (const px of [x - demi, x + demi - 14 * u]) treillis(c, px, haut, 14 * u, PORTIQUE.hauteur * u);
+    treillis(c, x - demi, haut, 2 * demi, 14 * u);
+  }
+  lampes(c, x - demi, haut + (kit ? 20 : 17) * u, 2 * demi, PORTIQUE.lampes, u);
 }
+
+export const portiqueArriere = (c: Cadre): void => portique(c);
 
 /** L'hôtel de ville illustré, posé juste au-dessus de la foule, son nom écrit avec la police du jeu. */
 function mairieIllustree(c: Cadre, banque?: CouchesIllustrees): boolean {
@@ -141,5 +148,5 @@ export function contest(c: Cadre, p: Palette, banque?: CouchesIllustrees): void 
   const gauche = ecranX(c, 0, PROF_FOULE);
   if (banque?.bande('foule', PROF_FOULE, base - FOULE_RELEVEE * z)) flashs(c, base, gauche, z * 0.6);
   else fouleDerriere(c, base, gauche, z);
-  portiqueArriere(c);
+  portique(c, banque?.pieces('portique'));
 }

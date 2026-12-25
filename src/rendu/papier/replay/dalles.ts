@@ -68,7 +68,7 @@ function plansDe(p: Partie, v: Visuels): Plan[] {
     {
       z: -5,
       peint: (c) => {
-        if (n.scene) dessineScene(c, n.traces, n.scene, v.res, 1);
+        if (n.scene) dessineScene(c, n.traces, n.scene, v.res, { ferveur: 1, chute: false });
         terrain(c, milieu);
         repereMonde(c);
         dessineAiguillages(c, roules);

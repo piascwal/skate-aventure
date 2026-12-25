@@ -1,5 +1,5 @@
 /* MAR-1, le hockeyeur : ses figures à lui, et ce qui remplace les planches de MAT qu'il n'a pas encore dans la
-   banque (attente, bâillement…), composé avec ses propres images. */
+   banque (ennui, fierté, joie), composé avec ses propres images. */
 import { type DefTrick } from '../tricks/catalogue';
 import { type PoseCorps, corps } from '../tricks/poses';
 import { type Mouvement } from '../planches';
@@ -63,24 +63,13 @@ const repli = (anim: string, images: readonly number[], renverse = false): Repli
   images,
   renverse,
 });
-const repos = repli('p8_repos', [0, 1]);
 
 export const REPLIS_MAR1: Readonly<Record<string, Repli>> = {
   p8_sk_porte: repli('p8_marche_skate', [0, 0, 1, 1]),
-  // à l'arrêt et à l'arrivée
-  p8_essouffle: repli('p8_accroupi', [0]),
-  p8_regarde_autour: repos,
-  p8_frissonne: repos,
-  p8_gratte_tete: repos,
-  p8_regard_joueur: repos,
-  p8_ennui: repos,
-  p8_baille: repos,
-  p8_fierte: repos,
-  p8_etirement: repli('p8_victoire', [1]),
-  p8_joie: repli('p8_victoire', [0, 1]),
-  p8_assis: repli('p8_accroupi', [0]),
-  p8_endormir: repli('p8_ko', [0, 1, 2]),
-  p8_dort: repli('p8_ko', [2]),
+  // à l'arrêt et à l'arrivée (ses planches sans crosse)
+  p8_ennui: repli('p8_regarde_autour', [2, 3]),
+  p8_fierte: repli('p8_regard_joueur', [0, 1]),
+  p8_joie: repli('p8_etirement', [1, 2]),
 };
 
 /** Ses planches n'ont pas toutes la même taille de tête : échelles qui la gardent constante (tête mesurée à

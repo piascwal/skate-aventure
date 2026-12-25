@@ -173,7 +173,7 @@ précédente ne compte pas. Pendant la partie, le classement en direct s'affiche
 
 **Personnages** (`src/jeu/persos/`) : une fiche par skateur (poses des figures composées, figures spéciales, planche
 dessinée en code). Quand la banque n'a pas une animation pour lui, un `Repli` montre une autre de ses images (MAR-1 :
-attente, bâillement). Ajouter ses vraies planches dans la banque suffit : le repli ne sert plus. Les autres
+ennui, fierté, joie). Ajouter ses vraies planches dans la banque suffit : le repli ne sert plus. Les autres
 personnages que MAT ne se chargent qu'en ouvrant « Histoire », « Arcade » ou « À plusieurs ».
 
 ### Le rider choisi et celui qui filme

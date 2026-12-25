@@ -63,61 +63,60 @@ const json = async <T>(chemin: string): Promise<T> => {
   return (await r.json()) as T;
 };
 
+/** Charge chaque élément à part : une image qui manque se voit à peine, elle ne doit pas empêcher de jouer. */
+async function chacun<T>(elements: readonly T[], charge: (e: T) => Promise<void>): Promise<void> {
+  await Promise.all(elements.map((e) => charge(e).catch((erreur: unknown) => console.warn(erreur))));
+}
+
 async function chargeAnims(perso: string, jouable?: Perso): Promise<Map<string, Anim>> {
   const anims = new Map<string, Anim>();
   const fiche = await json<{ sheets: Record<string, FichePlanche> }>(`animations/${perso}/animations.json`);
-  await Promise.all(
-    Object.entries(fiche.sheets).map(async ([planche, p]) => {
-      const image = await chargeImage(`${RACINE}animations/${perso}/${p.file}`);
-      for (const a of p.animations) {
-        const echelle = jouable?.echelles[a.name] ?? jouable?.echelles[planche];
-        anims.set(a.name, {
-          ...a,
-          image,
-          largeur: p.frameWidth,
-          hauteur: p.frameHeight,
-          sol: p.sol,
-          hauteurDebout: p.hauteurDebout,
-          ...(echelle ? { echelle } : {}),
-          net: jouable?.net ?? false,
-          crosse: jouable?.crosse ?? false,
-        });
-      }
-    }),
-  );
+  await chacun(Object.entries(fiche.sheets), async ([planche, p]) => {
+    const image = await chargeImage(`${RACINE}animations/${perso}/${p.file}`);
+    for (const a of p.animations) {
+      const echelle = jouable?.echelles[a.name] ?? jouable?.echelles[planche];
+      anims.set(a.name, {
+        ...a,
+        image,
+        largeur: p.frameWidth,
+        hauteur: p.frameHeight,
+        sol: p.sol,
+        hauteurDebout: p.hauteurDebout,
+        ...(echelle ? { echelle } : {}),
+        net: jouable?.net ?? false,
+        crosse: jouable?.crosse ?? false,
+      });
+    }
+  });
   return anims;
 }
 
 async function chargeProps(): Promise<Map<string, Prop>> {
   const ids = await json<string[]>('props/index.json');
   const props = new Map<string, Prop>();
-  await Promise.all(
-    ids.map(async (id) => {
-      const f = await json<{ width: number; files: string[] }>(`props/${id}/prop.json`);
-      const images = await Promise.all(f.files.map((n) => chargeImage(`${RACINE}props/${id}/${n}`)));
-      props.set(id, { id, largeur: f.width, images: images.map(rogne) });
-    }),
-  );
+  await chacun(ids, async (id) => {
+    const f = await json<{ width: number; files: string[] }>(`props/${id}/prop.json`);
+    const images = await Promise.all(f.files.map((n) => chargeImage(`${RACINE}props/${id}/${n}`)));
+    props.set(id, { id, largeur: f.width, images: images.map(rogne) });
+  });
   return props;
 }
 
 async function chargePnjs(): Promise<Ressources['pnjs']> {
   const ids = await json<string[]>('npcs/index.json');
   const pnjs: Ressources['pnjs'] = new Map();
-  await Promise.all(
-    ids.map(async (id) => {
-      const f = await json<{ height: number; variants: { image: string }[] }>(`npcs/${id}/npc.json`);
-      const images = await Promise.all(f.variants.map((v) => chargeImage(`${RACINE}npcs/${id}/${v.image}`)));
-      pnjs.set(id, { hauteur: f.height, images: images.map(rogne) });
-    }),
-  );
+  await chacun(ids, async (id) => {
+    const f = await json<{ height: number; variants: { image: string }[] }>(`npcs/${id}/npc.json`);
+    const images = await Promise.all(f.variants.map((v) => chargeImage(`${RACINE}npcs/${id}/${v.image}`)));
+    pnjs.set(id, { hauteur: f.height, images: images.map(rogne) });
+  });
   return pnjs;
 }
 
 async function chargeIcones(): Promise<Map<string, HTMLImageElement>> {
   const ids = await json<string[]>('icones/index.json');
   const icones = new Map<string, HTMLImageElement>();
-  await Promise.all(ids.map(async (id) => icones.set(id, await chargeImage(`${RACINE}icones/${id}.png`))));
+  await chacun(ids, async (id) => void icones.set(id, await chargeImage(`${RACINE}icones/${id}.png`)));
   return icones;
 }
 
@@ -184,5 +183,6 @@ export async function chargeRessources(perso: string, amis: readonly string[] = 
     chargeIcones(),
     chargePortrait(perso),
   ]);
+  if (!anims.has('p8_sk_roule')) throw new Error('Le skateur est introuvable');
   return { anims, amis: autres, props, pnjs, icones, portrait };
 }

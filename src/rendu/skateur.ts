@@ -4,8 +4,8 @@ import { type Perso } from '../jeu/persos/types';
 import { type Skateur } from '../jeu/skateur';
 import { type Ressources, animsDe } from '../moteur/banque';
 import { type Lecteur } from './lecteur';
-import { dessinePlancheCode } from './planche-code';
-import { dessineImageAnim, dessinePlancheAuSol } from './sprite';
+import { dessinePlancheAuSol, dessinePlancheCode } from './planche-code';
+import { dessineImageAnim } from './sprite';
 
 /** Droit contre un mur, le corps est à côté : c'est la planche, au bord de l'image, qui touche le mur. */
 const ECART_MUR = 14;
@@ -27,7 +27,7 @@ export function dessineSkateur(
   if (sk.invincible > 0 && Math.floor(temps * 16) % 2 === 0) return;
   const c = sk.corps;
   const auSol = c.sol !== null || sk.chute > 0;
-  if (pose.horsPlanche) dessinePlancheAuSol(ctx, c.x, c.y, c.sens);
+  if (pose.horsPlanche) dessinePlancheAuSol(ctx, perso.planche, c.x, c.y, c.sens);
   const image = lecteur.image(pose, a);
   const place = {
     x: xDessin(c, pose),

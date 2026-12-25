@@ -61,7 +61,9 @@ un joystick (flèches, stick ou joystick tactile) et trois boutons : Saut, Trick
   l'air (`physique/prevision.ts` rejoue le saut d'avance), la figure s'allonge : flip double, puis deux ou trois
   poses d'affilée (« CANNONBALL SLEEP DOUBLE HEELFLIP »), qui comptent chacune dans le multiplicateur. La
   planche (`src/jeu/planches.ts`, dessin `rendu/planche-pixels.ts` et `rendu/planche-code.ts`) est un petit
-  modèle en volume posé sur la grille des gros pixels de MAT, avec une couleur dominante par planche.
+  modèle en volume posé sur la grille de pixels du tampon, avec une couleur dominante par planche. Son dessous
+  (forme et illustration : `rendu/planche-deck.ts`, `rendu/planche-motifs.ts`) est la même image que dans le choix de
+  la planche : une planche de plus demande son motif.
 - Joystick vers le haut en sortant tout droit d'une rampe : handplant (`src/jeu/handplant.ts`), tenu tant que le
   haut reste appuyé, avec une jauge d'équilibre comme le manual (stat Équilibre) ; un seul par saut.
 - Demi-lunes (`Constructeur.demiLune`) : les deux parois finissent à la verticale, on saute des deux côtés ;

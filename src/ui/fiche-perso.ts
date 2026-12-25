@@ -4,7 +4,7 @@ import { type PlancheAuChoix, planchesDe, surSaPlanche } from '../jeu/missions/p
 import { NIVEAUX } from '../jeu/niveaux';
 import { type Perso } from '../jeu/persos/types';
 import { type Ressources } from '../moteur/banque';
-import { plancheDeFace } from '../rendu/planche-code';
+import { plancheAuMur } from '../rendu/planche-code';
 import { bouton, el } from './dom';
 import { type Progression } from './sauvegarde';
 import { vignettePerso } from './vignette-perso';
@@ -19,41 +19,46 @@ export interface ActionsFiche {
 
 function casePlanche(c: PlancheAuChoix, choisie: boolean, touche: () => void): HTMLElement {
   const b = el('button', { class: `planche${choisie ? ' choisi' : ''}`, type: 'button' });
-  b.append(plancheDeFace(c.planche, c.cachee !== null));
+  b.append(plancheAuMur(c.planche, 'couchee', c.cachee !== null));
   b.setAttribute('aria-label', c.cachee === null ? `Planche ${c.planche.nom}` : `Cachée : ${c.cachee}`);
   b.setAttribute('aria-pressed', String(choisie));
   b.addEventListener('click', touche);
   return b;
 }
 
-/** Les planches en grille, et dessous le nom de la sienne, ou le lieu où se cache celle qu'on touche. */
-function choixPlanche(perso: Perso, p: Progression, enregistre: () => void): HTMLElement {
+/** Celle qu'on touche en grand, au mur ; à côté, toutes les planches en grille, et le nom de la sienne ou le lieu où se
+    cache celle qu'on touche. */
+function choixPlanche(perso: Perso, p: Progression, enregistre: () => void) {
   const niveaux = NIVEAUX.map((creer) => creer());
   const planches = planchesDe(perso, p.acquis, niveaux);
+  const mur = el('div', { class: 'mur-planche' });
   const zone = el('div', { class: 'choix-planche' });
-  const dessine = (cachee: string | null) => {
+  const dessine = (cachee: PlancheAuChoix | null) => {
     const { planche } = surSaPlanche(perso, p.planche, planches);
     const touche = (c: PlancheAuChoix) => {
       if (c.cachee === null) {
         p.planche = c.planche.id;
         enregistre();
       }
-      dessine(c.cachee);
+      dessine(c.cachee === null ? null : c);
     };
+    const enGrand = plancheAuMur(cachee?.planche ?? planche, 'debout', cachee !== null);
+    mur.replaceChildren(enGrand);
     zone.replaceChildren(
       el(
         'div',
         { class: 'planches' },
         ...planches.map((c) => casePlanche(c, c.planche.id === planche.id, () => touche(c))),
       ),
-      el('div', { class: 'nom-planche' }, cachee ? `Cachée : ${cachee}` : `Planche ${planche.nom}`),
+      el('div', { class: 'nom-planche' }, cachee ? `Cachée : ${cachee.cachee}` : `Planche ${planche.nom}`),
     );
   };
   dessine(null);
-  return zone;
+  return { mur, zone };
 }
 
 export function ouvreFichePerso(perso: Perso, p: Progression, res: Ressources, a: ActionsFiche): void {
+  const choix = choixPlanche(perso, p, a.enregistre);
   a.montre(
     el(
       'div',
@@ -67,10 +72,11 @@ export function ouvreFichePerso(perso: Perso, p: Progression, res: Ressources, a
           el('h2', { class: 'sous-titre' }, perso.nom),
           vignettePerso(res, perso),
         ),
+        choix.mur,
         el(
           'div',
           { class: 'colonne' },
-          choixPlanche(perso, p, a.enregistre),
+          choix.zone,
           el(
             'div',
             { class: 'rangee' },

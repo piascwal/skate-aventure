@@ -3,9 +3,9 @@ import { persoDe } from '../jeu/persos';
 import { type Ressources, animsDe } from '../moteur/banque';
 import { type EcartPlanche } from '../jeu/duo-planches';
 import { type Planche, mouvementDe } from '../jeu/planches';
-import { dessinePlancheCode } from './planche-code';
+import { dessinePlancheAuSol, dessinePlancheCode } from './planche-code';
 import { ecrisTexte } from './police';
-import { dessineImageAnim, dessinePlancheAuSol } from './sprite';
+import { dessineImageAnim } from './sprite';
 
 export interface Fantome {
   nom: string;
@@ -40,10 +40,10 @@ export function dessineFantomes(
     const a = anims.get(f.anim) ?? anims.get('p8_sk_roule');
     if (!a) continue;
     ctx.globalAlpha = opaque ? 1 : 0.55;
-    if (f.horsPlanche) dessinePlancheAuSol(ctx, f.x, f.y, f.sens);
+    const planche = f.modele ?? perso.planche;
+    if (f.horsPlanche) dessinePlancheAuSol(ctx, planche, f.x, f.y, f.sens);
     const image = Math.min(f.image, a.frames - 1);
     const m = mouvementDe(f.planche ?? 0);
-    const planche = f.modele ?? perso.planche;
     if (m) dessinePlancheCode(ctx, a, image, f, m, f.progres ?? 0, planche, f.ecart);
     dessineImageAnim(ctx, a, image, f);
     ctx.globalAlpha = 0.9;

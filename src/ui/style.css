@@ -877,7 +877,7 @@ button {
 
 .planches {
   display: grid;
-  grid-template-columns: repeat(5, auto);
+  grid-template-columns: repeat(5, minmax(0, auto));
   gap: calc(var(--pixel) * 2);
 }
 
@@ -896,8 +896,15 @@ button {
 }
 
 .vignette-planche {
-  width: clamp(48px, calc(var(--pixel) * 26), 100px);
+  width: clamp(48px, calc(var(--pixel) * 31), 124px);
+  max-width: 100%;
   image-rendering: pixelated;
+}
+
+/* celle qu'on touche, en grand, comme au mur du skateshop */
+.vignette-planche.debout {
+  display: block;
+  width: calc(var(--pixel) * 42);
 }
 
 /* pas encore trouvée : seulement son ombre */

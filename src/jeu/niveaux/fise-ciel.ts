@@ -36,6 +36,6 @@ export function moduleGeant(k: Constructeur, avant: Trace): Trace {
   k.etoilesLigne(d.x + 660, d.y - 90, 8, 44);
   ligneDeStreet(k, sol, x + 700);
   k.public(sol, p.x + 300, bout(sol).x - 100);
-  k.decor('jury-break', sol, p.x + 1700, { profondeur: 0.7 });
+  k.jury(sol, p.x + 1700);
   return sol;
 }

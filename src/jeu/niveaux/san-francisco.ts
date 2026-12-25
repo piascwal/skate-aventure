@@ -89,7 +89,7 @@ function finale(k: Constructeur, avant: Trace): void {
   k.etoilesSaut(sol, fin.x - 40, 9, 720, 240);
   k.arrivee(arrivee, fin.x + 1200);
   k.public(arrivee, fin.x + 760, fin.x + 1560);
-  k.decor('jury-break', arrivee, fin.x + 1380, { profondeur: 0.7 });
+  k.jury(arrivee, fin.x + 1380);
   k.decor('enceinte-34', arrivee, fin.x + 1500);
   k.decor('lampadaire', sol, lip.x + 1000);
 }

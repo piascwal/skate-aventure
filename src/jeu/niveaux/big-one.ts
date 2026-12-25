@@ -72,7 +72,7 @@ function bowlEtFin(k: Constructeur, avant: Trace): void {
   bouquetDuBigOne(k, sol, lip.x + 2900);
   const x = lip.x + LONGUEUR_BOUQUET;
   k.public(sol, x + 2400, x + 3700);
-  k.decor('jury-break', sol, x + 3200, { profondeur: 0.7 });
+  k.jury(sol, x + 3200);
   k.arrivee(sol, x + 3450);
 }
 

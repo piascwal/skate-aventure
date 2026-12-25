@@ -21,6 +21,8 @@ const DEGRE = Math.PI / 180;
 const HAUTEUR_ETOILES = 26;
 /** abscisse de départ sur le premier tracé (il faut de la place pour l'intro à pied) */
 const DEPART = 150;
+/** table du jury : sa largeur, et de combien elle est posée vers le fond du sol (unités) */
+const JURY = { largeur: 124, recul: 15 };
 const ECART_PUBLIC = 15;
 /** hauteur habituelle d'un rail au-dessus de ce qui le porte */
 const APPUI_RAIL = 46;
@@ -260,6 +262,12 @@ export class Constructeur {
   decor(prop: string, t: Trace, x: number, options: Partial<Omit<Decor, 'prop' | 'x' | 'y'>> = {}): void {
     const p = pointA(t, this.sA(t, x));
     this.decors.push({ prop, variante: 0, echelle: 1, profondeur: 1, ...options, x: p.x, y: p.y });
+  }
+
+  /** La table du jury, au fond du sol, devant le public : on roule devant elle. */
+  jury(t: Trace, x: number): void {
+    this.decor('contest-jury', t, x, { largeur: JURY.largeur });
+    this.decors.at(-1)!.y -= JURY.recul;
   }
 
   /** Public derrière une barrière, de `debut` à `fin` (bornés au tracé), posé sur son sol. */

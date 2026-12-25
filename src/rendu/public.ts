@@ -118,7 +118,7 @@ export const PUBLIC_ILLUSTRE: Record<string, readonly string[]> = {
   plage: ['public-surfeuse', 'public-sauveteur', 'public-glacier', 'public-touriste'],
 };
 
-/** riders du public (skate, rollers, trottinettes), venus voir le skateur dans tous les lieux */
+/** riders du public (skate, rollers, trottinettes, BMX), venus voir le skateur dans tous les lieux */
 export const RIDERS = [
   'public-rider-skate-bleu',
   'public-rider-skate-dreads',
@@ -130,6 +130,8 @@ export const RIDERS = [
   'public-rider-roller-sac',
   'public-rider-trottinette-turquoise',
   'public-rider-trottinette-rouge',
+  'public-rider-bmx-turquoise',
+  'public-rider-bmx-orange',
 ];
 /** part des places du public prises par les riders */
 const PART_RIDERS = 0.3;

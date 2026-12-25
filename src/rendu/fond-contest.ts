@@ -107,8 +107,8 @@ const FOULE_RELEVEE = 26;
 
 const PORTIQUE = { prof: 0.8, demi: 700, hauteur: 285, lampes: 15 };
 
-/** Le portique arrière, avec sa rangée de projecteurs : pièces de la banque, ou treillis dessiné en code (films). */
-function portique(c: Cadre, kit?: KitPortique): void {
+/** Le portique arrière, avec sa rangée de projecteurs : pièces de la banque, ou treillis dessiné en code sans elles. */
+export function portiqueArriere(c: Cadre, kit?: KitPortique): void {
   const u = c.zoom * PORTIQUE.prof;
   const demi = PORTIQUE.demi * u;
   const x = ecranX(c, MILIEU, PORTIQUE.prof);
@@ -121,8 +121,6 @@ function portique(c: Cadre, kit?: KitPortique): void {
   }
   lampes(c, x - demi, haut + (kit ? 20 : 17) * u, 2 * demi, PORTIQUE.lampes, u);
 }
-
-export const portiqueArriere = (c: Cadre): void => portique(c);
 
 /** L'hôtel de ville illustré, posé juste au-dessus de la foule, son nom écrit avec la police du jeu. */
 function mairieIllustree(c: Cadre, banque?: CouchesIllustrees): boolean {
@@ -148,5 +146,5 @@ export function contest(c: Cadre, p: Palette, banque?: CouchesIllustrees): void 
   const gauche = ecranX(c, 0, PROF_FOULE);
   if (banque?.bande('foule', PROF_FOULE, base - FOULE_RELEVEE * z)) flashs(c, base, gauche, z * 0.6);
   else fouleDerriere(c, base, gauche, z);
-  portique(c, banque?.pieces('portique'));
+  portiqueArriere(c, banque?.pieces('portique'));
 }

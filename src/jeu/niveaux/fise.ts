@@ -83,7 +83,7 @@ function street(k: Constructeur, quarter: Trace): void {
   k.etoilesAuDessus(deck, xHubba + 120, 90, 9, 50);
   k.balise(deck, p.x + 300);
   k.public(deck, p.x + 100, bout(deck).x - 100);
-  k.decor('jury-break', deck, xHubba - 200, { profondeur: 0.7 });
+  k.jury(deck, xHubba - 200);
   k.decor('stand-skate', deck, xFunbox - 250, { profondeur: 0.6 });
   final(k, moduleGeant(k, deck));
 }

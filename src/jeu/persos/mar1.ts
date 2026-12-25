@@ -1,5 +1,5 @@
 /* MAR-1, le hockeyeur : ses figures à lui, et ce qui remplace les planches de MAT qu'il n'a pas encore dans la
-   banque (handplant, élan, attente…), composé avec ses propres images. */
+   banque (gamelle sur une barre, attente…), composé avec ses propres images. */
 import { type DefTrick } from '../tricks/catalogue';
 import { type PoseCorps, corps } from '../tricks/poses';
 import { type Mouvement } from '../planches';
@@ -51,18 +51,10 @@ const repli = (anim: string, images: readonly number[], renverse = false): Repli
 const repos = repli('p8_repos', [0, 1]);
 
 export const REPLIS_MAR1: Readonly<Record<string, Repli>> = {
-  // la main sur la planche, tête en bas : un invert
-  p8_sk_handplant: repli('p8_sk_melon', [1, 1, 1, 1], true),
-  p8_sk_wallride: repli('p8_sk_ollie', [1, 1, 1, 1]),
   p8_sk_gamelle_rail: repli('p8_sk_chute', [0, 1, 2, 3]),
-  p8_sk_boneless: repli('p8_sk_ollie', [0, 1, 2, 3]),
   p8_sk_kickup: repli('p8_sk_ollie', [0, 0, 0]),
-  p8_sk_drop: repli('p8_sk_ollie', [0, 1, 3, 3]),
   p8_sk_porte: repli('p8_marche', [0, 1, 2, 3]),
   p8_sk_fete: repli('p8_sk_manual', [1, 0]),
-  p8_sk_elan_debut: repli('p8_sk_pousse', [0, 1, 2]),
-  p8_sk_elan: repli('p8_sk_pousse', [1, 2, 3]),
-  p8_sk_depart: repli('p8_sk_pousse', [1, 2, 3, 0]),
   p8_sk_tape_planche: repli('p8_sk_roule', [0, 1]),
   // à l'arrêt et à l'arrivée
   p8_essouffle: repli('p8_accroupi', [0]),

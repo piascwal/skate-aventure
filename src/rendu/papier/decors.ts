@@ -3,6 +3,7 @@
    Déplié, tout se lève depuis le sol, du plus proche au plus lointain. */
 import {
   BoxGeometry,
+  ClampToEdgeWrapping,
   DoubleSide,
   Group,
   type Material,
@@ -22,7 +23,7 @@ import { choisitMateriau, materiau } from '../materiaux';
 import { UNITE_PAR_PIXEL } from '../pixels';
 import { PUBLIC_ILLUSTRE, RIDERS } from '../public';
 import { tuileBeton } from '../textures';
-import { type FeuilleCode, feuilleLointaine, feuilleProche, fondCode } from './couches-code';
+import { portique } from './portique';
 import { type Decoupage, type Textures } from './textures';
 
 /** profondeur des couches, et leur échelle : plus loin, plus grand, pour garder des pixels de même taille */
@@ -30,6 +31,11 @@ const COUCHES = [
   { nom: 'milieu', z: -190, k: 1.5, y: -2, eclaire: true, retard: 0.12 },
   { nom: 'lointain', z: -430, k: 2.5, y: 0, eclaire: false, retard: 0.24 },
   { nom: 'ciel', z: -760, k: 3.4, y: -160, eclaire: false, retard: 0.34 },
+] as const;
+/** le contest : l'hôtel de ville, tout seul au milieu, et la foule de la place */
+const PLACE_DU_CONTEST = [
+  { nom: 'mairie', z: -470, k: 2.6, y: 40, retard: 0.24, seule: true },
+  { nom: 'foule', z: -190, k: 1.5, y: -14, retard: 0.12, seule: false },
 ] as const;
 /** les couches débordent de leur lieu : la caméra peut tourner sans voir leur bout */
 const DEBORD = { milieu: 700, lointain: 900, ciel: 2000 } as const;
@@ -82,6 +88,11 @@ interface Spectateur {
 /** Lève une feuille : de couchée (0) à debout (1), en dépassant un peu avant de se caler. */
 const leve = (u: number): number => 1 + 2.2 * (u - 1) ** 3 + 1.2 * (u - 1) ** 2;
 
+/** Le ciel du contest a une lune : au-delà de l'image, il continue avec sa dernière colonne, sans se répéter. */
+function uneSeuleLune(map: Texture): void {
+  map.wrapS = ClampToEdgeWrapping;
+}
+
 export class DecorDeLieu {
   readonly groupe = new Group();
   private readonly feuilles: Feuille[] = [];
@@ -101,7 +112,7 @@ export class DecorDeLieu {
     etalonneLieu(res, fiche.lieu);
     this.plateau();
     this.couches();
-    this.couchesEnCode();
+    this.contest();
     this.charpente();
     this.objets();
     this.spectateurs();
@@ -182,6 +193,7 @@ export class DecorDeLieu {
       if (!img) continue;
       const l = this.l + 2 * DEBORD[c.nom];
       const map = this.repetee(this.textures.image(img), l / (img.largeur * UNITE_PAR_PIXEL * c.k));
+      if (this.fiche.lieu === 'contest') uneSeuleLune(map);
       const reglages = { map, alphaTest: c.nom === 'ciel' ? 0 : DECOUPE, side: DoubleSide };
       const matiere = c.eclaire ? new MeshLambertMaterial(reglages) : new MeshBasicMaterial(reglages);
       const h = img.hauteur * UNITE_PAR_PIXEL * c.k;
@@ -191,21 +203,22 @@ export class DecorDeLieu {
     }
   }
 
-  /** Un lieu sans images : ses couches sont peintes par le code du fond du niveau. */
-  private couchesEnCode(): void {
-    const { lieu } = this.fiche;
-    const fond = fondCode(lieu);
-    if (!fond || this.image(`${lieu}-milieu`)) return;
-    const pose = (f: FeuilleCode, deborde: number, retard: number) => {
-      const l = f.seule ? f.l : this.l + 2 * deborde;
-      const map = this.repetee(this.textures.dessin(f.cle, f.peint), l / f.l);
+  /** La place de la mairie, et le portique de la scène, qui reste dessiné en code. */
+  private contest(): void {
+    if (this.fiche.lieu !== 'contest') return;
+    for (const c of PLACE_DU_CONTEST) {
+      const img = this.image(`contest-${c.nom}`);
+      if (!img) continue;
+      const k = UNITE_PAR_PIXEL * c.k;
+      const l = c.seule ? img.largeur * k : this.l + 2 * DEBORD.milieu;
+      const map = this.repetee(this.textures.image(img), l / (img.largeur * k));
       const matiere = new MeshBasicMaterial({ map, alphaTest: DECOUPE, side: DoubleSide });
-      this.feuille(matiere, l, f.h, [this.centre, f.y, f.z - this.ordre * 7], retard);
-    };
-    pose(feuilleLointaine(lieu, fond, !this.image(`${lieu}-ciel`)), DEBORD.ciel, 0.34);
-    fond.proches.forEach((q, i) =>
-      pose(feuilleProche(lieu, q), DEBORD.milieu, 0.24 - (0.12 * i) / fond.proches.length),
-    );
+      this.feuille(matiere, l, img.hauteur * k, [this.centre, c.y, c.z - this.ordre * 7], c.retard);
+    }
+    const p = portique();
+    const { texture } = this.textures.dessin('portique', p.peint);
+    const matiere = new MeshBasicMaterial({ map: texture, alphaTest: DECOUPE, side: DoubleSide });
+    this.feuille(matiere, p.l, p.h, [this.centre, -1, p.z - this.ordre * 7], 0.1);
   }
 
   /** Copie de la texture répétée `n` fois en largeur, centrée. */

@@ -4,6 +4,7 @@ import { Tortue } from '../../geometrie/tortue';
 import { mesures } from '../../musique/partition';
 import { bilan } from './bilan';
 import { check } from './check';
+import { echange } from './echange';
 import { bouge, claque, dit, joue } from './outils';
 import { scene, traversee } from './scenes';
 import { type FilmPapier, type PistePapier, type PlanPapier, type QuiPapier } from './types';
@@ -11,13 +12,14 @@ import { type FilmPapier, type PistePapier, type PlanPapier, type QuiPapier } fr
 const VUES = bilan({
   video: 5,
   titre: 'SAN FRANCISCO',
+  acquis: 'ON SAIT FONCER',
   extrait: 'pente',
   stickers: ['port', 'hangar', 'ville', 'plage', 'san-francisco'],
   de: 186000,
   vers: 640000,
   commentaires: [
-    { t: 0.9, de: 'GARAGE PAULO', texte: 'ACHETEZ DES FREINS.' },
-    { t: 2.3, de: 'LOU', texte: 'PLUS QU’UNE VIDÉO ET VOUS Y ÊTES. THE BIG ONE. J’Y CROIS !' },
+    { t: 0.6, de: 'GARAGE PAULO', texte: 'ACHETEZ DES FREINS.' },
+    { t: 1.8, de: 'LOU', texte: 'PLUS QU’UNE, ET VOUS Y ÊTES ! THE BIG ONE, CHEZ VICTOR.' },
   ],
 });
 
@@ -39,6 +41,26 @@ const ARRIVEE = traversee({
     ...dit('mat', 'ENCORE UNE, ET ON Y EST.', 0.1, 1.9),
     ...dit('mar-1', 'SURTOUT, ON NE TOMBE PAS.', 1.9, mesures(3)),
     claque('THE BIG ONE', 2.3, mesures(3)),
+  ],
+});
+
+const VICTOR = echange({
+  lieu: 'big-one',
+  mesures: 4,
+  genre: 'doute',
+  legende: 'victor',
+  repliques: [
+    { t: 0.05, qui: 'victor', texte: 'VOUS AVEZ PEUR ?', mat: 'p8_repos', mar1: 'p8_repos' },
+    { t: 1.65, qui: 'mar-1', texte: 'NON.', mat: 'p8_repos', mar1: 'p8_victoire' },
+    { t: 2.75, qui: 'mat', texte: 'OUI.', mat: 'p8_peur', mar1: 'p8_repos' },
+    {
+      t: 3.85,
+      qui: 'victor',
+      texte: 'MOI AUSSI. ON Y VA.',
+      montre: true,
+      mat: 'p8_surprise',
+      mar1: 'p8_repos',
+    },
   ],
 });
 
@@ -95,7 +117,34 @@ function plonge(qui: QuiPapier, retard: number, s: number, vol: string, tombe: [
   ] satisfies PistePapier[];
 }
 
-const AU_SOL = { mat: ['p8_sk_gamelle_rail', 3], mar1: ['p8_ko', 2] } as const;
+/** Victor part devant, et lui, il la pose. */
+const DEVANT = 0.42;
+const VICTOR_PASSE: PlanPapier['figurants'] = [
+  {
+    qui: 'victor',
+    la: [0, DECOLLE - DEVANT],
+    surPiste: true,
+    roule: [[0, mesures(3)]],
+    cles: [
+      { t: 0, s: 215 },
+      { t: 0.15, s: 215 },
+      { t: 0.15 + BASCULE.duree, s: 215 + BASCULE.l, f: 'entree' },
+      { t: DECOLLE - DEVANT, s: LONGUEUR },
+    ],
+  },
+  {
+    qui: 'victor',
+    la: [DECOLLE - DEVANT, mesures(3)],
+    roule: [[0, mesures(3)]],
+    cles: [
+      { t: DECOLLE - DEVANT, x: LEVRE.x, y: -LEVRE.y, a: 30 },
+      { t: DECOLLE - DEVANT + VOL, x: LEVRE.x + 640, arc: 110 },
+      { t: mesures(3), x: LEVRE.x + 1100 },
+    ],
+  },
+];
+
+const AU_SOL = { mat: ['p8_sk_gamelle_rail', 3], mar1: ['p8_rate_sonne', 0] } as const;
 
 const SAUT: PlanPapier = {
   duree: mesures(3),
@@ -107,9 +156,10 @@ const SAUT: PlanPapier = {
   decors: [{ lieu: 'big-one', x0: -700, x1: 2700 }],
   parcours: RAMPE,
   plein: true,
+  figurants: VICTOR_PASSE,
   pistes: [
     ...plonge('mat', 0, 150, 'p8_sk_superman', [...AU_SOL.mat], 0),
-    ...plonge('mar-1', RETARD, 85, 'p8_sk_chute', [...AU_SOL.mar1], 15),
+    ...plonge('mar-1', RETARD, 85, 'p8_rate_vol', [...AU_SOL.mar1], 12),
   ],
   suit: 'mat',
   camera: [
@@ -143,18 +193,17 @@ const SILENCE: PlanPapier = {
     joue('mat', AU_SOL.mat[0], [0, REPLIQUE - 0.3], { x: 14, z: 6 }, { images: [AU_SOL.mat[1]] }),
     joue('mat', 'p8_etourdi', [REPLIQUE - 0.3, REPLIQUE], { x: 20, z: 6 }, { sens: -1 }),
     joue('mat', 'p8_montre', [REPLIQUE, FIN_SILENCE], { x: 20, z: 6 }, { boucle: true }),
-    joue('mar-1', AU_SOL.mar1[0], [0, SE_REDRESSE], { x: 6, y: 15, z: 8 }, { images: [AU_SOL.mar1[1]] }),
+    joue('mar-1', AU_SOL.mar1[0], [0, SE_REDRESSE], { x: 6, y: 12, z: 8 }, { images: [AU_SOL.mar1[1]] }),
     bouge(
       'mar-1',
-      AU_SOL.mar1[0],
+      'p8_rate_vol',
       [SE_REDRESSE, SE_REDRESSE + 0.25],
       [
-        { t: SE_REDRESSE, x: 6, y: 15, z: 8 },
+        { t: SE_REDRESSE, x: 6, y: 12, z: 8 },
         { t: SE_REDRESSE + 0.25, x: -30, y: 0, z: 10, arc: 6 },
       ],
-      { images: [1] },
     ),
-    joue('mar-1', 'p8_touche', [SE_REDRESSE + 0.25, FIN_SILENCE], { x: -30, z: 10 }, { images: [1] }),
+    joue('mar-1', AU_SOL.mar1[0], [SE_REDRESSE + 0.25, FIN_SILENCE], { x: -30, z: 10 }),
   ],
   camera: [
     { t: 0, x: 4, y: 70, dist: 420, tour: -8, haut: 12 },
@@ -175,16 +224,7 @@ const FOU_RIRE: PlanPapier = {
   decors: [scene('big-one', -9)],
   pistes: [
     joue('mat', 'p8_rire', [0, mesures(2)], { x: 20, z: 6 }, { sens: -1, boucle: true }),
-    bouge(
-      'mar-1',
-      'p8_victoire',
-      [0, mesures(2)],
-      [
-        { t: 0, x: -30, z: 10 },
-        { t: 0.4, x: -18, z: 10, arc: 8 },
-      ],
-      { images: [1] },
-    ),
+    joue('mar-1', 'p8_rate_rire', [0, mesures(2)], { x: -30, z: 10 }, { boucle: true }),
   ],
   camera: [
     { t: 0, x: 0, y: 29, dist: 145, tour: 6, haut: 3 },
@@ -192,10 +232,10 @@ const FOU_RIRE: PlanPapier = {
     { t: mesures(2), x: 0, y: 96, dist: 520, tour: -16, haut: 7 },
   ],
   sons: [[0.05, 'acclamation']],
-  mots: [],
+  mots: [...dit('mar-1', 'NORA SERAIT FIÈRE.', 0.3, mesures(2))],
 };
 
 export const FILM_BIG_ONE: FilmPapier = {
   ton: -1,
-  plans: [VUES, ARRIVEE, SAUT, SILENCE, FOU_RIRE, check({ lieu: 'big-one', gestes: 6, video: 6 })],
+  plans: [VUES, ARRIVEE, VICTOR, SAUT, SILENCE, FOU_RIRE, check({ lieu: 'big-one', gestes: 6, video: 6 })],
 };

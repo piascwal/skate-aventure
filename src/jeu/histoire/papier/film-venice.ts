@@ -1,22 +1,26 @@
-/* 4. Venice Beach. On leur réclame un looping. Un arrêt devant l'océan, puis ils le prennent ensemble, sans un mot. */
+/* 4. Venice Beach. Lani leur apprend à prendre de la vitesse sans pousser, comme sur une vague : de quoi passer le
+   looping ensemble, sans un mot. */
 import { Tortue } from '../../geometrie/tortue';
 import { mesures } from '../../musique/partition';
 import { bilan } from './bilan';
 import { check } from './check';
-import { claque, dit, joue } from './outils';
-import { scene, traversee } from './scenes';
-import { type FilmPapier, type PlanPapier } from './types';
+import { echange } from './echange';
+import { lecon } from './lecon';
+import { claque, dit } from './outils';
+import { traversee } from './scenes';
+import { type FilmPapier, type PistePapier, type PlanPapier, type QuiPapier } from './types';
 
 const VUES = bilan({
   video: 3,
   titre: 'BARCELONE',
+  acquis: 'ON SAIT SLIDER',
   extrait: 'course',
   stickers: ['port', 'hangar', 'ville'],
   de: 843,
   vers: 21400,
   commentaires: [
-    { t: 0.9, de: 'LÉO', texte: 'J’AVAIS MISÉ SUR LE PÈRE…' },
-    { t: 2.3, de: 'KAYLA', texte: 'SANS LOOPING, PAS DE MILLION. VENEZ À VENICE BEACH !' },
+    { t: 0.6, de: 'LÉO', texte: 'J’AVAIS MISÉ SUR LE PÈRE…' },
+    { t: 1.8, de: 'KAYLA', texte: 'ET UN LOOPING ? À VENICE BEACH, LANI VOUS MONTRERA.' },
   ],
 });
 
@@ -41,26 +45,89 @@ const ARRIVEE = traversee({
   ],
 });
 
-const REPONSE = 2.35;
+const LANI = echange({
+  lieu: 'plage',
+  mesures: 4,
+  genre: 'calme',
+  legende: 'lani',
+  repliques: [
+    { t: 0.05, qui: 'lani', texte: 'VOUS POUSSEZ TROP.', mat: 'p8_repos', mar1: 'p8_repos' },
+    { t: 1.95, qui: 'mat', texte: 'SINON, ON N’AVANCE PAS.', mat: 'p8_hausse_epaules', mar1: 'p8_repos' },
+    { t: 3.55, qui: 'lani', texte: 'UNE VAGUE, ÇA NE SE POUSSE PAS.', mat: 'p8_reflexion', mar1: 'p8_repos' },
+  ],
+});
 
-const PAUSE: PlanPapier = {
-  duree: mesures(3),
-  musique: [{ genre: 'calme', mesures: 3 }],
-  decors: [scene('plage')],
-  pistes: [
-    joue('mat', 'p8_assis', [0, mesures(3)], { x: 20, z: 0 }, { sens: -1 }),
-    joue('mar-1', 'p8_accroupi', [0, mesures(3)], { x: -20, z: 6 }),
+/** Deux vagues de béton. */
+const BOSSES = new Tortue(-420, 0)
+  .droit(280)
+  .rejoint(-65, -34, 40)
+  .rejoint(10, 0, 40)
+  .rejoint(85, -34, 40)
+  .rejoint(160, 0, 40)
+  .droit(420)
+  .fin(0, 'sol');
+
+const surLaVague = (
+  qui: QuiPapier,
+  anim: string,
+  [debut, fin]: readonly [number, number],
+  cles: PistePapier['cles'],
+): PistePapier => ({ qui, anim, debut, fin, surPiste: true, cles });
+
+/** Il monte, s'arrête avant le sommet, et redescend à reculons. */
+const recule = (qui: QuiPapier, sommet: number): PistePapier[] => [
+  surLaVague(
+    qui,
+    'p8_sk_pousse',
+    [0, 0.5],
+    [
+      { t: 0, s: sommet - 210 },
+      { t: 0.5, s: sommet - 50 },
+    ],
+  ),
+  surLaVague(
+    qui,
+    qui === 'mat' ? 'p8_sk_wobble' : 'p8_sk_manual',
+    [0.5, mesures(1)],
+    [
+      { t: 0.5, s: sommet - 50 },
+      { t: 0.8, s: sommet, f: 'sortie' },
+      { t: mesures(1), s: sommet - 90, f: 'entree' },
+    ],
+  ),
+];
+
+const passe = (qui: QuiPapier, retard: number): PistePapier[] => [
+  surLaVague(
+    qui,
+    'p8_sk_roule',
+    [0, mesures(2)],
+    [
+      { t: 0, s: 90 - retard },
+      { t: mesures(2), s: 760 - retard },
+    ],
+  ),
+];
+
+const GLISSER = lecon({
+  lieu: 'plage',
+  legende: 'lani',
+  place: { x: 12, z: -44 },
+  camera: { x: 10, y: 44, dist: 275 },
+  parcours: BOSSES,
+  demo: {
+    surPiste: true,
+    cles: [
+      { t: 0, s: 170 },
+      { t: mesures(1), s: 640 },
+    ],
+  },
+  rates: [
+    { numero: 1, pistes: recule('mat', 338) },
+    { numero: 17, pistes: recule('mar-1', 505) },
   ],
-  camera: [
-    { t: 0, x: 0, y: 70, dist: 420, tour: 20, haut: 8 },
-    { t: 1.6, x: 0, y: 30, dist: 190, tour: 6, haut: 3 },
-    { t: mesures(3), x: 4, y: 28, dist: 140, tour: -8, haut: 2, f: 'lineaire' },
-  ],
-  mots: [
-    ...dit('mar-1', 'TU FAISAIS COMMENT, SANS TÉLÉPHONE ?', 0.2, REPONSE),
-    ...dit('mat', 'JE TOMBAIS SANS TÉMOINS.', REPONSE, mesures(3)),
-  ],
-};
+  reussi: { numero: 52, a: 1.3, sons: [[0.1, 'boost']], pistes: [...passe('mat', 0), ...passe('mar-1', 56)] },
+});
 
 const VAGUE = new Tortue(0, 0).droit(560).boucle(96).droit(1100).fin(0, 'sol');
 
@@ -95,5 +162,5 @@ const LOOPING: PlanPapier = {
 
 export const FILM_VENICE: FilmPapier = {
   ton: 3,
-  plans: [VUES, ARRIVEE, PAUSE, LOOPING, check({ lieu: 'plage', gestes: 4, video: 4 })],
+  plans: [VUES, ARRIVEE, LANI, ...GLISSER, LOOPING, check({ lieu: 'plage', gestes: 4, video: 4 })],
 };

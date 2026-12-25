@@ -1,113 +1,69 @@
-/* Les gestes de leur check, un par lieu. Chacun va d'un contact au suivant ; le dernier peut durer. */
+/* Les gestes de leur check, un par lieu. Chacun a ses deux images, l'élan puis le contact, et va d'un contact au
+   suivant ; dans le contact, ce qui touche est le bord de l'image : `portee` colle les deux au même endroit. */
 import { bouge, joue } from './outils';
 import { type PistePapier, type QuiPapier } from './types';
 
-/** les corps bougent juste avant le contact */
+/** les corps prennent leur élan juste avant le contact */
 export const ELAN = 0.13;
-
-type Geste = (qui: QuiPapier, de: number, a: number) => PistePapier[];
-
 export const Z = 8;
-const cote = (qui: QuiPapier) => (qui === 'mat' ? { s: 1, sens: -1 as const } : { s: -1, sens: 1 as const });
 
-/** Poing contre poing. */
-const poing: Geste = (qui, de, a) => {
-  const { sens } = cote(qui);
-  const x = qui === 'mat' ? 16 : -15;
-  const y = qui === 'mat' ? 0 : 5;
-  return [joue(qui, 'p8_coup', [de, a], { x, y, z: Z }, { sens, images: [1] })];
-};
+interface Geste {
+  anim: string;
+  /** du milieu du corps au point de contact */
+  portee: Record<QuiPapier, number>;
+  /** hauteur des pieds au contact : le petit saute pour les gestes hauts */
+  y?: Partial<Record<QuiPapier, number>>;
+  /** une fois touché, il retombe */
+  retombe?: boolean;
+  /** gros plan quand c'est le dernier geste : [hauteur visée, distance] */
+  plan: readonly [number, number];
+}
 
-/** Paume en l'air : le petit saute pour l'atteindre. */
-const paume: Geste = (qui, de, a) => {
-  if (qui === 'mat') return [joue(qui, 'p8_tope', [de, a], { x: 14, z: Z }, { sens: -1, images: [1] })];
-  const cles = [
-    { t: de, x: -13, z: Z },
-    { t: Math.min(a, de + 0.42), x: -11, z: Z, arc: 16 },
-  ];
-  return [bouge(qui, 'p8_victoire', [de, a], cles, { images: [1] })];
-};
-
-/** Un tour complet sur soi-même : les feuilles de papier tournent sur leur tranche. */
-const tour: Geste = (qui, de, a) => {
-  const { s, sens } = cote(qui);
-  const anim = qui === 'mat' ? 'p8_joie' : 'p8_victoire';
-  const place = { x: 20 * s, y: 4, z: Z };
-  const milieu = de + 0.3;
-  return [
-    joue(qui, anim, [de, milieu], place, { sens: sens === 1 ? -1 : 1, images: [1] }),
-    joue(qui, anim, [milieu, a], place, { sens, images: [1] }),
-  ];
-};
-
-/** Épaule contre épaule, en l'air ; ils retombent les bras levés. */
-const epaule: Geste = (qui, de, a) => {
-  const { s, sens } = cote(qui);
-  const sol = Math.min(a, de + 0.5);
-  const cles = [
-    { t: de, x: 22 * s, y: 4, z: Z },
-    { t: de + ELAN, x: 11 * s, y: 15, z: Z, f: 'sortie' as const },
-    { t: sol, x: 20 * s, y: 0, z: Z, f: 'entree' as const },
-  ];
-  const fete = qui === 'mat' ? 'p8_joie' : 'p8_victoire';
-  return [
-    bouge(qui, 'p8_saut', [de, sol], cles, { sens, images: [1] }),
-    joue(qui, fete, [sol, a], { x: 20 * s, z: Z }, { sens, boucle: true }),
-  ];
-};
-
-/** Dos à dos, bras croisés. */
-const dos: Geste = (qui, de, a) =>
-  qui === 'mat'
-    ? [joue(qui, 'p8_bouder', [de, a], { x: 10, z: Z }, { images: [0] })]
-    : [joue(qui, 'p8_repos', [de, a], { x: -9, z: Z }, { sens: -1, images: [0] })];
-
-/** La gamelle du Big One, rejouée : ils tombent raides, tous les deux. */
-const gamelle: Geste = (qui, de, a) => {
-  const { s, sens } = cote(qui);
-  const [anim, image] = qui === 'mat' ? ['p8_sk_gamelle_rail', 3] : ['p8_ko', 2];
-  return [joue(qui, anim, [de, a], { x: 28 * s, z: Z }, { sens, images: [image] })];
-};
-
-/** Un petit saut sur la planche, chacun la sienne. */
-const planche: Geste = (qui, de, a) => {
-  const { s, sens } = cote(qui);
-  const cles = [
-    { t: de, x: 24 * s, z: Z },
-    { t: Math.min(a, de + 0.42), x: 22 * s, z: Z, arc: 14 },
-  ];
-  return [bouge(qui, qui === 'mat' ? 'p8_sk_fete' : 'p8_sk_ollie', [de, a], cles, { sens, images: [1] })];
-};
-
-/** Le père soulève le fils, bras tendus. */
-const porte: Geste = (qui, de, a) => {
-  if (qui === 'mat') {
-    const pas = [
-      { t: de, x: 14, z: Z },
-      { t: de + ELAN, x: 0, z: Z },
-    ];
-    return [bouge(qui, 'p8_soulever', [de, a], pas, { sens: -1, images: [2] })];
-  }
-  const cles = [
-    { t: de, x: -21, y: 0, z: Z + 2 },
-    { t: de + ELAN, x: 0, y: 49, z: Z + 2 },
-  ];
-  return [bouge(qui, 'p8_victoire', [de, a], cles, { images: [1] })];
-};
-
-export const GESTES: readonly Geste[] = [poing, paume, tour, epaule, dos, gamelle, planche, porte];
-
-/** rang de la gamelle parmi les gestes */
-export const GAMELLE = 6;
-
-/** Gros plan sur le dernier geste, selon la place qu'il prend : [hauteur visée, distance]. */
-export const GROS_PLAN: readonly (readonly [number, number])[] = [
-  [30, 100],
-  [30, 100],
-  [30, 100],
-  [30, 100],
-  [29, 105],
-  [16, 135],
-  [32, 135],
-  [50, 205],
+export const GESTES: readonly Geste[] = [
+  { anim: 'poing', portee: { mat: 19, 'mar-1': 19 }, y: { 'mar-1': 4 }, plan: [27, 105] },
+  { anim: 'paume', portee: { mat: 18, 'mar-1': 19 }, y: { 'mar-1': 9 }, retombe: true, plan: [33, 110] },
+  { anim: 'paume_basse', portee: { mat: 21, 'mar-1': 20 }, plan: [24, 110] },
+  { anim: 'coude', portee: { mat: 14, 'mar-1': 14 }, y: { 'mar-1': 5 }, plan: [28, 105] },
+  {
+    anim: 'epaule',
+    portee: { mat: 15, 'mar-1': 14 },
+    y: { mat: 12, 'mar-1': 16 },
+    retombe: true,
+    plan: [34, 115],
+  },
+  { anim: 'dos', portee: { mat: 10, 'mar-1': 9 }, plan: [30, 110] },
+  { anim: 'pied', portee: { mat: 21, 'mar-1': 16 }, y: { 'mar-1': 7 }, plan: [24, 115] },
+  { anim: 'final', portee: { mat: 19, 'mar-1': 17 }, plan: [34, 125] },
 ];
+
+const RECUL = 7;
+const CHUTE = 0.22;
+
+/** Un geste, de l'élan (`de`) jusqu'à l'élan suivant (`a`). */
+export function geste(rang: number, qui: QuiPapier, de: number, a: number): PistePapier[] {
+  const g = GESTES[rang]!;
+  const [cote, sens] = qui === 'mat' ? ([1, -1] as const) : ([-1, 1] as const);
+  const anim = `p8_check_${g.anim}`;
+  const touche = de + ELAN;
+  const x = g.portee[qui] * cote;
+  const y = g.y?.[qui] ?? 0;
+  const loin = { x: x + RECUL * cote, y: 0, z: Z };
+  const contact = { x, y, z: Z };
+  const elan = bouge(
+    qui,
+    anim,
+    [de, touche],
+    [
+      { t: de, ...loin },
+      { t: touche, ...contact, f: 'entree' },
+    ],
+    { sens, images: [0] },
+  );
+  if (!g.retombe) return [elan, joue(qui, anim, [touche, a], contact, { sens, images: [1] })];
+  const sol = Math.min(a, touche + CHUTE);
+  const cles = [
+    { t: touche, ...contact },
+    { t: sol, x: x + 3 * cote, y: 0, z: Z, f: 'entree' as const },
+  ];
+  return [elan, bouge(qui, anim, [touche, a], cles, { sens, images: [1] })];
+}

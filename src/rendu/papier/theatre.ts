@@ -14,6 +14,9 @@ import { type Ressources, animsDe } from '../../moteur/banque';
 import { ecrisTexte, largeurTexte } from '../police';
 import { ActeurPapier } from './acteurs';
 import { DecorDeLieu } from './decors';
+import { type QuiLegende } from '../../jeu/histoire/papier/legendes';
+import { FigurantPapier } from './figurants';
+import { objetPapier } from './objets';
 import { ruban } from './piste';
 import { PlanchePapier } from './planche';
 import { Studio } from './studio';
@@ -29,6 +32,8 @@ export class Theatre {
   private readonly studio = new Studio(FOND);
   private readonly textures = new Textures();
   private readonly acteurs = new Map<QuiPapier, ActeurPapier>();
+  private readonly figurants = new Map<QuiLegende, FigurantPapier>();
+  private readonly objets = new Map<PlanPapier, Group[]>();
   private readonly decors = new Map<string, DecorDeLieu>();
   private readonly rubans = new Map<PlanPapier, Group>();
   private readonly planches = new Map<PlanPapier, PlanchePapier>();
@@ -58,6 +63,7 @@ export class Theatre {
       }
       if (plan.parcours)
         this.rubans.set(plan, ruban(plan.parcours, plan.decors[0]!.lieu, this.textures, plan.plein));
+      this.accessoires(plan);
       if (plan.planche) {
         const p = new PlanchePapier(plan.planche, this.textures);
         this.planches.set(plan, p);
@@ -75,6 +81,20 @@ export class Theatre {
       await souffle();
     }
     this.chauffe();
+  }
+
+  /** Les légendes et les modules d'un plan. */
+  private accessoires(plan: PlanPapier): void {
+    for (const { qui } of plan.figurants ?? []) {
+      if (this.figurants.has(qui)) continue;
+      const f = new FigurantPapier(qui, this.res, this.textures);
+      this.figurants.set(qui, f);
+      this.studio.scene.add(f.groupe);
+    }
+    if (!plan.objets) return;
+    const objets = plan.objets.map((o) => objetPapier(o, this.res, this.textures));
+    this.objets.set(plan, objets);
+    this.studio.scene.add(...objets);
   }
 
   /** Une image à blanc avec tout en scène : la carte graphique compile et reçoit tout avant le premier plan. */
@@ -158,6 +178,9 @@ export class Theatre {
       a.groupe.visible = true;
       a.maj(e, img.camera.tour * DEGRE, dt);
     }
+    for (const f of this.figurants.values()) f.groupe.visible = false;
+    for (const e of img.figurants) this.figurants.get(e.qui)?.maj(e, img.camera.tour * DEGRE);
+    for (const [plan, liste] of this.objets) for (const o of liste) o.visible = plan === img.plan;
     for (const [plan, p] of this.planches) p.maj(plan === img.plan ? img.t : null);
     if (img.plan.affiche) this.majAffiche(img.plan.affiche, img.t);
     this.studio.cadre(img.camera, 0, img.secousse, img.t);
@@ -174,15 +197,19 @@ export class Theatre {
   libere(): void {
     for (const d of this.decors.values()) d.libere();
     for (const a of this.acteurs.values()) a.libere();
+    for (const f of this.figurants.values()) f.libere();
+    for (const o of [...this.objets.values()].flat()) jette(o);
     for (const p of this.planches.values()) p.libere();
-    for (const r of this.rubans.values())
-      r.traverse((o) => {
-        if (o instanceof Mesh) (o as Mesh<PlaneGeometry, MeshLambertMaterial>).geometry.dispose();
-      });
+    for (const r of this.rubans.values()) jette(r);
     this.textures.libere();
     this.studio.libere();
   }
 }
+
+const jette = (g: Group): void =>
+  g.traverse((o) => {
+    if (o instanceof Mesh) (o as Mesh<PlaneGeometry, MeshLambertMaterial>).geometry.dispose();
+  });
 
 /** Affiche de papier : titre et date, en pixels. */
 function dessineAffiche(lignes: readonly string[]): HTMLCanvasElement {

@@ -71,10 +71,10 @@ const ROLES: Record<GenreExtrait, (t: number) => Role[]> = {
       : [{ qui: 'mat', anim: 'p8_sk_gamelle_rail', image: 3, x: 20 }],
   crash: (t) =>
     t < 1.35
-      ? [saute('mat', 30, t, 0.45, 'p8_sk_superman'), saute('mar-1', -34, t, 0.5, 'p8_sk_chute')]
+      ? [saute('mat', 30, t, 0.45, 'p8_sk_superman'), saute('mar-1', -34, t, 0.5, 'p8_rate_vol')]
       : [
           { qui: 'mat', anim: 'p8_sk_gamelle_rail', image: 3, x: 12 },
-          { qui: 'mar-1', anim: 'p8_ko', image: 2, x: 4, y: 15 },
+          { qui: 'mar-1', anim: 'p8_rate_sonne', image: 0, x: 4, y: 12 },
         ],
   looping: (t) => [boucle('mat', t, 0), boucle('mar-1', t, 0.22)],
   pente: (t) => [saute('mat', 34, t, 1, 'p8_sk_ollie'), saute('mar-1', -36, t, 1.15, 'p8_sk_ollie')],
@@ -95,6 +95,33 @@ function repete(ctx: CanvasRenderingContext2D, img: ImageRognee, x: number, k: n
     ctx.drawImage(img.source, img.sx, img.sy, img.largeur, img.hauteur, Math.round(o), bas - h, l + 1, h);
 }
 
+/** La place de la mairie : l'hôtel de ville, seul, entre le ciel et la foule. */
+function placeDuContest(
+  ctx: CanvasRenderingContext2D,
+  image: (nom: string) => ImageRognee | undefined,
+  x: number,
+): boolean {
+  const [ciel, mairie, foule] = [image('ciel'), image('mairie'), image('foule')];
+  if (!ciel || !mairie || !foule) return false;
+  const k = UNITE_PAR_PIXEL * ZOOM;
+  repete(ctx, ciel, x * 0.04, k * 0.75, SOL - 20);
+  const [l, h] = [mairie.largeur * k, mairie.hauteur * k];
+  const gauche = Math.round(EXTRAIT.l * 0.62 - l / 2 - (x - DEPART.contest!) * 0.1);
+  ctx.drawImage(
+    mairie.source,
+    mairie.sx,
+    mairie.sy,
+    mairie.largeur,
+    mairie.hauteur,
+    gauche,
+    SOL - 38 - h,
+    l,
+    h,
+  );
+  repete(ctx, foule, x * 0.45, k * 0.9, SOL - 4);
+  return true;
+}
+
 function decor(
   ctx: CanvasRenderingContext2D,
   res: Ressources,
@@ -103,6 +130,7 @@ function decor(
   temps: number,
 ): void {
   const image = (n: string) => res.props.get(`${lieu}-${n}`)?.images[0];
+  if (lieu === 'contest' && placeDuContest(ctx, image, x)) return;
   if (image('milieu')) {
     for (const [nom, prof, taille] of COUCHES) {
       const img = image(nom);

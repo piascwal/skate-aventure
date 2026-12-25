@@ -36,7 +36,7 @@ describe('films « livre animé »', () => {
       for (let t = 0; t < dureeFilm(film); t += 0.05) {
         const qui = imagePapier(film, t)!.acteurs.map((a) => a.qui);
         expect(new Set(qui).size, `t = ${t}`).toBe(qui.length);
-        expect(qui).toContain('mat');
+        expect(qui.length, `t = ${t}`).toBeGreaterThan(0);
       }
   });
 
@@ -49,6 +49,24 @@ describe('films « livre animé »', () => {
       expect(e.foule.total).toBeGreaterThan(videos[i - 1]?.foule.total ?? 5);
       expect(e.foule.total).toBeLessThan(e.vers);
       for (const [, texte] of e.foule.gens) expect(texte.length, texte).toBeLessThanOrEqual(28);
+    });
+  });
+
+  it('chaque légende est rencontrée une fois, puis revient au contest', () => {
+    const vues = (n: number) =>
+      new Set(FILMS_PAPIER[n - 1]!.plans.flatMap((p) => (p.figurants ?? []).map((f) => f.qui)));
+    const apprises = [2, 3, 4, 5, 6].flatMap((n) => [...vues(n)]);
+    expect(apprises).toEqual(['nora', 'tomas', 'lani', 'joe', 'victor']);
+    expect([...vues(8)]).toEqual(apprises);
+  });
+
+  it('un film de plus, un sticker de plus sur la planche, toujours dans le même ordre', () => {
+    const planches = FILMS_PAPIER.flatMap((f) =>
+      f.plans.flatMap((p) => (p.planche ? [p.planche.stickers] : [])),
+    );
+    planches.slice(0, 9).forEach((s, i) => {
+      expect(s).toHaveLength(i);
+      expect(s).toEqual(planches[8]!.slice(0, i));
     });
   });
 

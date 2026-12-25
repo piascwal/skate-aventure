@@ -65,6 +65,7 @@ const ACCENTS: Record<string, string> = {
   È: 'E',
   Ê: 'E',
   À: 'A',
+  Á: 'A',
   Ç: 'C',
   Ô: 'O',
   Î: 'I',

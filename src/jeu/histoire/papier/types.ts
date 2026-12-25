@@ -2,6 +2,7 @@
    petit théâtre, filmé par une vraie caméra 3D. Description pure (aucun dessin) : ce qu'il y a dans chaque
    plan, et quand. Unités du monde (MAT mesure 48), x vers la droite, y vers le haut, z vers le spectateur. */
 import { type Foule } from './foule';
+import { type QuiLegende } from './legendes';
 import { type Trace } from '../../geometrie/trace';
 import { type Son } from '../../partie';
 import { type Section } from '../../musique/partition';
@@ -41,6 +42,35 @@ export interface PistePapier {
   boucle?: boolean;
   /** roule sur le parcours du plan (clés en `s`) */
   surPiste?: boolean;
+}
+
+type Quand = readonly [number, number];
+
+/** Une légende (ou un petit nouveau) : une image par pose. */
+export interface Figurant {
+  qui: QuiLegende;
+  cles: readonly ClePapier[];
+  sens?: 1 | -1;
+  /** roule sur le parcours du plan (clés en `s`) */
+  surPiste?: boolean;
+  /** quand elle est là (tout le plan sinon) */
+  la?: Quand;
+  /** instants où elle parle, montre du doigt, lève les bras, roule ; le reste du temps, elle regarde */
+  parle?: readonly Quand[];
+  montre?: readonly Quand[];
+  crie?: readonly Quand[];
+  roule?: readonly Quand[];
+}
+
+/** Un module de la banque posé sur le plateau : ses morceaux, mis bout à bout. */
+export interface ObjetPapier {
+  prop: string;
+  /** rang des images du prop, de gauche à droite */
+  morceaux: readonly number[];
+  /** milieu de l'objet */
+  x: number;
+  z: number;
+  h: number;
 }
 
 /** Morceau du monde occupé par un lieu : son sol va de x0 à x1 ; son décor se déplie à `ouvre` (s) et se
@@ -103,7 +133,7 @@ export interface PlancheStickers {
   z: number;
   /** dans l'ordre du voyage */
   stickers: readonly Sticker[];
-  /** instant où le dernier claque sur la planche */
+  /** instant où le dernier claque sur la planche (sans sticker : la planche attend) */
   colle: number;
 }
 
@@ -138,6 +168,8 @@ export interface PlanPapier {
   duree: number;
   decors: readonly DecorPapier[];
   pistes: readonly PistePapier[];
+  figurants?: readonly Figurant[];
+  objets?: readonly ObjetPapier[];
   camera: readonly PriseCamera[];
   suit?: QuiPapier;
   mots: readonly Mot[];

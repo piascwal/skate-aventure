@@ -1,7 +1,8 @@
-/* 1. Marseille. Le FISE invite ceux dont les vidéos font un million de vues. Le père et le fils, qui roulent aussi
-   bien l'un que l'autre, en sont à zéro : ils tournent la première. */
+/* 1. Marseille. Le FISE invite ceux dont les vidéos font un million de vues. Le père et le fils roulent bien, mais seuls
+   dans leur coin : ils iront apprendre chez les plus grands, un lieu après l'autre. Une planche vide, huit places. */
 import { mesures } from '../../musique/partition';
 import { check } from './check';
+import { echange } from './echange';
 import { bouge, claque, dit, joue } from './outils';
 import { ligne, scene } from './scenes';
 import { type FilmPapier, type PlanPapier } from './types';
@@ -71,27 +72,36 @@ const AFFICHE: PlanPapier = {
   ],
 };
 
-/** Silence. Un genou craque. */
-const GENOUX: PlanPapier = {
+const LES_MEILLEURS = echange({
+  lieu: 'port',
+  mesures: 3,
+  genre: 'doute',
+  repliques: [
+    { t: 0.05, qui: 'mar-1', texte: 'ICI, ON EST LES MEILLEURS.', mat: 'p8_fierte', mar1: 'p8_victoire' },
+    { t: 2, qui: 'mat', texte: 'ICI, ON N’EST QUE DEUX.', mat: 'p8_hausse_epaules', mar1: 'p8_repos' },
+  ],
+});
+
+const PROMESSE = 1.9;
+
+/** La planche neuve, et ses huit places vides. */
+const VOYAGE: PlanPapier = {
   duree: mesures(3),
-  musique: [{ genre: 'doute', mesures: 3 }],
+  musique: [{ genre: 'montee', mesures: 3 }],
   decors: [PORT],
   pistes: [
-    joue('mat', 'p8_repos', [0, 2.1], { x: 26, z: 0 }, { sens: -1 }),
-    joue('mat', 'p8_bouder', [2.1, mesures(3)], { x: 26, z: 0 }, { sens: -1 }),
-    joue('mar-1', 'p8_repos', [0, 0.2], { x: -28, z: 18 }),
-    joue('mar-1', 'p8_lancer', [0.2, 2.1], { x: -28, z: 18 }, { images: [1] }),
-    joue('mar-1', 'p8_victoire', [2.1, mesures(3)], { x: -28, z: 18 }, { boucle: true }),
+    joue('mat', 'p8_fierte', [0, mesures(3)], { x: 36, z: -14 }, { sens: -1, boucle: true }),
+    joue('mar-1', 'p8_repos', [0, PROMESSE], { x: -40, y: 3, z: -4 }),
+    joue('mar-1', 'p8_victoire', [PROMESSE, mesures(3)], { x: -40, y: 3, z: -4 }, { boucle: true }),
   ],
+  planche: { x: 0, y: 15, z: 22, stickers: [], colle: 0 },
   camera: [
-    { t: 0, x: -16, y: 28, dist: 130, tour: 28, haut: -3 },
-    { t: 2.05, x: -14, y: 28, dist: 118, tour: 22, haut: -3, f: 'lineaire' },
-    { t: 2.25, x: 18, y: 36, dist: 140, tour: -20, haut: 3, f: 'sortie' },
-    { t: mesures(3), x: 18, y: 36, dist: 128, tour: -26, haut: 3, f: 'lineaire' },
+    { t: 0, x: 0, y: 32, dist: 210, tour: 12, haut: 5 },
+    { t: mesures(3), x: 0, y: 28, dist: 152, tour: -5, haut: 3, f: 'lineaire' },
   ],
   mots: [
-    ...dit('mar-1', 'J’ENTENDS TES GENOUX D’ICI.', 0.2, 2.1),
-    ...dit('mat', 'C’EST LA PLANCHE.', 2.3, mesures(3)),
+    ...dit('mat', 'ON VA APPRENDRE CHEZ LES PLUS GRANDS.', 0.05, PROMESSE),
+    ...dit('mar-1', 'UN LIEU, UNE LÉGENDE, UN STICKER !', PROMESSE, mesures(3)),
   ],
 };
 
@@ -112,5 +122,5 @@ const VIDEO = ligne({
 });
 
 export const FILM_MARSEILLE: FilmPapier = {
-  plans: [OUVERTURE, AFFICHE, GENOUX, VIDEO, check({ lieu: 'port', gestes: 1, video: 1 })],
+  plans: [OUVERTURE, AFFICHE, LES_MEILLEURS, VOYAGE, VIDEO, check({ lieu: 'port', gestes: 1, video: 1 })],
 };

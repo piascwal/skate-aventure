@@ -90,25 +90,35 @@ const VOYAGE: readonly Sticker[] = [
 const DERNIERE = bilan({
   video: 8,
   titre: 'LE CONTEST',
+  acquis: 'ON SAIT GAGNER ENSEMBLE',
   extrait: 'duo',
   stickers: VOYAGE,
   ou: 'port',
   de: 12000000,
   vers: 15000000,
   commentaires: [
-    { t: 0.9, de: 'MAMIE', texte: 'JE N’AI PLUS DE VOIX.' },
-    { t: 2.3, de: 'KENJI', texte: 'ET TOKYO, VOUS OSERIEZ ?' },
+    { t: 0.6, de: 'MAMIE', texte: 'JE N’AI PLUS DE VOIX.' },
+    { t: 1.8, de: 'KENJI', texte: 'VENEZ À TOKYO. LES LÉGENDES, C’EST VOUS.' },
   ],
 });
 
+/** La boucle : quelqu'un vient apprendre chez eux. */
 const SUITE = echange({
   lieu: 'port',
-  mesures: 3,
+  mesures: 4,
   genre: 'calme',
+  legende: 'enfant',
+  anonyme: true,
   repliques: [
-    { t: 0.1, qui: 'mar-1', texte: 'TOKYO…', mat: 'p8_reflexion', mar1: 'p8_repos' },
-    { t: 1.22, qui: 'mat', texte: 'PRENDS TON CASQUE.', mat: 'p8_sk_tape_planche', mar1: 'p8_repos' },
-    { t: 2.6, qui: 'mar-1', texte: 'JE L’AI DÉJÀ.', mat: 'p8_rire', mar1: 'p8_victoire' },
+    {
+      t: 0.1,
+      qui: 'enfant',
+      texte: 'C’EST ICI, LES LÉGENDES ? VOUS M’APPRENEZ ?',
+      mat: 'p8_surprise',
+      mar1: 'p8_repos',
+    },
+    { t: 2.5, qui: 'mat', texte: 'PRENDS TON CASQUE.', mat: 'p8_rire', mar1: 'p8_victoire' },
+    { t: 3.95, qui: 'enfant', texte: 'JE L’AI DÉJÀ.', mat: 'p8_joie', mar1: 'p8_victoire' },
   ],
 });
 

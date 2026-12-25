@@ -1,5 +1,6 @@
 /* Ce qu'il y a à l'image à un instant d'un film « livre animé » : où est chaque acteur, où est la caméra, à quel
    point chaque décor est déplié. Calcul pur, à partir de la description du plan (types.ts). */
+import { type PoseLegende } from './legendes';
 import { type Trace, pointA } from '../../geometrie/trace';
 import { type Section } from '../../musique/partition';
 import { type Son } from '../../partie';
@@ -8,6 +9,7 @@ import {
   type ClePapier,
   type DecorPapier,
   type Ecran,
+  type Figurant,
   type FilmPapier,
   type PistePapier,
   type PlanPapier,
@@ -30,6 +32,16 @@ export interface EtatActeurPapier {
   sens: 1 | -1;
 }
 
+export interface EtatFigurant {
+  qui: Figurant['qui'];
+  x: number;
+  y: number;
+  z: number;
+  angle: number;
+  sens: 1 | -1;
+  pose: PoseLegende;
+}
+
 export interface EtatCamera {
   x: number;
   y: number;
@@ -45,6 +57,7 @@ export interface ImagePapier {
   index: number;
   t: number;
   acteurs: EtatActeurPapier[];
+  figurants: EtatFigurant[];
   camera: EtatCamera;
   mots: EtatMot[];
   secousse: number;
@@ -100,7 +113,7 @@ function surLeParcours(p: Trace, a: ClePapier, b: ClePapier, u: number): Lieu {
   };
 }
 
-function lieuDe(piste: PistePapier, plan: PlanPapier, t: number): Lieu {
+function lieuDe(piste: Pick<PistePapier, 'cles' | 'surPiste'>, plan: PlanPapier, t: number): Lieu {
   const [a, b, brut] = encadre(piste.cles, t);
   const u = facile(b.f ?? 'lineaire', brut);
   const saut = 4 * (b.arc ?? 0) * brut * (1 - brut);
@@ -129,6 +142,28 @@ function acteurs(plan: PlanPapier, t: number): EtatActeurPapier[] {
       ...lieuDe(p, plan, t),
     }));
 }
+
+const pendant = (quand: Figurant['parle'], t: number): boolean =>
+  quand?.some(([a, b]) => t >= a && t < b) ?? false;
+
+const poseDe = (f: Figurant, t: number): PoseLegende =>
+  (['roule', 'crie', 'montre', 'parle'] as const).find((p) => pendant(f[p], t)) ?? 'regarde';
+
+/** Les légendes n'ont qu'une image par pose : elles se balancent en parlant, et sautent de joie. */
+const figurants = (plan: PlanPapier, t: number): EtatFigurant[] =>
+  (plan.figurants ?? [])
+    .filter((f) => !f.la || pendant([f.la], t))
+    .map((f) => {
+      const lieu = lieuDe(f, plan, t);
+      const pose = poseDe(f, t);
+      const elan =
+        pose === 'crie'
+          ? 7 * Math.abs(Math.sin(t * 9))
+          : pendant(f.parle, t)
+            ? 1.4 * Math.abs(Math.sin(t * 13))
+            : 0;
+      return { ...lieu, qui: f.qui, sens: f.sens ?? 1, pose, y: lieu.y + elan };
+    });
 
 /** Caméra tenue à la main, quand ils se filment : elle respire. */
 const alaMain = (t: number) => ({
@@ -187,6 +222,7 @@ export function imagePapier(f: FilmPapier, temps: number): ImagePapier | null {
       index,
       t,
       acteurs: presents,
+      figurants: figurants(plan, t),
       camera: camera(plan, t, presents),
       mots: etatsDesMots(plan.mots, t),
       secousse: impulsion(plan.secousses, t, DUREE_SECOUSSE) * FORCE_SECOUSSE,

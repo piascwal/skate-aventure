@@ -2,15 +2,17 @@
    claque, une légende. */
 import { type Mot } from '../clip';
 import { decoupe } from '../recits';
+import { LEGENDES, type QuiLegende } from './legendes';
 import { type ClePapier, type PistePapier, type QuiPapier, type Saut } from './types';
 
 const ENCRE = '#1a1a24';
-const COULEURS: Record<QuiPapier | 'recit', string> = {
-  mat: '#ff9a6a',
-  'mar-1': '#7ad0ff',
-  recit: '#fff2d6',
+const RECIT = '#fff2d6';
+type QuiParle = QuiPapier | QuiLegende;
+const VOIX: Record<QuiParle, { nom: string; couleur: string }> = {
+  mat: { nom: 'MAT', couleur: '#ff9a6a' },
+  'mar-1': { nom: 'MAR-1', couleur: '#7ad0ff' },
+  ...LEGENDES,
 };
-const NOMS: Record<QuiPapier, string> = { mat: 'MAT', 'mar-1': 'MAR-1' };
 const TAILLE = 1.6;
 /** hauteur des deux lignes, depuis le bas de l'image */
 const Y_LEGENDE = { seule: -17, premiere: -23.5 };
@@ -45,8 +47,8 @@ function carton(lignes: readonly string[], couleur: string, debut: number, fin: 
 }
 
 /** Légende en bas de l'image. Trop longue, elle se partage le temps en plusieurs cartons, selon leur longueur. */
-export function dit(qui: QuiPapier | 'recit', texte: string, debut: number, fin: number): Mot[] {
-  const lignes = decoupe(qui === 'recit' ? texte : `${NOMS[qui]} : ${texte}`);
+export function dit(qui: QuiParle | 'recit', texte: string, debut: number, fin: number): Mot[] {
+  const lignes = decoupe(qui === 'recit' ? texte : `${VOIX[qui].nom} : ${texte}`);
   const cartons: string[][] = [];
   for (let i = 0; i < lignes.length; i += LIGNES_PAR_CARTON)
     cartons.push(lignes.slice(i, i + LIGNES_PAR_CARTON));
@@ -56,7 +58,7 @@ export function dit(qui: QuiPapier | 'recit', texte: string, debut: number, fin:
   return cartons.flatMap((c, i) => {
     const de = t;
     t += ((fin - debut) * poids[i]!) / total;
-    return carton(c, COULEURS[qui], de, t);
+    return carton(c, qui === 'recit' ? RECIT : VOIX[qui].couleur, de, t);
   });
 }
 
@@ -73,6 +75,17 @@ export const claque = (texte: string, debut: number, fin: number, place: Partial
   ombre: ENCRE,
   ...place,
 });
+
+const PRESENTATION = 1.9;
+
+/** Une légende entre en scène : son nom, et ce qu'on dit d'elle. */
+export function presente(qui: QuiLegende, t: number): Mot[] {
+  const { nom, titre, couleur } = LEGENDES[qui];
+  return [
+    claque(nom, t + 0.1, t + PRESENTATION, { couleur }),
+    claque(titre, t + 0.35, t + PRESENTATION, { y: -46, taille: 1.5, couleur: '#fff2d6' }),
+  ];
+}
 
 /** Un acteur joue une animation sur place. */
 export const joue = (

@@ -10,14 +10,15 @@ import { type FilmPapier, type PlanPapier, type Saut } from './types';
 const VUES = bilan({
   video: 6,
   titre: 'THE BIG ONE',
+  acquis: 'ON SAIT AVOIR PEUR',
   extrait: 'crash',
   stickers: ['port', 'hangar', 'ville', 'plage', 'san-francisco', 'big-one'],
   de: 640000,
   vers: 9800000,
   commentaires: [
-    { t: 0.7, de: 'MAMIE', texte: 'RIEN DE CASSÉ ?' },
-    { t: 1.7, de: 'YANIS', texte: 'JE PLEURE DE RIRE. RESPECT.' },
-    { t: 3.1, de: 'LE FISE', texte: 'LE MILLION EST PASSÉ. ON VOUS ATTEND !' },
+    { t: 0.4, de: 'MAMIE', texte: 'RIEN DE CASSÉ ?' },
+    { t: 1.2, de: 'YANIS', texte: 'JE PLEURE DE RIRE. RESPECT.' },
+    { t: 2.3, de: 'LE FISE', texte: 'LE MILLION EST PASSÉ. ON VOUS ATTEND !' },
   ],
 });
 
@@ -67,26 +68,33 @@ const ARRIVEE = traversee({
   mots: [claque('FISE DE MONTPELLIER', 2.2, mesures(3))],
 });
 
-const ENSEMBLE: readonly Saut[] = [
-  { t: 0.55, duree: 0.8, hauteur: 50, anim: 'p8_sk_kickflip' },
-  { t: 1.65, duree: 0.85, hauteur: 58, anim: 'p8_sk_indy' },
-  { t: 2.8, duree: 0.95, hauteur: 70, anim: 'p8_sk_nosegrab' },
-];
+/** Tout ce qu'on leur a appris, à la suite, et à deux : [instant, durée, hauteur, figure, le mot]. */
+const APPRIS = [
+  { t: 0.45, duree: 0.8, hauteur: 30, anim: 'p8_sk_boardslide', mot: 'MERCI TOMÁS' },
+  { t: 1.6, duree: 0.8, hauteur: 52, anim: 'p8_sk_kickflip', mot: 'MERCI LANI' },
+  { t: 2.75, duree: 0.85, hauteur: 62, anim: 'p8_sk_indy', mot: 'MERCI JOE' },
+  { t: 3.9, duree: 1, hauteur: 84, anim: 'p8_sk_nosegrab', mot: 'MERCI VICTOR' },
+] as const satisfies readonly (Saut & { mot: string })[];
+const SUIVANT = 1.1;
 
 /** Six vidéos qu'ils skatent côte à côte. Celle-là, ils la skatent ensemble. */
-const DUO = ligne({
-  lieu: 'fise',
-  mesures: 3,
-  viseur: 7,
-  avance: [-44, -44],
-  sauts: { mat: ENSEMBLE, mar1: ENSEMBLE },
-  camera: [
-    { t: 0, x: -10, y: 36, dist: 260, tour: 32, haut: 5 },
-    { t: 1.9, x: -10, y: 42, dist: 280, tour: 2, haut: 1 },
-    { t: mesures(3), x: -10, y: 48, dist: 290, tour: -30, haut: -2 },
-  ],
-  mots: [],
-});
+const DUO: PlanPapier = {
+  ...ligne({
+    lieu: 'fise',
+    mesures: 4,
+    viseur: 7,
+    avance: [-44, -44],
+    sauts: { mat: APPRIS, mar1: APPRIS },
+    camera: [
+      { t: 0, x: -10, y: 36, dist: 260, tour: 32, haut: 5 },
+      { t: 1.9, x: -10, y: 42, dist: 290, tour: 2, haut: 1 },
+      { t: 3.8, x: -10, y: 46, dist: 290, tour: -20, haut: 0 },
+      { t: mesures(4), x: -10, y: 48, dist: 300, tour: -30, haut: -2 },
+    ],
+    mots: APPRIS.map((a) => claque(a.mot, a.t + 0.05, a.t + SUIVANT, { taille: 3, y: -48 })),
+  }),
+  objets: [{ prop: 'ville-kit-rue', morceaux: [0, 1, 2], x: 480, z: -4, h: 20 }],
+};
 
 export const FILM_FISE: FilmPapier = {
   ton: 4,

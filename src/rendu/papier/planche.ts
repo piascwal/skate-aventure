@@ -6,22 +6,26 @@ import { PLANCHE_DE_BASE } from '../../jeu/planches';
 import { TAILLE_STICKER, toileSticker } from '../stickers';
 import { type Textures } from './textures';
 
-const TOILE = { l: 124, h: 32 };
-const UNITE = 0.62;
-/** la planche se présente un peu de travers, posée en l'air */
-const PENCHEE = 0.07;
+const TOILE = { l: 260, h: 46 };
+const UNITE = 0.45;
+/** la planche se présente à peine de travers */
+const PENCHEE = 0.03;
 const ARRIVEE = 0.22;
-/** places des stickers, du bout gauche au bout droit, entre les trucks : [x, y, angle] */
-const PLACES = [
-  [43, 15, -0.2],
-  [83, 17, 0.15],
-  [63, 16, 0.05],
-  [14, 16, 0.3],
-  [109, 16, -0.25],
-  [93, 14, 0.1],
-  [31, 17, -0.1],
-  [70, 15, 0.2],
-] as const;
+/** une place par lieu, en ligne entre les deux trucks : la première, et l'écart entre deux */
+const PLACES = { n: 8, x: 46, pas: 24, y: TOILE.h / 2 };
+/** collés à la main : chacun un rien de travers */
+const DE_TRAVERS = [-0.08, 0.05, -0.04, 0.09, -0.06, 0.04, -0.09, 0.06] as const;
+const TRUCKS = [26, TOILE.l - 32] as const;
+
+/** Place vide : un rond en creux, un peu plus sombre. */
+function creux(ctx: CanvasRenderingContext2D, x: number, y: number): void {
+  const r = TAILLE_STICKER / 2 - 2;
+  ctx.fillStyle = 'rgba(40,20,20,0.22)';
+  for (let j = -r; j < r; j++) {
+    const demi = Math.round(Math.sqrt(r * r - (j + 0.5) ** 2));
+    ctx.fillRect(x - demi, y + j, 2 * demi, 1);
+  }
+}
 
 function toilePlanche(): HTMLCanvasElement {
   const c = document.createElement('canvas');
@@ -29,7 +33,7 @@ function toilePlanche(): HTMLCanvasElement {
   c.height = TOILE.h;
   const ctx = c.getContext('2d')!;
   const p = PLANCHE_DE_BASE;
-  const r = TOILE.h / 2 - 2;
+  const r = TOILE.h / 2 - 4;
   const forme = (marge: number, couleur: string) => {
     ctx.fillStyle = couleur;
     for (let y = -r + marge; y < r - marge; y++) {
@@ -38,22 +42,22 @@ function toilePlanche(): HTMLCanvasElement {
     }
   };
   forme(0, p.motif);
-  forme(1, p.dominante);
-  ctx.fillStyle = p.bouts;
-  for (const x of [22, 24, 98, 100]) ctx.fillRect(x, 4, 1, TOILE.h - 8);
-  for (const x of [28, 92]) {
+  forme(2, p.dominante);
+  for (const x of TRUCKS) {
     ctx.fillStyle = p.trucks;
-    ctx.fillRect(x, 5, 4, TOILE.h - 10);
+    ctx.fillRect(x, 6, 6, TOILE.h - 12);
     ctx.fillStyle = p.roues;
-    ctx.fillRect(x - 2, 0, 8, 6);
-    ctx.fillRect(x - 2, TOILE.h - 6, 8, 6);
+    ctx.fillRect(x - 3, 0, 12, 9);
+    ctx.fillRect(x - 3, TOILE.h - 9, 12, 9);
   }
+  for (let i = 0; i < PLACES.n; i++) creux(ctx, PLACES.x + i * PLACES.pas, PLACES.y);
   return c;
 }
 
 export class PlanchePapier {
   readonly groupe = new Group();
-  private readonly dernier: Mesh<PlaneGeometry, MeshLambertMaterial>;
+  /** celui qui vient se coller (aucun : la planche est neuve) */
+  private readonly dernier: Mesh<PlaneGeometry, MeshLambertMaterial> | undefined;
   private readonly place: { x: number; y: number; angle: number };
 
   constructor(
@@ -64,17 +68,17 @@ export class PlanchePapier {
     this.groupe.add(deck);
     const stickers = fiche.stickers.map((s, i) => {
       const m = this.feuille(`sticker-${s}`, () => toileSticker(s), TAILLE_STICKER, TAILLE_STICKER);
-      const [x, y, angle] = PLACES[i % PLACES.length]!;
-      m.position.set((x - TOILE.l / 2) * UNITE, (TOILE.h / 2 - y) * UNITE, 0.4 + i * 0.12);
-      m.rotation.z = angle;
+      const x = PLACES.x + i * PLACES.pas;
+      m.position.set((x - TOILE.l / 2) * UNITE, (TOILE.h / 2 - PLACES.y) * UNITE, 0.5);
+      m.rotation.z = DE_TRAVERS[i % DE_TRAVERS.length]!;
       this.groupe.add(m);
       return m;
     });
-    this.dernier = stickers.at(-1)!;
+    this.dernier = stickers.at(-1);
     this.place = {
-      x: this.dernier.position.x,
-      y: this.dernier.position.y,
-      angle: this.dernier.rotation.z,
+      x: this.dernier?.position.x ?? 0,
+      y: this.dernier?.position.y ?? 0,
+      angle: this.dernier?.rotation.z ?? 0,
     };
     this.groupe.position.set(fiche.x, fiche.y, fiche.z);
   }
@@ -93,6 +97,8 @@ export class PlanchePapier {
   maj(t: number | null): void {
     this.groupe.visible = t !== null;
     if (t === null) return;
+    this.groupe.rotation.set(0, Math.sin(t * 1.3) * 0.08, PENCHEE);
+    if (!this.dernier) return;
     const u = Math.min(1, Math.max(0, (t - this.fiche.colle + ARRIVEE) / ARRIVEE));
     const loin = 1 - u * u;
     const m = this.dernier;
@@ -103,7 +109,7 @@ export class PlanchePapier {
     // la planche encaisse le choc, puis oscille
     const depuis = t - this.fiche.colle;
     const choc = depuis > 0 ? Math.exp(-depuis * 6) * Math.sin(depuis * 24) : 0;
-    this.groupe.rotation.set(choc * 0.25, Math.sin(t * 1.3) * 0.12, PENCHEE + choc * 0.06);
+    this.groupe.rotation.set(choc * 0.25, Math.sin(t * 1.3) * 0.08, PENCHEE + choc * 0.06);
   }
 
   libere(): void {

@@ -377,17 +377,22 @@ déplient (`DecorPapier.ouvre` / `ferme`), un `parcours` écrit à la tortue dev
 plans est pure et testée (`etat.ts`). Three.js est un fichier à part, téléchargé au premier film seulement
 (`ui/projection-papier.ts`), et toute sa mémoire est rendue à la fin ; sans 3D, le film en 2D du niveau prend la suite.
 Chaque niveau a son film (`film-<lieu>.ts`), et la fin en a deux, contest gagné ou non (`film-fin.ts`) ; `papier/films.ts`
-fait le choix. Un lieu sans images prend ses feuilles dans le fond dessiné en code du niveau (`rendu/papier/couches-code.ts`),
-jusqu'à ce que son image `<lieu>-milieu` arrive dans la banque.
+fait le choix. Au contest, la mairie n'est pas répétée et le portique vient du code du niveau (`rendu/papier/portique.ts`).
 
-**L'histoire** : le FISE invite ceux dont les vidéos font un million de vues. Un père et son fils, déjà bons tous les
-deux, partent de zéro et tournent une vidéo par lieu. Chaque film commence par la page de la vidéo d'avant (`bilan.ts`,
+**L'histoire** : le FISE invite ceux dont les vidéos font un million de vues. Un père et son fils roulent bien, mais
+seuls dans leur coin : ils partent de zéro, tournent une vidéo par lieu et vont apprendre chez les plus grands. Chaque lieu a
+sa **légende** (`legendes.ts`, personnages inventés) qui leur transmet une chose : Nora à tomber (Hangar 13), Tomas à slider
+(Barcelone), Lani à prendre de la vitesse sans pousser (Venice Beach), Joe à regarder loin (San Francisco), Victor à y aller
+malgré la peur (The Big One). On les voit progresser : la rencontre (`echange.ts`), puis « essai 1 » raté, « essai 14 » raté,
+« essai 38 » réussi (`lecon.ts`), puis la vidéo. Ils s'en resservent : savoir tomber au Big One, tout à la suite au FISE. Au
+contest, les cinq légendes sont dans le public ; à la fin, c'est à eux qu'un enfant vient demander d'apprendre. Chaque film commence par la page de la vidéo d'avant (`bilan.ts`,
 `Ecran`) : elle joue (`rendu/extrait.ts`), ses vues remplissent la barre du million, et parmi les commentaires
-(`rendu/commentaires.ts`, réseau inventé), un inconnu, jamais le même, les met au défi d'aller au lieu suivant ; la foule
-des autres (`foule.ts`) défile dessous, de plus en plus vite. Ils en parlent (`echange.ts`), y
-roulent, relèvent le défi. À San Francisco, il manque 360 000 vues ; au Big One, ils tombent, croient avoir tout perdu, et
+(`rendu/commentaires.ts`, réseau inventé), un inconnu, jamais le même, les envoie chez la légende suivante ; la foule
+des autres (`foule.ts`) défile dessous, de plus en plus vite. À San Francisco, il manque 360 000 vues ; au Big One, ils tombent, croient avoir tout perdu, et
 c'est cette gamelle qui passe le million. Ils se chambrent, rien n'est expliqué ; deux fils muets se répètent : un sticker
-par lieu sur la planche (`rendu/stickers.ts`), et le check, qui gagne un geste par lieu (`check.ts`, `gestes.ts`).
+par lieu sur la planche, à sa place parmi huit (`rendu/papier/planche.ts`, `rendu/stickers.ts`), et le check, qui gagne un geste par lieu
+(`check.ts`, `gestes.ts` : planches `p8_check` et `p8_check_2`, élan puis contact, les deux collés à la portée de chacun).
+Dans une leçon (`lecon.ts`), la légende montre d'abord sur sa planche (« COMME ÇA. »), puis viennent leurs ratés, et le bon.
 
 **Bande son des films** (`jeu/musique/partition.ts`, `moteur/orchestre/`, `ui/bande-son.ts`) : un morceau punk rock à
 cuivres, original, écrit en notes et synthétisé par le téléphone (aucun fichier audio, donc rien de plus à garder hors

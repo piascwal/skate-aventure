@@ -1,5 +1,5 @@
 /* MAR-1, le hockeyeur : ses figures à lui, et ce qui remplace les planches de MAT qu'il n'a pas encore dans la
-   banque (handplant, élan, attente…), composé avec ses propres images. */
+   banque (handplant, attente…), composé avec ses propres images. */
 import { type DefTrick } from '../tricks/catalogue';
 import { type PoseCorps, corps } from '../tricks/poses';
 import { type Mouvement } from '../planches';
@@ -60,9 +60,6 @@ export const REPLIS_MAR1: Readonly<Record<string, Repli>> = {
   p8_sk_drop: repli('p8_sk_ollie', [0, 1, 3, 3]),
   p8_sk_porte: repli('p8_marche', [0, 1, 2, 3]),
   p8_sk_fete: repli('p8_sk_manual', [1, 0]),
-  p8_sk_elan_debut: repli('p8_sk_pousse', [0, 1, 2]),
-  p8_sk_elan: repli('p8_sk_pousse', [1, 2, 3]),
-  p8_sk_depart: repli('p8_sk_pousse', [1, 2, 3, 0]),
   p8_sk_tape_planche: repli('p8_sk_roule', [0, 1]),
   // à l'arrêt et à l'arrivée
   p8_essouffle: repli('p8_accroupi', [0]),

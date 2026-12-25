@@ -82,14 +82,14 @@ const ARCHIVE: PlanPapier = {
     ),
     bouge(
       'mat',
-      'p8_sk_gamelle_rail',
-      [TOMBE, mesures(4)],
+      'p8_rate_vol',
+      [TOMBE, TOMBE + 0.6],
       [
         { t: TOMBE, x: 440, z: 10 },
         { t: TOMBE + 0.6, x: 520, z: 10, f: 'sortie' },
       ],
-      { images: [2, 3] },
     ),
+    joue('mat', 'p8_rate_sonne', [TOMBE + 0.6, mesures(4)], { x: 520, z: 10 }),
   ],
   camera: [
     { t: 0, x: 4, y: 34, dist: 170, tour: 12, haut: 2 },
@@ -117,10 +117,10 @@ const NORA = echange({
       t: 0.05,
       qui: 'nora',
       texte: 'JOLIE CHUTE. MAIS TU TOMBES MAL.',
-      mat: 'p8_etourdi',
+      mat: 'p8_mal_dos',
       mar1: 'p8_fou_rire',
     },
-    { t: 2.1, qui: 'mat', texte: 'ÇA S’APPREND ?', mat: 'p8_gene', mar1: 'p8_repos' },
+    { t: 2.1, qui: 'mat', texte: 'ÇA S’APPREND ?', mat: 'p8_gene', mar1: 'p8_reac_moque' },
     {
       t: 3.5,
       qui: 'nora',

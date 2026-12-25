@@ -49,7 +49,8 @@ const AFFICHE: PlanPapier = {
         { t: 1.1, x: -60, z: 14, f: 'sortie' },
       ],
     ),
-    joue('mar-1', 'p8_lancer', [1.1, mesures(4)], { x: -60, z: 14 }, { images: [1] }),
+    joue('mar-1', 'p8_lancer', [1.1, ZERO], { x: -60, z: 14 }, { images: [1] }),
+    joue('mar-1', 'p8_reac_epaules', [ZERO, mesures(4)], { x: -60, z: 14 }),
   ],
   affiche: {
     debut: TOMBE - 0.5,
@@ -77,8 +78,8 @@ const LES_MEILLEURS = echange({
   mesures: 3,
   genre: 'doute',
   repliques: [
-    { t: 0.05, qui: 'mar-1', texte: 'ICI, ON EST LES MEILLEURS.', mat: 'p8_fierte', mar1: 'p8_victoire' },
-    { t: 2, qui: 'mat', texte: 'ICI, ON N’EST QUE DEUX.', mat: 'p8_hausse_epaules', mar1: 'p8_repos' },
+    { t: 0.05, qui: 'mar-1', texte: 'ICI, ON EST LES MEILLEURS.', mat: 'p8_fierte', mar1: 'p8_reac_parle' },
+    { t: 2, qui: 'mat', texte: 'ICI, ON N’EST QUE DEUX.', mat: 'p8_hausse_epaules', mar1: 'p8_reac_blase' },
   ],
 });
 

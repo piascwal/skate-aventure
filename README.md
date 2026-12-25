@@ -410,7 +410,8 @@ des autres (`foule.ts`) défile dessous, de plus en plus vite. À San Francisco,
 c'est cette gamelle qui passe le million. Ils se chambrent, rien n'est expliqué ; deux fils muets se répètent : un sticker
 par lieu sur la planche, à sa place parmi huit (`rendu/papier/planche.ts`, `rendu/stickers.ts`), et le check, qui gagne un geste par lieu
 (`check.ts`, `gestes.ts` : planches `p8_check` et `p8_check_2`, élan puis contact, les deux collés à la portée de chacun).
-Dans une leçon (`lecon.ts`), la légende montre d'abord sur sa planche (« COMME ÇA. »), puis viennent leurs ratés, et le bon.
+Dans une leçon (`lecon.ts`), la légende montre d'abord sur sa planche (« COMME ÇA. »), puis viennent leurs ratés, et le bon. Pendant que
+l'un rate, l'autre le filme au téléphone.
 
 **Bande son des films** (`jeu/musique/partition.ts`, `moteur/orchestre/`, `ui/bande-son.ts`) : un morceau punk rock à
 cuivres, original, écrit en notes et synthétisé par le téléphone (aucun fichier audio, donc rien de plus à garder hors

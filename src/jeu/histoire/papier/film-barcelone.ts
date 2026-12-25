@@ -51,7 +51,7 @@ const TOMAS = echange({
   legende: 'tomas',
   repliques: [
     { t: 0.05, qui: 'tomas', texte: 'ICI, TOUT SE SLIDE.', mat: 'p8_repos', mar1: 'p8_repos' },
-    { t: 1.48, qui: 'mar-1', texte: 'MÊME LES BANCS ?', mat: 'p8_repos', mar1: 'p8_victoire' },
+    { t: 1.48, qui: 'mar-1', texte: 'MÊME LES BANCS ?', mat: 'p8_repos', mar1: 'p8_reac_parle' },
     { t: 2.83, qui: 'tomas', texte: 'SURTOUT.', montre: true, mat: 'p8_reflexion', mar1: 'p8_repos' },
   ],
 });
@@ -103,7 +103,7 @@ function rate(qui: QuiPapier, lache: number, x: number): PistePapier[] {
     glisse(qui, POSE, lache, x, z),
     bouge(
       qui,
-      CHUTE[qui],
+      CHUTE,
       [lache, lache + 0.25],
       [
         { t: lache, x, y: BANC.haut, z },

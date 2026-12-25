@@ -1,5 +1,5 @@
 /* MAR-1, le hockeyeur : ses figures à lui, et ce qui remplace les planches de MAT qu'il n'a pas encore dans la
-   banque (gamelle sur une barre, attente…), composé avec ses propres images. */
+   banque (ennui, fierté, joie), composé avec ses propres images. */
 import { type DefTrick } from '../tricks/catalogue';
 import { type PoseCorps, corps } from '../tricks/poses';
 import { type Mouvement } from '../planches';
@@ -31,12 +31,27 @@ const special = (
   nom: string,
   points: number,
   anim: string,
-  image: number,
-  mouvement: Mouvement,
-): DefTrick => ({ id, nom, famille: 'special', points, anim, images: [image], mouvement });
+  image = 0,
+  mouvement?: Mouvement,
+): DefTrick => ({
+  id,
+  nom,
+  famille: 'special',
+  points,
+  anim,
+  images: [image],
+  ...(mouvement ? { mouvement } : {}),
+});
 
-/** Figures spéciales (public en feu) : une pose tenue pendant que la planche tourne comme une folle. */
+/** Figures spéciales (public en feu) : ses poses dessinées avec la planche, puis celles tenues pendant que la planche
+    tourne comme une folle. */
 export const SPECIAUX_MAR1: readonly DefTrick[] = [
+  special('etoile', 'STARFISH', 500, 'p8_sk_etoile'),
+  special('superman', 'SUPERMAN', 450, 'p8_sk_superman'),
+  special('christ', 'CHRIST AIR', 500, 'p8_sk_christ'),
+  special('avion', 'AIRPLANE', 450, 'p8_sk_helico'),
+  special('ange', 'SWAN DIVE', 600, 'p8_sk_ange'),
+  special('trophee', 'TROPHY LIFT', 550, 'p8_sk_pogo'),
   special('zamboni', 'ZAMBONI', 550, 'p8_ko', 2, 'shoveit-540'),
   special('powerplay', 'POWER PLAY', 500, 'p8_victoire', 0, 'flip-720'),
   special('suddendeath', 'SUDDEN DEATH', 600, 'p8_ko', 1, 'double-impossible'),
@@ -48,38 +63,25 @@ const repli = (anim: string, images: readonly number[], renverse = false): Repli
   images,
   renverse,
 });
-const repos = repli('p8_repos', [0, 1]);
 
 export const REPLIS_MAR1: Readonly<Record<string, Repli>> = {
-  p8_sk_gamelle_rail: repli('p8_sk_chute', [0, 1, 2, 3]),
-  p8_sk_kickup: repli('p8_sk_ollie', [0, 0, 0]),
-  p8_sk_porte: repli('p8_marche', [0, 1, 2, 3]),
-  p8_sk_fete: repli('p8_sk_manual', [1, 0]),
-  p8_sk_tape_planche: repli('p8_sk_roule', [0, 1]),
-  // à l'arrêt et à l'arrivée
-  p8_essouffle: repli('p8_accroupi', [0]),
-  p8_regarde_autour: repos,
-  p8_frissonne: repos,
-  p8_gratte_tete: repos,
-  p8_regard_joueur: repos,
-  p8_ennui: repos,
-  p8_baille: repos,
-  p8_fierte: repos,
-  p8_etirement: repli('p8_victoire', [1]),
-  p8_joie: repli('p8_victoire', [0, 1]),
-  p8_assis: repli('p8_accroupi', [0]),
-  p8_endormir: repli('p8_ko', [0, 1, 2]),
-  p8_dort: repli('p8_ko', [2]),
+  p8_sk_porte: repli('p8_marche_skate', [0, 0, 1, 1]),
+  // à l'arrêt et à l'arrivée (ses planches sans crosse)
+  p8_ennui: repli('p8_regarde_autour', [2, 3]),
+  p8_fierte: repli('p8_regard_joueur', [0, 1]),
+  p8_joie: repli('p8_etirement', [1, 2]),
 };
 
 /** Ses planches n'ont pas toutes la même taille de tête : échelles qui la gardent constante (tête mesurée à
-    57 px en roulant, 50 dans l'ollie, 64 dans les planches sans skate, 62 dans les gags, 61 dans les slides, 68 dans les grabs). */
+    57 px en roulant, 50 dans l'ollie, 64 dans les planches sans skate, 62 dans les gags, 61 dans les slides, 68 dans les grabs,
+    66 quand il marche planche sous le bras). */
 export const ECHELLES_MAR1: Readonly<Record<string, number>> = {
   p8_skate_grabs: 57 / 68,
   p8_base: 57 / 64,
   p8_actions: 57 / 64,
   p8_gags: 57 / 62,
   p8_skate_street: 57 / 61,
+  p8_marche_skate: 57 / 66,
   p8_sk_ollie: 57 / 50,
   p8_sk_reception: 57 / 50,
 };

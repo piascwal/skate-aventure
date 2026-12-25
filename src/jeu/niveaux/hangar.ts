@@ -137,7 +137,7 @@ function garnit(k: Constructeur, sols: Trace[]): void {
     [s5, bout(pyramide!).x + 10, fin],
   ] as const)
     k.public(t!, a, b);
-  k.decor('jury-break', s3!, bout(spine!).x + 120, { profondeur: 0.7 });
+  k.jury(s3!, bout(spine!).x + 120);
   k.decor('caisse', s5!, fin - 120);
 }
 

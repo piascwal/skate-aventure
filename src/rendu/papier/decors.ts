@@ -203,7 +203,7 @@ export class DecorDeLieu {
     }
   }
 
-  /** La place de la mairie, et le portique de la scène, qui reste dessiné en code. */
+  /** La place de la mairie, et le portique de la scène. */
   private contest(): void {
     if (this.fiche.lieu !== 'contest') return;
     for (const c of PLACE_DU_CONTEST) {
@@ -215,7 +215,7 @@ export class DecorDeLieu {
       const matiere = new MeshBasicMaterial({ map, alphaTest: DECOUPE, side: DoubleSide });
       this.feuille(matiere, l, img.hauteur * k, [this.centre, c.y, c.z - this.ordre * 7], c.retard);
     }
-    const p = portique();
+    const p = portique(this.res.props.get('contest-portique')?.images);
     const { texture } = this.textures.dessin('portique', p.peint);
     const matiere = new MeshBasicMaterial({ map: texture, alphaTest: DECOUPE, side: DoubleSide });
     this.feuille(matiere, p.l, p.h, [this.centre, -1, p.z - this.ordre * 7], 0.1);

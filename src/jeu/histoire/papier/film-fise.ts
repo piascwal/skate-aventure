@@ -34,8 +34,8 @@ const INVITATION: PlanPapier = {
   affiche: { debut: 0.1, x: 0, z: 2, lignes: ['INVITATION', 'FISE', 'MONTPELLIER', 'PÈRE ET FILS'] },
   pistes: [
     joue('mat', 'p8_surprise', [0, 0.7], { x: 50, z: 6 }, { sens: -1 }),
-    joue('mat', 'p8_reflexion', [0.7, mesures(3)], { x: 50, z: 6 }, { sens: -1, boucle: true }),
-    joue('mar-1', 'p8_repos', [0, LUE], { x: -52, z: 8 }),
+    joue('mat', 'p8_mal_dos', [0.7, mesures(3)], { x: 50, z: 6 }, { sens: -1, boucle: true }),
+    joue('mar-1', 'p8_reac_moque', [0, LUE], { x: -52, z: 8 }, { boucle: true }),
     joue('mar-1', 'p8_lancer', [LUE, mesures(3)], { x: -52, z: 8 }, { images: [1] }),
   ],
   camera: [

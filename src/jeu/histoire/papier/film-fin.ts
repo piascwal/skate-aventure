@@ -62,7 +62,7 @@ const PERDU: PlanPapier = {
     joue('mat', 'p8_hausse_epaules', [ANNONCE, REPLIQUE], { x: 50, z: 6 }, { sens: -1 }),
     joue('mat', 'p8_rire', [REPLIQUE, DUREE], { x: 50, z: 6 }, { sens: -1, boucle: true }),
     joue('mar-1', 'p8_repos', [0, REPLIQUE], { x: -50, z: 8 }),
-    joue('mar-1', 'p8_victoire', [REPLIQUE, DUREE], { x: -50, z: 8 }, { boucle: true }),
+    joue('mar-1', 'p8_reac_parle', [REPLIQUE, DUREE], { x: -50, z: 8 }, { boucle: true }),
   ],
   camera: [
     { t: 0, x: 0, y: 42, dist: 290, tour: 14, haut: 3 },
@@ -118,7 +118,7 @@ const SUITE = echange({
       mar1: 'p8_repos',
     },
     { t: 2.5, qui: 'mat', texte: 'PRENDS TON CASQUE.', mat: 'p8_rire', mar1: 'p8_victoire' },
-    { t: 3.95, qui: 'enfant', texte: 'JE L’AI DÉJÀ.', mat: 'p8_joie', mar1: 'p8_victoire' },
+    { t: 3.95, qui: 'enfant', texte: 'JE L’AI DÉJÀ.', mat: 'p8_joie', mar1: 'p8_fou_rire' },
   ],
 });
 

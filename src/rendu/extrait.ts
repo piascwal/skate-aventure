@@ -68,12 +68,12 @@ const ROLES: Record<GenreExtrait, (t: number) => Role[]> = {
   gamelle: (t) =>
     t < 1.5
       ? [{ ...saute('mat', 0, t, 0.6, 'p8_sk_superman') }]
-      : [{ qui: 'mat', anim: 'p8_sk_gamelle_rail', image: 3, x: 20 }],
+      : [{ qui: 'mat', anim: 'p8_rate_sonne', image: 0, x: 20 }],
   crash: (t) =>
     t < 1.35
       ? [saute('mat', 30, t, 0.45, 'p8_sk_superman'), saute('mar-1', -34, t, 0.5, 'p8_rate_vol')]
       : [
-          { qui: 'mat', anim: 'p8_sk_gamelle_rail', image: 3, x: 12 },
+          { qui: 'mat', anim: 'p8_rate_vol', image: 0, x: 12 },
           { qui: 'mar-1', anim: 'p8_rate_sonne', image: 0, x: 4, y: 12 },
         ],
   looping: (t) => [boucle('mat', t, 0), boucle('mar-1', t, 0.22)],

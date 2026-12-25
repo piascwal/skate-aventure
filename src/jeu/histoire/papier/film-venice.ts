@@ -51,8 +51,14 @@ const LANI = echange({
   genre: 'calme',
   legende: 'lani',
   repliques: [
-    { t: 0.05, qui: 'lani', texte: 'VOUS POUSSEZ TROP.', mat: 'p8_repos', mar1: 'p8_repos' },
-    { t: 1.95, qui: 'mat', texte: 'SINON, ON N’AVANCE PAS.', mat: 'p8_hausse_epaules', mar1: 'p8_repos' },
+    { t: 0.05, qui: 'lani', texte: 'VOUS POUSSEZ TROP.', mat: 'p8_repos', mar1: 'p8_reac_blase' },
+    {
+      t: 1.95,
+      qui: 'mat',
+      texte: 'SINON, ON N’AVANCE PAS.',
+      mat: 'p8_hausse_epaules',
+      mar1: 'p8_reac_epaules',
+    },
     { t: 3.55, qui: 'lani', texte: 'UNE VAGUE, ÇA NE SE POUSSE PAS.', mat: 'p8_reflexion', mar1: 'p8_repos' },
   ],
 });

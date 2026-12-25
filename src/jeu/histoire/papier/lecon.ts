@@ -32,6 +32,16 @@ export interface Lecon {
 
 const REUSSI = 2;
 
+const ECART = 34;
+
+/** Pendant que l'un rate, l'autre filme au téléphone, à côté de la légende. */
+function filme(x: Lecon, e: Essai, fin: number): PistePapier[] {
+  if (e === x.reussi) return [];
+  const qui = e.pistes.some((p) => p.qui === 'mat') ? 'mar-1' : 'mat';
+  const place = { ...x.place, x: x.place.x + ECART };
+  return [joue(qui, 'p8_telephone', [0, fin], place, { sens: x.place.x > 0 ? -1 : 1, boucle: true })];
+}
+
 function plan(x: Lecon, e: Essai, i: number, longueur: number, fete?: number): PlanPapier {
   const fin = mesures(longueur);
   const cote = i % 2 ? 1 : -1;
@@ -49,7 +59,7 @@ function plan(x: Lecon, e: Essai, i: number, longueur: number, fete?: number): P
     raccord: i > 0 || x.demo !== undefined,
     decors: [scene(x.lieu, null)],
     figurants: [figurant],
-    pistes: e.pistes,
+    pistes: [...e.pistes, ...filme(x, e, fin)],
     ...module(x),
     camera: [
       { t: 0, ...vise, dist, tour: 14 * cote, haut: 4 },
@@ -69,8 +79,6 @@ const module = (x: Lecon): Partial<PlanPapier> => ({
   ...(x.objets ? { objets: x.objets } : {}),
   ...(x.parcours ? { parcours: x.parcours, plein: true } : {}),
 });
-
-const ECART = 34;
 
 function montre(x: Lecon, demo: NonNullable<Lecon['demo']>): PlanPapier {
   const fin = mesures(1);
@@ -101,17 +109,12 @@ export const lecon = (x: Lecon): PlanPapier[] => [
   ...(x.reussi ? [plan(x, x.reussi, x.rates.length, REUSSI, x.reussi.a)] : []),
 ];
 
-const AU_SOL: Record<QuiPapier, readonly [string, number]> = {
-  mat: ['p8_sk_gamelle_rail', 3],
-  'mar-1': ['p8_rate_sonne', 0],
-};
-
 /** Ce qu'il joue pendant qu'il tombe. */
-export const CHUTE: Record<QuiPapier, string> = { mat: 'p8_sk_chute', 'mar-1': 'p8_rate_vol' };
+export const CHUTE = 'p8_rate_vol';
 
-/** À plat jusqu'à la fin de l'essai. */
+/** Assis par terre, sonné, jusqu'à la fin de l'essai. */
 export const auSol = (qui: QuiPapier, de: number, x: number, z: number): PistePapier =>
-  joue(qui, AU_SOL[qui][0], [de, mesures(1)], { x, z }, { images: [AU_SOL[qui][1]] });
+  joue(qui, 'p8_rate_sonne', [de, mesures(1)], { x, z });
 
 /** Il arrive en roulant, vacille, et tombe à l'instant `tombe`, en `x`. */
 export function gamelle(qui: QuiPapier, tombe: number, x: number): PistePapier[] {
@@ -138,7 +141,7 @@ export function gamelle(qui: QuiPapier, tombe: number, x: number): PistePapier[]
     ),
     bouge(
       qui,
-      CHUTE[qui],
+      CHUTE,
       [tombe, tombe + 0.3],
       [
         { t: tombe, x: x - 10, z },

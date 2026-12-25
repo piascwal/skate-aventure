@@ -51,7 +51,7 @@ const VICTOR = echange({
   legende: 'victor',
   repliques: [
     { t: 0.05, qui: 'victor', texte: 'VOUS AVEZ PEUR ?', mat: 'p8_repos', mar1: 'p8_repos' },
-    { t: 1.65, qui: 'mar-1', texte: 'NON.', mat: 'p8_repos', mar1: 'p8_victoire' },
+    { t: 1.65, qui: 'mar-1', texte: 'NON.', mat: 'p8_repos', mar1: 'p8_reac_blase' },
     { t: 2.75, qui: 'mat', texte: 'OUI.', mat: 'p8_peur', mar1: 'p8_repos' },
     {
       t: 3.85,
@@ -144,7 +144,7 @@ const VICTOR_PASSE: PlanPapier['figurants'] = [
   },
 ];
 
-const AU_SOL = { mat: ['p8_sk_gamelle_rail', 3], mar1: ['p8_rate_sonne', 0] } as const;
+const AU_SOL = { mat: ['p8_rate_vol', 0], mar1: ['p8_rate_sonne', 0] } as const;
 
 const SAUT: PlanPapier = {
   duree: mesures(3),
@@ -180,6 +180,8 @@ const SAUT: PlanPapier = {
 };
 
 const SE_REDRESSE = 0.95;
+/** le père s'assoit à son tour */
+const ASSIS = 1.7;
 const REPLIQUE = 2.75;
 const FIN_SILENCE = mesures(3);
 
@@ -190,9 +192,8 @@ const SILENCE: PlanPapier = {
   ferveur: 0,
   decors: [scene('big-one', -9)],
   pistes: [
-    joue('mat', AU_SOL.mat[0], [0, REPLIQUE - 0.3], { x: 14, z: 6 }, { images: [AU_SOL.mat[1]] }),
-    joue('mat', 'p8_etourdi', [REPLIQUE - 0.3, REPLIQUE], { x: 20, z: 6 }, { sens: -1 }),
-    joue('mat', 'p8_montre', [REPLIQUE, FIN_SILENCE], { x: 20, z: 6 }, { boucle: true }),
+    joue('mat', AU_SOL.mat[0], [0, ASSIS], { x: 14, z: 6 }),
+    joue('mat', 'p8_rate_sonne', [ASSIS, FIN_SILENCE], { x: 26, z: 6 }, { sens: -1 }),
     joue('mar-1', AU_SOL.mar1[0], [0, SE_REDRESSE], { x: 6, y: 12, z: 8 }, { images: [AU_SOL.mar1[1]] }),
     bouge(
       'mar-1',
@@ -223,7 +224,7 @@ const FOU_RIRE: PlanPapier = {
   raccord: true,
   decors: [scene('big-one', -9)],
   pistes: [
-    joue('mat', 'p8_rire', [0, mesures(2)], { x: 20, z: 6 }, { sens: -1, boucle: true }),
+    joue('mat', 'p8_rate_rire', [0, mesures(2)], { x: 26, z: 6 }, { sens: -1, boucle: true }),
     joue('mar-1', 'p8_rate_rire', [0, mesures(2)], { x: -30, z: 10 }, { boucle: true }),
   ],
   camera: [

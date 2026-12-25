@@ -1,14 +1,15 @@
 /* Le plateau du haut de rampe, à gauche, comme au vrai contest : le jury derrière sa table, et le speaker au look de
    skateur qui met l'ambiance au micro. Simple décor, au fond du plateau : on se pose et on repart devant eux.
-   La table du jury vient de la banque ; le speaker est dessiné en code, en attendant son image. */
+   Leurs images viennent de la banque. */
 import { type Ressources } from '../moteur/banque';
-import { bloc, hasard } from './fond-outils';
+import { hasard } from './fond-outils';
 import { dessineBulle } from './bulle';
 import { type Cadre } from './vue';
 
 /** places comptées depuis le bord de la rampe, vers la gauche */
 const TABLE = { x: -246, largeur: 124 };
-const SPEAKER = { x: -46, pas: 9 };
+/** `echelle` : unités par pixel d'image ; `centre` et `pieds` : son point d'appui dans chaque case de la planche */
+const SPEAKER = { x: -46, pas: 9, echelle: 0.64, centre: 50, pieds: 94 };
 
 /** Trois juges derrière leur table en vinyle noir. `y` : le fond du plateau. */
 function jury(c: Cadre, res: Ressources, bord: number, y: number): void {
@@ -33,48 +34,63 @@ const CRIS = ['FAITES DU BRUIT !', 'ALLEZ MONTPELLIER !', 'ON VEUT DU SPECTACLE 
 /** un cri toutes les `periode` secondes, le premier après `debut` (s) */
 const CRI = { debut: 2, periode: 11, duree: 2.4 };
 
-/** Casquette à l'envers, sweat à capuche, baggy et grosses chaussures : micro à la bouche, un bras qui lève la foule. */
-function speaker(c: Cadre, bord: number, sol: number, ferveur: number): void {
-  const { ctx } = c;
+/** après le cri, il tend le micro au public (s) */
+const MICRO_TENDU = 2;
+/** excitation du public à partir de laquelle il saute de joie */
+const EMBALLE = 0.6;
+/** temps passé sur chaque pose quand il parle (s) */
+const PARLE = 2.6;
+
+/** Ce que montre chaque image de `contest-speaker`, dans l'ordre de sa fiche. */
+export const POSES = { parle: 0, presente: 1, crie: 2, tendMicro: 3, saute: 4, grimace: 5 } as const;
+
+/** `depuis` : secondes depuis le dernier cri ; `saut` : sa hauteur au-dessus du plateau. */
+export function poseSpeaker(temps: number, depuis: number, saut: number, chute: boolean): number {
+  if (chute) return POSES.grimace;
+  if (depuis < CRI.duree) return POSES.crie;
+  if (saut > 1) return POSES.saute;
+  if (depuis < CRI.duree + MICRO_TENDU) return POSES.tendMicro;
+  return Math.floor(temps / PARLE) % 2 ? POSES.presente : POSES.parle;
+}
+
+/** Il arpente son bout de plateau, saute quand le public s'enflamme et grimace quand le skateur tombe. */
+function speaker(c: Cadre, res: Ressources, bord: number, sol: number, humeur: Humeur): void {
+  const images = res.pnjs.get('contest-speaker')?.images;
+  if (!images) return;
   const instant = c.temps - CRI.debut;
-  const depuis = instant < 0 ? CRI.duree : instant % CRI.periode;
+  const depuis = instant < 0 ? CRI.periode : instant % CRI.periode;
   const crie = depuis < CRI.duree;
-  // il arpente son bout de plateau, et saute quand le public s'enflamme
+  const elan = humeur.chute ? 0 : crie ? 2 : humeur.ferveur > EMBALLE ? humeur.ferveur * 6 : 0;
+  const saut = Math.max(0, Math.sin(c.temps * 7)) * elan;
   const x = Math.round(bord + SPEAKER.x + Math.sin(c.temps * 0.5) * SPEAKER.pas);
-  const saut = Math.max(0, Math.sin(c.temps * 7)) * (ferveur * 6 + (crie ? 2 : 0));
   const y = Math.round(sol - saut);
-  const pose = (couleur: string, dx: number, dy: number, l: number, h: number) =>
-    bloc(ctx, couleur, x + dx, y - dy, l, h);
-  pose('#f0f0f8', -8, 3, 7, 3);
-  pose('#f0f0f8', 2, 3, 7, 3);
-  pose('#2c3a5c', -7, 18, 6, 15);
-  pose('#38486e', 1, 18, 6, 15);
-  pose('#d8a020', -8, 33, 16, 16);
-  pose('#ffc83a', -8, 33, 13, 5);
-  pose('#d8a020', -9, 35, 18, 3);
-  pose('#b87c64', -5, 45, 10, 10);
-  pose('#3a2620', -5, 38, 7, 3);
-  pose('#16121f', 1, 42, 2, 2);
-  pose('#c42a3c', -6, 48, 12, 5);
-  pose('#c42a3c', -9, 44, 4, 2);
-  // le micro devant la bouche
-  pose('#d8a020', 5, 31, 6, 4);
-  pose('#b87c64', 9, 35, 4, 4);
-  pose('#16121f', 7, 38, 3, 4);
-  pose('#dcdce4', 6, 40, 4, 3);
-  const leve = crie || ferveur > 0.6 ? Math.round(Math.sin(c.temps * 9) * 2) : null;
-  if (leve === null) pose('#b8861a', -11, 32, 4, 13);
-  else {
-    pose('#ffc83a', -12, 46 + leve, 4, 16);
-    pose('#b87c64', -12, 50 + leve, 4, 4);
-  }
-  if (!crie) return;
+  const img = images[poseSpeaker(c.temps, depuis, saut, humeur.chute)];
+  if (!img) return;
+  const e = SPEAKER.echelle;
+  c.ctx.drawImage(
+    img.source,
+    img.sx,
+    img.sy,
+    img.largeur,
+    img.hauteur,
+    x + (img.sx - SPEAKER.centre) * e,
+    y + (img.sy - SPEAKER.pieds) * e,
+    img.largeur * e,
+    img.hauteur * e,
+  );
+  if (!crie || humeur.chute) return;
   const cri = CRIS[Math.floor(instant / CRI.periode + hasard(3)) % CRIS.length]!;
-  dessineBulle(ctx, cri, x + 4, y - 50, -1, depuis);
+  dessineBulle(c.ctx, cri, x + 4, y - 52, -1, depuis);
+}
+
+/** Ce que ressent le plateau : l'excitation du public (0 à 1), et si le skateur est en train de tomber. */
+export interface Humeur {
+  ferveur: number;
+  chute: boolean;
 }
 
 /** `bord` : le haut de la rampe ; `fond` : le bord arrière du plateau, à l'écran un peu plus haut que l'avant. */
-export function plateauDuJury(c: Cadre, res: Ressources, bord: number, fond: number, ferveur: number): void {
+export function plateauDuJury(c: Cadre, res: Ressources, bord: number, fond: number, humeur: Humeur): void {
   jury(c, res, bord, fond + 4);
-  speaker(c, bord, fond + 6, ferveur);
+  speaker(c, res, bord, fond + 6, humeur);
 }

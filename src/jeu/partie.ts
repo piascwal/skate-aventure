@@ -78,7 +78,7 @@ export interface Partie {
   looping: SuiviLooping | null;
   /** contest de tricks : runs et notes du jury */
   contest: Contest | null;
-  /** missions du niveau (histoire seulement : rien à plusieurs) */
+  /** missions du niveau (arcade seulement : rien dans l'histoire ni à plusieurs) */
   missions: Suivi | null;
   /** les deux riders ensemble, relais compris (histoire, niveaux en duo) */
   duo: Duo | null;

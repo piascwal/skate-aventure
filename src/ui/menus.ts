@@ -11,13 +11,13 @@ import { boutonInstaller, etatHorsLigne } from './installer';
 import { basculePleinEcran } from './reglages';
 
 export interface ActionsTitre {
-  jouer: () => void;
+  histoire: () => void;
+  arcade: () => void;
   plusieurs: () => void;
-  progression: () => void;
   reglages: () => void;
 }
 
-/** Écran titre : Jouer mène au choix du niveau et à ses missions. */
+/** Écran titre : les deux modes, bien séparés, puis le reste en petit. */
 export function menuTitre(a: ActionsTitre) {
   return el(
     'div',
@@ -26,12 +26,16 @@ export function menuTitre(a: ActionsTitre) {
       'div',
       { class: 'panneau' },
       el('h1', { class: 'titre' }, 'SKATE', el('br'), 'AND SON'),
-      bouton('Jouer', a.jouer, 'bouton principal'),
+      el(
+        'div',
+        { class: 'rangee modes' },
+        bouton('Histoire', a.histoire, 'bouton principal'),
+        bouton('Arcade', a.arcade, 'bouton principal'),
+      ),
       boutonInstaller(),
       el(
         'div',
         { class: 'rangee' },
-        boutonIcone(urlIcone('trophee'), 'Progression', a.progression),
         boutonIcone(urlIcone('joueurs'), 'À plusieurs', a.plusieurs),
         boutonIcone(urlIcone('reglages'), 'Réglages', a.reglages),
         !appPleinEcran() && boutonIcone(urlIcone('plein-ecran'), 'Plein écran', basculePleinEcran),
@@ -42,7 +46,7 @@ export function menuTitre(a: ActionsTitre) {
   );
 }
 
-/** Pause ; dans l'histoire, les missions du niveau sont à côté des boutons. */
+/** Pause ; en arcade, les missions du niveau sont à côté des boutons. */
 export function menuPause(
   reprendre: () => void,
   reglages: () => void,

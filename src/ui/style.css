@@ -862,6 +862,50 @@ button {
   }
 }
 
+/* --- Arcade : la fiche du personnage --- */
+.fiche-perso .vignette-perso {
+  height: calc(var(--pixel) * 70);
+}
+
+.choix-planche {
+  --n: 1;
+  display: grid;
+  justify-items: center;
+  gap: calc(var(--pixel) * 4);
+  color: var(--or);
+}
+
+.planches {
+  display: grid;
+  grid-template-columns: repeat(5, auto);
+  gap: calc(var(--pixel) * 2);
+}
+
+.planche {
+  display: grid;
+  place-items: center;
+  min-width: 56px;
+  min-height: 48px;
+  padding: calc(var(--pixel) * 1);
+  border: var(--pixel) solid var(--encre);
+  background: var(--bouton);
+}
+
+.planche.choisi {
+  border-color: var(--or);
+}
+
+.vignette-planche {
+  width: clamp(48px, calc(var(--pixel) * 26), 100px);
+  image-rendering: pixelated;
+}
+
+/* pas encore trouvée : seulement son ombre */
+.vignette-planche.cachee {
+  filter: brightness(0);
+  opacity: 0.55;
+}
+
 /* --- À plusieurs --- */
 .bouton.choisi {
   outline: var(--pixel) solid var(--or);

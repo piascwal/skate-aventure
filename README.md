@@ -11,8 +11,8 @@ tape sa planche, descend, regarde autour, s'étire, bâille… jusqu'à s'endorm
 
 Entre les niveaux, une **histoire** : MAT, Clem et Roro (personnages 8 bits de la banque) vont de
 lieu en lieu jusqu'au FISE : Marseille, Hangar 13, Barcelone, Venice Beach, San Francisco, The Big One, puis Montpellier,
-la journée et le contest du soir. Chaque niveau a ses **missions** et cache des **points de stats**
-(Vitesse, Pop, Équilibre, Style) qui changent vraiment la conduite. Décor en parallaxe, public qui réagit aux combos, terrain
+la journée et le contest du soir. À côté, un mode **arcade** : on choisit son personnage, chaque niveau a ses
+**missions** et cache des **points de stats** (Vitesse, Pop, Équilibre, Style) qui changent vraiment la conduite. Décor en parallaxe, public qui réagit aux combos, terrain
 texturé, grain et particules.
 
 Jouable au clavier, à la manette et au tactile, en plein écran, sur ordinateur, tablette et téléphone. À
@@ -170,11 +170,11 @@ précédente ne compte pas. Pendant la partie, le classement en direct s'affiche
 **Personnages** (`src/jeu/persos/`) : une fiche par skateur (poses des figures composées, figures spéciales, planche
 dessinée en code). Quand la banque n'a pas une animation pour lui, un `Repli` montre une autre de ses images (MAR-1 :
 handplant, élan, attente). Ajouter ses vraies planches dans la banque suffit : le repli ne sert plus. Les autres
-personnages que MAT ne se chargent qu'en ouvrant « Jouer » ou « À plusieurs ».
+personnages que MAT ne se chargent qu'en ouvrant « Histoire », « Arcade » ou « À plusieurs ».
 
 ### Le rider choisi et celui qui filme
 
-« Jouer » demande d'abord qui incarner, MAT ou MAR-1 (`ui/choix-rider.ts`, `Preferences.rider`, à part du choix fait à
+« Histoire » demande d'abord qui incarner, MAT ou MAR-1 (`ui/choix-rider.ts`, `Preferences.rider`, à part du choix fait à
 plusieurs). L'autre suit et filme (`jeu/suiveur.ts`, testé sur tous les niveaux) : il repasse là où le joueur vient de
 passer, à sa propre vitesse, tantôt collé, tantôt à la traîne. Il ne compte pas dans la partie (ni score, ni chute, ni
 choc), roule à côté des barres basses, ne fait que des ollies et des flips, attend quand le joueur s'arrête et ne refait
@@ -187,7 +187,7 @@ rider doit avoir ces deux planches et `p8_skate_duo`.
 
 ### Le duo
 
-En histoire, tous les niveaux se jouent à deux riders (`jeu/duo.ts`, dessin `rendu/duo.ts`), sauf le contest, un run en
+En histoire comme en arcade, tous les niveaux se jouent à deux riders (`jeu/duo.ts`, dessin `rendu/duo.ts`), sauf le contest, un run en
 solo sur une scène trop petite (`duoPossible`) :
 
 - **Relais** : Saut appuyé EN L'AIR, pendant la montée seulement (`DUO.apresSommet` : petite marge au sommet), une fois
@@ -215,33 +215,48 @@ solo sur une scène trop petite (`duoPossible`) :
   (`ImageRalenti.ami`), avec le viseur : leurs deux noms quand ils sont dans le plan, sinon celui qui filme (`signature`).
 - La physique et la caméra restent sur le joueur : seul le dessin change de rider. Jamais de duo à plusieurs.
 
+### Les deux modes en solo
+
+`ui/solo.ts` (`JeuSolo`) déroule les écrans, `ui/sauvegarde.ts` garde ce qui est gagné, séparément :
+
+- **Histoire** : le rider, le lieu, sa vidéo, le niveau, et « Suivant » enchaîne sur la vidéo du lieu suivant. Ni missions, ni
+  points à trouver : les stats sont complètes dès le début (`STATS_PLEINES`). On ne garde que les records et les rangs.
+- **Arcade** : le personnage, puis sa fiche (`ui/fiche-perso.ts` : planche, stats, Jouer), puis le niveau et ses missions,
+  sans vidéo. Missions, stats, records et planches sont propres à chaque personnage (`Sauvegarde.arcade`).
+- **Planches** (`jeu/missions/planches-trouvees.ts`) : les deux de départ, et celles que le personnage a trouvées dans les
+  niveaux. Elles ne changent que le dessin, visible quand la planche tourne (figures, ralenti) ; quand il roule, celle
+  de l'image de la banque reste.
+- Une sauvegarde d'avant la v0.83 (une seule progression) est reprise : niveaux finis et records dans l'histoire, et tout
+  le reste à MAT en arcade.
+
 ### Les missions
 
-`src/jeu/missions/` : neuf par niveau (huit au hangar et au contest, qui n'ont pas d'arrivée). Trois paliers de score
+En arcade seulement. `src/jeu/missions/` : neuf par niveau (huit au hangar et au contest, qui n'ont pas d'arrivée). Trois paliers de score
 (ceux des rangs B, A, S, ou la note du jury), un gros combo, un chrono, les lettres S-K-A-T-E à prendre dans une même
 partie en changeant de ligne, la planche cachée, un grab précis à un endroit précis (un panneau l'annonce avant le
 saut ; au hangar et au contest, un message au départ), et un passage à réussir dans un combo. `fiches.ts` donne les
 valeurs et la place de chaque objet, `liste.ts` les textes, `suivi.ts` ce qui se passe pendant la partie
-(`Partie.missions`, absent à plusieurs).
+(`Partie.missions`, absent dans l'histoire et à plusieurs).
 
-- Une mission réussie ou un point de stats trouvé est enregistré tout de suite (`noteMissions` de `ui/preferences.ts`),
+- Une mission réussie ou un point de stats trouvé est enregistré tout de suite (`noteMissions` de `ui/sauvegarde.ts`),
   même si l'on quitte ; ce qui est trouvé ne revient plus.
-- « Réinitialiser la progression » (Réglages, depuis l'écran titre) efface l'histoire, les défis et les stats, et remet
+- « Réinitialiser la progression » (Réglages, depuis l'écran titre) efface l'histoire, les défis, les stats et les planches trouvées de tous, et remet
   tous les points dans les niveaux ; records et réglages restent. Un niveau ou une stat de plus : les tests exigent que
   `POINTS_CACHES` reste égal à `POINTS_A_REMPLIR` et que chaque niveau cache au moins un point.
 - **Points de stats** : 20 en tout, pile de quoi remplir les quatre stats ; les rangs n'en donnent plus. Les stats, records
   et rangs d'avant sont gardés, et un ancien rang valide ses paliers de score.
+- **Paliers** réglés avec le duo, sur des joueurs simulés aux stats de départ : le premier est à la portée d'un débutant, le
+  deuxième d'un joueur moyen, le troisième demande de longs combos à deux et des stats bien remplies.
 - À l'écran, les missions s'appellent « défis ». Pendant la partie, on ne voit que le score, le temps et la figure en
   cours ; la jauge du public et le mot S-K-A-T-E n'apparaissent que quand ils bougent, le reste est dans la pause et
   le bilan.
 - `tests/missions.test.ts` vérifie que chaque objet peut être ramassé.
 - Objets dessinés en code (`rendu/missions.ts`), en attendant ceux de la banque.
 
-### L'histoire et le choix du niveau
+### Le choix du niveau
 
-C'est d'abord un jeu à histoire. « Jouer » (`ui/choix-niveau.ts`, `ui/solo.ts`) montre les lieux en colonne (vignette
-dessinée par le jeu, `ui/vignette-niveau.ts`, nom, défis réussis), avec le prochain de l'histoire déjà choisi et la
-liste de ses défis à côté ; la vidéo passe toujours avant le niveau, et « Suivant » au bilan ramène ici. Deux réglages
+`ui/choix-niveau.ts` montre les lieux en colonne (vignette dessinée par le jeu, `ui/vignette-niveau.ts`, et nom), avec le
+premier pas encore fini déjà choisi. En arcade, on voit en plus les défis réussis et à faire. Deux réglages
 distincts (`Preferences`) : `histoire` coupe les vidéos, `troisD` les garde en 2D sans jamais télécharger Three.js.
 
 ### Le terrain
@@ -258,8 +273,7 @@ côté où l'on roule : c'est ce qui permet les boucles et les plateformes trave
 centre-ville (niveau 3) a été illustré en plein jour : ses images sont recolorées en lumière d'après-midi au
 chargement (`rendu/etalonnage-lieu.ts` : lumière dorée, ombres violettes ; « ?lumiere= » pour comparer) ; son mobilier de rue illustré (banc, bac, barrière, tremplin, quarter,
 escalier) est décrit dans `niveaux/modules-ville.ts` (profil relevé sur l'image, `pied` = ligne de roulage vue
-de trois quarts). « Jouer » ouvre le choix du niveau
-et ses missions.
+de trois quarts).
 
 **Jetée de la plage** (`rendu/jetee.ts`) : kit `<lieu>-kit-jetee` de la banque sur les plateformes du lieu (plancher cisaillé
 sur les pentes, pilotis jusqu’à ce qui porte, croix une fois sur deux) ; son garde-corps est une barre glissable (`Constructeur.gardeCorps`,
@@ -305,7 +319,7 @@ lieux, Marseille et Barcelone ont une arche d'arrivée à damier dessinée en co
 est réservée au FISE.
 
 **Ordre des niveaux** : les sauvegardes sont rangées par numéro de niveau. Changer l'ordre demande d'augmenter `PARCOURS`
-et de compléter `remetEnOrdre` (`ui/preferences.ts`, vérifié par `tests/parcours.test.ts`), et la version du protocole.
+et de compléter `remetEnOrdre` (`ui/sauvegarde.ts`, vérifié par `tests/parcours.test.ts`), et la version du protocole.
 
 **FISE** (`niveaux/fise.ts`) : le parcours de la finale, toujours suivi du contest en dernier (`NIVEAUX` l'ajoute après les autres et lui
 donne son numéro). Méga-rampe (plongée, tremplin géant au-dessus de la table, quarter géant d'où l'on sort sur

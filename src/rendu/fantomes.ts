@@ -2,7 +2,7 @@
 import { persoDe } from '../jeu/persos';
 import { type Ressources, animsDe } from '../moteur/banque';
 import { type EcartPlanche } from '../jeu/duo-planches';
-import { mouvementDe } from '../jeu/planches';
+import { type Planche, mouvementDe } from '../jeu/planches';
 import { dessinePlancheCode } from './planche-code';
 import { ecrisTexte } from './police';
 import { dessineImageAnim, dessinePlancheAuSol } from './sprite';
@@ -11,6 +11,8 @@ export interface Fantome {
   nom: string;
   /** personnage joué (MAT si absent) */
   perso?: string;
+  /** la planche sur laquelle il roule (celle du personnage si absente) */
+  modele?: Planche;
   x: number;
   y: number;
   angle: number;
@@ -41,7 +43,8 @@ export function dessineFantomes(
     if (f.horsPlanche) dessinePlancheAuSol(ctx, f.x, f.y, f.sens);
     const image = Math.min(f.image, a.frames - 1);
     const m = mouvementDe(f.planche ?? 0);
-    if (m) dessinePlancheCode(ctx, a, image, f, m, f.progres ?? 0, perso.planche, f.ecart);
+    const planche = f.modele ?? perso.planche;
+    if (m) dessinePlancheCode(ctx, a, image, f, m, f.progres ?? 0, planche, f.ecart);
     dessineImageAnim(ctx, a, image, f);
     ctx.globalAlpha = 0.9;
     if (!opaque) ecrisTexte(ctx, f.nom, f.x, f.y - 66, 1.5, '#9ff0ff', 'centre');

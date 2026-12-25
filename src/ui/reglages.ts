@@ -5,7 +5,8 @@ import { type Audio } from '../moteur/audio';
 import { regleVibration, vibrationPossible } from '../moteur/vibration';
 import { bouton, boutonIcone, el, urlIcone } from './dom';
 import { textePixel } from './texte-pixel';
-import { type Preferences, type Progression, enregistrePreferences, reinitialise } from './preferences';
+import { type Preferences, enregistrePreferences } from './preferences';
+import { type Sauvegarde, reinitialise } from './sauvegarde';
 
 export function basculePleinEcran(): void {
   try {
@@ -99,12 +100,12 @@ function lignesCommandes(): HTMLElement[] {
 }
 
 /** Une confirmation dit d'abord ce qui est effacé et ce qui reste. */
-function ligneReinitialiser(p: Progression, ecran: HTMLElement): HTMLElement {
+function ligneReinitialiser(s: Sauvegarde, ecran: HTMLElement): HTMLElement {
   const b = bouton('Réinitialiser la progression', () => {
     const reglages = [...ecran.childNodes];
     const revient = () => ecran.replaceChildren(...reglages);
     const efface = () => {
-      reinitialise(p);
+      reinitialise(s);
       b.replaceChildren(textePixel('Progression réinitialisée'));
       b.disabled = true;
       revient();
@@ -114,7 +115,7 @@ function ligneReinitialiser(p: Progression, ecran: HTMLElement): HTMLElement {
         'div',
         { class: 'panneau' },
         el('h2', { class: 'sous-titre' }, 'Repartir de zéro'),
-        el('div', {}, 'Effacés : histoire, défis et stats.'),
+        el('div', {}, 'Effacés : histoire, défis, stats et planches.'),
         el('div', {}, 'Gardés : records et réglages.'),
         el(
           'div',
@@ -128,12 +129,12 @@ function ligneReinitialiser(p: Progression, ecran: HTMLElement): HTMLElement {
   return el('div', { class: 'rangee' }, b);
 }
 
-/** `progres` : absent pendant une partie, où l'on ne peut pas réinitialiser la progression. */
+/** `sauvegarde` : absente pendant une partie, où l'on ne peut pas réinitialiser la progression. */
 export function menuReglages(
   prefs: Preferences,
   audio: Audio,
   retour: () => void,
-  progres: Progression | null = null,
+  sauvegarde: Sauvegarde | null = null,
 ): HTMLElement {
   const ecran = el('div', { class: 'ecran-menu voile' });
   ecran.append(
@@ -149,7 +150,7 @@ export function menuReglages(
         vibrationPossible() && caseACocher(prefs, 'vibration', 'Vibrations'),
         caseACocher(prefs, 'histoire', 'Vidéos avant les niveaux'),
         caseACocher(prefs, 'troisD', 'Vidéos en 3D'),
-        progres && ligneReinitialiser(progres, ecran),
+        sauvegarde && ligneReinitialiser(sauvegarde, ecran),
         ...lignesCommandes(),
       ),
       el('div', { class: 'discret' }, `v${__VERSION__} · ${__COMMIT__}`),

@@ -5,12 +5,15 @@
 
 import { type EcartPlanche } from './duo-planches';
 import { type Perso } from './persos/types';
+import { type Planche } from './planches';
 import { A_DEUX_CORPS } from './tandem';
 
 /** Un rider sur une image : où il est, et sa pose. */
 export interface EtatRalenti {
   /** personnage (celui de la partie si absent) */
   perso?: string;
+  /** la planche sur laquelle il roule (celle du personnage si absente) */
+  modele?: Planche;
   x: number;
   y: number;
   angle: number;

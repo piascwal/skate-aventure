@@ -124,6 +124,6 @@ export function niveauFise(numero: number): Niveau {
     depart: tour,
     deck: true,
     tempsReference: 89,
-    paliers: [17000, 34000, 55000],
+    paliers: [45000, 130000, 320000],
   });
 }

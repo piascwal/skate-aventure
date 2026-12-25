@@ -1,9 +1,9 @@
-/* Écran Progression : MAT trouve des points dans les niveaux ; on les répartit entre ses quatre stats. Une
+/* Les stats d'un personnage, en arcade : il trouve des points dans les niveaux, on les répartit entre ses quatre stats. Une
    rangée par stat, des crans pleins ou vides, un bouton + . */
 import { POINTS_CACHES } from '../jeu/missions/liste';
 import { STATS, STAT_MAX, depense } from '../jeu/progression';
 import { bouton, el } from './dom';
-import { type Progression, enregistreProgression, pointsRamasses } from './preferences';
+import { type Progression, pointsRamasses } from './sauvegarde';
 
 function crans(n: number): HTMLElement {
   return el(
@@ -13,29 +13,38 @@ function crans(n: number): HTMLElement {
   );
 }
 
-function ligneStat(p: Progression, s: (typeof STATS)[number], redessine: () => void): HTMLElement {
+function ligneStat(p: Progression, s: (typeof STATS)[number], change: () => void): HTMLElement {
   const plus = bouton('+', () => {
     if (depense(p.stats, p.libres, s.id)) p.libres--;
-    enregistreProgression(p);
-    redessine();
+    change();
   });
   plus.disabled = !p.libres || p.stats[s.id] >= STAT_MAX;
   return el('div', { class: 'ligne-stat' }, el('span', {}, s.nom), crans(p.stats[s.id]), plus);
 }
 
-export function menuProgres(p: Progression, gagnes: number, continuer: () => void): HTMLElement {
+export function menuProgres(
+  p: Progression,
+  nom: string,
+  gagnes: number,
+  enregistre: () => void,
+  continuer: () => void,
+): HTMLElement {
   const panneau = el('div', { class: 'panneau large' });
   const dessine = () => {
-    const titre = el('h2', { class: 'sous-titre' }, 'Progression');
+    const titre = el('h2', { class: 'sous-titre' }, `Stats de ${nom}`);
     const points = el('div', { class: 'points-libres' }, p.libres ? `+${p.libres}` : '');
-    const lignes = STATS.map((s) => ligneStat(p, s, dessine));
+    const change = () => {
+      enregistre();
+      dessine();
+    };
+    const lignes = STATS.map((s) => ligneStat(p, s, change));
     const suite = bouton('Continuer', continuer, 'bouton principal');
     panneau.replaceChildren(
       el(
         'div',
         { class: 'colonne' },
         titre,
-        el('div', { class: 'gain' }, gagnes > 0 ? `+${gagnes} points` : ''),
+        el('div', { class: 'gain' }, gagnes > 0 ? `+${gagnes} point${gagnes > 1 ? 's' : ''}` : ''),
         points,
         suite,
       ),

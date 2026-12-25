@@ -39,7 +39,7 @@ const gap = (nom: string) => ({ id: `gap-${nom}`, nom });
 
 export const FICHES: Readonly<Record<string, FicheMissions>> = {
   MARSEILLE: {
-    combo: 8000,
+    combo: 40000,
     chrono: 111,
     grab: { ...STALEFISH, lieu: 'L’ESCALIER DU CHANTIER' },
     passage: gap('SKY LOOP'),
@@ -57,7 +57,7 @@ export const FICHES: Readonly<Record<string, FicheMissions>> = {
     stats: [sol(12900, ROULE), haute(28750, ROULE), haute(43000, ROULE)],
   },
   'HANGAR 13': {
-    combo: 10000,
+    combo: 60000,
     grab: { ...METHOD, lieu: 'LE BOWL', zone: [2380, 3180] },
     passage: { id: 'wallride', nom: 'WALL RIDE' },
     lettres: [sol(-350, SAUT), module(900, SAUT), passerelle(1500, SAUT), sol(2700, ROULE), sol(4800, SAUT)],
@@ -68,7 +68,7 @@ export const FICHES: Readonly<Record<string, FicheMissions>> = {
     stats: [{ x: 5, y: -430 }],
   },
   BARCELONE: {
-    combo: 10000,
+    combo: 40000,
     chrono: 82,
     grab: { ...TAIL_GRAB, lieu: 'LE GRAND ESCALIER' },
     passage: gap('LE SAUT DE L’IMMEUBLE'),
@@ -86,7 +86,7 @@ export const FICHES: Readonly<Record<string, FicheMissions>> = {
     stats: [sol(2450, SAUT), skyLine(9950), sol(31800, ROULE)],
   },
   'VENICE BEACH': {
-    combo: 12000,
+    combo: 40000,
     chrono: 54,
     grab: { ...METHOD, lieu: 'LE GRAND TROU DE LA JETÉE' },
     passage: gap('LE GRAND BASSIN'),
@@ -101,7 +101,7 @@ export const FICHES: Readonly<Record<string, FicheMissions>> = {
     stats: [passerelle(4700, SAUT), sol(17600, ROULE), haute(20750, ROULE)],
   },
   'THE BIG ONE': {
-    combo: 12000,
+    combo: 50000,
     chrono: 53,
     grab: { ...STALEFISH, lieu: 'AU-DESSUS DU BOWL' },
     passage: gap('LE GRAND VIDE'),
@@ -119,7 +119,7 @@ export const FICHES: Readonly<Record<string, FicheMissions>> = {
     stats: [haute(7100, SAUT), haute(13500, ROULE), sol(18200, ROULE)],
   },
   'SAN FRANCISCO': {
-    combo: 15000,
+    combo: 50000,
     chrono: 45,
     grab: { ...METHOD, lieu: 'LE CARREFOUR' },
     passage: gap('AU-DESSUS DE LA BAIE'),
@@ -137,7 +137,7 @@ export const FICHES: Readonly<Record<string, FicheMissions>> = {
     stats: [haute(6600, SAUT), haute(14200, ROULE), sol(19950, ROULE)],
   },
   'FISE DE MONTPELLIER': {
-    combo: 20000,
+    combo: 60000,
     chrono: 50,
     grab: { ...TAIL_GRAB, lieu: 'LE MÉGA GAP' },
     passage: gap('LA DERNIÈRE MARCHE'),
@@ -155,7 +155,7 @@ export const FICHES: Readonly<Record<string, FicheMissions>> = {
     stats: [sol(5800, ROULE), haute(11600, ROULE), sol(16700, ROULE)],
   },
   'LE CONTEST': {
-    combo: 8000,
+    combo: 15000,
     grab: { ...STALEFISH, lieu: 'SPINE TRANSFER' },
     passage: { id: 'handplant', nom: 'HANDPLANT' },
     lettres: [

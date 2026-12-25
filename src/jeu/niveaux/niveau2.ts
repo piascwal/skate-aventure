@@ -136,6 +136,6 @@ export function niveau2(): Niveau {
     depart: p.sol,
     deck: true,
     tempsReference: 228,
-    paliers: [18000, 38000, 65000],
+    paliers: [60000, 140000, 450000],
   });
 }

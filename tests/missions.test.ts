@@ -1,13 +1,21 @@
 import { describe, expect, it } from 'vitest';
 import { type EntreeJeu, entreeVide } from '../src/jeu/entree';
 import { FICHES } from '../src/jeu/missions/fiches';
-import { POINTS_CACHES, missionsDe, paliersDuRang } from '../src/jeu/missions/liste';
+import { POINTS_CACHES, TOTAL_MISSIONS, missionsDe, paliersDuRang } from '../src/jeu/missions/liste';
 import { type Objet, creeSuivi } from '../src/jeu/missions/suivi';
 import { type Acquis, acquisVide } from '../src/jeu/missions/types';
 import { NIVEAUX } from '../src/jeu/niveaux';
 import { type Partie, creePartie, majPartie } from '../src/jeu/partie';
 import { POINTS_A_REMPLIR, STATS_DEPART, STAT_MAX, placeStats, talentsDe } from '../src/jeu/progression';
-import { chargeProgression, noteMissions, noteResultat, reinitialise } from '../src/ui/preferences';
+import {
+  chargeSauvegarde,
+  noteMissions,
+  noteResultat,
+  progressionDe,
+  reinitialise,
+} from '../src/ui/sauvegarde';
+import { planchesDe, surSaPlanche } from '../src/jeu/missions/planches-trouvees';
+import { MAT, PERSOS } from '../src/jeu/persos';
 import { niveauAJouer } from '../src/jeu/suite';
 import { GRABS } from '../src/jeu/tricks/catalogue';
 
@@ -140,7 +148,7 @@ describe('missions : réussir', () => {
 
   it('paliers pendant la partie, chrono et total à l’arrivée', () => {
     const p = partie(1);
-    p.score = 26000;
+    p.score = p.niveau.paliers[0];
     majPartie(p, entreeVide(), DT);
     expect(p.missions!.nouvelles).toEqual(['score1']);
     p.temps = 90;
@@ -174,27 +182,44 @@ describe('missions : progression', () => {
     expect(plein.dureeFlip).toBeGreaterThan(0.5);
   });
 
-  it('réinitialiser efface l’histoire, les défis et les stats, et garde les records', () => {
-    const p = chargeProgression();
-    Object.assign(p, {
-      debloque: 4,
+  it('réinitialiser efface l’histoire et l’arcade de tous, et garde les records', () => {
+    const s = chargeSauvegarde();
+    Object.assign(s.histoire, { records: { 1: 70000 }, rangs: { 1: 'A' } });
+    Object.assign(progressionDe(s, 'mat'), {
       records: { 1: 60000 },
       rangs: { 1: 'A' },
       stats: { vitesse: 6, pop: 6, equilibre: 6, style: 6 },
       libres: 2,
-      acquis: { 1: { missions: ['score1', 'lettres'], stats: [0, 2] } },
+      acquis: { 1: { missions: ['score1', 'planche'], stats: [0, 2] } },
+      planche: 'ancre',
     });
-    reinitialise(p);
-    expect(p).toEqual({
-      parcours: 2,
-      debloque: 1,
-      records: { 1: 60000 },
-      rangs: {},
-      stats: STATS_DEPART,
-      libres: 0,
-      acquis: {},
-    });
-    expect(niveauAJouer(p.rangs, NIVEAUX.length)).toBe(1);
+    reinitialise(s);
+    expect(s.histoire).toEqual({ records: { 1: 70000 }, rangs: {} });
+    const vide = { rangs: {}, stats: STATS_DEPART, libres: 0, acquis: {}, planche: '' };
+    expect(progressionDe(s, 'mat')).toEqual({ ...vide, records: { 1: 60000 } });
+    expect(progressionDe(s, 'mar-1')).toEqual({ ...vide, records: {} });
+    expect(niveauAJouer(s.histoire.rangs, NIVEAUX.length)).toBe(1);
+  });
+
+  it('chaque personnage a ses missions et ses planches', () => {
+    const s = chargeSauvegarde();
+    const suivi = partie(3).missions!;
+    suivi.faites.add('planche');
+    noteMissions(progressionDe(s, 'mar-1'), 3, suivi);
+    const niveaux = NIVEAUX.map((creer) => creer());
+    for (const perso of PERSOS) {
+      const choix = planchesDe(perso, progressionDe(s, perso.id).acquis, niveaux);
+      expect(choix[0]).toEqual({ planche: perso.planche, cachee: null });
+      expect(new Set(choix.map((c) => c.planche.id)).size).toBe(choix.length);
+      const metro = FICHES.BARCELONE!.planche.modele;
+      const trouvee = perso.id === 'mar-1';
+      expect(choix.find((c) => c.planche.id === metro.id)?.cachee).toBe(trouvee ? null : 'BARCELONE');
+      expect(surSaPlanche(perso, metro.id, choix).planche).toBe(trouvee ? metro : perso.planche);
+    }
+  });
+
+  it('le total des missions est celui des listes', () => {
+    expect(NIVEAUX.reduce((n, creer) => n + missionsDe(creer()).length, 0)).toBe(TOTAL_MISSIONS);
   });
 
   it('arènes : pas de panneau dans le décor, le grab est annoncé au départ', () => {
@@ -208,9 +233,9 @@ describe('missions : progression', () => {
   });
 
   it('un point trouvé compte une fois ; le rang n’en donne pas, et ne redescend jamais', () => {
-    const p = chargeProgression();
-    noteResultat(p, 1, 60000, 'A', NIVEAUX.length);
-    expect(noteResultat(p, 1, 30000, 'B', NIVEAUX.length)).toBe(false);
+    const p = progressionDe(chargeSauvegarde(), MAT.id);
+    noteResultat(p, 1, 60000, 'A');
+    expect(noteResultat(p, 1, 30000, 'B')).toBe(false);
     expect(p.rangs[1]).toBe('A');
     expect(p.libres).toBe(0);
     const s = partie(1).missions!;

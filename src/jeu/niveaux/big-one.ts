@@ -89,6 +89,6 @@ export function niveauBigOne(): Niveau {
     depart: sol,
     deck: true,
     tempsReference: 132,
-    paliers: [14000, 30000, 50000],
+    paliers: [40000, 110000, 350000],
   });
 }

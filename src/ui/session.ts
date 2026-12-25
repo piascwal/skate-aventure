@@ -62,9 +62,9 @@ export interface OptionsSession {
   vitrine?: boolean;
   talents?: Talents;
   perso?: Perso;
-  /** dans l'histoire : l'autre rider, qui suit et filme */
+  /** en solo : l'autre rider, qui suit et filme */
   filmeur?: Perso;
-  /** missions déjà réussies sur ce niveau (sans elles, la partie n'a pas de missions) */
+  /** en arcade : missions déjà réussies sur ce niveau (sans elles, la partie n'a pas de missions) */
   acquis?: Acquis;
   /** à plusieurs : temps réel (s) depuis le départ ; le chrono le suit même si le téléphone rame ou se met en
       pause, pour que tout le monde joue la même durée */
@@ -177,6 +177,7 @@ export class Session {
       {
         ...v,
         perso: this.perso.id,
+        modele: this.perso.planche,
         ...(ami ? { ami } : {}),
         camX: this.cam.x,
         camY: this.cam.y,

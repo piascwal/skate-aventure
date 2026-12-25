@@ -1,19 +1,17 @@
-/* « Jouer » : l'histoire, niveau par niveau. En colonne, les lieux (vignette et nom) ; à côté, celui qui est choisi,
-   avec ses défis réussis et à faire, et un seul gros bouton. */
+/* Le choix du niveau. En colonne, les lieux (vignette et nom) ; à côté, celui qui est choisi et un seul gros bouton.
+   En arcade s'y ajoutent les défis du personnage, réussis et à faire ; dans l'histoire, seulement où l'on en est. */
 import { ficheDe, milliers, missionsDe } from '../jeu/missions/liste';
 import { type Acquis, type IdMission, type Mission, acquisVide } from '../jeu/missions/types';
 import { NIVEAUX } from '../jeu/niveaux';
 import { type Niveau } from '../jeu/niveaux/types';
 import { bouton, el } from './dom';
-import { type Progression } from './preferences';
+import { type Progression, type Resultats } from './sauvegarde';
 
 export interface ActionsChoix {
   /** un autre niveau est choisi : le montrer derrière le menu */
   montre: (niveau: Niveau) => void;
-  /** la vidéo du niveau, puis le niveau */
   jouer: (n: number) => void;
   vignette: (niveau: Niveau) => HTMLElement;
-  stats: () => void;
   retour: () => void;
 }
 
@@ -43,54 +41,72 @@ export function listeMissions(
   return el('div', { class: 'missions' }, ...lignes.map((l) => el('div', { class: 'ligne-defis' }, ...l)));
 }
 
-const acquisDe = (p: Progression, n: number): Acquis => p.acquis[n] ?? acquisVide();
+/** Acquis du personnage par niveau ; null dans l'histoire, qui n'a pas de missions. */
+type Missions = Progression['acquis'] | null;
 
-/** Une ligne de la colonne : le lieu en image, son nom, le rang obtenu et les défis réussis. */
-function tuile(p: Progression, n: Niveau, image: HTMLElement, choisi: boolean, choisit: () => void) {
-  const b = el('button', { class: `tuile${choisi ? ' choisi' : ''}`, type: 'button' });
-  const faites = acquisDe(p, n.numero).missions.length;
+const acquisDe = (m: Progression['acquis'], n: Niveau): Acquis => m[n.numero] ?? acquisVide();
+
+/** Au bout de la ligne : les défis réussis en arcade, le meilleur rang dans l'histoire. */
+function compte(r: Resultats, m: Missions, n: Niveau): { texte: string; complet: boolean; dit: string } {
+  if (!m) {
+    const rang = r.rangs[n.numero];
+    return { texte: rang ?? '', complet: rang === 'S', dit: rang ? `rang ${rang}` : 'à faire' };
+  }
+  const faites = acquisDe(m, n).missions.length;
   const total = missionsDe(n).length;
-  const complet = faites >= total ? ' complet' : '';
+  return { texte: `${faites}/${total}`, complet: faites >= total, dit: `${faites} défis sur ${total}` };
+}
+
+/** Une ligne de la colonne : le lieu en image, son nom, et où l'on en est. */
+function tuile(r: Resultats, m: Missions, n: Niveau, image: HTMLElement, choisi: boolean): HTMLButtonElement {
+  const b = el('button', { class: `tuile${choisi ? ' choisi' : ''}`, type: 'button' });
+  const { texte, complet, dit } = compte(r, m, n);
   b.append(
     image,
     el('span', { class: 'nom' }, n.nom),
-    el('span', { class: `compte${complet}` }, `${faites}/${total}`),
+    el('span', { class: `compte${complet ? ' complet' : ''}` }, texte),
   );
-  b.setAttribute('aria-label', `${n.nom}, ${faites} défis sur ${total}`);
+  b.setAttribute('aria-label', `${n.nom}, ${dit}`);
   if (choisi) b.setAttribute('aria-current', 'true');
-  b.addEventListener('click', choisit);
   return b;
 }
 
-/** Le niveau choisi : son nom, le record, les défis réussis et à faire, et Jouer. */
-function detail(p: Progression, n: Niveau, a: ActionsChoix): HTMLElement {
-  const record = p.records[n.numero];
-  const rang = p.rangs[n.numero];
-  const acquis = acquisDe(p, n.numero);
+function defis(m: Progression['acquis'], n: Niveau): HTMLElement {
+  const acquis = acquisDe(m, n);
   const faites = new Set(acquis.missions);
+  return listeMissions(missionsDe(n, faites), faites, [acquis.stats.length, ficheDe(n)?.stats.length ?? 0]);
+}
+
+/** Le niveau choisi : son nom, le record, les défis en arcade, et Jouer. */
+function detail(r: Resultats, m: Missions, n: Niveau, a: ActionsChoix): HTMLElement {
+  const record = r.records[n.numero];
+  const rang = r.rangs[n.numero];
   return el(
     'div',
     { class: 'panneau detail' },
     el('h2', { class: 'sous-titre' }, n.nom),
     record !== undefined &&
       el('div', { class: 'discret' }, `Record ${milliers(record)}${rang ? ` · Rang ${rang}` : ''}`),
-    listeMissions(missionsDe(n, faites), faites, [acquis.stats.length, ficheDe(n)?.stats.length ?? 0]),
+    m && defis(m, n),
     el(
       'div',
       { class: 'rangee' },
       bouton('Retour', a.retour),
-      bouton(p.libres ? `Stats +${p.libres}` : 'Stats', a.stats),
       bouton('Jouer', () => a.jouer(n.numero), 'bouton principal'),
     ),
   );
 }
 
-export function menuChoixNiveau(p: Progression, depart: number, a: ActionsChoix): HTMLElement {
+export function menuChoixNiveau(r: Resultats, m: Missions, depart: number, a: ActionsChoix): HTMLElement {
   const niveaux = NIVEAUX.map((creer) => creer());
   const choix = el('div', { class: 'choix' });
   const choisit = (n: Niveau) => {
-    const tuiles = niveaux.map((x) => tuile(p, x, a.vignette(x), x === n, () => choisit(x)));
-    choix.replaceChildren(el('div', { class: 'lieux' }, ...tuiles), detail(p, n, a));
+    const tuiles = niveaux.map((x) => {
+      const t = tuile(r, m, x, a.vignette(x), x === n);
+      t.addEventListener('click', () => choisit(x));
+      return t;
+    });
+    choix.replaceChildren(el('div', { class: 'lieux' }, ...tuiles), detail(r, m, n, a));
     a.montre(n);
   };
   choisit(niveaux[depart - 1] ?? niveaux[0]!);

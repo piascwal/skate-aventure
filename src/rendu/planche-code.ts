@@ -4,7 +4,9 @@
 import { type EcartPlanche } from '../jeu/duo-planches';
 import { type Mouvement, PLANCHE_DE_BASE, type Planche } from '../jeu/planches';
 import { type Anim } from '../moteur/banque';
-import { COTE, pixelsPlanche, rotationDe } from './planche-pixels';
+import { type Couleurs } from './pinceau';
+import { DEBOUT, plancheDebout } from './planche-deck';
+import { COTE, PIXELS, pixelsPlanche, rotationDe } from './planche-pixels';
 import { type Placement, caseDe, echelleDe } from './sprite';
 
 /** étapes d'un flip (une grille en cache par étape) */
@@ -24,8 +26,6 @@ const SUR_LES_MAINS = 3;
 
 /** une planche à trouver est plus grosse que sous les pieds */
 const GROSSIE = 1.5;
-/** vue de face, la planche est couchée : on ne garde que sa bande (pixels) */
-const HAUTEUR_DE_FACE = 14;
 
 const grilles = new Map<string, HTMLCanvasElement>();
 /** par image de la banque : deux personnages ont des animations du même nom */
@@ -37,18 +37,26 @@ interface Pieds {
   haut: number;
 }
 
+/** Des couleurs, un pixel chacune. */
+function toileDe(couleurs: Couleurs, largeur: number): HTMLCanvasElement {
+  const canvas = document.createElement('canvas');
+  canvas.width = largeur;
+  canvas.height = couleurs.length / largeur;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return canvas;
+  couleurs.forEach((c, k) => {
+    if (!c) return;
+    ctx.fillStyle = c;
+    ctx.fillRect(k % largeur, Math.floor(k / largeur), 1, 1);
+  });
+  return canvas;
+}
+
 function grilleCanvas(p: Planche, m: Mouvement, etape: number): HTMLCanvasElement {
   const cle = `${p.id}-${m}-${etape}`;
   const deja = grilles.get(cle);
   if (deja) return deja;
-  const canvas = document.createElement('canvas');
-  canvas.width = canvas.height = COTE;
-  const ctx = canvas.getContext('2d')!;
-  pixelsPlanche(p, rotationDe(m, etape / ETAPES)).forEach((c, k) => {
-    if (!c) return;
-    ctx.fillStyle = c;
-    ctx.fillRect(k % COTE, Math.floor(k / COTE), 1, 1);
-  });
+  const canvas = toileDe(pixelsPlanche(p, rotationDe(m, etape / ETAPES)), PIXELS);
   grilles.set(cle, canvas);
   return canvas;
 }
@@ -66,15 +74,38 @@ export function dessinePlancheSeule(
   ctx.drawImage(grilleCanvas(p, 'treflip', etape), Math.round(x - l / 2), Math.round(y - l / 2), l, l);
 }
 
-/** Planche immobile, son dessous vers nous (menu des planches) ; `cachee` : seulement son ombre. */
-export function plancheDeFace(p: Planche, cachee: boolean): HTMLCanvasElement {
-  const canvas = document.createElement('canvas');
-  canvas.className = `vignette-planche${cachee ? ' cachee' : ''}`;
-  canvas.width = COTE;
-  canvas.height = HAUTEUR_DE_FACE;
-  const haut = (HAUTEUR_DE_FACE - COTE) / 2;
-  canvas.getContext('2d')?.drawImage(grilleCanvas(p, 'kickflip', ETAPES * 0.75), 0, haut);
+/** Planche entière vue de dessous (choix de la planche) : debout en grand, ou couchée dans sa case ; `cachee` :
+    seulement son ombre. */
+export function plancheAuMur(p: Planche, sens: 'debout' | 'couchee', cachee = false): HTMLCanvasElement {
+  let canvas = toileDe(plancheDebout(p), DEBOUT.l);
+  if (sens === 'couchee') {
+    const debout = canvas;
+    canvas = document.createElement('canvas');
+    canvas.width = DEBOUT.h;
+    canvas.height = DEBOUT.l;
+    const ctx = canvas.getContext('2d');
+    ctx?.rotate(-Math.PI / 2);
+    ctx?.drawImage(debout, -DEBOUT.l, 0);
+  }
+  canvas.className = `vignette-planche ${sens}${cachee ? ' cachee' : ''}`;
   return canvas;
+}
+
+/** des roues au centre de la grille (unités) */
+const SOUS_LE_CENTRE = 4;
+/** quand il en descend, sa planche l'attend devant lui */
+const DEVANT = 26;
+
+/** Planche posée au sol, quand le skateur en est descendu. */
+export function dessinePlancheAuSol(
+  ctx: CanvasRenderingContext2D,
+  p: Planche,
+  x: number,
+  y: number,
+  sens: 1 | -1,
+): void {
+  const g = grilleCanvas(p, 'kickflip', 0);
+  ctx.drawImage(g, x + sens * DEVANT - COTE / 2, y - SOUS_LE_CENTRE - COTE / 2, COTE, COTE);
 }
 
 /** Pied le plus bas et milieu des pieds d'une image (en pixels de la case), lus une fois. */
@@ -161,6 +192,6 @@ export function dessinePlancheCode(
   ctx.scale(p.sens, 1);
   if (p.alpha !== undefined) ctx.globalAlpha = p.alpha;
   ctx.imageSmoothingEnabled = false;
-  ctx.drawImage(grille, Math.round(x - COTE / 2), Math.round(y - COTE / 2));
+  ctx.drawImage(grille, Math.round(x - COTE / 2), Math.round(y - COTE / 2), COTE, COTE);
   ctx.restore();
 }

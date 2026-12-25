@@ -7,7 +7,8 @@ import { choisitFlip } from '../src/jeu/tricks/catalogue';
 import { POSES_CORPS } from '../src/jeu/tricks/poses';
 import { dureeFlip, etatTricks } from '../src/jeu/tricks/figures';
 import { dureeCourte, figureCourte, figureTenue } from '../src/jeu/tricks/speciaux';
-import { COTE, pixelsPlanche, rotationDe } from '../src/rendu/planche-pixels';
+import { melange } from '../src/rendu/pinceau';
+import { PIXELS, pixelsPlanche, rotationDe } from '../src/rendu/planche-pixels';
 
 const hasard = (v: number) => ({ tire: () => v, dernier: null });
 const saut = (dejaFigure: boolean, reste = 0) => ({ dejaFigure, reste, dureeFlip: TRICKS.dureeFlip });
@@ -77,10 +78,12 @@ describe('planche dessinée en code', () => {
   it('de profil elle est fine ; à mi-kickflip on voit tout le dessous, de sa couleur', () => {
     const profil = pixelsPlanche(PLANCHE_DE_BASE, rotationDe('kickflip', 0));
     const dessous = pixelsPlanche(PLANCHE_DE_BASE, rotationDe('kickflip', 0.75));
-    expect(profil).toHaveLength(COTE * COTE);
-    expect(compte(dessous, PLANCHE_DE_BASE.dominante)).toBeGreaterThan(
-      2 * compte(profil, PLANCHE_DE_BASE.dominante),
-    );
+    expect(profil).toHaveLength(PIXELS * PIXELS);
+    // le dessous a des rayons d'un ton plus clair, qui comptent dans sa couleur
+    const { dominante } = PLANCHE_DE_BASE;
+    const deSaCouleur = (g: (string | null)[]) =>
+      compte(g, dominante) + compte(g, melange(dominante, '#ffffff', 0.2));
+    expect(deSaCouleur(dessous)).toBeGreaterThan(2 * deSaCouleur(profil));
   });
 
   it('a un contour noir et ne touche jamais le bord de la grille', () => {
@@ -88,9 +91,9 @@ describe('planche dessinée en code', () => {
       for (let t = 0; t < 1; t += 0.125) {
         const g = pixelsPlanche(PLANCHE_DE_BASE, rotationDe(m, t));
         expect(compte(g, '#111114')).toBeGreaterThan(0);
-        for (let i = 0; i < COTE; i++) {
+        for (let i = 0; i < PIXELS; i++) {
           expect(g[i]).toBeNull();
-          expect(g[(COTE - 1) * COTE + i]).toBeNull();
+          expect(g[(PIXELS - 1) * PIXELS + i]).toBeNull();
         }
       }
   });

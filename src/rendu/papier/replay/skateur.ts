@@ -8,6 +8,7 @@ import { type EtatRalenti } from '../../../jeu/ralenti';
 import { HAUTEUR_SKATEUR } from '../../../jeu/reglages';
 import { type Anim, type Ressources, animsDe } from '../../../moteur/banque';
 import { planchePour } from '../../planche-code';
+import { COTE } from '../../planche-pixels';
 import { echelleDe } from '../../sprite';
 import { ActeurPapier } from '../acteurs';
 import { type Decoupage, type Textures } from '../textures';
@@ -110,7 +111,7 @@ export class SkateurReplay {
     this.planche.visible = m !== null;
     if (!m) return;
     const p = this.decoupePlanche(x.a, x.image, m, i);
-    this.pose(this.planche, p.d, p.d.largeur, p.d.hauteur);
+    this.pose(this.planche, p.d, COTE, COTE);
     this.planche.position.set(p.x, -p.y, i.sens === 1 ? -0.4 : 0.4);
   }
 

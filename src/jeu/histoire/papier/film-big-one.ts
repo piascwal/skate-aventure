@@ -229,7 +229,7 @@ const FOU_RIRE: PlanPapier = {
   camera: [
     { t: 0, x: 0, y: 29, dist: 145, tour: 6, haut: 3 },
     { t: 1, x: 0, y: 30, dist: 135, tour: -4, haut: 1, f: 'lineaire' },
-    { t: mesures(2), x: 0, y: 96, dist: 520, tour: -16, haut: 7 },
+    { t: mesures(2), x: 0, y: 62, dist: 380, tour: -16, haut: 6 },
   ],
   sons: [[0.05, 'acclamation']],
   mots: [...dit('mar-1', 'NORA SERAIT FIÈRE.', 0.3, mesures(2))],

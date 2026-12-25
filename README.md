@@ -131,6 +131,10 @@ de jeu ne doit donc jamais dépendre de `click`.
   rien ne doit être chargé depuis un autre site.
 - **Mise à jour** : seuls les fichiers changés sont téléchargés, en fond ; le bandeau vient quand tout est là, et la
   relève ne se fait qu'au bouton (ou en fermant puis rouvrant le jeu).
+- **Jamais une version trouée** : chaque fichier raté est redemandé, la version recompte ses fichiers dans le cache avant
+  de se dire prête, et une version ne fait pas le ménage pendant que la suivante se télécharge. Une image absente
+  n'empêche pas de jouer (`moteur/banque.ts`) ; si le jeu ne peut vraiment pas démarrer, l'écran le dit et propose
+  de réessayer.
 - À plusieurs, il faut Internet pour se trouver (serveurs de découverte de lan-kit) : sans réseau, l'écran le dit.
 
 ## Architecture

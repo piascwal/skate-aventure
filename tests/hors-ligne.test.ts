@@ -15,26 +15,39 @@ function appareil() {
   const cache = new Map<string, string>();
   const demandes: string[] = [];
   let panne = '';
+  let echecs = Infinity;
+  const enRoute: { installing: unknown; waiting: unknown } = { installing: null, waiting: null };
   const faux = {
     keys: async () => [...cache.keys()].map((url) => ({ url })),
     put: async (cle: string, r: { corps: string }) => void cache.set(cle, r.corps),
-    match: async (cle: string) => cache.get(cle),
+    match: async (cle: string, o?: { ignoreSearch: boolean }) => {
+      const sans = (u: string) => u.split('?')[0];
+      const autre = o?.ignoreSearch && [...cache.keys()].find((c) => sans(c) === sans(cle));
+      return cache.get(autre || cle);
+    },
     delete: async (r: { url: string }) => cache.delete(r.url),
   };
   const lance = (fichiers: Record<string, string>) => {
     const ecoute = new Map<string, (e: Evenement) => void>();
     const self = {
-      registration: { scope: PORTEE },
+      registration: Object.assign(enRoute, { scope: PORTEE }),
       clients: { matchAll: async () => [], claim: async () => {} },
       addEventListener: (nom: string, f: (e: Evenement) => void) => ecoute.set(nom, f),
     };
-    const fetch = async (url: string, o: { integrity: string }) => {
-      const chemin = url.slice(PORTEE.length);
-      if (chemin === panne) throw new Error('réseau');
+    const fetch = async (demande: string | { url: string }, o: { integrity: string }) => {
+      const chemin = (typeof demande === 'string' ? demande : demande.url).slice(PORTEE.length);
+      if (chemin === panne && echecs-- > 0) throw new Error('réseau');
       demandes.push(chemin);
       return { ok: true, corps: o.integrity };
     };
-    runInNewContext(serviceWorker(fichiers), { self, fetch, URL, caches: { open: async () => faux } });
+    runInNewContext(serviceWorker(fichiers), {
+      self,
+      fetch,
+      URL,
+      AbortSignal,
+      setTimeout: (f: () => void) => setTimeout(f, 0),
+      caches: { open: async () => faux },
+    });
     const etape = async (nom: string) => {
       let attente: unknown;
       ecoute.get(nom)!({ waitUntil: (p: unknown) => (attente = p) });
@@ -47,7 +60,11 @@ function appareil() {
     };
     return { etape, demande };
   };
-  return { cache, demandes, lance, coupe: (chemin: string) => (panne = chemin) };
+  const coupe = (chemin: string, fois = Infinity) => {
+    panne = chemin;
+    echecs = fois;
+  };
+  return { cache, demandes, enRoute, lance, coupe };
 }
 
 describe('jeu gardé dans l’appareil', () => {
@@ -76,6 +93,49 @@ describe('jeu gardé dans l’appareil', () => {
     a.demandes.length = 0;
     await a.lance(fichiers).etape('install');
     expect(a.demandes).toEqual(['index.html']);
+  });
+
+  it('redemande un fichier qui a échoué, sans tout abandonner', async () => {
+    const a = appareil();
+    a.coupe('a.png', 3);
+    await a.lance({ 'index.html': 'i', 'a.png': 'a' }).etape('install');
+    expect(a.cache.size).toBe(2);
+  });
+
+  it('une version ne fait pas le ménage dans celle qui se télécharge', async () => {
+    const a = appareil();
+    const v2 = a.lance({ 'index.html': 'i2' });
+    await v2.etape('install');
+    await a.lance({ 'index.html': 'i3' }).etape('install');
+    a.enRoute.installing = {};
+    await v2.etape('activate');
+    expect(a.cache.size).toBe(2);
+    a.enRoute.installing = null;
+    await v2.etape('activate');
+    expect(a.cache.size).toBe(1);
+  });
+
+  it('recompte avant de se dire prête, si l’on a effacé ses fichiers en route', async () => {
+    const a = appareil();
+    const put = a.cache.set.bind(a.cache);
+    let efface = false;
+    a.cache.set = (cle, corps) => {
+      put(cle, corps);
+      if (!efface && a.cache.size === 2) {
+        efface = true;
+        a.cache.clear();
+      }
+      return a.cache;
+    };
+    await a.lance({ 'index.html': 'i', 'a.png': 'a' }).etape('install');
+    expect(a.cache.size).toBe(2);
+  });
+
+  it('sans réseau, montre l’image d’une autre version plutôt que rien', async () => {
+    const a = appareil();
+    await a.lance({ 'a.png': 'a1' }).etape('install');
+    a.coupe('a.png');
+    expect(await a.lance({ 'a.png': 'a2' }).demande(`${PORTEE}a.png`)).toBe('a1');
   });
 
   it('laisse passer version.json et les autres sites', async () => {

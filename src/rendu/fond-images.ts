@@ -186,6 +186,7 @@ export const couchesIllustrees = (c: Cadre, res: Ressources, id: string): Couche
   ciel: () => cielIllustre(c, res, id),
   lointain: () => lointainIllustre(c, res, id),
   unique: (nom, x, bas) => unique(c, image(res, `${id}-${nom}`), x, bas),
+  pieces: (nom) => res.props.get(`${id}-${nom}`)?.images,
   bande: (nom, profondeur, bas) => {
     const img = image(res, `${id}-${nom}`);
     if (img) couche(c, img, profondeur, Math.round(bas));

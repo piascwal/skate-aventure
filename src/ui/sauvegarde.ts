@@ -34,7 +34,7 @@ export interface Sauvegarde {
   parcours: number;
 }
 
-/** Avant la v0.83, une seule progression pour l'histoire et les missions, commune aux personnages. */
+/** Avant la v0.84, une seule progression pour l'histoire et les missions, commune aux personnages. */
 type Ancienne = Partial<Progression> & { parcours?: number };
 
 /** ordre actuel des niveaux. 2 (v0.64) : l'ancien niveau 6 (San Francisco) passe avant l'ancien 5 (The Big One). */

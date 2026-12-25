@@ -226,7 +226,7 @@ solo sur une scène trop petite (`duoPossible`) :
 - **Planches** (`jeu/missions/planches-trouvees.ts`) : les deux de départ, et celles que le personnage a trouvées dans les
   niveaux. Elles ne changent que le dessin, visible quand la planche tourne (figures, ralenti) ; quand il roule, celle
   de l'image de la banque reste.
-- Une sauvegarde d'avant la v0.83 (une seule progression) est reprise : niveaux finis et records dans l'histoire, et tout
+- Une sauvegarde d'avant la v0.84 (une seule progression) est reprise : niveaux finis et records dans l'histoire, et tout
   le reste à MAT en arcade.
 
 ### Les missions

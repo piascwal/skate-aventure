@@ -34,12 +34,18 @@ const REUSSI = 2;
 
 const ECART = 34;
 
-/** Pendant que l'un rate, l'autre filme au téléphone, à côté de la légende. */
+/** Pendant que l'un rate, l'autre le filme au téléphone, à côté de la légende. */
 function filme(x: Lecon, e: Essai, fin: number): PistePapier[] {
   if (e === x.reussi) return [];
   const qui = e.pistes.some((p) => p.qui === 'mat') ? 'mar-1' : 'mat';
   const place = { ...x.place, x: x.place.x + ECART };
-  return [joue(qui, 'p8_telephone', [0, fin], place, { sens: x.place.x > 0 ? -1 : 1, boucle: true })];
+  const sens = x.place.x > 0 ? -1 : 1;
+  // une fois l'autre par terre, il se baisse pour mieux le cadrer
+  const baisse = e.tombe ?? fin / 2;
+  return [
+    joue(qui, 'p8_telephone', [0, baisse], place, { sens, images: [0] }),
+    joue(qui, 'p8_telephone', [baisse, fin], place, { sens, images: [1] }),
+  ];
 }
 
 function plan(x: Lecon, e: Essai, i: number, longueur: number, fete?: number): PlanPapier {

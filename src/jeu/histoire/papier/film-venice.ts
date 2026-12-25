@@ -93,7 +93,7 @@ const recule = (qui: QuiPapier, sommet: number): PistePapier[] => [
   ),
   surLaVague(
     qui,
-    qui === 'mat' ? 'p8_sk_wobble' : 'p8_sk_manual',
+    'p8_sk_wobble',
     [0.5, mesures(1)],
     [
       { t: 0.5, s: sommet - 50 },

@@ -125,7 +125,6 @@ export const auSol = (qui: QuiPapier, de: number, x: number, z: number): PistePa
 /** Il arrive en roulant, vacille, et tombe à l'instant `tombe`, en `x`. */
 export function gamelle(qui: QuiPapier, tombe: number, x: number): PistePapier[] {
   const [vacille, z] = [tombe - 0.35, 10];
-  const doute = qui === 'mat' ? 'p8_sk_wobble' : 'p8_sk_manual';
   return [
     bouge(
       qui,
@@ -138,7 +137,7 @@ export function gamelle(qui: QuiPapier, tombe: number, x: number): PistePapier[]
     ),
     bouge(
       qui,
-      doute,
+      'p8_sk_wobble',
       [vacille, tombe],
       [
         { t: vacille, x: x - 60, z },

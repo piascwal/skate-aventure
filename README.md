@@ -229,6 +229,8 @@ solo sur une scène trop petite (`duoPossible`) :
   points à trouver : les stats sont complètes dès le début (`STATS_PLEINES`). On ne garde que les records et les rangs.
 - **Arcade** : le personnage, puis la boutique (`ui/boutique.ts` : planche, stats, Jouer), puis le niveau et ses missions,
   sans vidéo. Missions, stats et records sont propres à chaque personnage (`Sauvegarde.arcade`).
+- Une sauvegarde d'avant la v0.84 (une seule progression) est reprise : niveaux finis et records dans l'histoire, et tout
+  le reste à MAT en arcade.
 
 ### La boutique et les skate coins
 

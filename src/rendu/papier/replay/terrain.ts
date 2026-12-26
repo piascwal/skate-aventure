@@ -25,6 +25,8 @@ const DEMI_BOUCLE = 13;
 export const Z_FACADE = -98;
 const CORNICHE = { avant: 16, epaisseur: 9 };
 const BARRIERE = { z: -46, hauts: [22, 8] as const };
+/** bois clair d'une piste sur échafaudage */
+const PLANCHER = '#e2ac6c';
 const TUILE = 48;
 const EPAISSEUR = 5;
 const DESSOUS = 340;
@@ -190,15 +192,24 @@ export class TerrainReplay {
     const { avant, arriere } = PLATEAU;
     const genre = t.genre === 'module' ? 'module' : 'sol';
     const l = (p: Profil) => this.ligne(pts, t, p, 1, false);
-    this.volumes.bande(`dessus-${genre}`, this.dessus(genre), l([0, arriere]), l([0, avant]));
+    const bois = t.ossature !== undefined;
+    const dessus = bois ? this.plancher() : this.dessus(genre);
+    this.volumes.bande(bois ? 'plancher' : `dessus-${genre}`, dessus, l([0, arriere]), l([0, avant]));
     this.volumes.bande('lisere', this.aplat('lisere'), l([0.5, avant - 5]), l([0.5, avant + 0.3]));
-    this.volumes.bande('tiret', this.aplat('tiret'), l([0.4, -39]), l([0.4, -36]));
-    this.facade(pts);
+    if (!bois) this.volumes.bande('tiret', this.aplat('tiret'), l([0.4, -39]), l([0.4, -36]));
+    this.facade(pts, bois);
   }
 
-  private facade(pts: Point[]): void {
+  /** Plancher d'une piste en bois sur échafaudage. */
+  private plancher() {
+    return () => ({ map: this.texture('replay-plancher', () => tuileBois(PLANCHER)) });
+  }
+
+  /** `bois` : la façade est l'échafaudage bâché du lieu. */
+  private facade(pts: Point[], bois: boolean): void {
     const z = PLATEAU.avant;
-    const img = this.niveau.lieu ? this.res.props.get(`${this.niveau.lieu}-sol`)?.images[0] : undefined;
+    const { lieu } = this.niveau;
+    const img = this.res.props.get(`${lieu}-${bois ? 'mur' : 'sol'}`)?.images[bois ? 1 : 0];
     const p = PALETTES[this.niveau.ambiance];
     const h = img ? img.hauteur * UNITE_PAR_PIXEL : TUILE;
     const l = img ? img.largeur * UNITE_PAR_PIXEL : TUILE;
@@ -206,11 +217,12 @@ export class TerrainReplay {
       if (!img) return { map: this.texture(`replay-face-${p.sol}`, () => tuileFace(p)) };
       const t = this.textures.image(img).texture.clone();
       t.wrapS = RepeatWrapping;
+      if (bois) t.wrapT = RepeatWrapping;
       return { map: t };
     };
     const bas = Math.max(...pts.map((q) => q.y)) + DESSOUS;
     this.volumes.bande(
-      'facade',
+      bois ? 'ossature' : 'facade',
       map,
       pts.map((q) => ({ x: q.x, y: -q.y, z, u: q.x / l, v: 1 })),
       pts.map((q) => ({ x: q.x, y: -bas, z, u: q.x / l, v: 1 - (bas - q.y) / h })),

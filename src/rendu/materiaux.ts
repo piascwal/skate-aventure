@@ -100,18 +100,18 @@ const BIG_ONE: Materiau = {
   sous: '#0a0518',
 };
 
-/** bord de rivière en plein été : béton blanchi de soleil */
+/** bord de rivière en plein été : dalle blanchie de soleil, peinture rouge usée (lus sur « fise-sol ») */
 const FISE: Materiau = {
-  dessus: '#dccfb8',
-  dessusFond: '#c0b094',
-  lisere: '#ffffff',
-  tiret: '#d88a48',
-  tranche: '#c4b498',
+  dessus: '#d6cdc0',
+  dessusFond: '#b9a99c',
+  lisere: '#fffefb',
+  tiret: '#c05152',
+  tranche: '#c2baae',
   poutre: '#7a6a5a',
   acier: '#4a3e40',
   reflet: '#fff8e0',
   rivet: '#a8987e',
-  sous: '#2a2234',
+  sous: '#1a1816',
 };
 
 /** la scène du contest : plancher noir, bords très éclairés */

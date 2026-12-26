@@ -12,7 +12,8 @@ const bout = (t: Trace) => t.points[t.points.length - 1]!;
 function ligneDeStreet(k: Constructeur, sol: Trace, x: number): void {
   for (let i = 0; i < 4; i++) {
     const xi = x + i * 620;
-    k.railSur(sol, xi, 44 + (i % 2) * 14, 320, i % 2 ? 0 : 18);
+    const r = k.railSur(sol, xi, 44 + (i % 2) * 14, 320, i % 2 ? 0 : 18);
+    if (i % 2) r.habillage = 'muret';
     k.jetonsAuDessus(sol, xi + 20, 90, 7, 42);
   }
   k.tremplin(sol, x + 2700, 90, 30);

@@ -271,7 +271,8 @@ valeurs et la place de chaque objet, `liste.ts` les textes, `suivi.ts` ce qui se
   cours ; la jauge du public et le mot S-K-A-T-E n'apparaissent que quand ils bougent, le reste est dans la pause et
   le bilan.
 - `tests/missions.test.ts` vérifie que chaque objet peut être ramassé.
-- Objets dessinés en code (`rendu/missions.ts`), en attendant ceux de la banque.
+- Lettres et points de stats viennent de la banque (`lettres-skate`, `point-stats`) ; la planche cachée et le panneau du
+  grab sont dessinés en code (`rendu/missions.ts`).
 
 ### Le choix du niveau
 

@@ -66,7 +66,7 @@ const HAUT_FIXE = 0.45;
 const BAS_FIXE = 0.8;
 
 /** Les pièces du kit, teintées pour l'ambiance ; undefined si la banque ne l'a pas. */
-export function kitRail(res: Ressources, ambiance: Ambiance): KitRail | undefined {
+export function kitRail(res: Ressources, ambiance: Ambiance, lieu?: string): KitRail | undefined {
   const images = res.props.get('kit-rail')?.images;
   const piece = (i: number) => images?.[i];
   const [barre, rayee, poteau, collier] = [
@@ -81,7 +81,7 @@ export function kitRail(res: Ressources, ambiance: Ambiance): KitRail | undefine
     rayee: teinte(rayee, ambiance),
     poteau: teinte(poteau, ambiance),
     collier: teinte(collier, ambiance),
-    profil: kitRailProfil(res, ambiance),
+    profil: kitRailProfil(res, ambiance, lieu),
   };
 }
 

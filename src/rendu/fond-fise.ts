@@ -74,8 +74,8 @@ export function gradins(c: Cadre, p: Palette): void {
 }
 
 /** La berge de ce côté-ci de l'eau, à partir de `haut` : herbe sèche et terre battue, en touffes régulières. */
-function berge(c: Cadre, haut: number): void {
-  bloc(c.ctx, '#cdb27a', 0, haut, c.largeur, c.hauteur);
+export function berge(c: Cadre, haut: number): void {
+  bloc(c.ctx, '#cdb27a', 0, haut, c.largeur, Math.max(0, c.hauteur - haut));
   bloc(c.ctx, '#8f9a4c', 0, haut, c.largeur, 7 * c.zoom);
   bloc(c.ctx, '#5a4a6a', 0, haut, c.largeur, Math.max(1, c.zoom));
   colonnes(c, 0.6, 26, (i, x, z) => {

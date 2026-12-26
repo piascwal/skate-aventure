@@ -3,6 +3,7 @@
    Les couches s'accrochent à la hauteur du sol autour du skateur (lissée), pas à la caméra seule. */
 import { type Ressources } from '../moteur/banque';
 import { type ImageRognee } from '../moteur/images';
+import { berge } from './fond-fise';
 import { type CouchesIllustrees } from './fond-outils';
 import { type Cadre } from './vue';
 
@@ -65,7 +66,7 @@ function sable(c: Cadre, haut: number): void {
 }
 
 /** lieux dont le lointain finit sur de l'eau, à prolonger vers le bas */
-const PROLONGE_LOINTAIN = new Set(['plage']);
+const PROLONGE_LOINTAIN = new Set(['plage', 'fise']);
 
 /** La dernière ligne du lointain étirée de son bas jusqu'à `bas` (l'eau continue derrière le milieu). */
 function prolonge(c: Cadre, img: ImageRognee, horizon: number, bas: number): void {
@@ -104,6 +105,7 @@ const SOUS_LE_MILIEU: Record<string, (c: Cadre, haut: number) => void> = {
   port: (c, h) => eau(c, h),
   ville: (c, h) => chaussee(c, h),
   plage: (c, h) => sable(c, h),
+  fise: (c, h) => berge(c, h),
 };
 
 /** Une couche répétée à l'horizontale, au pixel près. */

@@ -55,4 +55,35 @@ describe('figures spéciales (public en feu)', () => {
     const [a, b] = e.combo.elements.map((x) => x.id);
     expect(a).not.toBe(b);
   });
+
+  it('tenue, la même figure spéciale reste ; lâcher puis rappuyer en donne une autre', () => {
+    const e = etatTricks();
+    e.enFeu = 1;
+    decolle(e);
+    const tient = { ...repos, grabTenu: true };
+    majAir(e, { ...tient, grabAppui: true }, DT);
+    const premiere = e.figure!.def.id;
+    for (let t = 0; t < 4 * TRICKS.dureeSpecial; t += DT) majAir(e, tient, DT);
+    expect(e.figure?.def.id).toBe(premiere);
+    expect(e.combo.elements).toHaveLength(1);
+    majAir(e, repos, DT);
+    expect(e.figure).toBeNull();
+    majAir(e, { ...tient, grabAppui: true }, DT);
+    expect(ids).toContain(e.figure?.def.id);
+    expect(e.figure?.def.id).not.toBe(premiere);
+  });
+
+  it('comme un grab, il faut la lâcher avant de toucher le sol', () => {
+    const pose = (lache: boolean) => {
+      const e = etatTricks();
+      e.enFeu = 5;
+      decolle(e);
+      const tient = { ...repos, grabTenu: true };
+      for (let t = 0; t < 2 * TRICKS.dureeSpecial; t += DT) majAir(e, tient, DT);
+      if (lache) majAir(e, repos, DT);
+      return reception(e, repos, false);
+    };
+    expect(pose(false)).toBe('chute');
+    expect(pose(true)).toBe('parfait');
+  });
 });

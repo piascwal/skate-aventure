@@ -1,6 +1,7 @@
 /* Figures spéciales : quand le public est en feu (jauge pleine), le bouton Trick TENU en l'air fait une
-   figure exagérée au lieu d'un grab (tapé, il fait toujours des flips). La jauge retombe à zéro à la chute. Une seule pose clé (planche p8_skate_speciaux), tenue un instant ;
-   tirée au hasard, jamais deux fois la même de suite. */
+   figure exagérée au lieu d'un grab (tapé, il fait toujours des flips). La jauge retombe à zéro à la chute. Une seule pose clé (planche p8_skate_speciaux),
+   tirée au hasard, jamais deux fois la même de suite ; elle reste tant que le bouton est appuyé : pour en changer,
+   on lâche et on rappuie. */
 import { TRICKS as R } from '../reglages';
 import { type Cap, type DefTrick, HARDFLIP, choisitFlip, choisitGrab } from './catalogue';
 import { type Combo } from './combo';
@@ -26,10 +27,10 @@ export const SPECIAUX: readonly DefTrick[] = [
   special('pogo', 'CRAZY POGO', 450),
 ];
 
-/** Figure courte (jouée d'un bloc, sans tenir) : flip ou figure spéciale. */
+/** Figure qui se joue au moins d'un bloc : flip, ou figure spéciale (qui dure ensuite tant qu'on la tient). */
 export const estCourte = (d: DefTrick): boolean => d.famille === 'flip' || d.famille === 'special';
 
-/** Durée d'une figure courte. */
+/** Durée d'une figure courte (la plus petite, pour une spéciale). */
 export const dureeCourte = (d: DefTrick, dureeFlip: number): number =>
   d.famille === 'special' ? R.dureeSpecial : dureeFlip * dureeEnFlips(d);
 

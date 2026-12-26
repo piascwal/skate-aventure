@@ -172,7 +172,10 @@ export function demandeRelais(p: Partie, e: EntreeJeu, dt: number): void {
   }
   if (d.demande === null) return;
   d.demande += dt;
-  if (!t.figure || !estCourte(t.figure.def) || d.demande > DUO.patience) return passeLeRelais(p, d);
+  const f = t.figure;
+  // un grab, ou une spéciale tenue au-delà de sa durée, se lâche tout de suite
+  const finie = !f || !estCourte(f.def) || f.temps >= dureeCourte(f.def, dureeFlip(t));
+  if (finie || d.demande > DUO.patience) return passeLeRelais(p, d);
   d.retenue = t.suivante ?? d.retenue;
   t.suivante = null;
 }

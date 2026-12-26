@@ -10,6 +10,7 @@ import { type ImageRognee } from '../moteur/images';
 import { enLignes } from './combo-ralenti';
 import { chrono } from './hud';
 import { dessineCompteur, dessineMise, placeMise } from './hud-coins';
+import { JAUGE_PLEINE, dessineJauge } from './jauge';
 import { echelleInterface } from './pixels';
 import { ecrisTexte, HAUTEUR_GLYPHE, LARGEUR_GLYPHE, largeurTexte } from './police';
 import { type Cadre } from './vue';
@@ -20,16 +21,10 @@ const ROUGE = '#c4343c';
 /** ordre des images dans la fiche du kit */
 const GRIP = 0;
 const AUTOCOLLANT = 1;
-const JAUGE_VIDE = 2;
-const JAUGE_PLEINE = 3;
-/** la jauge (planche couchée) mesure cette fraction de sa taille dans la banque */
-const REDUCTION_JAUGE = 2;
 /** largeur des noms de figures par rapport à l'autocollant */
 const PART_NOMS = 0.9;
 /** largeur du score par rapport au grip */
 const PART_SCORE = 0.78;
-/** clignotements par seconde de la jauge en feu */
-const CLIGNOTEMENTS = 6;
 
 /** Pose une image du kit, à l'échelle entière `k` ; renvoie sa taille à l'écran. */
 function pose(
@@ -46,24 +41,7 @@ function pose(
   return { l, h };
 }
 
-/** Planche verticale de la banque couchée à l'horizontale ; `part` : portion visible (0 à 1). */
-function couchee(c: Cadre, img: ImageRognee | undefined, x: number, y: number, part = 1): void {
-  if (!img || part <= 0) return;
-  const l = Math.round(img.hauteur / REDUCTION_JAUGE);
-  const h = Math.round(img.largeur / REDUCTION_JAUGE);
-  const ctx = c.ctx;
-  ctx.save();
-  ctx.beginPath();
-  ctx.rect(x, y, Math.round(l * part), h);
-  ctx.clip();
-  ctx.translate(x, y + h);
-  ctx.rotate(-Math.PI / 2);
-  ctx.drawImage(img.source, img.sx, img.sy, img.largeur, img.hauteur, 0, 0, h, l);
-  ctx.restore();
-}
-
-/** Renvoie le bas du bloc score (le bouton Pause occupe le coin droit). */
-function score(c: Cadre, kit: Prop, p: Partie, k: number): number {
+function score(c: Cadre, kit: Prop, p: Partie, k: number): void {
   const m = 4 * k;
   const t = pose(c, kit.images[GRIP], m, m, 1);
   const texte = String(p.score).padStart(6, '0');
@@ -76,7 +54,6 @@ function score(c: Cadre, kit: Prop, p: Partie, k: number): number {
   ecrisTexte(c.ctx, infos, m + 3 * k, m + t.h + 3 * k, k, CREME, 'gauche', ENCRE);
   const x = m + 3 * k + largeurTexte(infos, k) + 8 * k;
   dessineCompteur(c, p, x, m + t.h + 3 * k + (HAUTEUR_GLYPHE * k) / 2, k);
-  return m + t.h + 3 * k + HAUTEUR_GLYPHE * k;
 }
 
 /** Dernière figure ajoutée : l'autocollant retombe en rebondissant, le multiplicateur grossit. */
@@ -129,29 +106,14 @@ function figure(c: Cadre, kit: Prop, p: Partie, k: number, sommet: number): void
   dessineMise(c, p, placeMise(c, { x, y, l: img.largeur, h: img.hauteur }, k), k);
 }
 
-/** Sous le score, à gauche : le coin droit est pris par le bouton Pause. */
-function public_(c: Cadre, kit: Prop, p: Partie, k: number, y: number): void {
-  const vide = kit.images[JAUGE_VIDE];
-  // vide, elle n'apprend rien : elle n'apparaît qu'en se remplissant
-  if (!vide || (p.ferveur <= 0 && p.skateur.tricks.enFeu <= 0)) return;
-  const x = 4 * k;
-  couchee(c, vide, x, y);
-  couchee(c, kit.images[JAUGE_PLEINE], x, y, p.ferveur);
-  // public en feu (figures spéciales) : la planche clignote
-  if (p.skateur.tricks.enFeu <= 0 || Math.floor(c.temps * CLIGNOTEMENTS) % 2) return;
-  c.ctx.globalCompositeOperation = 'lighter';
-  couchee(c, kit.images[JAUGE_PLEINE], x, y);
-  c.ctx.globalCompositeOperation = 'source-over';
-}
-
 /** Vrai si le kit de la banque est là (sinon, l'interface simple prend le relais). `haut` : place prise en haut de
     l'écran par la barre de course (pixels d'interface), l'autocollant se pose dessous. */
 export function dessineHudKit(c: Cadre, p: Partie, kit: Prop | undefined, haut = 0): boolean {
   if (!kit || kit.images.length <= JAUGE_PLEINE) return false;
   c.ctx.setTransform(1, 0, 0, 1, 0, 0);
   const k = echelleInterface(c.largeur, c.hauteur);
-  const bas = score(c, kit, p, k);
+  score(c, kit, p, k);
   figure(c, kit, p, k, haut);
-  public_(c, kit, p, k, bas + 3 * k);
+  dessineJauge(c, kit, p, k);
   return true;
 }

@@ -63,7 +63,8 @@ un joystick (flèches, stick ou joystick tactile) et trois boutons : Saut, Trick
   planche (`src/jeu/planches.ts`, dessin `rendu/planche-pixels.ts` et `rendu/planche-code.ts`) est un petit
   modèle en volume posé sur la grille de pixels du tampon, avec une couleur dominante par planche. Son dessous
   (forme et illustration : `rendu/planche-deck.ts`, `rendu/planche-motifs.ts`) est la même image que dans le choix de
-  la planche : une planche de plus demande son motif.
+  la planche : une planche de plus demande son motif. Celles à découvrir (`jeu/collection.ts`) ont une illustration qui
+  couvre tout le dessous (`rendu/motifs/`) : dessins originaux, jamais un logo officiel ni un nom de skateur.
 - Joystick vers le haut en sortant tout droit d'une rampe : handplant (`src/jeu/handplant.ts`), tenu tant que le
   haut reste appuyé, avec une jauge d'équilibre comme le manual (stat Équilibre) ; un seul par saut.
 - Demi-lunes (`Constructeur.demiLune`) : les deux parois finissent à la verticale, on saute des deux côtés ;

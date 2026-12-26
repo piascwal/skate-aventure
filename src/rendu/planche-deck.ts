@@ -2,7 +2,7 @@
    la même image qu'on voit en grand dans le choix de la planche et, réduite, sur la planche qui tourne en jeu. */
 import { type Planche } from '../jeu/planches';
 import { type Couleurs, Pinceau, melange } from './pinceau';
-import { peintMotif } from './planche-motifs';
+import { couvreTout, peintMotif } from './planche-motifs';
 
 export const DECK = { l: 32, h: 120 };
 /** longueur de l'arrondi du nose et du tail : un peu plus que la demi-largeur, comme une vraie planche */
@@ -27,7 +27,7 @@ export function dessousDe(p: Planche): Couleurs {
   const d = new Pinceau(DECK.l, DECK.h);
   d.rect(p.dominante, 0, 0, DECK.l, DECK.h);
   peintMotif(d, p);
-  bouts(d, p);
+  if (!couvreTout(p)) bouts(d, p);
   const milieu = DECK.l / 2;
   const g = d.grille.map((c, k) => {
     const x = (k % DECK.l) + 0.5 - milieu;

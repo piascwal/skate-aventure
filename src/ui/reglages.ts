@@ -115,7 +115,7 @@ function ligneReinitialiser(s: Sauvegarde, ecran: HTMLElement): HTMLElement {
         'div',
         { class: 'panneau' },
         el('h2', { class: 'sous-titre' }, 'Repartir de zéro'),
-        el('div', {}, 'Effacés : histoire, défis, stats, planches et skate coins.'),
+        el('div', {}, 'Effacés : histoire, lieux ouverts, défis, stats, planches et skate coins.'),
         el('div', {}, 'Gardés : records et réglages.'),
         el(
           'div',

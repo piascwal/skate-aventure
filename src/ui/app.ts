@@ -248,7 +248,10 @@ export class App {
     if (premiere) this.solo.termine(this.session);
     this.montre(
       menuFin(
-        resultatDe(p, bilan(p), this.session.rang, this.solo.record),
+        {
+          ...resultatDe(p, bilan(p), this.session.rang, this.solo.record),
+          lieuOuvert: this.solo.lieuOuvert,
+        },
         () => this.solo.suite(),
         () => this.solo.rejoue(),
         () => this.quitte(),

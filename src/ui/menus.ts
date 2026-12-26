@@ -106,6 +106,8 @@ export interface Resultat {
   nomMeilleurCombo: string;
   total: number;
   record: boolean;
+  /** lieu ouvert par cette partie */
+  lieuOuvert?: string | null;
   /** contest : les notes du jury remplacent skate coins et temps */
   contest: Contest | null;
   /** missions réussies en tout, et pendant cette partie */
@@ -162,6 +164,7 @@ export function menuFin(
         el('h2', { class: 'sous-titre' }, r.niveau),
         el('div', { class: 'rang' }, r.rang),
         r.contest && tableauRivaux(r.contest, r.total),
+        !!r.lieuOuvert && el('div', { class: 'lieu-ouvert' }, el('small', {}, 'Nouveau lieu'), r.lieuOuvert),
       ),
       actions(lignes, { suivant, rejouer, quitter, boutique }, comboDe(r.nomMeilleurCombo, revoir)),
     ),

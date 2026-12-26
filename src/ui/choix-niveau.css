@@ -425,6 +425,121 @@
   outline: calc(var(--pixel) * 1.5) solid #ffffff;
 }
 
+/* --- Un lieu pas encore ouvert : en ombre, sous son cadenas --- */
+.ombre-lieu {
+  position: absolute;
+  inset: 0;
+  visibility: hidden;
+  background: #0d0818cc;
+}
+
+.ombre-lieu.noire {
+  visibility: visible;
+}
+
+.verrou {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: calc(var(--pixel) * 6);
+  color: var(--creme);
+  text-align: center;
+  animation: gonfle 0.4s ease-out;
+}
+
+.verrou p {
+  --n: 1.5;
+  margin: 0;
+}
+
+.verrou small {
+  opacity: 0.8;
+}
+
+.verrou .px {
+  justify-content: center;
+}
+
+.verrou .px-dessin {
+  --p: calc(var(--px, 3px) * 3);
+  color: var(--or);
+}
+
+.scene-lieu > .verrou .px-dessin {
+  --p: calc(var(--px, 3px) * 2);
+}
+
+.volet-defis > .verrou {
+  height: 100%;
+  padding: 0 max(12px, env(safe-area-inset-right)) 0 calc(var(--pixel) * 26);
+}
+
+.vue-lieu > .px-dessin {
+  --p: calc(var(--grand) * 1.25);
+  position: absolute;
+  top: calc((var(--pellicule) - var(--pixel) * 14) / 2 - var(--p) * 5.5);
+  left: calc(50% - var(--p) * 5.5);
+  color: #b9a8d0;
+}
+
+.vue-lieu.ferme .vignette-niveau {
+  filter: grayscale(1) brightness(0.28);
+}
+
+.vue-lieu.ferme .nom {
+  opacity: 0.75;
+}
+
+/* il vient de s'ouvrir : le cadenas tremble et saute, l'image s'allume */
+.vue-lieu.nouveau > .px-dessin {
+  color: var(--or);
+  animation: cadenas-saute 1.3s ease-in forwards;
+}
+
+.vue-lieu.nouveau .vignette-niveau {
+  animation: lieu-s-allume 1.5s ease-out;
+}
+
+@keyframes cadenas-saute {
+  0%,
+  25%,
+  45%,
+  65% {
+    transform: rotate(0);
+  }
+  15%,
+  35%,
+  55% {
+    transform: rotate(-16deg);
+  }
+  20%,
+  40%,
+  60% {
+    transform: rotate(16deg);
+  }
+  75% {
+    transform: translateY(-40%) scale(1.5);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(160%) rotate(70deg);
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+@keyframes lieu-s-allume {
+  0%,
+  58% {
+    filter: grayscale(1) brightness(0.28);
+  }
+  64% {
+    filter: brightness(3);
+  }
+}
+
 /* --- Le rideau : une grande bande en biais passe, et le décor a changé --- */
 .rideau {
   position: absolute;

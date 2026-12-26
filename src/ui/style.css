@@ -693,6 +693,24 @@ button {
   background: var(--or);
 }
 
+/* bilan : le lieu que cette partie vient d'ouvrir */
+.lieu-ouvert {
+  --ombre: transparent;
+  display: grid;
+  justify-items: center;
+  gap: calc(var(--pixel) * 3);
+  padding: calc(var(--pixel) * 4) calc(var(--pixel) * 6);
+  background: var(--or);
+  box-shadow: var(--pixel) var(--pixel) 0 var(--accent);
+  color: var(--encre);
+  transform: rotate(-1.5deg);
+  animation: gonfle 0.5s 0.4s ease-out backwards;
+}
+
+.lieu-ouvert .px {
+  justify-content: center;
+}
+
 /* bilan : Rejouer, Boutique et Menu tiennent sur une ligne, même sur un petit téléphone */
 .tableau.bilan ~ .rangee {
   flex-wrap: nowrap;

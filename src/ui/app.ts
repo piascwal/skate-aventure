@@ -207,12 +207,14 @@ export class App {
     if (this.etat !== 'jeu' && !depuisReglages) return;
     this.interface('pause', false, false);
     this.audio.suspend();
+    if (!this.multi) this.solo.encaisse(this.session);
     this.montre(
       menuPause(
         () => this.reprendre(),
         () => this.montre(this.reglages(() => this.pause(true))),
         () => this.quitte(),
         this.session.partie.missions,
+        this.multi ? null : () => this.solo.boutique(() => this.pause(true), { session: this.session }),
       ),
     );
   }
@@ -242,6 +244,7 @@ export class App {
         () => this.solo.rejoue(),
         () => this.quitte(),
         this.session.ralentiDisponible ? () => this.ralenti() : null,
+        () => this.solo.boutique(() => this.fin()),
       ),
     );
   }

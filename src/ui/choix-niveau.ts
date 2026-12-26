@@ -12,6 +12,8 @@ export interface ActionsChoix {
   montre: (niveau: Niveau) => void;
   jouer: (n: number) => void;
   vignette: (niveau: Niveau) => HTMLElement;
+  /** dans l'histoire ; en arcade, on vient d'en sortir */
+  boutique: (() => void) | null;
   retour: () => void;
 }
 
@@ -92,6 +94,7 @@ function detail(r: Resultats, m: Missions, n: Niveau, a: ActionsChoix): HTMLElem
       'div',
       { class: 'rangee' },
       bouton('Retour', a.retour),
+      a.boutique && bouton('Boutique', a.boutique),
       bouton('Jouer', () => a.jouer(n.numero), 'bouton principal'),
     ),
   );

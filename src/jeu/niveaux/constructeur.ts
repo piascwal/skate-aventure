@@ -18,7 +18,7 @@ import {
 } from './types';
 
 const DEGRE = Math.PI / 180;
-const HAUTEUR_ETOILES = 26;
+const HAUTEUR_JETONS = 26;
 /** abscisse de départ sur le premier tracé (il faut de la place pour l'intro à pied) */
 const DEPART = 150;
 /** table du jury : sa largeur, et de combien elle est posée vers le fond du sol (unités) */
@@ -185,47 +185,47 @@ export class Constructeur {
     return this.plateforme(x, this.yA(sol, x) - hauteur, longueur);
   }
 
-  /** Rangée d'étoiles à `hauteur` au-dessus du sol pris en x. */
-  etoilesAuDessus(sol: Trace, x: number, hauteur: number, n: number, ecart = 34): void {
-    this.etoilesLigne(x, this.yA(sol, x) - hauteur, n, ecart);
+  /** Rangée de skate coins à `hauteur` au-dessus du sol pris en x. */
+  jetonsAuDessus(sol: Trace, x: number, hauteur: number, n: number, ecart = 34): void {
+    this.jetonsLigne(x, this.yA(sol, x) - hauteur, n, ecart);
   }
 
-  /** Arc d'étoiles au-dessus d'un saut qui part de x. */
-  etoilesSaut(sol: Trace, x: number, n: number, largeur: number, hauteur: number): void {
-    this.etoilesArc(x, this.yA(sol, x) - 40, n, largeur, hauteur);
+  /** Arc de skate coins au-dessus d'un saut qui part de x. */
+  jetonsSaut(sol: Trace, x: number, n: number, largeur: number, hauteur: number): void {
+    this.jetonsArc(x, this.yA(sol, x) - 40, n, largeur, hauteur);
   }
 
-  etoile(x: number, y: number): void {
-    this.objets.push({ genre: 'etoile', x, y });
+  jeton(x: number, y: number): void {
+    this.objets.push({ genre: 'jeton', x, y });
   }
 
-  etoilesLigne(x: number, y: number, n: number, ecart = 30, montee = 0): void {
-    for (let i = 0; i < n; i++) this.etoile(x + i * ecart, y - i * montee);
+  jetonsLigne(x: number, y: number, n: number, ecart = 30, montee = 0): void {
+    for (let i = 0; i < n; i++) this.jeton(x + i * ecart, y - i * montee);
   }
 
-  /** Étoiles alignées juste au-dessus du sol, de x0 sur n étoiles. */
-  etoilesSol(t: Trace, x0: number, n: number, ecart = 34): void {
+  /** Skate coins alignés juste au-dessus du sol, de x0 sur n skate coins. */
+  jetonsSol(t: Trace, x0: number, n: number, ecart = 34): void {
     for (let i = 0; i < n; i++) {
       const p = pointA(t, this.sA(t, x0 + i * ecart));
-      this.etoile(p.x, p.y - HAUTEUR_ETOILES);
+      this.jeton(p.x, p.y - HAUTEUR_JETONS);
     }
   }
 
-  /** Étoiles en arc de parabole (au-dessus d'un saut). */
-  etoilesArc(x: number, y: number, n: number, largeur: number, hauteur: number): void {
+  /** Skate coins en arc de parabole (au-dessus d'un saut). */
+  jetonsArc(x: number, y: number, n: number, largeur: number, hauteur: number): void {
     for (let i = 0; i < n; i++) {
       const k = n === 1 ? 0.5 : i / (n - 1);
-      this.etoile(x + k * largeur, y - 4 * hauteur * k * (1 - k));
+      this.jeton(x + k * largeur, y - 4 * hauteur * k * (1 - k));
     }
   }
 
-  /** Étoiles le long d'un tracé, juste au-dessus (dans une boucle, elles suivent l'anneau). */
-  etoilesSur(t: Trace, s0: number, s1: number, n: number): void {
+  /** Skate coins le long d'un tracé, juste au-dessus (dans une boucle, ils suivent l'anneau). */
+  jetonsSur(t: Trace, s0: number, s1: number, n: number): void {
     for (let i = 0; i < n; i++) {
       const s = s0 + ((s1 - s0) * i) / Math.max(1, n - 1);
       const p = pointA(t, s);
       const nrm = normaleA(t, s);
-      this.etoile(p.x + nrm.x * HAUTEUR_ETOILES, p.y + nrm.y * HAUTEUR_ETOILES);
+      this.jeton(p.x + nrm.x * HAUTEUR_JETONS, p.y + nrm.y * HAUTEUR_JETONS);
     }
   }
 

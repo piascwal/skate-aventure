@@ -58,9 +58,9 @@ function plan(k: Constructeur): Plan {
 
 function depart(k: Constructeur, sol: Trace): void {
   k.public(sol, -230, 170);
-  k.etoilesSol(sol, 300, 5);
+  k.jetonsSol(sol, 300, 5);
   const s = k.sA(sol, 1100);
-  k.etoilesSur(sol, s, s + 700, 12);
+  k.jetonsSur(sol, s, s + 700, 12);
   k.balise(sol, 1300);
 }
 
@@ -77,7 +77,7 @@ function avenue(k: Constructeur, sol: Trace, x: number): void {
   k.embranche(sol, haut, x + 400);
   const f = t.position;
   k.rail(f.x - 1450, f.y - 46, 380, 0);
-  k.etoilesLigne(f.x - 1430, f.y - 92, 8, 44);
+  k.jetonsLigne(f.x - 1430, f.y - 92, 8, 44);
   k.pnj('skateur', haut, f.x - 800, f.x - 300);
   const x2 = f.x + 200;
   const suite = new Tortue(x2, f.y).droit(900).bosse(260, 40).droit(500);
@@ -85,10 +85,10 @@ function avenue(k: Constructeur, sol: Trace, x: number): void {
   suite.rejoint(xBas, k.yA(sol, xBas), 120);
   const haut2 = k.ajoute(suite, 'plateforme');
   k.relie(haut2, sol, haut2.longueur, k.sA(sol, xBas));
-  k.etoilesArc(f.x - 20, f.y - 30, 6, 240, 90);
+  k.jetonsArc(f.x - 20, f.y - 30, 6, 240, 90);
   k.gaps.push({ nom: 'LE TROU DE LA PASSERELLE', x0: f.x, x1: x2, vers: haut2.id, points: 700 });
   k.rail(x2 + 200, f.y - 50, 420, 10);
-  k.etoilesAuDessus(haut2, x2 + 1150, 40, 6, 40);
+  k.jetonsAuDessus(haut2, x2 + 1150, 40, 6, 40);
   k.public(sol, x + 5600, x + 6300);
   // entre l'avenue et le parvis : la voûte, la tête en bas au-dessus de la rue
   adosse(k, voute(k, tremplinDeVol(k, sol, X_VOUTE, 190, 56), 0.34, 380, 16));
@@ -100,7 +100,7 @@ function parvis(k: Constructeur, sol: Trace, haut: readonly Vec[]): void {
   const l = ESCALIER.largeur;
   haut.forEach((p, i) => {
     poseModule(k, MAIN_COURANTE, p.x - e.haut * l, p.y + ESCALIER.chute, l);
-    k.etoilesLigne(p.x - 60, p.y - 90, 6, 34, -12);
+    k.jetonsLigne(p.x - 60, p.y - 90, 6, 34, -12);
     k.gaps.push({
       nom: ['LES MARCHES DU PARVIS', 'LA DEUXIÈME VOLÉE', 'LE GRAND ESCALIER'][i] ?? '',
       x0: p.x,

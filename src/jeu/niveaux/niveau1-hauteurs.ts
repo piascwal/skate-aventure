@@ -19,7 +19,7 @@ const MURS_DU_PORT = [
 function toits(k: Constructeur, sol: Trace, haut: Trace, xFin: number): void {
   const debut = haut.points[0]!;
   poseModule(k, MURET, debut.x + 420, debut.y, 300);
-  k.etoilesLigne(debut.x + 440, debut.y - 80, 7, 40);
+  k.jetonsLigne(debut.x + 440, debut.y - 80, 7, 40);
   const t1 = murApres(k, sol, haut, {
     ecart: 200,
     chute: 90,
@@ -29,7 +29,7 @@ function toits(k: Constructeur, sol: Trace, haut: Trace, xFin: number): void {
   });
   const d1 = t1.points[0]!;
   k.rail(d1.x + 400, d1.y - 46, 420, 0);
-  k.etoilesLigne(d1.x + 420, d1.y - 96, 8, 44);
+  k.jetonsLigne(d1.x + 420, d1.y - 96, 8, 44);
   const t2 = murApres(k, sol, t1, { ecart: 230, chute: 0, largeur: 900, nom: 'LE GRAND ÉCART', points: 800 });
   const d2 = t2.points[0]!;
   k.rail(d2.x + 300, d2.y - 46, 360, 20);
@@ -40,10 +40,10 @@ function toits(k: Constructeur, sol: Trace, haut: Trace, xFin: number): void {
 export function tourDesGrues(k: Constructeur, sol: Trace, x: number, xFin: number): void {
   const haut = mursEnEscalier(k, sol, x, MURS_DU_PORT);
   toits(k, sol, haut, xFin);
-  k.etoilesLigne(x - 200, k.yA(sol, x) - 26, 5, 34);
+  k.jetonsLigne(x - 200, k.yA(sol, x) - 26, 5, 34);
   k.balise(sol, x - 300);
   k.public(sol, x - 700, x - 260);
-  k.etoilesSol(sol, x + 700, 8);
+  k.jetonsSol(sol, x + 700, 8);
   k.pnj('roller', sol, x + 1400, x + 1900);
   k.boost(sol, x + 2200);
   k.railSur(sol, x + 2600, 46, 380, 0);
@@ -59,7 +59,7 @@ export function barreMontante(
 ): void {
   const barre = k.rail(x, k.yA(sol, x), longueur, -montee, 0);
   k.embranche(sol, barre, x);
-  k.etoilesLigne(x + 40, k.yA(sol, x) - 50, Math.round(longueur / 50), 50, (montee * 50) / longueur);
+  k.jetonsLigne(x + 40, k.yA(sol, x) - 50, Math.round(longueur / 50), 50, (montee * 50) / longueur);
 }
 
 /** Le chantier naval : barres montantes, étage de la cale sèche, mur du bassin, puis deux murs à grimper. */
@@ -73,7 +73,7 @@ export function chantier(k: Constructeur, sol: Trace, x: number, xFin: number): 
   const etage = k.ajoute(cale, 'plateforme');
   k.embranche(sol, etage, x + 2200);
   k.rail(x + 2700, y0 - 246, 400, 0);
-  k.etoilesAuDessus(etage, x + 3400, 40, 6, 40);
+  k.jetonsAuDessus(etage, x + 3400, 40, 6, 40);
   const bassin = murApres(k, sol, etage, {
     ecart: 200,
     chute: 60,
@@ -83,7 +83,7 @@ export function chantier(k: Constructeur, sol: Trace, x: number, xFin: number): 
   });
   rampeVersLeQuai(k, sol, bassin, xFin);
   k.pnj('roller', sol, x + 2600, x + 3000);
-  k.etoilesSol(sol, x + 3100, 8);
+  k.jetonsSol(sol, x + 3100, 8);
   const haut = mursEnEscalier(k, sol, xFin + 500, [
     { montee: 200, largeur: 600 },
     { montee: 160, largeur: 700 },

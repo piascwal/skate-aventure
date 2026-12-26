@@ -14,7 +14,7 @@ function barresEnSerie(k: Constructeur, sol: Trace, x: number): void {
   for (let i = 0; i < 3; i++) {
     const xi = x + i * ECART_BARRES;
     k.railSur(sol, xi, 46 + i * 8, 320, i % 2 ? 16 : 0);
-    k.etoilesArc(xi + 320, k.yA(sol, xi + 320) - 80, 5, ECART_BARRES - 320, 70);
+    k.jetonsArc(xi + 320, k.yA(sol, xi + 320) - 80, 5, ECART_BARRES - 320, 70);
   }
 }
 
@@ -27,7 +27,7 @@ function cheminDuPhare(k: Constructeur, sol: Trace, x: number, xFin: number): vo
   ]);
   const d = haut.points[0]!;
   k.rail(d.x + 300, d.y - 46, 380, 0);
-  k.etoilesLigne(d.x + 320, d.y - 96, 7, 44);
+  k.jetonsLigne(d.x + 320, d.y - 96, 7, 44);
   const phare = murApres(k, sol, haut, {
     ecart: 240,
     chute: 80,
@@ -48,7 +48,7 @@ export function jetee(k: Constructeur, sol: Trace, x: number): void {
   adosse(k, boucleVolante(k, tremplinDeVol(k, sol, x + 4150, 150, 90), 0.34, 170));
   k.boost(sol, x + 2400);
   barreMontante(k, sol, x + 2600, 500, 160);
-  k.etoilesSol(sol, x + 4300, 6);
+  k.jetonsSol(sol, x + 4300, 6);
   cheminDuPhare(k, sol, x + 4900, x + 10000);
   k.pnj('trottinette', sol, x + 5200, x + 5600);
   k.pigeon(sol, x + 6100);

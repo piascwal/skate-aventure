@@ -1,15 +1,14 @@
-/* Dessin des objets du niveau : décors de la banque, étoiles, ressorts, boosters, balises, arrivée,
+/* Dessin des objets du niveau : décors de la banque, skate coins, ressorts, boosters, balises, arrivée,
    passants et pigeons. */
 import { dessineArche } from './arche';
 import { huitBits } from './huit-bits';
+import { dessineJeton } from './jeton';
 import { UNITE_PAR_PIXEL } from './pixels';
 import { type Decor } from '../jeu/niveaux/types';
 import { type Objets } from '../jeu/objets';
 import { type Ressources } from '../moteur/banque';
 import { type ImageRognee } from '../moteur/images';
 import { type Cadre, ECHELLE_BANQUE, repereMonde, visibleX } from './vue';
-
-const TAILLE_ETOILE = 20;
 
 /** Dessine une image rognée, posée sur (x, y) par le milieu de sa base, à la largeur voulue. */
 /** un gros pixel de MAT, en unités du monde (48 u de haut pour 41 pixels) : grille commune des sprites */
@@ -55,24 +54,12 @@ export function dessineDecors(c: Cadre, decors: readonly Decor[], res: Ressource
   repereMonde(c);
 }
 
-function etoile(
-  ctx: CanvasRenderingContext2D,
-  img: CanvasImageSource,
-  x: number,
-  y: number,
-  t: number,
-  k = 1,
-) {
-  const l = TAILLE_ETOILE * k * Math.max(0.15, Math.abs(Math.cos(t * 3 + x * 0.01)));
-  ctx.drawImage(img, x - l / 2, y - (TAILLE_ETOILE * k) / 2 + Math.sin(t * 4 + x) * 2, l, TAILLE_ETOILE * k);
-}
-
-function etoiles(c: Cadre, o: Objets, img: CanvasImageSource): void {
+function jetons(c: Cadre, o: Objets): void {
   const [x0, x1] = visibleX(c, 40);
-  for (const e of o.etoiles) if (!e.prise && e.x > x0 && e.x < x1) etoile(c.ctx, img, e.x, e.y, c.temps);
-  for (const e of o.perdues) {
+  for (const e of o.jetons) if (!e.pris && e.x > x0 && e.x < x1) dessineJeton(c.ctx, e.x, e.y, c.temps);
+  for (const e of o.perdus) {
     if (e.vie < 1 && Math.floor(e.vie * 12) % 2) continue;
-    etoile(c.ctx, img, e.x, e.y, c.temps * 3, 0.8);
+    dessineJeton(c.ctx, e.x, e.y, c.temps * 3, 0.8);
   }
 }
 
@@ -156,7 +143,6 @@ export function dessineObjets(
   c: Cadre,
   o: Objets,
   res: Ressources,
-  etoileDoree: CanvasImageSource | null,
   /** un run chronométré n'a pas de ligne d'arrivée */
   avecArrivee = true,
   /** un lieu qui a son arche (« <lieu>-arche », à sa taille d'illustration) la met à l'arrivée */
@@ -173,5 +159,5 @@ export function dessineObjets(
   balises(c, o, res);
   ressorts(c, o, res);
   passants(c, o, res);
-  if (etoileDoree) etoiles(c, o, etoileDoree);
+  jetons(c, o);
 }

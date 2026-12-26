@@ -28,7 +28,7 @@ const HAUTEUR_BARRE = 46;
 const DEGRE = Math.PI / 180;
 const ARC_LEVRE = RAYON_LEVRE * LEVRE * DEGRE;
 
-/** Vol à tricks depuis `de` : départ réglé, étoiles sur la trajectoire ; renvoie le point de chute. */
+/** Vol à tricks depuis `de` : départ réglé, skate coins sur la trajectoire ; renvoie le point de chute. */
 function volLibre(k: Constructeur, de: Piste, duree: number) {
   // d'une voûte, on finit le demi-tour ; d'une lèvre, on est déjà sur ses roues
   const renverse = de.cote === -1;
@@ -43,7 +43,7 @@ function volLibre(k: Constructeur, de: Piste, duree: number) {
   };
   for (let i = 1; i < 6; i++) {
     const e = vole(de, VITESSE_TRICK, (duree * i) / 6);
-    k.etoile(e.x, e.y - 40);
+    k.jeton(e.x, e.y - 40);
   }
   return vole(de, VITESSE_TRICK, duree);
 }
@@ -67,7 +67,7 @@ export function marche(k: Constructeur, de: Piste, duree: number, barre = 0): Pi
   const p = relance(k, t, 'SKY STEP', 400);
   if (barre) {
     k.railSur(p.trace, a.x + ENTREE_BARRE, HAUTEUR_BARRE, barre);
-    k.etoilesLigne(a.x + ENTREE_BARRE + 20, a.y - HAUTEUR_BARRE - 44, Math.floor(barre / 44), 44);
+    k.jetonsLigne(a.x + ENTREE_BARRE + 20, a.y - HAUTEUR_BARRE - 44, Math.floor(barre / 44), 44);
   }
   return p;
 }
@@ -83,7 +83,7 @@ export function serpent(k: Constructeur, de: Piste, duree: number, vagues: numbe
   }
   const p = relance(k, t.droit(80), 'SKY SNAKE', 300 + 200 * vagues);
   k.boost(p.trace, debut - 60);
-  k.etoilesSol(p.trace, debut, vagues * 8, 50);
+  k.jetonsSol(p.trace, debut, vagues * 8, 50);
   return p;
 }
 
@@ -100,13 +100,13 @@ export function jumelles(k: Constructeur, de: Piste, duree: number, rayon: numbe
   const p = relance(k, t.courbe(rayon, 360).droit(200), 'SKY TWIN', 1400);
   const lien = p.trace.longueur - ARC_LEVRE - 200 - 2 * Math.PI * rayon - 60;
   k.objets.push({ genre: 'boost', trace: p.trace.id, s: lien, sens: 1 });
-  k.etoilesSur(p.trace, 20, p.trace.longueur - 200, 24);
+  k.jetonsSur(p.trace, 20, p.trace.longueur - 200, 24);
   return p;
 }
 
 /** SKY ROCKET : un looping suspendu qui recrache vers le haut. `de` : un tremplin vertical. */
 export function fusee(k: Constructeur, de: Piste, duree: number, rayon: number): Piste {
   const p = relance(k, entreEnBoucle(k, de, duree, rayon).droit(160), 'SKY ROCKET', 1100, 56);
-  k.etoilesSur(p.trace, 20, p.trace.longueur - 200, 14);
+  k.jetonsSur(p.trace, 20, p.trace.longueur - 200, 14);
   return p;
 }

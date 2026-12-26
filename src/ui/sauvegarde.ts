@@ -1,5 +1,6 @@
 /* Ce que le joueur a gagné, gardé dans le navigateur. Deux modes séparés : l'histoire (où l'on en est, sans
    missions ni stats à gagner) et l'arcade, où chaque personnage a sa propre progression. */
+import { type Article, type Caisse, caisseVide, rayon } from '../jeu/boutique';
 import { type Acquis, acquisVide } from '../jeu/missions/types';
 import { paliersDuRang } from '../jeu/missions/liste';
 import { type Suivi } from '../jeu/missions/suivi';
@@ -22,7 +23,7 @@ export interface Progression extends Resultats {
   libres: number;
   /** missions réussies et points de stats trouvés, par niveau */
   acquis: Record<string, Acquis>;
-  /** planche choisie (vide : celle du personnage) */
+  /** planche choisie, dans les deux modes (vide : celle du personnage) */
   planche: string;
 }
 
@@ -30,6 +31,8 @@ export interface Sauvegarde {
   histoire: Resultats;
   /** par personnage */
   arcade: Record<string, Progression>;
+  /** la boutique, commune aux deux modes et aux deux personnages */
+  boutique: Caisse;
   /** ordre des niveaux avec lequel cette progression est rangée (voir `remetEnOrdre`) */
   parcours: number;
 }
@@ -93,6 +96,7 @@ export function chargeSauvegarde(): Sauvegarde {
   return {
     histoire: { records: { ...s.histoire?.records }, rangs: { ...s.histoire?.rangs } },
     arcade: Object.fromEntries(PERSOS.map((p) => [p.id, complete(s.arcade?.[p.id])])),
+    boutique: { ...caisseVide(), ...s.boutique },
     parcours: PARCOURS,
   };
 }
@@ -101,6 +105,14 @@ export const enregistreSauvegarde = (s: Sauvegarde): void => ecris(CLE, s);
 
 /** La progression d'un personnage en arcade. */
 export const progressionDe = (s: Sauvegarde, perso: string): Progression => s.arcade[persoDe(perso).id]!;
+
+/** Le mur de la boutique pour ce personnage. */
+export const articlesDe = (s: Sauvegarde, perso: string): Article[] =>
+  rayon(
+    persoDe(perso),
+    s.boutique,
+    Object.values(s.arcade).map((p) => p.acquis),
+  );
 
 /** Note un résultat : record et meilleur rang. Renvoie vrai pour un nouveau record. */
 export function noteResultat(r: Resultats, niveau: number, total: number, rang: Rang): boolean {
@@ -118,9 +130,10 @@ export const pointsRamasses = (p: Progression): number =>
 export const missionsReussies = (p: Progression): number =>
   Object.values(p.acquis).reduce((n, a) => n + a.missions.length, 0);
 
-/** L'histoire et l'arcade repartent de zéro pour tout le monde (les points sont à retrouver). Les records restent. */
+/** L'histoire et l'arcade repartent de zéro pour tout le monde (les points et les planches sont à retrouver). Les records restent. */
 export function reinitialise(s: Sauvegarde): void {
   s.histoire.rangs = {};
+  s.boutique = caisseVide();
   for (const [id, { records }] of Object.entries(s.arcade)) s.arcade[id] = { ...complete(), records };
   enregistreSauvegarde(s);
 }

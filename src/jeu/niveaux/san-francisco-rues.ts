@@ -23,7 +23,7 @@ export function cascade(k: Constructeur, avant: Trace): Trace {
   const v2 = voute(k, creux(k, v1, 0.42, 320, 50), 0.3, 400, 40);
   voute(k, creux(k, v2, 0.5, 340, 48), 0.3, 460, 24);
   k.railSur(sol, p.x + 2550, 50, 460, 60);
-  k.etoilesAuDessus(sol, p.x + 3600, 40, 8, 44);
+  k.jetonsAuDessus(sol, p.x + 3600, 40, 8, 44);
   k.decor('platane', sol, p.x + 1700);
   k.decor('voiture', sol, p.x + 4500);
   return sol;
@@ -40,8 +40,8 @@ export function dessusDeLaBaie(k: Constructeur, avant: Trace): Trace {
   k.balise(sol, p.x + 60);
   adosse(k, boucleVolante(k, tremplinDeVol(k, sol, p.x + 600, 170, 90), 0.36, 210));
   k.railSur(sol, p.x + 1900, 50, 420, 0);
-  k.etoilesAuDessus(sol, p.x + 1920, 90, 9, 44);
-  k.etoilesSol(sol, p.x + 3800, 20, 60);
+  k.jetonsAuDessus(sol, p.x + 1920, 90, 9, 44);
+  k.jetonsSol(sol, p.x + 3800, 20, 60);
   k.decor('lampadaire', sol, p.x + 1500);
   k.decor('platane', sol, p.x + 2700);
   return sol;

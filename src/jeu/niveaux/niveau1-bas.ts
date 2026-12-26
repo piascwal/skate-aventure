@@ -14,19 +14,19 @@ function piece(k: Constructeur, sol: Trace, x: number, p: Piece): void {
   const y = k.yA(sol, x);
   if (p === 'funbox') {
     moduleSur(k, sol, FUNBOX, x, 300);
-    k.etoilesArc(x + 20, y - 90, 7, 260, 50);
+    k.jetonsArc(x + 20, y - 90, 7, 260, 50);
   } else if (p === 'barre') {
     k.railSur(sol, x, 46, 340, 12);
-    k.etoilesAuDessus(sol, x + 20, 86, 7, 44);
+    k.jetonsAuDessus(sol, x + 20, 86, 7, 44);
   } else if (p === 'longue') {
     k.railSur(sol, x, 56, 560, 30);
-    k.etoilesAuDessus(sol, x + 20, 96, 11, 48);
+    k.jetonsAuDessus(sol, x + 20, 96, 11, 48);
   } else if (p === 'tremplin') {
     k.tremplin(sol, x, 70, 28);
-    k.etoilesArc(x + 80, y - 140, 6, 420, 120);
+    k.jetonsArc(x + 80, y - 140, 6, 420, 120);
   } else {
     poseModule(k, MURET, x, y, 300);
-    k.etoilesAuDessus(sol, x + 20, 90, 7, 40);
+    k.jetonsAuDessus(sol, x + 20, 90, 7, 40);
   }
 }
 

@@ -1,15 +1,15 @@
-/* Objets d'un niveau en cours de partie : étoiles, ressorts, boosters, balises, arrivée, passants, pigeons. */
+/* Objets d'un niveau en cours de partie : skate coins, ressorts, boosters, balises, arrivée, passants, pigeons. */
 import { type Trace, pointA } from './geometrie/trace';
 import { type GenrePnj, type Niveau } from './niveaux/types';
 
-export interface Etoile {
+export interface Jeton {
   x: number;
   y: number;
-  prise: boolean;
+  pris: boolean;
 }
 
-/** Étoile perdue après un choc : elle saute, tombe, et peut être rattrapée un moment. */
-export interface EtoilePerdue {
+/** Skate coin perdu après un choc : il saute, tombe, et peut être rattrapé un moment. */
+export interface JetonPerdu {
   x: number;
   y: number;
   vx: number;
@@ -68,8 +68,8 @@ export interface Pigeon {
 }
 
 export interface Objets {
-  etoiles: Etoile[];
-  perdues: EtoilePerdue[];
+  jetons: Jeton[];
+  perdus: JetonPerdu[];
   ressorts: Ressort[];
   boosts: Boost[];
   balises: Balise[];
@@ -82,8 +82,8 @@ const placeSur = (traces: readonly Trace[], trace: number, s: number) => pointA(
 
 export function creeObjets(n: Niveau): Objets {
   const o: Objets = {
-    etoiles: [],
-    perdues: [],
+    jetons: [],
+    perdus: [],
     ressorts: [],
     boosts: [],
     balises: [],
@@ -92,7 +92,7 @@ export function creeObjets(n: Niveau): Objets {
     arrivee: { x: n.xMax, y: 0 },
   };
   for (const d of n.objets) {
-    if (d.genre === 'etoile') o.etoiles.push({ x: d.x, y: d.y, prise: false });
+    if (d.genre === 'jeton') o.jetons.push({ x: d.x, y: d.y, pris: false });
     else if (d.genre === 'ressort') o.ressorts.push({ ...d, depuis: 99 });
     else if (d.genre === 'boost') o.boosts.push({ ...d, ...placeSur(n.traces, d.trace, d.s) });
     else if (d.genre === 'balise')
@@ -110,7 +110,7 @@ function creePnj(traces: readonly Trace[], genre: GenrePnj, trace: number, s0: n
 }
 
 const VITESSE_PNJ = 70;
-const GRAVITE_ETOILE = 700;
+const GRAVITE_JETON = 700;
 const ENVOL = { distance: 150, vitesse: 260 };
 
 export function majPnj(p: Pnj, traces: readonly Trace[], dt: number): void {
@@ -135,15 +135,15 @@ export function majPigeon(p: Pigeon, xSkateur: number, ySkateur: number, dt: num
   p.y += p.vy * dt;
 }
 
-export function majPerdue(e: EtoilePerdue, dt: number): void {
+export function majPerdu(e: JetonPerdu, dt: number): void {
   e.vie -= dt;
-  e.vy += GRAVITE_ETOILE * dt;
+  e.vy += GRAVITE_JETON * dt;
   e.x += e.vx * dt;
   e.y += e.vy * dt;
 }
 
-/** Éparpille `n` étoiles autour d'un point (après un choc). */
-export function eparpille(x: number, y: number, n: number): EtoilePerdue[] {
+/** Éparpille `n` skate coins autour d'un point (après un choc). */
+export function eparpille(x: number, y: number, n: number): JetonPerdu[] {
   return Array.from({ length: n }, (_, i) => {
     const a = -Math.PI / 2 + ((i % 2 ? 1 : -1) * (0.3 + i * 0.25)) / 2;
     const v = 260 + (i % 3) * 60;

@@ -27,14 +27,14 @@ const HAUTEUR_BARRE = 46;
 const RAYON = 130;
 const POINTS_TROU = 500;
 
-/** Pose les barres, boosters et étoiles d'une piste une fois tracée. */
+/** Pose les barres, boosters et skate coins d'une piste une fois tracée. */
 type Garniture = (t: Trace) => void;
 
 function barre(k: Constructeur, t: Tortue, longueur: number): void {
   const { x, y } = t.droit(ELAN_BARRE).position;
   if (k.lieu === 'plage') k.gardeCorps(x, y, longueur);
   else k.rail(x, y - HAUTEUR_BARRE, longueur);
-  k.etoilesLigne(x + 20, y - HAUTEUR_BARRE - 44, Math.floor(longueur / 44), 44);
+  k.jetonsLigne(x + 20, y - HAUTEUR_BARRE - 44, Math.floor(longueur / 44), 44);
   t.droit(longueur + SORTIE_BARRE);
 }
 
@@ -46,7 +46,7 @@ function trace(k: Constructeur, t: Tortue, m: Exclude<Morceau, { trou: number }>
   else if ('bosse' in m) t.bosse(m.bosse, m.haut);
   else if ('pente' in m) {
     t.rejoint(x + m.pente, y + m.chute, RAYON);
-    apres.push((piste) => k.etoilesSol(piste, x + 40, 5, (m.pente - 80) / 5));
+    apres.push((piste) => k.jetonsSol(piste, x + 40, 5, (m.pente - 80) / 5));
   } else {
     t.droit(40);
     apres.push((piste) => k.boost(piste, x + 20));
@@ -74,7 +74,7 @@ export function ligne(k: Constructeur, x: number, y: number, morceaux: readonly 
     }
     finit();
     const p = t.position;
-    k.etoilesArc(p.x - 10, p.y - 30, 5, m.trou + 40, 60);
+    k.jetonsArc(p.x - 10, p.y - 30, 5, m.trou + 40, 60);
     trou = { x: p.x, nom: m.nom ?? 'LE TROU' };
     t = new Tortue(p.x + m.trou, p.y + m.chute);
     apres = [];
@@ -90,13 +90,13 @@ export function pisteEnX(pistes: readonly Trace[], x: number): Trace {
   return p;
 }
 
-/** Rampe de la piste `de` en x jusqu'à la piste `vers` en xVers, avec ses étoiles. */
+/** Rampe de la piste `de` en x jusqu'à la piste `vers` en xVers, avec ses skate coins. */
 function rampe(k: Constructeur, de: Trace, x: number, vers: Trace, xVers: number): Trace {
   const t = new Tortue(x, k.yA(de, x)).rejoint(xVers, k.yA(vers, xVers), Math.min(RAYON, (xVers - x) / 5));
   const r = k.ajoute(t, 'plateforme');
   r.haute = true;
   k.relie(r, vers, r.longueur, k.sA(vers, xVers));
-  k.etoilesSur(r, r.longueur * 0.2, r.longueur * 0.85, 7);
+  k.jetonsSur(r, r.longueur * 0.2, r.longueur * 0.85, 7);
   return r;
 }
 

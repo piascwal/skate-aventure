@@ -1,15 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import { MAT } from '../src/jeu/persos';
-import { NIVEAUX } from '../src/jeu/niveaux';
-import { planchesDe } from '../src/jeu/missions/planches-trouvees';
+import { caisseVide, rayon } from '../src/jeu/boutique';
 import { DECK, dessousDe } from '../src/rendu/planche-deck';
 import { aSonMotif } from '../src/rendu/planche-motifs';
 
-const planches = planchesDe(
-  MAT,
-  {},
-  NIVEAUX.map((creer) => creer()),
-).map((c) => c.planche);
+const planches = rayon(MAT, caisseVide(), []).map((c) => c.planche);
 
 const canaux = (c: string) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
 const ecart = (a: string, b: string) => {

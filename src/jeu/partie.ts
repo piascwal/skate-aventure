@@ -16,7 +16,7 @@ import { type SuiviLooping, compteGap, compteLooping, gapFranchi, suitLooping } 
 import { interagit } from './interactions';
 import { comboPourMissions, majMissions, type Suivi } from './missions/suivi';
 import { type Niveau } from './niveaux/types';
-import { type Objets, creeObjets, majPerdue, majPigeon, majPnj } from './objets';
+import { type Objets, creeObjets, majPerdu, majPigeon, majPnj } from './objets';
 import { type Terrain } from './physique/corps';
 import { type Style } from './persos/types';
 import { TALENTS_NEUTRES, type Talents } from './progression';
@@ -32,7 +32,7 @@ export type Son =
   | 'trick'
   | 'banque'
   | 'chute'
-  | 'etoile'
+  | 'jeton'
   | 'ressort'
   | 'boost'
   | 'balise'
@@ -59,7 +59,7 @@ export interface Partie {
   objets: Objets;
   temps: number;
   score: number;
-  etoiles: number;
+  jetons: number;
   /** combos encaissés d'au moins deux figures */
   combos: number;
   meilleurCombo: number;
@@ -97,7 +97,7 @@ export function creePartie(niveau: Niveau, talents: Talents = TALENTS_NEUTRES, s
     objets: creeObjets(niveau),
     temps: 0,
     score: 0,
-    etoiles: 0,
+    jetons: 0,
     combos: 0,
     meilleurCombo: 0,
     nomMeilleurCombo: '',
@@ -202,8 +202,8 @@ function majObjets(p: Partie, dt: number): void {
   const c = p.skateur.corps;
   for (const pnj of p.objets.pnjs) majPnj(pnj, p.niveau.traces, dt);
   for (const pg of p.objets.pigeons) majPigeon(pg, c.x, c.y, dt);
-  for (const e of p.objets.perdues) majPerdue(e, dt);
-  p.objets.perdues = p.objets.perdues.filter((e) => e.vie > 0);
+  for (const e of p.objets.perdus) majPerdu(e, dt);
+  p.objets.perdus = p.objets.perdus.filter((e) => e.vie > 0);
   for (const r of p.objets.ressorts) r.depuis += dt;
   for (const m of p.messages) {
     m.vie -= dt;
@@ -328,14 +328,14 @@ export function majPartie(p: Partie, entree: EntreeJeu, dt: number): void {
   if (p.skateur.corps.y > p.niveau.yChute) repart(p);
 }
 
-/** Total de fin de niveau : score, étoiles et bonus de temps. */
-export function bilan(p: Partie): { score: number; etoiles: number; temps: number; total: number } {
+/** Total de fin de niveau : score, skate coins et bonus de temps. */
+export function bilan(p: Partie): { score: number; jetons: number; temps: number; total: number } {
   if (p.contest) {
     const score = Math.max(0, ...p.contest.scores);
-    return { score, etoiles: 0, temps: 0, total: meilleureNote(p.contest) };
+    return { score, jetons: 0, temps: 0, total: meilleureNote(p.contest) };
   }
-  const etoiles = p.etoiles * JEU.pointsEtoile;
+  const jetons = p.jetons * JEU.pointsJeton;
   const avance = p.niveau.chrono === undefined ? p.niveau.tempsReference - p.temps : 0;
   const temps = Math.max(0, Math.round(avance * JEU.bonusTempsParSeconde));
-  return { score: p.score, etoiles, temps, total: p.score + etoiles + temps };
+  return { score: p.score, jetons, temps, total: p.score + jetons + temps };
 }

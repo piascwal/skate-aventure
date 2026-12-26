@@ -74,7 +74,7 @@ function plansDe(p: Partie, v: Visuels): Plan[] {
         dessineAiguillages(c, roules);
         dessineDecors(c, n.decors, v.res, 'devant');
         const arrivee = n.chrono === undefined || n.boucle === true;
-        dessineObjets(c, p.objets, v.res, v.icones.get('etoile') ?? null, arrivee, n.lieu ?? n.ambiance);
+        dessineObjets(c, p.objets, v.res, arrivee, n.lieu ?? n.ambiance);
       },
     },
     { z: DEMI_PISTE + 0.6, peint: (c) => (n.scene ? undefined : terrain(c, devant)) },

@@ -83,7 +83,7 @@ const CHAPITRES: readonly ((r: Rang | null) => Chapitre)[] = [
       { qui: 'roro', anim: 'p8_repos', texte: 'MAT ! T’as vu l’affiche ? Le Grand Contest, à Montpellier !' },
       { qui: 'mat', anim: 'p8_surprise', texte: 'Le Grand Contest ? Moi ?', autres: { clem: 'p8_victoire' } },
       { qui: 'clem', anim: 'p8_repos', texte: 'Je filme tout. Montre-moi ce que tu sais faire.' },
-      { qui: 'roro', anim: 'p8_repos', texte: 'Commence par le port. Et ramasse les étoiles !' },
+      { qui: 'roro', anim: 'p8_repos', texte: 'Commence par le port. Et ramasse les skate coins !' },
       { qui: 'mat', anim: 'p8_fierte', texte: 'C’est parti.' },
     ],
   }),

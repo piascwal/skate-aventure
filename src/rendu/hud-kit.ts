@@ -9,6 +9,7 @@ import { type Prop } from '../moteur/banque';
 import { type ImageRognee } from '../moteur/images';
 import { enLignes } from './combo-ralenti';
 import { chrono } from './hud';
+import { dessineIconeJeton } from './jeton';
 import { echelleInterface } from './pixels';
 import { ecrisTexte, HAUTEUR_GLYPHE, LARGEUR_GLYPHE, largeurTexte } from './police';
 import { type Cadre } from './vue';
@@ -16,6 +17,9 @@ import { type Cadre } from './vue';
 const CREME = '#ffecb2';
 const ENCRE = '#1a1020';
 const ROUGE = '#c4343c';
+const OR = '#ffd84a';
+/** temps pendant lequel le compte des skate coins reste affiché (s) */
+const DUREE_COMPTEUR = 2.5;
 /** ordre des images dans la fiche du kit */
 const GRIP = 0;
 const AUTOCOLLANT = 1;
@@ -73,7 +77,21 @@ function score(c: Cadre, kit: Prop, p: Partie, k: number): number {
   const debut = contest && contest.regles.runs > 1 ? `RUN ${contest.run + 1}/${contest.regles.runs}  ` : '';
   const infos = debut + chrono(tempsAffiche(p));
   ecrisTexte(c.ctx, infos, m + 3 * k, m + t.h + 3 * k, k, CREME, 'gauche', ENCRE);
+  if (compteJetons(p.jetons, c.temps)) {
+    const x = m + 3 * k + largeurTexte(infos, k) + 8 * k;
+    const cote = 13 * k;
+    dessineIconeJeton(c.ctx, x, m + t.h + 3 * k - (cote - HAUTEUR_GLYPHE * k) / 2, cote);
+    ecrisTexte(c.ctx, String(p.jetons), x + cote + k, m + t.h + 3 * k, k, OR, 'gauche', ENCRE);
+  }
   return m + t.h + 3 * k + HAUTEUR_GLYPHE * k;
+}
+
+/** Les skate coins ramassés ne s'affichent que quand leur nombre vient de changer. */
+const compteur = { n: 0, depuis: -99 };
+
+function compteJetons(n: number, temps: number): boolean {
+  if (n !== compteur.n) Object.assign(compteur, { n, depuis: n ? temps : -99 });
+  return temps - compteur.depuis < DUREE_COMPTEUR;
 }
 
 /** Dernière figure ajoutée : l'autocollant retombe en rebondissant, le multiplicateur grossit. */

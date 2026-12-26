@@ -13,7 +13,7 @@ import { MAT } from '../jeu/persos';
 import { type Perso } from '../jeu/persos/types';
 import { type Partie, bilan, creePartie, majPartie } from '../jeu/partie';
 import { type Talents } from '../jeu/progression';
-import { numeroMouvement } from '../jeu/planches';
+import { type Planche, numeroMouvement } from '../jeu/planches';
 import { Enregistreur } from '../jeu/ralenti';
 import { PHYSIQUE } from '../jeu/reglages';
 import { type Rang, dureeIntro, poseArrivee, poseIntro, rangDe } from '../jeu/sequences';
@@ -90,7 +90,7 @@ export class Session {
   private figuresVues = 0;
 
   readonly vitrine: boolean;
-  private readonly depart: Perso;
+  private depart: Perso;
   readonly filmeur: Filmeur | null;
   /** en duo : les moves à deux à l'écran (peinture, nom, coup de zoom, ralenti) */
   private readonly move: EcranMove | null;
@@ -121,6 +121,15 @@ export class Session {
   /** Le rider que l'on joue (en duo, il change à chaque relais). */
   get perso(): Perso {
     return this.partie.duo?.actif ?? this.depart;
+  }
+
+  /** Une autre planche sous les pieds du rider choisi (boutique ouverte pendant la pause). */
+  changePlanche(planche: Planche): void {
+    const { duo } = this.partie;
+    const { id } = this.depart;
+    this.depart = { ...this.depart, planche };
+    if (duo?.actif.id === id) duo.actif = { ...duo.actif, planche };
+    else if (duo?.autre.id === id) duo.autre = { ...duo.autre, planche };
   }
 
   /** En duo : celui qui peut prendre le relais maintenant. */

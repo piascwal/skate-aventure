@@ -51,14 +51,14 @@ function megaRampe(k: Constructeur): { tour: Trace; quarter: Trace } {
   const sol = k.ajoute(t, 'sol');
   k.tremplin(sol, xTremplin - 140, 140, 34);
   k.gaps.push({ nom: 'LE MÉGA GAP', x0: xTremplin, x1: xTremplin + 700, vers: sol.id, points: 1500 });
-  k.etoilesArc(xTremplin, TABLE - 140, 9, 720, 260);
-  k.etoilesSol(sol, -400, 6);
+  k.jetonsArc(xTremplin, TABLE - 140, 9, 720, 260);
+  k.jetonsSol(sol, -400, 6);
   k.boost(sol, bout(sol).x - 500);
   const p = bout(sol);
   const q = new Tortue(p.x, p.y).courbeVers(RAYON_QUARTER, -90).droit(-DECK - RAYON_QUARTER);
   const quarter = k.ajoute(q, 'module');
   k.relie(sol, quarter);
-  k.etoilesLigne(bout(quarter).x - 10, DECK - 120, 4, 0, 50);
+  k.jetonsLigne(bout(quarter).x - 10, DECK - 120, 4, 0, 50);
   k.public(sol, xTremplin + 1400, bout(sol).x - 100);
   k.decor('enceinte-34', sol, 200, { profondeur: 0.7 });
   k.decor('fise-portique', sol, -330, { largeur: 149 });
@@ -94,7 +94,7 @@ function marches(
     y: haut.y - RECUL_ESCALIER + hauteur,
   });
   k.rail(haut.x + 20, haut.y - 46, longueur - 40, chute);
-  k.etoilesLigne(haut.x + 30, haut.y - 90, 6, (longueur - 60) / 5, -chute / 5);
+  k.jetonsLigne(haut.x + 30, haut.y - 90, 6, (longueur - 60) / 5, -chute / 5);
   k.gaps.push({ nom, x0: haut.x, x1: haut.x + longueur + 20, vers: -1, points });
 }
 
@@ -116,9 +116,9 @@ function street(k: Constructeur, quarter: Trace): void {
   deck.liens.push({ s: 0, sens: -1, vers: quarter.id, sVers: quarter.longueur });
   for (const g of k.gaps) if (g.vers === -1) g.vers = deck.id;
   k.railSur(deck, xFunbox + 200, 40, 300).habillage = 'muret';
-  k.etoilesAuDessus(deck, xFunbox + 220, 120, 7, 40);
+  k.jetonsAuDessus(deck, xFunbox + 220, 120, 7, 40);
   k.railSur(deck, xHubba + 100, 50, 480, 60);
-  k.etoilesAuDessus(deck, xHubba + 120, 90, 9, 50);
+  k.jetonsAuDessus(deck, xHubba + 120, 90, 9, 50);
   k.balise(deck, p.x + 300);
   // pas de public devant les deux escaliers : on voit leurs marches
   k.public(deck, p.x + 100, p.x + 590);
@@ -132,7 +132,7 @@ function street(k: Constructeur, quarter: Trace): void {
 /** Le bowl, le spine et l'arrivée sous l'arche. */
 function final(k: Constructeur, avant: Trace): void {
   const { lip } = k.demiLune(avant, 220, 200, 360);
-  k.etoilesLigne(lip.x + 20, lip.y - 170, 5, 34);
+  k.jetonsLigne(lip.x + 20, lip.y - 170, 5, 34);
   const t = new Tortue(lip.x, lip.y)
     .droit(900)
     .bosse(400, 120, 130)
@@ -141,10 +141,10 @@ function final(k: Constructeur, avant: Trace): void {
   t.droit(2400);
   const sol = k.ajoute(t, 'sol');
   k.gaps.push({ nom: 'LE TRANSFERT DU SPINE', x0: lip.x + 920, x1: lip.x + 1280, vers: sol.id, points: 600 });
-  k.etoilesArc(lip.x + 900, lip.y - 160, 6, 400, 80);
+  k.jetonsArc(lip.x + 900, lip.y - 160, 6, 400, 80);
   bouquetDuFise(k, sol, xKicker - LONGUEUR_BOUQUET - 200);
   k.tremplin(sol, xKicker, 100, 30);
-  k.etoilesSaut(sol, xKicker + 100, 8, 460, 160);
+  k.jetonsSaut(sol, xKicker + 100, 8, 460, 160);
   k.public(sol, lip.x + 100, bout(sol).x - 200);
   k.decor('buvette', sol, xKicker + 1300, { profondeur: 0.6 });
   k.arrivee(sol, xKicker + 1000);

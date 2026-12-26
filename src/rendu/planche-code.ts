@@ -74,22 +74,8 @@ export function dessinePlancheSeule(
   ctx.drawImage(grilleCanvas(p, 'treflip', etape), Math.round(x - l / 2), Math.round(y - l / 2), l, l);
 }
 
-/** Planche entière vue de dessous (choix de la planche) : debout en grand, ou couchée dans sa case ; `cachee` :
-    seulement son ombre. */
-export function plancheAuMur(p: Planche, sens: 'debout' | 'couchee', cachee = false): HTMLCanvasElement {
-  let canvas = toileDe(plancheDebout(p), DEBOUT.l);
-  if (sens === 'couchee') {
-    const debout = canvas;
-    canvas = document.createElement('canvas');
-    canvas.width = DEBOUT.h;
-    canvas.height = DEBOUT.l;
-    const ctx = canvas.getContext('2d');
-    ctx?.rotate(-Math.PI / 2);
-    ctx?.drawImage(debout, -DEBOUT.l, 0);
-  }
-  canvas.className = `vignette-planche ${sens}${cachee ? ' cachee' : ''}`;
-  return canvas;
-}
+/** Planche entière vue de dessous, debout, comme au mur de la boutique. */
+export const plancheAuMur = (p: Planche): HTMLCanvasElement => toileDe(plancheDebout(p), DEBOUT.l);
 
 /** des roues au centre de la grille (unités) */
 const SOUS_LE_CENTRE = 4;

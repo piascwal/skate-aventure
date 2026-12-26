@@ -147,11 +147,11 @@ export const TRICKS = {
 export const JEU = {
   /** freinage après la ligne d'arrivée (part de la vitesse perdue par seconde) */
   freinArrivee: 2.2,
-  pointsEtoile: 10,
+  pointsJeton: 10,
   invincibilite: 2,
-  etoilesPerduesMax: 20,
+  jetonsPerdusMax: 20,
   dureeChute: 1.1,
-  rayonEtoile: 9,
+  rayonJeton: 9,
   rayonRessort: 18,
   vitesseRessort: 820,
   /** vitesse minimale pour se mettre en boule (accroupi) */
@@ -184,7 +184,7 @@ export const JEU = {
   /** jauge pleine : le public reste en feu ce temps-là (figures spéciales débloquées) */
   dureeFeu: 8,
   /** jauge après le feu */
-  /** étoile ramassée pendant un contest : part de la jauge du public */
-  ferveurEtoile: 0.03,
+  /** skate coin ramassé pendant un contest : part de la jauge du public */
+  ferveurJeton: 0.03,
   ferveurApresFeu: 0.5,
 } as const;

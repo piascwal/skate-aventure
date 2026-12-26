@@ -11,10 +11,11 @@ import {
   chargeSauvegarde,
   noteMissions,
   noteResultat,
+  articlesDe,
   progressionDe,
   reinitialise,
 } from '../src/ui/sauvegarde';
-import { planchesDe, surSaPlanche } from '../src/jeu/missions/planches-trouvees';
+import { surSaPlanche } from '../src/jeu/boutique';
 import { MAT, PERSOS } from '../src/jeu/persos';
 import { niveauAJouer } from '../src/jeu/suite';
 import { GRABS } from '../src/jeu/tricks/catalogue';
@@ -206,15 +207,15 @@ describe('missions : progression', () => {
     const suivi = partie(3).missions!;
     suivi.faites.add('planche');
     noteMissions(progressionDe(s, 'mar-1'), 3, suivi);
-    const niveaux = NIVEAUX.map((creer) => creer());
     for (const perso of PERSOS) {
-      const choix = planchesDe(perso, progressionDe(s, perso.id).acquis, niveaux);
-      expect(choix[0]).toEqual({ planche: perso.planche, cachee: null });
-      expect(new Set(choix.map((c) => c.planche.id)).size).toBe(choix.length);
+      const mur = articlesDe(s, perso.id);
+      expect(mur[0]).toMatchObject({ planche: perso.planche, aToi: true, lieu: null });
+      expect(new Set(mur.map((a) => a.planche.id)).size).toBe(mur.length);
       const metro = FICHES.BARCELONE!.planche.modele;
-      const trouvee = perso.id === 'mar-1';
-      expect(choix.find((c) => c.planche.id === metro.id)?.cachee).toBe(trouvee ? null : 'BARCELONE');
-      expect(surSaPlanche(perso, metro.id, choix).planche).toBe(trouvee ? metro : perso.planche);
+      expect(mur.find((a) => a.planche.id === metro.id)).toMatchObject({ aToi: true, lieu: null });
+      expect(surSaPlanche(perso, metro.id, mur).planche).toBe(metro);
+      expect(surSaPlanche(perso, 'neon', mur).planche).toBe(perso.planche);
+      expect(mur.find((a) => a.planche.id === 'neon')).toMatchObject({ aToi: false, lieu: 'HANGAR 13' });
     }
   });
 

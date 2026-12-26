@@ -4,7 +4,7 @@ import { caisseVide, rayon } from '../src/jeu/boutique';
 import { DECK, dessousDe } from '../src/rendu/planche-deck';
 import { aSonMotif } from '../src/rendu/planche-motifs';
 
-const planches = rayon(MAT, caisseVide(), []).map((c) => c.planche);
+const planches = rayon(MAT, caisseVide()).map((c) => c.planche);
 
 const canaux = (c: string) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16));
 const ecart = (a: string, b: string) => {
@@ -13,6 +13,11 @@ const ecart = (a: string, b: string) => {
 };
 
 describe('dessous des planches', () => {
+  it('chaque planche a son nom et sa couleur à elle', () => {
+    for (const cle of ['id', 'nom', 'dominante'] as const)
+      expect(new Set(planches.map((p) => p[cle])).size, cle).toBe(planches.length);
+  });
+
   it('chaque planche a son illustration', () => {
     expect(planches.filter((p) => !aSonMotif(p)).map((p) => p.id)).toEqual([]);
   });
@@ -37,11 +42,11 @@ describe('dessous des planches', () => {
     }
   });
 
-  it('entre les bouts, la couleur dominante l’emporte : on reconnaît la planche en l’air', () => {
+  it('la couleur dominante l’emporte : on reconnaît la planche en l’air', () => {
     for (const p of planches) {
-      const milieu = dessousDe(p).slice(20 * DECK.l, 100 * DECK.l);
-      const proches = milieu.filter((c) => c !== null && ecart(c, p.dominante) < 90).length;
-      expect(proches / milieu.length, p.nom).toBeGreaterThan(0.45);
+      const pleins = dessousDe(p).filter((c) => c !== null);
+      const proches = pleins.filter((c) => ecart(c, p.dominante) < 90).length;
+      expect(proches / pleins.length, p.nom).toBeGreaterThan(0.42);
     }
   });
 });

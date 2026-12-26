@@ -10,7 +10,7 @@ const DUREE = 0.38;
 /** un glissé d'un bord à l'autre de l'écran fait cette rotation (radians) */
 const PORTEE = TOUR * 1.4;
 const BASCULE_MAX = 0.95;
-/** tours par seconde, seule ; et juste après un achat */
+/** tours par seconde, seule ; et quand on la découvre */
 const LENTE = 0.09;
 const LANCEE = 2.2;
 const FREIN = 2.2;
@@ -28,7 +28,7 @@ export class PriseEnMain {
     place: Rect,
     private readonly zone: HTMLElement,
   ) {
-    this.main = { article, place, progres: 0, tour: 0, bascule: 0 };
+    this.main = { article, place, progres: 0, tour: 0, bascule: 0, ombre: !article.aToi || article.nouvelle };
     const { signal } = this.fin;
     zone.addEventListener('pointerdown', (e) => this.prend(e), { signal });
     zone.addEventListener('pointermove', (e) => this.glisse(e), { signal });
@@ -66,7 +66,7 @@ export class PriseEnMain {
     this.main.place = place;
   }
 
-  /** Un grand coup de rotation, quand elle est à nous. */
+  /** Un grand coup de rotation, quand on la découvre. */
   lance(): void {
     this.vitesse = LANCEE * TOUR;
   }

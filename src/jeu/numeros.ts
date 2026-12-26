@@ -36,11 +36,16 @@ export const ATTENTE: Numero = enBoucle(
   { anim: 'p8_regard_joueur', duree: 1.5 },
 );
 
-/** Histoire : celui qu'on ne joue pas sort la caméra. */
-export const FILMEUR: Numero = enBoucle({ anim: 'p8_sk_filme_attend', duree: 2 });
-
-/** Arcade : celui qu'on ne joue pas regarde ailleurs. */
-export const DE_COTE: Numero = enBoucle({ anim: 'p8_regarde_autour', duree: 2 });
+/** Celui qu'on ne joue pas sort la caméra, vise, et s'emballe de temps en temps : c'est lui qui filmera. */
+export const FILMEUR: Numero = {
+  passages: [
+    { anim: 'p8_sk_filme_bas', duree: 0.45 },
+    { anim: 'p8_sk_filme_attend', duree: 0.8 },
+    { anim: 'p8_sk_filme_content', duree: 1.2 },
+    { anim: 'p8_sk_filme_attend', duree: 2 },
+  ],
+  reprise: 2,
+};
 
 const ROULE = 90;
 

@@ -63,7 +63,8 @@ un joystick (flèches, stick ou joystick tactile) et trois boutons : Saut, Trick
   planche (`src/jeu/planches.ts`, dessin `rendu/planche-pixels.ts` et `rendu/planche-code.ts`) est un petit
   modèle en volume posé sur la grille de pixels du tampon, avec une couleur dominante par planche. Son dessous
   (forme et illustration : `rendu/planche-deck.ts`, `rendu/planche-motifs.ts`) est la même image que dans le choix de
-  la planche : une planche de plus demande son motif.
+  la planche : une planche de plus demande son motif. Celles à découvrir (`jeu/collection.ts`) ont une illustration qui
+  couvre tout le dessous (`rendu/motifs/`) : dessins originaux, jamais un logo officiel ni un nom de skateur.
 - Joystick vers le haut en sortant tout droit d'une rampe : handplant (`src/jeu/handplant.ts`), tenu tant que le
   haut reste appuyé, avec une jauge d'équilibre comme le manual (stat Équilibre) ; un seul par saut.
 - Demi-lunes (`Constructeur.demiLune`) : les deux parois finissent à la verticale, on saute des deux côtés ;
@@ -234,17 +235,20 @@ solo sur une scène trop petite (`duoPossible`) :
 
 ### La boutique et les skate coins
 
-- **Skate coins** (`rendu/jeton.ts`) : la monnaie, des mini planches dorées qui flottent et tournent dans les niveaux (100 à
+- **Skate coins** (`rendu/jeton.ts`) : des mini planches dorées qui flottent et tournent dans les niveaux (100 à
   200 pour une simple traversée, bien plus en cherchant les lignes hautes). Ils donnent aussi des points et, au hangar,
-  chauffent le public. Un choc en fait perdre 20 au plus, qu'on peut rattraper. En solo, ils vont dans le porte-monnaie à
-  la pause et à la fin (`JeuSolo.encaisse`). Leur compte n'apparaît à l'écran que quand il change.
-- **Règles** (`jeu/boutique.ts`, testées) : prix, achat, remboursement. Porte-monnaie et planches sont communs à MAT et MAR-1,
-  en histoire comme en arcade ; chacun garde la planche qu'il a choisie. Une planche cachée dans un niveau est aussi à
-  vendre : la trouver la donne, et la rembourse si on l'avait achetée. Une planche de plus : son prix dans `PRIX`.
+  chauffent le public. Un choc en fait perdre 20 au plus, qu'on peut rattraper. En solo, ils s'ajoutent à un total qui ne
+  baisse jamais, à la pause et à la fin (`JeuSolo.encaisse`). Leur compte n'apparaît à l'écran que quand il change.
+- **Règles** (`jeu/boutique.ts`, testées) : rien ne s'achète, tout se débloque. On commence avec la planche de son personnage ;
+  les autres sont en ombre. Chacune demande un total de skate coins (`seuilDe` : 100, 250, 450, 700, 1000, puis 300 de plus à
+  chaque fois), sauf les prix de contest (`PRIX_DE_CONTEST`), pour qui y finit premier, en histoire ou en arcade. Trouver la
+  planche cachée d'un niveau la débloque aussi. Tout est commun à MAT et MAR-1 ; chacun garde la planche qu'il a choisie. Une
+  planche débloquée le reste, même si les seuils changent. Une planche de plus : dans `jeu/collection.ts`, avec son motif.
 - **L'écran** (`ui/boutique.ts`, dessin `rendu/boutique*.ts`) : après le choix du personnage en arcade ; ailleurs par un bouton
-  « Boutique » (pause, bilan, choix du niveau de l'histoire). Changer de planche pendant la pause vaut tout de suite. Tout se
-  dessine dans une toile à pixels entiers (`boutique-plan.ts` place les dix planches sur tous les écrans), avec des boutons
-  invisibles par-dessus. La planche prise en main est un vrai volume (`rendu/planche-volume.ts`), qu'on tourne du doigt.
+  « Boutique » (pause, bilan, choix du niveau de l'histoire), qui annonce les planches à dévoiler. Le mur défile par pages de
+  dix (`boutique-plan.ts`) : une vraie zone qui défile, invisible, avec des boutons, et la toile à pixels entiers la suit. Une
+  planche débloquée se dévoile quand on la touche. « Rouler avec » la choisit et mène au niveau ; en pause, « Reprendre avec »
+  continue la partie. La planche prise en main est un vrai volume (`rendu/planche-volume.ts`), qu'on tourne du doigt.
 - La planche choisie se voit dans les figures et le ralenti ; en roulant, elle est peinte dans l'image du personnage.
 - Images de la banque : `boutique-fond` (`rendu/boutique-decor.ts` ajoute des lattes ou coupe le plafond pour poser l'étagère à
   la bonne hauteur) et `skate-coin` (huit étapes d'un tour, `moteur/reduction.ts` les met à la taille voulue).
@@ -287,7 +291,7 @@ c'est la liste courte (`ui/liste-missions.ts`). Deux réglages distincts (`Prefe
 ### Choisir son personnage, et ses stats
 
 `ui/choix-rider.ts` (histoire et arcade) : personne n'est choisi d'avance ; toucher un personnage le met en avant (il fait un
-kickflip, l'autre passe dans l'ombre, ou sort la caméra en histoire), et « C'est parti » lance. `ui/progres.ts` : les
+kickflip, l'autre sort la caméra et le filme, dans les deux modes), et « C'est parti » lance. `ui/progres.ts` : les
 stats, où le personnage montre l'effet de celle qu'on touche. Les deux dessinent sur `ui/toile-plateaux.ts` (la grande
 diagonale) des `rendu/plateau.ts` (le lieu d'un personnage, son nom, lui) ; ce qu'il joue est écrit dans `jeu/numeros.ts`.
 Un personnage de plus : son lieu dans `LIEUX` de `rendu/plateau.ts`.

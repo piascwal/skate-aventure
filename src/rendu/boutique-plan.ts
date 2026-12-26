@@ -1,4 +1,5 @@
-/* Où tout se place dans la boutique, selon l'écran : une rangée de dix planches en paysage, deux rangées de cinq debout.
+/* Où tout se place dans la boutique, selon l'écran : le mur défile par pages de dix planches, une rangée en paysage, deux
+   rangées de cinq debout.
    En pixels de la boutique (un pixel vaut `taille` pixels de l'écran, toujours un nombre entier). Calcul pur. */
 import { DEBOUT } from './planche-deck';
 
@@ -17,7 +18,7 @@ export interface PlanBoutique {
   debout: boolean;
   /** milieu de l'enseigne */
   enseigne: number;
-  /** une place par planche, étiquette comprise */
+  /** les places d'une page, étiquette comprise */
   places: Rect[];
   /** dessus de l'étagère, et du parquet */
   etagere: number;
@@ -26,6 +27,9 @@ export interface PlanBoutique {
   vitrine: { x: number; y: number; echelle: number };
 }
 
+/** planches sur une page du mur */
+export const PAR_PAGE = 10;
+export const pagesPour = (n: number): number => Math.max(1, Math.ceil(n / PAR_PAGE));
 /** place minimale d'une planche, et marge des côtés (l'encoche du téléphone) */
 const PAS = 48;
 const COTE = 0.055;
@@ -40,10 +44,10 @@ const LONGUEUR_PLANCHE = 30;
 const tailleDuPixel = (l: number, h: number, colonnes: number, hauteur: number): number =>
   Math.max(1, Math.floor(Math.min((l * (1 - 2 * COTE)) / (colonnes * PAS), h / hauteur)));
 
-export function planBoutique(ecranL: number, ecranH: number, n: number): PlanBoutique {
+export function planBoutique(ecranL: number, ecranH: number): PlanBoutique {
   const debout = ecranH > ecranL;
-  const colonnes = debout ? Math.ceil(n / 2) : n;
-  const rangees = Math.ceil(n / colonnes);
+  const rangees = debout ? 2 : 1;
+  const colonnes = PAR_PAGE / rangees;
   const m = debout ? MARGES.debout : MARGES.couche;
   const taille = tailleDuPixel(ecranL, ecranH, colonnes, m.haut + m.bas + rangees * (HAUT_PLACE + 4));
   const largeur = Math.ceil(ecranL / taille);
@@ -54,7 +58,7 @@ export function planBoutique(ecranL: number, ecranH: number, n: number): PlanBou
   const haut = m.haut + (libre - ecart * (rangees - 1)) * 0.4;
   const marge = Math.max(largeur * COTE, (largeur - colonnes * PAS * 1.5) / 2);
   const pas = (largeur - 2 * marge) / colonnes;
-  const places = Array.from({ length: n }, (_, i) => ({
+  const places = Array.from({ length: PAR_PAGE }, (_, i) => ({
     x: Math.round(marge + (i % colonnes) * pas),
     y: Math.round(haut + Math.floor(i / colonnes) * (HAUT_PLACE + ecart)),
     l: Math.floor(pas),
@@ -75,4 +79,10 @@ export function planBoutique(ecranL: number, ecranH: number, n: number): PlanBou
       ? { x: largeur / 2, y: hauteur * 0.35, echelle: (hauteur * 0.46) / LONGUEUR_PLANCHE }
       : { x: largeur * 0.33, y: hauteur / 2, echelle: (hauteur * 0.84) / LONGUEUR_PLANCHE },
   };
+}
+
+/** La place de la i-ème planche ; `defile` : de combien le mur a glissé vers la gauche. */
+export function placeDe(p: PlanBoutique, i: number, defile = 0): Rect {
+  const place = p.places[i % PAR_PAGE]!;
+  return { ...place, x: place.x + Math.floor(i / PAR_PAGE) * p.largeur - defile };
 }

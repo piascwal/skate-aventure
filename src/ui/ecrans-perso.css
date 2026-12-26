@@ -71,6 +71,27 @@
   background: #1a1020d0;
 }
 
+/* le voyant rouge de la caméra */
+.ligne-perso.filme {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--pixel) * 5);
+}
+
+.ligne-perso.filme > i {
+  width: calc(var(--pixel) * 6);
+  height: calc(var(--pixel) * 6);
+  border-radius: 50%;
+  background: var(--accent);
+  animation: voyant 1s steps(2, jump-none) infinite;
+}
+
+@keyframes voyant {
+  to {
+    opacity: 0.15;
+  }
+}
+
 .go-perso {
   position: absolute;
   bottom: max(10px, env(safe-area-inset-bottom));

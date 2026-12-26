@@ -4,9 +4,6 @@ import { NIVEAUX } from '../jeu/niveaux';
 import { type Niveau } from '../jeu/niveaux/types';
 import { type Son, bilan } from '../jeu/partie';
 import { persoDe } from '../jeu/persos';
-import { ficheDe } from '../jeu/missions/liste';
-import { rembourse } from '../jeu/boutique';
-import { annonce } from '../jeu/missions/suivi';
 import { type Rang } from '../jeu/sequences';
 import { niveauAJouer } from '../jeu/suite';
 import { type Visuels } from '../rendu/scene';
@@ -22,9 +19,11 @@ import {
   type Resultats,
   type Sauvegarde,
   articlesDe,
+  debloqueTout,
   enregistreSauvegarde,
   noteMissions,
   noteResultat,
+  nouveautes,
   progressionDe,
 } from './sauvegarde';
 import { type OptionsSession, type Session } from './session';
@@ -63,7 +62,7 @@ export class JeuSolo {
   private mode: 'histoire' | 'arcade' = 'histoire';
   private numero = 1;
   private resultat: ResultatSolo | null = null;
-  /** skate coins de la partie en cours déjà mis dans le porte-monnaie */
+  /** skate coins de la partie en cours déjà comptés dans le total */
   private encaisses = 0;
 
   constructor(private readonly s: SceneSolo) {}
@@ -100,13 +99,17 @@ export class JeuSolo {
       suite: {
         libres: this.perso.libres,
         stats: () => this.stats(0, () => this.avantDeJouer()),
-        jouer: () => this.niveaux(null),
       },
+      roule: { texte: 'Rouler avec', action: () => this.niveaux(null) },
     });
   }
 
-  /** La boutique, pour le personnage que l'on joue ; `session` : la partie en pause, où la planche change tout de suite. */
-  boutique(retour: () => void, plus: Pick<ActionsBoutique, 'suite'> & { session?: Session } = {}): void {
+  /** La boutique, pour le personnage que l'on joue. `session` : la partie en pause, où la planche change tout de suite ;
+      `roule` : où l'on va une planche choisie (sinon, là d'où l'on vient). */
+  boutique(
+    retour: () => void,
+    plus: Partial<Pick<ActionsBoutique, 'suite' | 'roule'>> & { session?: Session } = {},
+  ): void {
     const { prefs, sauvegarde, visuels, montre, son } = this.s;
     const id = this.mode === 'arcade' ? prefs.arcade : prefs.rider;
     const p = progressionDe(sauvegarde, id);
@@ -127,8 +130,16 @@ export class JeuSolo {
       change,
       son,
       retour,
+      vue: () => enregistreSauvegarde(sauvegarde),
+      roule: plus.roule ?? { texte: 'Rouler avec', action: retour },
       ...(plus.suite ? { suite: plus.suite } : {}),
     });
+  }
+
+  /** Planches débloquées à dévoiler à la boutique, pour le personnage que l'on joue. */
+  get nouveautes(): number {
+    const { prefs, sauvegarde } = this.s;
+    return nouveautes(sauvegarde, this.mode === 'arcade' ? prefs.arcade : prefs.rider);
   }
 
   private stats(gagnes: number, suite: () => void): void {
@@ -193,24 +204,19 @@ export class JeuSolo {
   suit(s: Session): void {
     const { missions, niveau } = s.partie;
     if (!missions?.aEnregistrer) return;
-    if (
-      missions.nouvelles.includes('planche') &&
-      !this.perso.acquis[niveau.numero]?.missions.includes('planche')
-    ) {
-      const rendu = rembourse(this.s.sauvegarde.boutique, ficheDe(niveau)?.planche.modele.id ?? '');
-      if (rendu) annonce(missions, 'DÉJÀ ACHETÉE : REMBOURSÉE', `+${rendu} SKATE COINS`);
-    }
     noteMissions(this.perso, niveau.numero, missions);
+    debloqueTout(this.s.sauvegarde);
     enregistreSauvegarde(this.s.sauvegarde);
   }
 
-  /** Les skate coins ramassés depuis la dernière fois vont dans le porte-monnaie : à la pause (on peut les dépenser tout de
-      suite, et rien n'est perdu si l'on quitte) et à la fin. */
+  /** Les skate coins ramassés depuis la dernière fois s'ajoutent au total : à la pause (ils débloquent tout de suite, et rien
+      n'est perdu si l'on quitte) et à la fin. Le total ne baisse jamais : ceux qu'un choc fait perdre après coup restent. */
   encaisse(s: Session): void {
-    const { boutique } = this.s.sauvegarde;
-    boutique.coins = Math.max(0, boutique.coins + s.partie.jetons - this.encaisses);
-    this.encaisses = s.partie.jetons;
-    enregistreSauvegarde(this.s.sauvegarde);
+    const { sauvegarde } = this.s;
+    sauvegarde.boutique.ramasses += Math.max(0, s.partie.jetons - this.encaisses);
+    this.encaisses = Math.max(this.encaisses, s.partie.jetons);
+    debloqueTout(sauvegarde);
+    enregistreSauvegarde(sauvegarde);
   }
 
   /** Fin de la partie : record et rang enregistrés. Renvoie vrai pour un nouveau record. */
@@ -218,6 +224,7 @@ export class JeuSolo {
     const { niveau, missions } = s.partie;
     this.encaisse(s);
     const record = noteResultat(this.resultats, niveau.numero, bilan(s.partie).total, s.rang);
+    debloqueTout(this.s.sauvegarde);
     enregistreSauvegarde(this.s.sauvegarde);
     this.resultat = { record, points: missions?.statsTrouvees.length ?? 0, rang: s.rang };
     return record;

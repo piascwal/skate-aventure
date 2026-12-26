@@ -1,0 +1,116 @@
+/* --- La boutique de skates : tout le décor est dans la toile, les boutons par-dessus --- */
+.boutique {
+  display: block;
+  padding: 0;
+  overflow: hidden;
+  background: #150d1f;
+}
+
+.boutique canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+  image-rendering: pixelated;
+  /* on y fait tourner la planche du doigt */
+  touch-action: none;
+}
+
+.boutique [hidden] {
+  display: none;
+}
+
+.boutique .place {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.boutique .place:focus-visible {
+  outline: var(--pixel) solid var(--or);
+}
+
+.boutique .barre {
+  position: absolute;
+  inset: auto max(14px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom))
+    max(14px, env(safe-area-inset-left));
+  display: flex;
+  align-items: flex-end;
+  gap: clamp(8px, 2vmin, 16px);
+  pointer-events: none;
+}
+
+.boutique .barre .bouton {
+  pointer-events: auto;
+}
+
+/* Jouer est à droite, le personnage reste visible au milieu */
+.boutique .barre .principal {
+  margin-left: auto;
+}
+
+.boutique.debout .barre .principal {
+  padding-inline: calc(var(--pixel) * 7);
+}
+
+/* l'étiquette de la planche qu'on tient : un carton crème, percé, au bout de sa ficelle */
+.fiche-planche {
+  --n: 1;
+  --ombre: transparent;
+  position: absolute;
+  left: 52%;
+  top: 50%;
+  width: min(40%, calc(var(--pixel) * 160));
+  display: grid;
+  justify-items: center;
+  gap: calc(var(--pixel) * 6);
+  padding: calc(var(--pixel) * 15) calc(var(--pixel) * 8) calc(var(--pixel) * 9);
+  border: var(--pixel) solid var(--encre);
+  background:
+    radial-gradient(
+        circle at 50% calc(var(--pixel) * 7),
+        var(--encre) calc(var(--pixel) * 3),
+        #c89a5a calc(var(--pixel) * 3) calc(var(--pixel) * 4.5),
+        transparent calc(var(--pixel) * 4.5)
+      )
+      no-repeat,
+    var(--creme);
+  box-shadow: calc(var(--pixel) * 2) calc(var(--pixel) * 2) 0 var(--encre);
+  color: var(--encre);
+  text-align: center;
+  transform: translateY(-50%) rotate(1.2deg);
+  animation: arrive 0.3s ease-out;
+}
+
+.fiche-planche .px {
+  justify-content: center;
+}
+
+.fiche-planche .nom-planche {
+  --n: 2;
+  margin: 0;
+  color: #c4343c;
+}
+
+.fiche-planche .manque {
+  color: #c4343c;
+}
+
+.fiche-planche .indice {
+  display: grid;
+  justify-items: center;
+  gap: calc(var(--pixel) * 3);
+  opacity: 0.75;
+}
+
+.fiche-planche .bouton:not(.principal) {
+  --ombre: var(--encre);
+}
+
+.boutique.debout .fiche-planche {
+  left: 50%;
+  top: auto;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  width: min(86%, calc(var(--pixel) * 170));
+  transform: translateX(-50%) rotate(-0.8deg);
+}

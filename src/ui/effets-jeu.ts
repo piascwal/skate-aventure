@@ -7,7 +7,7 @@ import { type Effets } from '../rendu/effets';
 /** un move à deux : une claque, puis le contrecoup (ms) */
 const VIBRATION_MOVE = [45, 35, 70];
 
-/** Effet visuel de chaque son du jeu (réception, chute, étoile…). */
+/** Effet visuel de chaque son du jeu (réception, chute, skate coin…). */
 export function effetDe(s: Son, p: Partie, e: Effets, cam: Camera): void {
   const c = p.skateur.corps;
   if (s === 'reception' || s === 'ollie') e.emet('poussiere', c.x, c.y, s === 'ollie' ? 5 : 10, c.sens);
@@ -19,7 +19,7 @@ export function effetDe(s: Son, p: Partie, e: Effets, cam: Camera): void {
     e.emet('eclat', c.x, c.y - 24, 16);
     e.eclair = 0.35;
   }
-  if (s === 'etoile' || s === 'ressort' || s === 'boost') e.emet('eclat', c.x, c.y - 24, 6);
+  if (s === 'jeton' || s === 'ressort' || s === 'boost') e.emet('eclat', c.x, c.y - 24, 6);
   if (s === 'objet') e.emet('eclat', c.x, c.y - 24, 20);
   // un move à deux : ni éclats, ni éclair, ni secousse, on doit voir le geste (`rendu/ecran-move.ts`)
   if (s === 'tag') vibre(VIBRATION_MOVE);

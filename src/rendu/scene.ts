@@ -8,7 +8,6 @@ import { type Perso } from '../jeu/persos/types';
 import { vitesseDe } from '../jeu/physique/corps';
 import { PHYSIQUE } from '../jeu/reglages';
 import { type Ressources } from '../moteur/banque';
-import { teinte } from '../moteur/images';
 import { type Effets, etalonnage, lignesVitesse } from './effets';
 import { type Fantome, dessineFantomes } from './fantomes';
 import { type EcranMove } from './ecran-move';
@@ -50,7 +49,7 @@ export interface Visuels {
 
 export const creeVisuels = (res: Ressources): Visuels => ({
   res,
-  icones: new Map([...res.icones].map(([k, img]) => [k, k === 'etoile' ? teinte(img, '#ffd84a') : img])),
+  icones: new Map(res.icones),
 });
 
 export interface Extras {
@@ -140,7 +139,7 @@ export function dessineJeu(c0: Cadre, p: Partie, pose: Pose, lecteur: Lecteur, v
   dessineAiguillages(c, traces);
   dessineDecors(c, p.niveau.decors, v.res, 'devant');
   const arrivee = chrono === undefined || boucle === true;
-  dessineObjets(c, p.objets, v.res, v.icones.get('etoile') ?? null, arrivee, lieu ?? ambiance);
+  dessineObjets(c, p.objets, v.res, arrivee, lieu ?? ambiance);
   if (p.missions && !x.ralenti) dessineObjetsMissions(c, p.missions);
   dessineFantomes(c.ctx, x.fantomes, v.res);
   joueur(c, p, pose, lecteur, v, x);

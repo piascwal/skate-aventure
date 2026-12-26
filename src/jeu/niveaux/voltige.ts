@@ -66,7 +66,7 @@ export function vers(
   de.trace.envol = { cote: de.cote, vitesse, mini: MINI, guide: true, tour: tour(a) * DEGRE, duree };
   for (const f of [0.3, 0.6]) {
     const e = vole(de, vitesse, duree * f);
-    k.etoile(e.x, e.y - 20);
+    k.jeton(e.x, e.y - 20);
   }
   return a;
 }
@@ -103,7 +103,7 @@ export function tremplinDeVol(
   // relance qui arrive trop lentement et redescend de la rampe
   k.boost(sol, x - ELAN);
   k.boost(sol, x - ELAN_COURT);
-  k.etoilesSol(sol, x - ELAN + 40, 5);
+  k.jetonsSol(sol, x - ELAN + 40, 5);
   const t = new Tortue(x, k.yA(sol, x)).courbe(rayon, degres);
   if (degres >= 90) t.droit(30);
   const trace = k.ajoute(t, 'module');
@@ -120,7 +120,7 @@ export function voute(k: Constructeur, de: Piste, duree: number, rayon: number, 
   // on y roule à l'envers du tracé : la surface est dessous
   const trace = k.ajoutePoints(t.fin(0, 'voute').points.reverse(), 'voute');
   trace.figure = { nom: 'SKY ARCH', points: 600 };
-  k.etoilesSur(trace, trace.longueur - EVASEMENT, 20, 7);
+  k.jetonsSur(trace, trace.longueur - EVASEMENT, 20, 7);
   const p: Piste = { trace, cote: -1, bout, cap: sortie };
   lache(p, -180 - sortie);
   return p;
@@ -132,7 +132,7 @@ export function creux(k: Constructeur, de: Piste, duree: number, rayon: number, 
   const t = pisteEn(a, a.cap - RACCORD).courbeVers(rayon, -sortie);
   const trace = k.ajoute(t, 'voute');
   trace.figure = { nom: 'SKY BOWL', points: 400 };
-  k.etoilesSur(trace, 30, trace.longueur - 10, 5);
+  k.jetonsSur(trace, 30, trace.longueur - 10, 5);
   return { trace, cote: 1, bout: t.position, cap: -sortie };
 }
 
@@ -144,7 +144,7 @@ export function boucleVolante(k: Constructeur, de: Piste, duree: number, rayon: 
   const t = pisteEn(a, cap).courbe(rayon, 360 + cap);
   const trace = k.ajoute(t, 'voute');
   trace.figure = { nom: 'SKY LOOP', points: 900 };
-  k.etoilesSur(trace, 20, trace.longueur - 20, 14);
+  k.jetonsSur(trace, 20, trace.longueur - 20, 14);
   const p: Piste = { trace, cote: 1, bout: t.position, cap: 0 };
   lache(p, 0);
   return p;
@@ -154,6 +154,6 @@ export function boucleVolante(k: Constructeur, de: Piste, duree: number, rayon: 
 export function palier(k: Constructeur, de: Piste, duree: number, longueur: number): Trace {
   const a = vole(de, VITESSE_SORTIE, duree);
   const t = k.plateforme(a.x - RECUL_PALIER, a.y, longueur);
-  k.etoilesLigne(a.x + 60, a.y - 30, 5, 40);
+  k.jetonsLigne(a.x + 60, a.y - 30, 5, 40);
   return t;
 }

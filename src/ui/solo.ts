@@ -4,20 +4,25 @@ import { NIVEAUX } from '../jeu/niveaux';
 import { type Niveau } from '../jeu/niveaux/types';
 import { bilan } from '../jeu/partie';
 import { persoDe } from '../jeu/persos';
+import { ficheDe } from '../jeu/missions/liste';
+import { rembourse } from '../jeu/boutique';
+import { annonce } from '../jeu/missions/suivi';
+import { type Son } from '../jeu/partie';
 import { type Rang } from '../jeu/sequences';
 import { niveauAJouer } from '../jeu/suite';
 import { type Visuels } from '../rendu/scene';
 import { type ChapitreAJouer, chapitreDeFin, chapitreDuNiveau } from './chapitres';
+import { type ActionsBoutique, ouvreBoutique } from './boutique';
 import { menuChoixNiveau } from './choix-niveau';
 import { ouvreChoixPerso, ouvreChoixRider } from './choix-rider';
-import { ouvreFichePerso } from './fiche-perso';
-import { optionsArcade, optionsHistoire } from './options-partie';
+import { optionsArcade, optionsHistoire, persoEquipe } from './options-partie';
 import { type Preferences } from './preferences';
 import { menuProgres } from './progres';
 import {
   type Progression,
   type Resultats,
   type Sauvegarde,
+  articlesDe,
   enregistreSauvegarde,
   noteMissions,
   noteResultat,
@@ -46,12 +51,15 @@ export interface SceneSolo {
   film: (c: ChapitreAJouer, fin: () => void) => void;
   joue: (niveau: Niveau, options: OptionsSession) => void;
   titre: () => void;
+  son: (s: Son) => void;
 }
 
 export class JeuSolo {
   private mode: 'histoire' | 'arcade' = 'histoire';
   private numero = 1;
   private resultat: ResultatSolo | null = null;
+  /** skate coins de la partie en cours déjà mis dans le porte-monnaie */
+  private encaisses = 0;
 
   constructor(private readonly s: SceneSolo) {}
 
@@ -73,18 +81,47 @@ export class JeuSolo {
   arcade(): void {
     this.mode = 'arcade';
     const { prefs, sauvegarde, visuels, montre, titre } = this.s;
-    ouvreChoixPerso(prefs, sauvegarde, visuels.res, { montre, suite: () => this.fiche(), retour: titre });
+    ouvreChoixPerso(prefs, sauvegarde, visuels.res, {
+      montre,
+      suite: () => this.avantDeJouer(),
+      retour: titre,
+    });
   }
 
-  /** Arcade : le personnage choisi, sa planche et ses stats, avant de jouer. */
-  private fiche(): void {
-    const { prefs, sauvegarde, visuels, montre } = this.s;
-    ouvreFichePerso(persoDe(prefs.arcade), this.perso, visuels.res, {
+  /** Arcade : la boutique, où l'on choisit sa planche, puis ses stats ou Jouer. */
+  private avantDeJouer(): void {
+    this.boutique(() => this.arcade(), {
+      suite: {
+        libres: this.perso.libres,
+        stats: () => this.stats(0, () => this.avantDeJouer()),
+        jouer: () => this.niveaux(null),
+      },
+    });
+  }
+
+  /** La boutique, pour le personnage que l'on joue ; `session` : la partie en pause, où la planche change tout de suite. */
+  boutique(retour: () => void, plus: Pick<ActionsBoutique, 'suite'> & { session?: Session } = {}): void {
+    const { prefs, sauvegarde, visuels, montre, son } = this.s;
+    const id = this.mode === 'arcade' ? prefs.arcade : prefs.rider;
+    const p = progressionDe(sauvegarde, id);
+    const change = (planche: string) => {
+      p.planche = planche;
+      enregistreSauvegarde(sauvegarde);
+      plus.session?.changePlanche(persoEquipe(sauvegarde, id).planche);
+    };
+    const rayon = {
+      perso: persoDe(id),
+      articles: articlesDe(sauvegarde, id),
+      caisse: sauvegarde.boutique,
+      choisie: persoEquipe(sauvegarde, id).planche.id,
+      indices: this.mode === 'arcade',
+    };
+    ouvreBoutique(rayon, visuels.res, {
       montre,
-      enregistre: () => enregistreSauvegarde(sauvegarde),
-      stats: () => this.stats(0, () => this.fiche()),
-      jouer: () => this.niveaux(null),
-      retour: () => this.arcade(),
+      change,
+      son,
+      retour,
+      ...(plus.suite ? { suite: plus.suite } : {}),
     });
   }
 
@@ -105,7 +142,8 @@ export class JeuSolo {
         montre: vitrine,
         jouer: (numero) => this.commence(numero),
         vignette: (niveau) => vignetteNiveau(visuels, niveau),
-        retour: () => (this.mode === 'arcade' ? this.fiche() : this.histoire()),
+        boutique: this.mode === 'histoire' ? () => this.boutique(() => this.niveaux(n)) : null,
+        retour: () => (this.mode === 'arcade' ? this.avantDeJouer() : this.histoire()),
       }),
     );
   }
@@ -119,10 +157,12 @@ export class JeuSolo {
   }
 
   private lance(n: number): void {
-    const { prefs, joue } = this.s;
+    const { prefs, sauvegarde, joue } = this.s;
     this.numero = n;
+    this.encaisses = 0;
     this.resultat = null;
-    const options = this.mode === 'arcade' ? optionsArcade(this.perso, n, prefs) : optionsHistoire(prefs);
+    const options =
+      this.mode === 'arcade' ? optionsArcade(sauvegarde, n, prefs) : optionsHistoire(sauvegarde, prefs);
     joue(NIVEAUX[n - 1]!(), options);
   }
 
@@ -134,13 +174,30 @@ export class JeuSolo {
   suit(s: Session): void {
     const { missions, niveau } = s.partie;
     if (!missions?.aEnregistrer) return;
+    if (
+      missions.nouvelles.includes('planche') &&
+      !this.perso.acquis[niveau.numero]?.missions.includes('planche')
+    ) {
+      const rendu = rembourse(this.s.sauvegarde.boutique, ficheDe(niveau)?.planche.modele.id ?? '');
+      if (rendu) annonce(missions, 'DÉJÀ ACHETÉE : REMBOURSÉE', `+${rendu} SKATE COINS`);
+    }
     noteMissions(this.perso, niveau.numero, missions);
+    enregistreSauvegarde(this.s.sauvegarde);
+  }
+
+  /** Les skate coins ramassés depuis la dernière fois vont dans le porte-monnaie : à la pause (on peut les dépenser tout de
+      suite, et rien n'est perdu si l'on quitte) et à la fin. */
+  encaisse(s: Session): void {
+    const { boutique } = this.s.sauvegarde;
+    boutique.coins = Math.max(0, boutique.coins + s.partie.jetons - this.encaisses);
+    this.encaisses = s.partie.jetons;
     enregistreSauvegarde(this.s.sauvegarde);
   }
 
   /** Fin de la partie : record et rang enregistrés. Renvoie vrai pour un nouveau record. */
   termine(s: Session): boolean {
     const { niveau, missions } = s.partie;
+    this.encaisse(s);
     const record = noteResultat(this.resultats, niveau.numero, bilan(s.partie).total, s.rang);
     enregistreSauvegarde(this.s.sauvegarde);
     this.resultat = { record, points: missions?.statsTrouvees.length ?? 0, rang: s.rang };

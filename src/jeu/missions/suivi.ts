@@ -158,7 +158,8 @@ export function pointsTrouves(s: Suivi): [number, number] {
   return [s.fiche.stats.length - restants, s.fiche.stats.length];
 }
 
-function annonce(s: Suivi, titre: string, texte: string): void {
+/** Un message qui monte du bas de l'écran, à la suite des autres. */
+export function annonce(s: Suivi, titre: string, texte: string): void {
   s.annonces.push({ titre, texte, vie: DUREE_ANNONCE, duree: DUREE_ANNONCE });
 }
 

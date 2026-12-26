@@ -52,6 +52,7 @@ export function menuPause(
   reglages: () => void,
   quitter: () => void,
   suivi: Suivi | null = null,
+  boutique: (() => void) | null = null,
 ): HTMLElement {
   return el(
     'div',
@@ -64,7 +65,13 @@ export function menuPause(
         { class: 'colonne' },
         el('h2', { class: 'sous-titre' }, 'Pause'),
         bouton('Reprendre', reprendre, 'bouton principal'),
-        el('div', { class: 'rangee' }, bouton('Réglages', reglages), bouton('Quitter', quitter)),
+        el(
+          'div',
+          { class: 'rangee' },
+          boutique && bouton('Boutique', boutique),
+          bouton('Réglages', reglages),
+          bouton('Quitter', quitter),
+        ),
       ),
       suivi && listeMissions(suivi.missions, suivi.faites, pointsTrouves(suivi)),
     ),
@@ -76,14 +83,16 @@ export interface Resultat {
   niveau: string;
   rang: string;
   score: number;
-  etoiles: number;
+  /** skate coins ramassés, et les points qu'ils donnent */
+  jetons: number;
+  pointsJetons: number;
   bonusTemps: number;
   temps: number;
   meilleurCombo: number;
   nomMeilleurCombo: string;
   total: number;
   record: boolean;
-  /** contest : les notes du jury remplacent étoiles et temps */
+  /** contest : les notes du jury remplacent skate coins et temps */
   contest: Contest | null;
   /** missions réussies en tout, et pendant cette partie */
   missions: { faites: number; total: number; nouvelles: number } | null;
@@ -96,7 +105,8 @@ export function resultatDe(p: Partie, b: ReturnType<typeof bilan>, rang: string,
     niveau: `${p.niveau.numero}. ${p.niveau.nom}`,
     rang,
     score: b.score,
-    etoiles: b.etoiles,
+    jetons: p.jetons,
+    pointsJetons: b.jetons,
     bonusTemps: b.temps,
     temps: p.temps,
     meilleurCombo: p.meilleurCombo,
@@ -114,12 +124,13 @@ export function menuFin(
   rejouer: (() => void) | null,
   quitter: () => void,
   revoir: (() => void) | null = null,
+  boutique: (() => void) | null = null,
 ) {
   const lignes: [string, string][] = r.contest
     ? lignesContest(r, r.contest)
     : [
         ['Tricks', String(r.score)],
-        ['* Étoiles', String(r.etoiles)],
+        [`${r.jetons} skate coins`, String(r.pointsJetons)],
         [`Temps ${chrono(r.temps)}`, String(r.bonusTemps)],
         ['Plus gros combo', String(r.meilleurCombo)],
         [r.record ? 'Total · record !' : 'Total', String(r.total)],
@@ -138,7 +149,7 @@ export function menuFin(
         el('div', { class: 'rang' }, r.rang),
         r.contest && tableauRivaux(r.contest, r.total),
       ),
-      actions(lignes, { suivant, rejouer, quitter }, comboDe(r.nomMeilleurCombo, revoir)),
+      actions(lignes, { suivant, rejouer, quitter, boutique }, comboDe(r.nomMeilleurCombo, revoir)),
     ),
     el('div', { class: 'version' }, `v${__VERSION__}`),
   );
@@ -164,6 +175,7 @@ function lignesContest(r: Resultat, c: Contest): [string, string][] {
     ...notes,
     [r.record ? 'Note · record !' : 'Note du jury', `${r.total}/100`],
     ['Plus gros combo', String(r.meilleurCombo)],
+    ...(r.jetons ? [['Skate coins', `+${r.jetons}`] as [string, string]] : []),
   ];
 }
 
@@ -191,12 +203,13 @@ interface Boutons {
   suivant: (() => void) | null;
   rejouer: (() => void) | null;
   quitter: () => void;
+  boutique: (() => void) | null;
 }
 
 /** Colonne de droite du bilan : tableau, puis les boutons. */
 function actions(
   lignes: [string, string][],
-  { suivant, rejouer, quitter }: Boutons,
+  { suivant, rejouer, quitter, boutique }: Boutons,
   combo: HTMLElement | null,
 ): HTMLElement {
   // le combo s'affiche sous sa ligne, sur toute la largeur du tableau
@@ -214,6 +227,7 @@ function actions(
       'div',
       { class: 'rangee' },
       suivant && rejouer && bouton('Rejouer', rejouer),
+      boutique && bouton('Boutique', boutique),
       (suivant || rejouer) && bouton('Menu', quitter),
     ),
   );

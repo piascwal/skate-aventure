@@ -15,7 +15,7 @@ function approche(k: Constructeur, sol: Trace): void {
   k.balise(sol, x);
   zone(k, sol, x + 200, ['barre', 'tremplin'], '');
   k.boost(sol, x + 1500);
-  k.etoilesSol(sol, x + 1700, 6);
+  k.jetonsSol(sol, x + 1700, 6);
   zone(k, sol, x + 2400, ['funbox', 'longue', 'barre'], 'LA FUNBOX DU MARCHÉ');
   k.pnj('roller', sol, x + 4100, x + 4400);
   k.pigeon(sol, x + 4600);
@@ -29,7 +29,7 @@ function toits(k: Constructeur, sol: Trace, x: number, xFin: number): void {
   ]);
   const d = haut.points[0]!;
   k.rail(d.x + 300, d.y - 46, 420, 0);
-  k.etoilesLigne(d.x + 320, d.y - 96, 8, 44);
+  k.jetonsLigne(d.x + 320, d.y - 96, 8, 44);
   const toit = murApres(k, sol, haut, {
     ecart: 220,
     chute: 40,
@@ -68,7 +68,7 @@ export function criee(k: Constructeur, sol: Trace): void {
   k.pnj('roller', sol, x + 5600, x + 6000);
   k.boost(sol, x + 6400);
   moduleSur(k, sol, QUARTER, x + 7500, 240);
-  k.etoilesArc(x + 7660, k.yA(sol, x + 7660) - 260, 9, 700, 200);
+  k.jetonsArc(x + 7660, k.yA(sol, x + 7660) - 260, 9, 700, 200);
   k.gaps.push({ nom: 'TRANSFERT DE LA CRIÉE', x0: x + 7660, x1: x + 7890, vers: sol.id, points: 900 });
   k.public(sol, x + 8200, x + 8900);
 }

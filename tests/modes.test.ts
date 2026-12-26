@@ -46,7 +46,7 @@ describe('modes à plusieurs', () => {
     const depart = p.skateur.corps.x;
     p.score = 500;
     p.temps = 60;
-    p.objets.etoiles[0]!.prise = true;
+    p.objets.jetons[0]!.pris = true;
     p.skateur.corps.x = p.objets.arrivee.x + 1;
     p.skateur.corps.sol = null;
     majPartie(p, entreeVide(), DT);
@@ -54,7 +54,7 @@ describe('modes à plusieurs', () => {
     expect(p.arrivee).toBeNull();
     expect(p.skateur.corps.x).toBeCloseTo(depart, 0);
     expect(p.skateur.tricks.style).toBe(style);
-    expect(p.objets.etoiles[0]!.prise).toBe(false);
+    expect(p.objets.jetons[0]!.pris).toBe(false);
     expect(p.score).toBe(500);
     expect(p.temps).toBeCloseTo(60 + DT);
   });

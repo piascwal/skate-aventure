@@ -26,7 +26,7 @@ import { chargePreferences } from './preferences';
 import { type Sauvegarde, chargeSauvegarde } from './sauvegarde';
 import { JeuSolo } from './solo';
 import { menuReglages, pleinEcranPaysage } from './reglages';
-import { Musique } from './sons';
+import { Musique, joueSon } from './sons';
 import { type OptionsSession, Session } from './session';
 import { optionsCourse } from './options-partie';
 import { type Tactile, brancheBoutonPause, brancheTactile } from './tactile';
@@ -114,6 +114,7 @@ export class App {
         this.demarre(niveau, options);
       },
       titre: () => this.afficheTitre(),
+      son: (s) => joueSon(this.audio, s),
     });
   }
 
@@ -203,12 +204,14 @@ export class App {
     if (this.etat !== 'jeu' && !depuisReglages) return;
     this.interface('pause', false, false);
     this.audio.suspend();
+    if (!this.multi) this.solo.encaisse(this.session);
     this.montre(
       menuPause(
         () => this.reprendre(),
         () => this.montre(this.reglages(() => this.pause(true))),
         () => this.quitte(),
         this.session.partie.missions,
+        this.multi ? null : () => this.solo.boutique(() => this.pause(true), { session: this.session }),
       ),
     );
   }
@@ -238,6 +241,7 @@ export class App {
         () => this.solo.rejoue(),
         () => this.quitte(),
         this.session.ralentiDisponible ? () => this.ralenti() : null,
+        () => this.solo.boutique(() => this.fin()),
       ),
     );
   }

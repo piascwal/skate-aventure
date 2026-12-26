@@ -22,10 +22,10 @@ export function tour(k: Constructeur, avant: Trace): Trace {
   const d = mezzanine.points[0]!;
   k.rail(d.x + 560, d.y - 46, 380, 0);
   k.rail(d.x + 1080, d.y - 54, 380, 0);
-  k.etoilesLigne(d.x + 580, d.y - 90, 20, 44);
+  k.jetonsLigne(d.x + 580, d.y - 90, 20, 44);
   for (let i = 0; i < 3; i++) {
     k.railSur(sol, p.x + 2700 + i * 640, 44 + i * 6, 340, i % 2 ? 0 : 16);
-    k.etoilesAuDessus(sol, p.x + 2720 + i * 640, 86, 7, 44);
+    k.jetonsAuDessus(sol, p.x + 2720 + i * 640, 86, 7, 44);
   }
   k.pnj('skateur', sol, p.x + 4650, p.x + 4900);
   k.public(sol, p.x + 700, p.x + 1900);
@@ -41,10 +41,10 @@ export function grandeVoute(k: Constructeur, avant: Trace): Trace {
   k.relie(avant, sol);
   adosse(k, voute(k, tremplinDeVol(k, sol, p.x + 500, 220, 62), 0.34, 560, 10));
   k.tremplin(sol, p.x + 1250, 80, 28);
-  k.etoilesSaut(sol, p.x + 1330, 6, 300, 100);
+  k.jetonsSaut(sol, p.x + 1330, 6, 300, 100);
   k.public(sol, p.x + 700, p.x + 1700);
   k.balise(sol, p.x + 2700);
   const a = k.demiLune(sol, 200, 190, 320);
-  k.etoilesLigne(a.lip.x + 20, a.lip.y - 160, 4, 34);
+  k.jetonsLigne(a.lip.x + 20, a.lip.y - 160, 4, 34);
   return k.ajoute(new Tortue(a.lip.x, a.lip.y).droit(700), 'sol');
 }

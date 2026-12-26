@@ -19,14 +19,14 @@ function objet(k: Constructeur, sol: Trace, x: number, o: ObjetRue): number {
   const arete = objetRue(k, sol, o, x, MILIEUX[o]);
   const a = arete.points[0]!;
   const l = longueurRue(o, MILIEUX[o]);
-  k.etoilesLigne(a.x + 20, a.y - 40, Math.floor(l / 44), 44);
+  k.jetonsLigne(a.x + 20, a.y - 40, Math.floor(l / 44), 44);
   return l;
 }
 
 function lanceur(k: Constructeur, sol: Trace, x: number, p: 'kicker' | 'quarter', nom: string): number {
   const m = moduleSur(k, sol, p === 'kicker' ? KICKER : QUARTER_VILLE, x, LANCEURS[p]);
   const lip = m.points[m.points.length - 1]!;
-  k.etoilesArc(lip.x, lip.y - 100, 7, 480, 160);
+  k.jetonsArc(lip.x, lip.y - 100, 7, 480, 160);
   if (p === 'quarter') k.gaps.push({ nom, x0: lip.x, x1: lip.x + 260, vers: sol.id, points: 800 });
   return LANCEURS[p] + (p === 'quarter' ? 300 : 200);
 }
@@ -35,12 +35,12 @@ function lanceur(k: Constructeur, sol: Trace, x: number, p: 'kicker' | 'quarter'
 function piece(k: Constructeur, sol: Trace, x: number, p: PieceRue, nom: string): number {
   if (p === 'barre') {
     k.railSur(sol, x, 50, 360, 14);
-    k.etoilesAuDessus(sol, x + 20, 90, 8, 42);
+    k.jetonsAuDessus(sol, x + 20, 90, 8, 42);
     return 360;
   }
   if (p === 'longue') {
     k.railSur(sol, x, 60, 620, 16);
-    k.etoilesAuDessus(sol, x + 20, 100, 12, 48);
+    k.jetonsAuDessus(sol, x + 20, 100, 12, 48);
     return 620;
   }
   if (p === 'kicker' || p === 'quarter') return lanceur(k, sol, x, p, nom);

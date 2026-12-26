@@ -17,7 +17,7 @@ function toits(k: Constructeur, sol: Trace, x: number): void {
   ]);
   const d = haut.points[0]!;
   k.rail(d.x + 320, d.y - 46, 420, 0);
-  k.etoilesLigne(d.x + 340, d.y - 96, 8, 44);
+  k.jetonsLigne(d.x + 340, d.y - 96, 8, 44);
   const terrasse = murApres(k, sol, haut, {
     ecart: 240,
     chute: 30,
@@ -58,7 +58,7 @@ export function immeubles(k: Constructeur, sol: Trace, x: number): void {
   k.pigeon(sol, x + 9500);
   k.pigeon(sol, x + 9530);
   k.boost(sol, x + 9700);
-  k.etoilesSol(sol, x + 9900, 6);
+  k.jetonsSol(sol, x + 9900, 6);
 }
 
 /** La place du marché : rue rythmée, puis la demi-lune et l'arrivée devant le public. */
@@ -82,7 +82,7 @@ export function place(k: Constructeur, sol: Trace, x: number): void {
 function arrivee(k: Constructeur, sol: Trace): void {
   const fin = sol.points[sol.points.length - 1]!;
   const { lip } = k.demiLune(sol, 200, 150, 280);
-  k.etoilesLigne(lip.x + 40, lip.y - 150, 4, 34);
+  k.jetonsLigne(lip.x + 40, lip.y - 150, 4, 34);
   const final = new Tortue(lip.x, lip.y)
     .droit(600)
     .bosse(400, 70)
@@ -92,7 +92,7 @@ function arrivee(k: Constructeur, sol: Trace): void {
   const f = k.ajoute(final, 'sol');
   k.public(sol, fin.x - 800, fin.x - 20);
   k.tremplin(f, lip.x + 900, 70, 28);
-  k.etoilesSaut(f, lip.x + 970, 5, 220, 70);
+  k.jetonsSaut(f, lip.x + 970, 5, 220, 70);
   k.public(f, lip.x + 1100, lip.x + 1680);
   k.arrivee(f, lip.x + 1500);
 }

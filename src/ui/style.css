@@ -862,55 +862,13 @@ button {
   }
 }
 
-/* --- Arcade : la fiche du personnage --- */
-.fiche-perso .vignette-perso {
-  height: calc(var(--pixel) * 70);
+/* bilan : Rejouer, Boutique et Menu tiennent sur une ligne, même sur un petit téléphone */
+.tableau.bilan ~ .rangee {
+  flex-wrap: nowrap;
 }
 
-.choix-planche {
-  --n: 1;
-  display: grid;
-  justify-items: center;
-  gap: calc(var(--pixel) * 4);
-  color: var(--or);
-}
-
-.planches {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, auto));
-  gap: calc(var(--pixel) * 2);
-}
-
-.planche {
-  display: grid;
-  place-items: center;
-  min-width: 56px;
-  min-height: 48px;
-  padding: calc(var(--pixel) * 1);
-  border: var(--pixel) solid var(--encre);
-  background: var(--bouton);
-}
-
-.planche.choisi {
-  border-color: var(--or);
-}
-
-.vignette-planche {
-  width: clamp(48px, calc(var(--pixel) * 31), 124px);
-  max-width: 100%;
-  image-rendering: pixelated;
-}
-
-/* celle qu'on touche, en grand, comme au mur du skateshop */
-.vignette-planche.debout {
-  display: block;
-  width: calc(var(--pixel) * 42);
-}
-
-/* pas encore trouvée : seulement son ombre */
-.vignette-planche.cachee {
-  filter: brightness(0);
-  opacity: 0.55;
+.tableau.bilan ~ .rangee .bouton {
+  padding-inline: calc(var(--pixel) * 4);
 }
 
 /* --- À plusieurs --- */

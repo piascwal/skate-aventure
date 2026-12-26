@@ -78,7 +78,7 @@ function deckGauche(k: Constructeur): { deck: Trace; mur: Trace } {
   sousLeDeck(k, deck, -760, 760, -760 - LARGEUR_BOUT);
   const mur = k.ajoute(new Tortue(0, DECK, 90).droit(-DECK - RAYON_MUR).courbeVers(RAYON_MUR, 0), 'module');
   deck.liens.push({ s: deck.longueur, sens: 1, vers: mur.id, sVers: 0 });
-  k.etoilesSol(deck, -520, 5);
+  k.jetonsSol(deck, -520, 5);
   k.public(deck, -700, -40);
   k.decor('enceinte-34', deck, -600, { profondeur: 0.8 });
   return { deck, mur };
@@ -108,26 +108,26 @@ function plateau(t: Tortue, pente: number, plat: number, dy: number, rayon: numb
     .rejoint(x + 2 * pente + plat, y, rayon);
 }
 
-/** Barres, mezzanine sur ressort, étoiles : de quoi faire des lignes différentes dans chaque sens. */
+/** Barres, mezzanine sur ressort, skate coins : de quoi faire des lignes différentes dans chaque sens. */
 function garnit(k: Constructeur, sols: Trace[]): void {
   const [s1, funbox, s2, spine, s3, bowl, s4, pyramide, s5] = sols;
   k.rail(40, DECK + 70, 500, 90);
   k.railSur(funbox!, 760, 40, 300);
-  k.etoilesAuDessus(funbox!, 770, 80, 8, 36);
-  k.etoilesSol(s1!, 180, 6);
+  k.jetonsAuDessus(funbox!, 770, 80, 8, 36);
+  k.jetonsSol(s1!, 180, 6);
   const mezzanine = k.plateforme(1360, -300, 420);
   k.railSur(mezzanine, 1420, 40, 300);
-  k.etoilesAuDessus(mezzanine, 1430, 80, 8, 36);
+  k.jetonsAuDessus(mezzanine, 1430, 80, 8, 36);
   k.ressort(s2!, 1440);
-  k.etoilesLigne(1440, -120, 5, 0, 40);
-  k.etoilesArc(bout(spine!).x - 160, bout(spine!).y - 150, 6, 280, 80);
-  k.etoilesSol(s3!, bout(spine!).x + 40, 5);
+  k.jetonsLigne(1440, -120, 5, 0, 40);
+  k.jetonsArc(bout(spine!).x - 160, bout(spine!).y - 150, 6, 280, 80);
+  k.jetonsSol(s3!, bout(spine!).x + 40, 5);
   const xb = bowl!.points[0]!.x;
   k.rail(xb - 30, -50, bout(bowl!).x - xb + 60, 0);
-  k.etoilesAuDessus(bowl!, xb + 40, 90, 14, 40);
-  k.etoilesSol(s4!, bout(bowl!).x + 30, 6);
+  k.jetonsAuDessus(bowl!, xb + 40, 90, 14, 40);
+  k.jetonsSol(s4!, bout(bowl!).x + 30, 6);
   k.railSur(pyramide!, pyramide!.points[0]!.x + 170, 36, 140);
-  k.etoilesArc(pyramide!.points[0]!.x + 40, -140, 6, 240, 70);
+  k.jetonsArc(pyramide!.points[0]!.x + 40, -140, 6, 240, 70);
   const fin = bout(s5!).x;
   k.rail(fin - 470, -100, 460, -90);
   for (const [t, a, b] of [
@@ -156,7 +156,7 @@ function deckDroite(k: Constructeur, mur: Trace): void {
   sousLeDeck(k, deck, p.x, 860, p.x + 860);
   deck.liens.push({ s: 0, sens: -1, vers: mur.id, sVers: mur.longueur });
   k.railSur(deck, p.x + 240, 46, 380);
-  k.etoilesAuDessus(deck, p.x + 260, 86, 9, 40);
+  k.jetonsAuDessus(deck, p.x + 260, 86, 9, 40);
   k.public(deck, p.x + 40, p.x + 760);
   k.decor('stand-bmx', deck, p.x + 600, { profondeur: 0.6 });
 }

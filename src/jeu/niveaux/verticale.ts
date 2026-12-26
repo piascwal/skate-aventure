@@ -8,7 +8,7 @@ import { type Constructeur } from './constructeur';
 const PAS = 1 / 120;
 const DEGRE = Math.PI / 180;
 const DUREE_MAX = 6;
-const ETOILES_PAR_BOND = 3;
+const JETONS_PAR_BOND = 3;
 
 export interface Point {
   x: number;
@@ -38,17 +38,17 @@ function vole(depart: Point, b: Bond, fin: (p: Point, vy: number) => boolean): P
   throw new Error('trajectoire sans fin');
 }
 
-/** Étoiles réparties sur l'arc (elles montrent le chemin). */
-function etoilesSurArc(k: Constructeur, arc: Point[]): void {
-  for (let i = 1; i <= ETOILES_PAR_BOND; i++) {
-    const p = arc[Math.floor((arc.length * i) / (ETOILES_PAR_BOND + 1))]!;
-    k.etoile(p.x, p.y - 20);
+/** Skate coins répartis sur l'arc (ils montrent le chemin). */
+function jetonsSurArc(k: Constructeur, arc: Point[]): void {
+  for (let i = 1; i <= JETONS_PAR_BOND; i++) {
+    const p = arc[Math.floor((arc.length * i) / (JETONS_PAR_BOND + 1))]!;
+    k.jeton(p.x, p.y - 20);
   }
 }
 
 /** Où retombe le bond lancé de `depart`, en redescendant à la hauteur y (pour y poser une plateforme). */
 export function retombe(k: Constructeur, depart: Point, b: Bond, y: number): Point {
   const arc = vole(depart, b, (p, vy) => vy > 0 && p.y >= y);
-  etoilesSurArc(k, arc);
+  jetonsSurArc(k, arc);
   return arc[arc.length - 1]!;
 }

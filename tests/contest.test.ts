@@ -85,7 +85,7 @@ describe('runs du contest', () => {
     joue(p, 45);
     expect(p.contest!.notes).toHaveLength(2);
     expect(p.arrivee).not.toBeNull();
-    expect(bilan(p)).toMatchObject({ total: note, score: 4000, etoiles: 0, temps: 0 });
+    expect(bilan(p)).toMatchObject({ total: note, score: 4000, jetons: 0, temps: 0 });
   });
 });
 

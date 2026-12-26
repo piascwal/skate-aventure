@@ -13,10 +13,10 @@ function ligneDeStreet(k: Constructeur, sol: Trace, x: number): void {
   for (let i = 0; i < 4; i++) {
     const xi = x + i * 620;
     k.railSur(sol, xi, 44 + (i % 2) * 14, 320, i % 2 ? 0 : 18);
-    k.etoilesAuDessus(sol, xi + 20, 90, 7, 42);
+    k.jetonsAuDessus(sol, xi + 20, 90, 7, 42);
   }
   k.tremplin(sol, x + 2700, 90, 30);
-  k.etoilesSaut(sol, x + 2790, 6, 340, 120);
+  k.jetonsSaut(sol, x + 2790, 6, 340, 120);
 }
 
 export function moduleGeant(k: Constructeur, avant: Trace): Trace {
@@ -33,7 +33,7 @@ export function moduleGeant(k: Constructeur, avant: Trace): Trace {
   const deck = palier(k, v2, 0.5, 1300);
   const d = deck.points[0]!;
   k.rail(d.x + 640, d.y - 46, 420, 0);
-  k.etoilesLigne(d.x + 660, d.y - 90, 8, 44);
+  k.jetonsLigne(d.x + 660, d.y - 90, 8, 44);
   ligneDeStreet(k, sol, x + 700);
   k.public(sol, p.x + 300, bout(sol).x - 100);
   k.jury(sol, p.x + 1700);

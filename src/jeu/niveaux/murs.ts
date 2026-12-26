@@ -104,7 +104,7 @@ export function mursEnEscalier(
     dessus = murParRessort(k, sol, depart, m.montee, m.largeur);
     const fin = dessus.points[dessus.points.length - 1]!;
     depart = { x: fin.x - RESSORT_DU_BOUT, y: fin.y };
-    k.etoilesLigne(fin.x - 420, fin.y - 30, 5, 40);
+    k.jetonsLigne(fin.x - 420, fin.y - 30, 5, 40);
   }
   return dessus;
 }
@@ -119,7 +119,7 @@ export function murApres(
   const fin = depuis.points[depuis.points.length - 1]!;
   const x = fin.x + saut.ecart;
   const dessus = mur(k, sol, x, fin.y + saut.chute, saut.largeur);
-  k.etoilesArc(fin.x - 20, fin.y - 30, 5, saut.ecart + 40, 70);
+  k.jetonsArc(fin.x - 20, fin.y - 30, 5, saut.ecart + 40, 70);
   k.gaps.push({ nom: saut.nom, x0: fin.x, x1: x, vers: dessus.id, points: saut.points });
   return dessus;
 }
@@ -133,5 +133,5 @@ export function rampeVersLeQuai(k: Constructeur, sol: Trace, depuis: Trace, xFin
   rampe.depuisMur = true;
   k.relie(depuis, rampe);
   k.relie(rampe, sol, rampe.longueur, k.sA(sol, xFin));
-  k.etoilesSur(rampe, rampe.longueur * 0.3, rampe.longueur * 0.9, 10);
+  k.jetonsSur(rampe, rampe.longueur * 0.3, rampe.longueur * 0.9, 10);
 }

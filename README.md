@@ -152,7 +152,7 @@ src/jeu/        règles pures et testées (sans DOM ni canvas)
   histoire/     films entre les niveaux (clip : plans, acteurs, mots ; recits + chapitres-films : le récit avec
                 la bande, joué par le personnage choisi), ancien scénario en répliques ; progression.ts : stats
   skateur.ts    entrées → physique → tricks ; animation.ts et attente.ts choisissent l'animation
-  partie.ts     une partie : objets, score, chrono ; interactions.ts : étoiles, ressorts, passants…
+  partie.ts     une partie : objets, score, chrono ; interactions.ts : skate coins, ressorts, passants…
 src/rendu/      dessin canvas : fond en parallaxe par lieu, public, terrain texturé (tuiles générées),
                 objets, skateur, particules et étalonnage (vignette, grain), cinématiques, police pixel
 src/reseau/     protocole validé, hôte et invité autour de lan-kit, fantômes
@@ -227,13 +227,24 @@ solo sur une scène trop petite (`duoPossible`) :
 
 - **Histoire** : le rider, le lieu, sa vidéo, le niveau, et « Suivant » enchaîne sur la vidéo du lieu suivant. Ni missions, ni
   points à trouver : les stats sont complètes dès le début (`STATS_PLEINES`). On ne garde que les records et les rangs.
-- **Arcade** : le personnage, puis sa fiche (`ui/fiche-perso.ts` : planche, stats, Jouer), puis le niveau et ses missions,
-  sans vidéo. Missions, stats, records et planches sont propres à chaque personnage (`Sauvegarde.arcade`).
-- **Planches** (`jeu/missions/planches-trouvees.ts`) : les deux de départ, et celles que le personnage a trouvées dans les
-  niveaux. Elles ne changent que le dessin, visible quand la planche tourne (figures, ralenti) ; quand il roule, celle
-  de l'image de la banque reste.
-- Une sauvegarde d'avant la v0.84 (une seule progression) est reprise : niveaux finis et records dans l'histoire, et tout
-  le reste à MAT en arcade.
+- **Arcade** : le personnage, puis la boutique (`ui/boutique.ts` : planche, stats, Jouer), puis le niveau et ses missions,
+  sans vidéo. Missions, stats et records sont propres à chaque personnage (`Sauvegarde.arcade`).
+
+### La boutique et les skate coins
+
+- **Skate coins** (`rendu/jeton.ts`) : la monnaie, des mini planches dorées qui flottent et tournent dans les niveaux (100 à
+  200 pour une simple traversée, bien plus en cherchant les lignes hautes). Ils donnent aussi des points et, au hangar,
+  chauffent le public. Un choc en fait perdre 20 au plus, qu'on peut rattraper. En solo, ils vont dans le porte-monnaie à
+  la pause et à la fin (`JeuSolo.encaisse`). Leur compte n'apparaît à l'écran que quand il change.
+- **Règles** (`jeu/boutique.ts`, testées) : prix, achat, remboursement. Porte-monnaie et planches sont communs à MAT et MAR-1,
+  en histoire comme en arcade ; chacun garde la planche qu'il a choisie. Une planche cachée dans un niveau est aussi à
+  vendre : la trouver la donne, et la rembourse si on l'avait achetée. Une planche de plus : son prix dans `PRIX`.
+- **L'écran** (`ui/boutique.ts`, dessin `rendu/boutique*.ts`) : après le choix du personnage en arcade ; ailleurs par un bouton
+  « Boutique » (pause, bilan, choix du niveau de l'histoire). Changer de planche pendant la pause vaut tout de suite. Tout se
+  dessine dans une toile à pixels entiers (`boutique-plan.ts` place les dix planches sur tous les écrans), avec des boutons
+  invisibles par-dessus. La planche prise en main est un vrai volume (`rendu/planche-volume.ts`), qu'on tourne du doigt.
+- La planche choisie se voit dans les figures et le ralenti ; en roulant, elle est peinte dans l'image du personnage.
+- Le décor en code laisse la place à l'image `boutique-fond` quand la banque l'a et que le jeu la demande.
 
 ### Les missions
 
@@ -246,7 +257,7 @@ valeurs et la place de chaque objet, `liste.ts` les textes, `suivi.ts` ce qui se
 
 - Une mission réussie ou un point de stats trouvé est enregistré tout de suite (`noteMissions` de `ui/sauvegarde.ts`),
   même si l'on quitte ; ce qui est trouvé ne revient plus.
-- « Réinitialiser la progression » (Réglages, depuis l'écran titre) efface l'histoire, les défis, les stats et les planches trouvées de tous, et remet
+- « Réinitialiser la progression » (Réglages, depuis l'écran titre) efface l'histoire, les défis, les stats, les planches et les skate coins de tous, et remet
   tous les points dans les niveaux ; records et réglages restent. Un niveau ou une stat de plus : les tests exigent que
   `POINTS_CACHES` reste égal à `POINTS_A_REMPLIR` et que chaque niveau cache au moins un point.
 - **Points de stats** : 20 en tout, pile de quoi remplir les quatre stats ; les rangs n'en donnent plus. Les stats, records
@@ -309,7 +320,7 @@ HUD décompte) dans une arène fermée par deux murs verticaux (`arene` : en l'a
 les traverse pas) ; les modules sont des morceaux du sol, pris dans les deux sens. Les bouts du monde (`ferme`)
 sont des murs dont la flèche ne fait jamais sortir.
 Le run est noté par le jury comme au contest (`jeu/contest.ts` : un seul run, ses propres objectifs et rivaux) ; en
-solo, le bilan montre le classement complet. Les étoiles n'y rapportent pas de points : elles chauffent le public.
+solo, le bilan montre le classement complet. Les skate coins n'y rapportent pas de points : ils chauffent le public.
 
 **Plage** (`niveaux/plage.ts`, niveau 4) : Californie en plein midi, dessinée en code (`rendu/fond-plage.ts`).
 Snake run, puis deux lignes : les piscines vides en bas (combos), la jetée en haut (barres, trous) ; le pipe
@@ -435,8 +446,6 @@ Idées validées pour plus tard (pas encore codées) :
 
 - **Personnages et planches** : un écran de choix du skateur et de la planche, chacun avec ses stats ; les
   enchaînements les plus longs (figures, slide, manual, de nouveau en l'air) se débloquent avec les stats.
-- **Boutique de planches** (les planches cachées des missions sont déjà dessinées, à rendre jouables) : chaque planche a sa couleur dominante (dessous et tranche), qu'on reconnaît
-  pendant les flips des figures composées.
 - **Mode contre-la-montre** : seul le temps à l'arrivée compte, pas les combos.
 - Niveaux 2 à 7 illustrés dans la direction
   artistique du port ; passants et ennemis dans le même style ;

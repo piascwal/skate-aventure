@@ -20,7 +20,7 @@ import { Histoire } from './histoire';
 import { entreeVide } from '../jeu/entree';
 import { type ChapitreAJouer } from './chapitres';
 import { Commandes } from './manettes';
-import { menuFin, menuPause, menuRalenti, menuTitre, resultatDe } from './menus';
+import { type AccesBoutique, menuFin, menuPause, menuRalenti, menuTitre, resultatDe } from './menus';
 import { JeuPlusieurs } from './jeu-plusieurs';
 import { chargePreferences } from './preferences';
 import { type Sauvegarde, chargeSauvegarde } from './sauvegarde';
@@ -214,9 +214,18 @@ export class App {
         () => this.montre(this.reglages(() => this.pause(true))),
         () => this.quitte(),
         this.session.partie.missions,
-        this.multi ? null : () => this.solo.boutique(() => this.pause(true), { session: this.session }),
+        this.multi ? null : this.boutiqueEnPause(),
       ),
     );
+  }
+
+  /** Pendant la pause : la planche choisie, la partie reprend là où elle en était. */
+  private boutiqueEnPause(): AccesBoutique {
+    const roule = { texte: 'Reprendre avec', action: () => this.reprendre() };
+    return {
+      nouveautes: this.solo.nouveautes,
+      ouvre: () => this.solo.boutique(() => this.pause(true), { session: this.session, roule }),
+    };
   }
 
   /** Seul, on revient au choix du niveau ; à plusieurs, on quitte la partie. */
@@ -244,7 +253,7 @@ export class App {
         () => this.solo.rejoue(),
         () => this.quitte(),
         this.session.ralentiDisponible ? () => this.ralenti() : null,
-        () => this.solo.boutique(() => this.fin()),
+        { nouveautes: this.solo.nouveautes, ouvre: () => this.solo.boutique(() => this.fin()) },
       ),
     );
   }

@@ -234,17 +234,20 @@ solo sur une scène trop petite (`duoPossible`) :
 
 ### La boutique et les skate coins
 
-- **Skate coins** (`rendu/jeton.ts`) : la monnaie, des mini planches dorées qui flottent et tournent dans les niveaux (100 à
+- **Skate coins** (`rendu/jeton.ts`) : des mini planches dorées qui flottent et tournent dans les niveaux (100 à
   200 pour une simple traversée, bien plus en cherchant les lignes hautes). Ils donnent aussi des points et, au hangar,
-  chauffent le public. Un choc en fait perdre 20 au plus, qu'on peut rattraper. En solo, ils vont dans le porte-monnaie à
-  la pause et à la fin (`JeuSolo.encaisse`). Leur compte n'apparaît à l'écran que quand il change.
-- **Règles** (`jeu/boutique.ts`, testées) : prix, achat, remboursement. Porte-monnaie et planches sont communs à MAT et MAR-1,
-  en histoire comme en arcade ; chacun garde la planche qu'il a choisie. Une planche cachée dans un niveau est aussi à
-  vendre : la trouver la donne, et la rembourse si on l'avait achetée. Une planche de plus : son prix dans `PRIX`.
+  chauffent le public. Un choc en fait perdre 20 au plus, qu'on peut rattraper. En solo, ils s'ajoutent à un total qui ne
+  baisse jamais, à la pause et à la fin (`JeuSolo.encaisse`). Leur compte n'apparaît à l'écran que quand il change.
+- **Règles** (`jeu/boutique.ts`, testées) : rien ne s'achète, tout se débloque. On commence avec la planche de son personnage ;
+  les autres sont en ombre. Chacune demande un total de skate coins (`seuilDe` : 100, 250, 450, 700, 1000, puis 300 de plus à
+  chaque fois), sauf les prix de contest (`PRIX_DE_CONTEST`), pour qui y finit premier, en histoire ou en arcade. Trouver la
+  planche cachée d'un niveau la débloque aussi. Tout est commun à MAT et MAR-1 ; chacun garde la planche qu'il a choisie. Une
+  planche débloquée le reste, même si les seuils changent. Une planche de plus : dans `jeu/collection.ts`, avec son motif.
 - **L'écran** (`ui/boutique.ts`, dessin `rendu/boutique*.ts`) : après le choix du personnage en arcade ; ailleurs par un bouton
-  « Boutique » (pause, bilan, choix du niveau de l'histoire). Changer de planche pendant la pause vaut tout de suite. Tout se
-  dessine dans une toile à pixels entiers (`boutique-plan.ts` place les dix planches sur tous les écrans), avec des boutons
-  invisibles par-dessus. La planche prise en main est un vrai volume (`rendu/planche-volume.ts`), qu'on tourne du doigt.
+  « Boutique » (pause, bilan, choix du niveau de l'histoire), qui annonce les planches à dévoiler. Le mur défile par pages de
+  dix (`boutique-plan.ts`) : une vraie zone qui défile, invisible, avec des boutons, et la toile à pixels entiers la suit. Une
+  planche débloquée se dévoile quand on la touche. « Rouler avec » la choisit et mène au niveau ; en pause, « Reprendre avec »
+  continue la partie. La planche prise en main est un vrai volume (`rendu/planche-volume.ts`), qu'on tourne du doigt.
 - La planche choisie se voit dans les figures et le ralenti ; en roulant, elle est peinte dans l'image du personnage.
 - Images de la banque : `boutique-fond` (`rendu/boutique-decor.ts` ajoute des lattes ou coupe le plafond pour poser l'étagère à
   la bonne hauteur) et `skate-coin` (huit étapes d'un tour, `moteur/reduction.ts` les met à la taille voulue).

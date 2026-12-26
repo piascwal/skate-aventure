@@ -1,10 +1,11 @@
 /* Ce que le joueur a gagné, gardé dans le navigateur. Deux modes séparés : l'histoire (où l'on en est, sans
    missions ni stats à gagner) et l'arcade, où chaque personnage a sa propre progression. */
-import { type Article, type Caisse, caisseVide, rayon } from '../jeu/boutique';
+import { type Article, type Caisse, caisseVide, debloque, rayon } from '../jeu/boutique';
 import { type Acquis, acquisVide } from '../jeu/missions/types';
 import { paliersDuRang } from '../jeu/missions/liste';
 import { type Suivi } from '../jeu/missions/suivi';
 import { MAT, PERSOS, persoDe } from '../jeu/persos';
+import { PLANCHES } from '../jeu/planches';
 import { STATS_DEPART, type Stats, meilleurRang, placeStats } from '../jeu/progression';
 import { type Rang } from '../jeu/sequences';
 import { ecris, lis } from '../moteur/stockage';
@@ -36,6 +37,13 @@ export interface Sauvegarde {
   /** ordre des niveaux avec lequel cette progression est rangée (voir `remetEnOrdre`) */
   parcours: number;
 }
+
+/** Avant la v0.99, les skate coins s'échangeaient contre des planches. */
+interface AncienneCaisse {
+  coins: number;
+  achetees: string[];
+}
+type Lue = Omit<Partial<Sauvegarde>, 'boutique'> & { boutique?: Caisse | AncienneCaisse } & Ancienne;
 
 /** Avant la v0.84, une seule progression pour l'histoire et les missions, commune aux personnages. */
 type Ancienne = Partial<Progression> & { parcours?: number };
@@ -90,15 +98,56 @@ function separe(ancienne: Ancienne): Partial<Sauvegarde> {
   return { histoire: { records: p.records ?? {}, rangs: p.rangs ?? {} }, arcade: { [MAT.id]: complete(p) } };
 }
 
+/** Ce que coûtaient les planches avant la v0.99, et le niveau où chacune se cachait. */
+const PRIX_D_AVANT: Readonly<Record<string, number>> = {
+  ancre: 200,
+  neon: 300,
+  metro: 300,
+  vague: 400,
+  pont: 450,
+  eclair: 500,
+  soleil: 600,
+  trophee: 1000,
+};
+const CACHETTES_D_AVANT = ['ancre', 'neon', 'metro', 'vague', 'pont', 'eclair', 'soleil', 'trophee'] as const;
+
+/** Rien n'est perdu : les planches de départ, achetées ou trouvées restent, et les skate coins dépensés recomptent. */
+function reprendCaisse(b: Partial<AncienneCaisse>, arcade: Sauvegarde['arcade']): Caisse {
+  const achetees = b.achetees ?? [];
+  const trouvees = CACHETTES_D_AVANT.filter((_, i) =>
+    Object.values(arcade).some((p) => p.acquis[i + 1]?.missions.includes('planche')),
+  );
+  const aToi = [...new Set([...PLANCHES.map((p) => p.id), ...achetees, ...trouvees])];
+  const depenses = achetees.reduce((n, id) => n + (PRIX_D_AVANT[id] ?? 0), 0);
+  return { ramasses: (b.coins ?? 0) + depenses, debloquees: aToi, vues: [...aToi] };
+}
+
+function caisseDe(lue: Lue, arcade: Sauvegarde['arcade']): Caisse {
+  if (lue.boutique && 'ramasses' in lue.boutique) return { ...caisseVide(), ...lue.boutique };
+  return Object.keys(lue).length ? reprendCaisse(lue.boutique ?? {}, arcade) : caisseVide();
+}
+
 export function chargeSauvegarde(): Sauvegarde {
-  const lue = lis<Partial<Sauvegarde> & Ancienne>(CLE, {});
+  const lue = lis<Lue>(CLE, {});
   const s = lue.arcade ? lue : separe(lue);
-  return {
+  const arcade = Object.fromEntries(PERSOS.map((p) => [p.id, complete(s.arcade?.[p.id])]));
+  const sauvegarde = {
     histoire: { records: { ...s.histoire?.records }, rangs: { ...s.histoire?.rangs } },
-    arcade: Object.fromEntries(PERSOS.map((p) => [p.id, complete(s.arcade?.[p.id])])),
-    boutique: { ...caisseVide(), ...s.boutique },
+    arcade,
+    boutique: caisseDe(lue, arcade),
     parcours: PARCOURS,
   };
+  debloqueTout(sauvegarde);
+  return sauvegarde;
+}
+
+/** Débloque les planches méritées ; à appeler dès qu'on gagne quelque chose. */
+export function debloqueTout(s: Sauvegarde): void {
+  const gagnes = Object.values(s.arcade);
+  debloque(s.boutique, PERSOS, {
+    acquis: gagnes.map((p) => p.acquis),
+    rangs: [s.histoire.rangs, ...gagnes.map((p) => p.rangs)],
+  });
 }
 
 export const enregistreSauvegarde = (s: Sauvegarde): void => ecris(CLE, s);
@@ -107,12 +156,11 @@ export const enregistreSauvegarde = (s: Sauvegarde): void => ecris(CLE, s);
 export const progressionDe = (s: Sauvegarde, perso: string): Progression => s.arcade[persoDe(perso).id]!;
 
 /** Le mur de la boutique pour ce personnage. */
-export const articlesDe = (s: Sauvegarde, perso: string): Article[] =>
-  rayon(
-    persoDe(perso),
-    s.boutique,
-    Object.values(s.arcade).map((p) => p.acquis),
-  );
+export const articlesDe = (s: Sauvegarde, perso: string): Article[] => rayon(persoDe(perso), s.boutique);
+
+/** Planches débloquées dont ce personnage n'a pas encore vu le dessin. */
+export const nouveautes = (s: Sauvegarde, perso: string): number =>
+  articlesDe(s, perso).filter((a) => a.nouvelle).length;
 
 /** Note un résultat : record et meilleur rang. Renvoie vrai pour un nouveau record. */
 export function noteResultat(r: Resultats, niveau: number, total: number, rang: Rang): boolean {

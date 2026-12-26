@@ -19,6 +19,62 @@
   display: none;
 }
 
+/* le mur défile du doigt, page par page ; il ne se voit pas, la toile le suit */
+.boutique .mur {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  overflow: auto hidden;
+  overscroll-behavior: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.boutique .mur::-webkit-scrollbar {
+  display: none;
+}
+
+.boutique .mur.ferme {
+  visibility: hidden;
+}
+
+.boutique .page {
+  position: relative;
+  flex: 0 0 100%;
+  height: 100%;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+.boutique .fleche {
+  --n: 2;
+  position: absolute;
+  display: grid;
+  place-content: center;
+  /* la marge du mur, à côté des planches */
+  width: 5.5%;
+  min-width: 44px;
+  height: 64px;
+  padding: 0;
+  border: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--or);
+  transform: translateY(-50%);
+}
+
+.boutique .fleche::before {
+  content: none;
+}
+
+.boutique .fleche.gauche {
+  left: 0;
+}
+
+.boutique .fleche.droite {
+  right: 0;
+}
+
 .boutique .place {
   position: absolute;
   padding: 0;
@@ -92,8 +148,18 @@
   color: #c4343c;
 }
 
-.fiche-planche .manque {
-  color: #c4343c;
+.jauge-coins {
+  width: 80%;
+  height: calc(var(--pixel) * 6);
+  border: var(--pixel) solid var(--encre);
+  background: #c9ad78;
+}
+
+.jauge-coins i {
+  display: block;
+  width: var(--plein);
+  height: 100%;
+  background: #e8901a;
 }
 
 .fiche-planche .indice {
@@ -101,6 +167,10 @@
   justify-items: center;
   gap: calc(var(--pixel) * 3);
   opacity: 0.75;
+}
+
+.fiche-planche .principal {
+  padding-inline: calc(var(--pixel) * 3);
 }
 
 .fiche-planche .bouton:not(.principal) {
@@ -113,4 +183,9 @@
   bottom: max(16px, env(safe-area-inset-bottom));
   width: min(86%, calc(var(--pixel) * 170));
   transform: translateX(-50%) rotate(-0.8deg);
+}
+
+/* pause et bilan : une planche attend d'être dévoilée */
+.bouton.nouveaute {
+  color: var(--or);
 }

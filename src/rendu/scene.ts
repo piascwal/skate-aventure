@@ -141,7 +141,7 @@ export function dessineJeu(c0: Cadre, p: Partie, pose: Pose, lecteur: Lecteur, v
   dessineDecors(c, p.niveau.decors, v.res, 'devant');
   const arrivee = chrono === undefined || boucle === true;
   dessineObjets(c, p.objets, v.res, v.icones.get('etoile') ?? null, arrivee, lieu ?? ambiance);
-  if (p.missions && !x.ralenti) dessineObjetsMissions(c, p.missions);
+  if (p.missions && !x.ralenti) dessineObjetsMissions(c, p.missions, v.res);
   dessineFantomes(c.ctx, x.fantomes, v.res);
   joueur(c, p, pose, lecteur, v, x);
   x.effets?.dessine(c);

@@ -106,7 +106,7 @@ export const TRICKS = {
   margeFigureLongue: 0.14,
   chanceFigureLongue: 0.6,
   chanceInventeeAuPremier: 0.2,
-  /** pose tenue d'une figure spéciale (public en feu) */
+  /** durée minimale d'une figure spéciale (public en feu) ; elle continue tant que Trick est tenu */
   dureeSpecial: 0.5,
   recuperationGrab: 0.05,
   pointsGrabParSeconde: 240,

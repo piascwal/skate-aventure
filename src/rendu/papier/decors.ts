@@ -256,7 +256,11 @@ export class DecorDeLieu {
   }
 
   private spectateurs(): void {
-    const gens = [...(PUBLIC_ILLUSTRE[this.fiche.lieu] ?? VENUS_DE_PARTOUT), ...RIDERS].flatMap((id) => {
+    const { lieu } = this.fiche;
+    const gens = [
+      ...(lieu === 'fise' ? VENUS_DE_PARTOUT : (PUBLIC_ILLUSTRE[lieu] ?? VENUS_DE_PARTOUT)),
+      ...RIDERS,
+    ].flatMap((id) => {
       const [regarde, crie] = this.res.pnjs.get(id)?.images ?? [];
       return regarde && crie ? [[regarde, crie] as const] : [];
     });

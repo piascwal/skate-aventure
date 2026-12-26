@@ -35,6 +35,7 @@ import { dessinePublic } from './public';
 import { dessineMassifs } from './massifs';
 import { kitLooping } from './loopings';
 import { kitRampe } from './kit-rampe';
+import { kitStreet } from './muret';
 import { kitJetee } from './jetee';
 import { kitBeton } from './beton';
 import { kitRail, poteauxDansLesMurs } from './rails';
@@ -103,11 +104,12 @@ function interfaceDuJeu(c: Cadre, p: Partie, v: Visuels, course?: readonly Concu
 
 /** Kits de la banque pour les barres, loopings, rampes et jetées du niveau, et ce qui porte les poteaux. */
 export const piecesDuNiveau = (p: Partie, v: Visuels): KitDessin => ({
-  rail: kitRail(v.res, p.niveau.ambiance),
+  rail: kitRail(v.res, p.niveau.ambiance, p.niveau.lieu),
   looping: kitLooping(v.res, p.niveau.ambiance),
   rampe: kitRampe(v.res, p.niveau.lieu),
   jetee: kitJetee(v.res, p.niveau.lieu),
   beton: kitBeton(v.res, p.niveau.lieu),
+  street: kitStreet(v.res, p.niveau.lieu),
   supports: p.niveau.traces,
   illustres: p.niveau.illustres,
 });
@@ -141,7 +143,7 @@ export function dessineJeu(c0: Cadre, p: Partie, pose: Pose, lecteur: Lecteur, v
   dessineDecors(c, p.niveau.decors, v.res, 'devant');
   const arrivee = chrono === undefined || boucle === true;
   dessineObjets(c, p.objets, v.res, v.icones.get('etoile') ?? null, arrivee, lieu ?? ambiance);
-  if (p.missions && !x.ralenti) dessineObjetsMissions(c, p.missions);
+  if (p.missions && !x.ralenti) dessineObjetsMissions(c, p.missions, v.res);
   dessineFantomes(c.ctx, x.fantomes, v.res);
   joueur(c, p, pose, lecteur, v, x);
   x.effets?.dessine(c);

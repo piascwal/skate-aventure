@@ -18,7 +18,27 @@ const RAYON_QUARTER = 170;
 /** hauteur de la piste d'élan et de la table du méga-gap */
 const TABLE = -200;
 
+/** façade « fise-mur » sous le deck : taille dans le monde, distance sous le deck, nombre de rangs */
+const SOUTIEN = { largeur: 376, hauteur: 180, sous: 118, rangs: 3, colonnes: 2 };
+/** épaisseur de la tranche de bois du quarter, devant la façade */
+const TRANCHE = 22;
+
 const bout = (t: Trace) => t.points[t.points.length - 1]!;
+
+/** Sous le deck du street, vu d'en bas : l'échafaudage bâché qui le porte, à la suite du quarter géant. */
+function soutien(k: Constructeur, x: number): void {
+  const { largeur, hauteur, sous, rangs, colonnes } = SOUTIEN;
+  for (let n = 0; n < rangs * colonnes; n++)
+    k.decors.push({
+      prop: 'fise-mur',
+      variante: 1,
+      echelle: 1,
+      profondeur: 1,
+      largeur,
+      x: x + TRANCHE + ((n % colonnes) + 0.5) * largeur,
+      y: DECK + sous + (Math.floor(n / colonnes) + 1) * hauteur,
+    });
+}
 
 /** La méga-rampe : tour de départ, plongée, tremplin géant, table, réception, puis le quarter géant. */
 function megaRampe(k: Constructeur): { tour: Trace; quarter: Trace } {
@@ -41,20 +61,38 @@ function megaRampe(k: Constructeur): { tour: Trace; quarter: Trace } {
   k.etoilesLigne(bout(quarter).x - 10, DECK - 120, 4, 0, 50);
   k.public(sol, xTremplin + 1400, bout(sol).x - 100);
   k.decor('enceinte-34', sol, 200, { profondeur: 0.7 });
+  k.decor('fise-portique', sol, -330, { largeur: 149 });
+  for (const x of [-140, 330, 780]) k.decor('fise-drapeau', sol, x, { largeur: 31 });
+  soutien(k, bout(quarter).x);
   return { tour: sol, quarter };
 }
+
+/** l'escalier illustré, au fond de la piste : rang de l'image dans « fise-kit-street », hauteur, et recul vers le haut */
+const ESCALIER = { 300: { variante: 10, hauteur: 170 }, 380: { variante: 11, hauteur: 207 } } as const;
+const RECUL_ESCALIER = 58;
 
 /** Une volée de marches qui descend de `chute`, avec sa rampe à slider et le gap par-dessus. */
 function marches(
   k: Constructeur,
   t: Tortue,
-  longueur: number,
+  longueur: keyof typeof ESCALIER,
   chute: number,
   nom: string,
   points: number,
 ): void {
   const haut = { ...t.position };
   t.rejoint(haut.x + longueur, haut.y + chute, 30);
+  const { variante, hauteur } = ESCALIER[longueur];
+  k.decors.push({
+    prop: 'fise-kit-street',
+    variante,
+    echelle: 1,
+    profondeur: 1,
+    largeur: longueur,
+    fond: longueur,
+    x: haut.x + longueur / 2,
+    y: haut.y - RECUL_ESCALIER + hauteur,
+  });
   k.rail(haut.x + 20, haut.y - 46, longueur - 40, chute);
   k.etoilesLigne(haut.x + 30, haut.y - 90, 6, (longueur - 60) / 5, -chute / 5);
   k.gaps.push({ nom, x0: haut.x, x1: haut.x + longueur + 20, vers: -1, points });
@@ -77,12 +115,15 @@ function street(k: Constructeur, quarter: Trace): void {
   const deck = k.ajoute(t, 'sol');
   deck.liens.push({ s: 0, sens: -1, vers: quarter.id, sVers: quarter.longueur });
   for (const g of k.gaps) if (g.vers === -1) g.vers = deck.id;
-  k.railSur(deck, xFunbox + 200, 40, 300);
+  k.railSur(deck, xFunbox + 200, 40, 300).habillage = 'muret';
   k.etoilesAuDessus(deck, xFunbox + 220, 120, 7, 40);
   k.railSur(deck, xHubba + 100, 50, 480, 60);
   k.etoilesAuDessus(deck, xHubba + 120, 90, 9, 50);
   k.balise(deck, p.x + 300);
-  k.public(deck, p.x + 100, bout(deck).x - 100);
+  // pas de public devant les deux escaliers : on voit leurs marches
+  k.public(deck, p.x + 100, p.x + 590);
+  k.public(deck, p.x + 915, xHubba + 690);
+  k.public(deck, xHubba + 1095, bout(deck).x - 100);
   k.jury(deck, xHubba - 200);
   k.decor('stand-skate', deck, xFunbox - 250, { profondeur: 0.6 });
   final(k, moduleGeant(k, deck));
@@ -105,7 +146,6 @@ function final(k: Constructeur, avant: Trace): void {
   k.tremplin(sol, xKicker, 100, 30);
   k.etoilesSaut(sol, xKicker + 100, 8, 460, 160);
   k.public(sol, lip.x + 100, bout(sol).x - 200);
-  k.decor('portique-flat', sol, xKicker + 900, { profondeur: 0.95 });
   k.decor('buvette', sol, xKicker + 1300, { profondeur: 0.6 });
   k.arrivee(sol, xKicker + 1000);
 }
@@ -113,17 +153,24 @@ function final(k: Constructeur, avant: Trace): void {
 /** Toujours le dernier niveau : son numéro suit le nombre de niveaux. */
 export function niveauFise(numero: number): Niveau {
   const k = new Constructeur();
+  k.lieu = 'fise';
   const { tour, quarter } = megaRampe(k);
   street(k, quarter);
   lignesDuFise(k);
   escalesDuFise(k);
-  return k.niveau({
+  const n = k.niveau({
     numero,
     nom: 'FISE DE MONTPELLIER',
     ambiance: 'fise',
+    lieu: 'fise',
     depart: tour,
     deck: true,
     tempsReference: 89,
     paliers: [45000, 130000, 320000],
   });
+  // la méga-rampe et son deck de départ : en bois, sur un échafaudage
+  const xDeck = quarter.points[0]!.x;
+  for (const t of n.traces)
+    if (t === quarter || (t.genre === 'sol' && t.points[0]!.x < xDeck)) t.ossature = 0;
+  return n;
 }

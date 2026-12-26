@@ -10,6 +10,8 @@ import { type KitLooping, loopingDuKit } from './loopings';
 import { type KitRail, railDuKit } from './rails';
 import { matsDeVoute, pisteDeVoute } from './voutes';
 import { type KitRampe, mezzanineDuKit, moduleDuKit } from './kit-rampe';
+import { type KitStreet, muretDuKit } from './muret';
+import { pisteSurOssature } from './ossature';
 import { type KitJetee, gardeCorps, jeteeDuKit } from './jetee';
 import { type KitBeton, bancDuKit, fondDePiscine } from './beton';
 
@@ -21,6 +23,7 @@ export interface KitDessin {
   rampe?: KitRampe | undefined;
   jetee?: KitJetee | undefined;
   beton?: KitBeton | undefined;
+  street?: KitStreet | undefined;
   supports: readonly Trace[];
   /** tracés dessinés par une image (dessus des murs) : les pieds des barres s'y enfoncent */
   illustres: readonly number[];
@@ -65,11 +68,15 @@ function plageVisible(t: Trace, c: Cadre): [number, number] | null {
 
 const dansBoucle = (t: Trace, i: number) => t.boucles.some(([a, b]) => i > a && i < b);
 
-function sol(c: Cadre, t: Trace, p: Palette, img?: ImageRognee): void {
+function sol(c: Cadre, t: Trace, p: Palette, img?: ImageRognee, rampe?: KitRampe): void {
   const plage = plageVisible(t, c);
   if (!plage) return;
   const pts = t.points.slice(plage[0], plage[1] + 1).filter((_, i) => !dansBoucle(t, i + plage[0]));
   if (pts.length < 2) return;
+  if (img && rampe && t.ossature !== undefined) {
+    pisteSurOssature(c, t, pts, rampe, img);
+    return;
+  }
   if (img) {
     solIllustre(c, pts, img);
     return;
@@ -206,6 +213,7 @@ function rail(c: Cadre, t: Trace, p: Palette, kit?: KitDessin): void {
   const ctx = c.ctx;
   if (t.habillage === 'garde-corps' && kit?.jetee) return gardeCorps(c, t, kit.jetee);
   if (t.habillage === 'banc' && kit?.beton) return bancDuKit(c, t, kit.beton);
+  if (t.habillage === 'muret' && kit?.street) return muretDuKit(c, t, kit.street, kit.supports);
   if (t.habillage === 'image') return;
   if (kit?.rail) {
     const [x0, x1] = visibleX(c);
@@ -252,7 +260,8 @@ export function dessineTerrain(
   for (const t of traces)
     if (t.haute && horsDeVue(c, t)) continue;
     else if (t.genre === 'plateforme' && kit?.jetee) jeteeDuKit(c, t, kit.jetee, kit.supports);
-    else if (t.genre === 'plateforme' && kit?.rampe) mezzanineDuKit(c, t, kit.rampe, kit.supports);
+    else if (t.genre === 'plateforme' && kit?.rampe?.mezzanine)
+      mezzanineDuKit(c, t, kit.rampe.mezzanine, kit.supports);
     else if (t.genre === 'plateforme' && img) passerelle(c, t);
   // sans le kit, les poteaux passent derrière le quai ; ceux du kit ont une platine posée dessus
   if (!kit?.rail) for (const t of traces) if (t.genre === 'rail') poteaux(c.ctx, t, p);
@@ -260,7 +269,7 @@ export function dessineTerrain(
   for (const t of traces) if (t.genre === 'sol') boucles(c, t, p, img, kit?.looping);
   if (!kit?.sansSol) {
     for (const t of traces) if (t.piscine && kit?.beton) fondDePiscine(c, t, kit.beton);
-    for (const t of traces) if (t.genre === 'sol') sol(c, t, p, img);
+    for (const t of traces) if (t.genre === 'sol') sol(c, t, p, img, kit?.rampe);
   }
   for (const t of traces) {
     if (t.genre === 'module' && kit?.rampe) moduleDuKit(c, t, kit.rampe);

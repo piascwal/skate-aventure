@@ -1,21 +1,25 @@
-/* Les missions à l'écran. Dans le monde : lettres, planche cachée, points de stats et panneau du grab demandé,
-   dessinés en code en gros pixels. Par-dessus : le mot S-K-A-T-E, sous le score, quand on vient de prendre une lettre, et l'annonce
+/* Les missions à l'écran. Dans le monde : lettres et points de stats (images de la banque), planche cachée et panneau du
+   grab demandé, dessinés en code en gros pixels. Par-dessus : le mot S-K-A-T-E, sous le score, quand on vient de prendre une lettre, et l'annonce
    d'une mission réussie, en bas au milieu, loin du skateur et des boutons. */
 import { type Annonce, LETTRES, type Objet, type Suivi } from '../jeu/missions/suivi';
 import { type Vec } from '../jeu/geometrie/vecteur';
+import { type Ressources } from '../moteur/banque';
+import { type ImageRognee } from '../moteur/images';
 import { dessinePlancheSeule } from './planche-code';
-import { echelleInterface } from './pixels';
-import { HAUTEUR_GLYPHE, LARGEUR_GLYPHE, ecrisTexte, largeurTexte } from './police';
+import { DENSITE, UNITE_PAR_PIXEL, echelleInterface } from './pixels';
+import { ecrisTexte, largeurTexte } from './police';
 import { type Cadre, repereEcran, repereMonde, visibleX } from './vue';
 
 const OR = '#ffd84a';
 const ENCRE = '#1a1020';
 const CREME = '#ffecb2';
 const VERT = '#6cff8a';
+const ROUGE = '#dc3a1e';
 const VIOLET = '#3a2f55';
-/** gros pixel des objets du monde (unités), et des lettres */
+/** gros pixel des objets dessinés en code (unités) */
 const PX = 2;
-const PX_LETTRE = 3;
+/** pixel des lettres et des points de stats : le même que celui des personnages (unités) */
+const PX_IMAGE = UNITE_PAR_PIXEL * DENSITE;
 /** tours par seconde de la planche */
 const TOURS = 0.45;
 /** place du mot S-K-A-T-E sous le score (pixels d'interface) ; plus bas quand le jury affiche sa note */
@@ -54,27 +58,23 @@ function rayons(ctx: Ctx, x: number, y: number, r: number, temps: number, couleu
     for (let k = 0; k < long; k += 2) ctx.fillRect(x + i * (r + k) - 1, y + j * (r + k) - 1, PX, PX);
 }
 
-function lettre(ctx: Ctx, x: number, y: number, l: string): void {
-  cadre(ctx, x, y, 22, 28, OR, VIOLET);
-  const g = LARGEUR_GLYPHE - 1;
-  ecrisTexte(ctx, l, x - (g * PX_LETTRE) / 2, y - (HAUTEUR_GLYPHE * PX_LETTRE) / 2, PX_LETTRE, OR);
+/** Une image de la banque, centrée en (x, y). */
+function image(ctx: Ctx, img: ImageRognee | undefined, x: number, y: number): void {
+  if (!img) return;
+  const [l, h] = [img.largeur * PX_IMAGE, img.hauteur * PX_IMAGE];
+  ctx.drawImage(img.source, img.sx, img.sy, img.largeur, img.hauteur, x - l / 2, y - h / 2, l, h);
 }
 
-function pointDeStats(ctx: Ctx, x: number, y: number): void {
-  cadre(ctx, x, y, 26, 20, VERT, '#14402c');
-  ecrisTexte(ctx, '+1', x - (2 * LARGEUR_GLYPHE - 1), y - HAUTEUR_GLYPHE, PX, VERT);
-}
-
-function objet(c: Cadre, s: Suivi, o: Objet): void {
+function objet(c: Cadre, s: Suivi, o: Objet, { props }: Ressources): void {
   const y = Math.round(o.y + Math.sin(c.temps * 3 + o.x) * 3);
   const x = Math.round(o.x);
   if (o.genre === 'lettre') {
-    rayons(c.ctx, x, y, 21, c.temps, OR);
-    return lettre(c.ctx, x, y, LETTRES[o.numero] ?? '');
+    rayons(c.ctx, x, y, 21, c.temps, CREME);
+    return image(c.ctx, props.get('lettres-skate')?.images[o.numero], x, y);
   }
   if (o.genre === 'stat') {
     rayons(c.ctx, x, y, 19, c.temps, VERT);
-    return pointDeStats(c.ctx, x, y);
+    return image(c.ctx, props.get('point-stats')?.images[0], x, y);
   }
   rayons(c.ctx, x, y, 27, c.temps, s.fiche.planche.modele.dominante);
   dessinePlancheSeule(c.ctx, s.fiche.planche.modele, x, y, (c.temps * TOURS) % 1);
@@ -91,24 +91,24 @@ function panneauGrab(c: Cadre, s: Suivi, p: Vec): void {
   ecrisTexte(c.ctx, texte, p.x - l / 2 + 6, y - 5, 1.5, CREME);
 }
 
-export function dessineObjetsMissions(c: Cadre, s: Suivi): void {
+export function dessineObjetsMissions(c: Cadre, s: Suivi, res: Ressources): void {
   repereMonde(c);
   const [x0, x1] = visibleX(c, 60);
   const { panneau } = s;
   if (panneau && !s.faites.has('grab') && panneau.x > x0 && panneau.x < x1) panneauGrab(c, s, panneau);
-  for (const o of s.objets) if (!o.pris && o.x > x0 && o.x < x1) objet(c, s, o);
+  for (const o of s.objets) if (!o.pris && o.x > x0 && o.x < x1) objet(c, s, o, res);
 }
 
-/** Le mot S-K-A-T-E : une case par lettre, dorée quand on l'a. */
+/** Le mot S-K-A-T-E : une case par lettre, aux couleurs des lettres à ramasser quand on l'a. */
 function mot(c: Cadre, s: Suivi, y: number, k: number): void {
   LETTRES.forEach((l, i) => {
     const x = (6 + i * (CASE + 1)) * k;
     const prise = s.lettres.has(i);
     c.ctx.fillStyle = ENCRE;
     c.ctx.fillRect(x, y, CASE * k, CASE * k);
-    c.ctx.fillStyle = prise ? OR : '#4a3a5e';
+    c.ctx.fillStyle = prise ? ROUGE : '#4a3a5e';
     c.ctx.fillRect(x + k, y + k, (CASE - 2) * k, (CASE - 2) * k);
-    ecrisTexte(c.ctx, l, x + 3 * k, y + 2 * k, k, prise ? ENCRE : '#8a7a9e', 'gauche', null);
+    ecrisTexte(c.ctx, l, x + 3 * k, y + 2 * k, k, prise ? CREME : '#8a7a9e', 'gauche', null);
   });
 }
 

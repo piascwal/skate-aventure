@@ -31,7 +31,14 @@ const LARGEUR = 5200;
 /** au contest, le public descend plus bas que la scène */
 const SOUS_LA_FOULE = -330;
 /** sous la couche du milieu, quand la piste plonge */
-const DESSOUS: Record<string, string> = { port: '#2a1a36', ville: '#56585f', plage: '#f2e1c0' };
+const DESSOUS: Record<string, string> = {
+  port: '#2a1a36',
+  ville: '#56585f',
+  plage: '#f2e1c0',
+  fise: '#cdb27a',
+};
+/** lieux dont le lointain finit sur de l'eau : elle continue jusque sous le milieu */
+const EAU: Record<string, string> = { fise: '#1f8797' };
 const PENOMBRE = '#0c131b';
 /** fond dessiné en code : assez large pour ne jamais voir sa répétition (les mots y seraient à l'envers) */
 const CODE = { z: -620, largeur: 2048, hauteur: 640, k: 3.1, suit: 0.97, sol: -40, camera: 60 };
@@ -69,6 +76,8 @@ export class FondReplay {
       this.feuille(map, img.largeur * u, img.hauteur * u, c);
     }
     this.dessous(DESSOUS[lieu] ?? PENOMBRE, -216, -4);
+    const eau = EAU[lieu];
+    if (eau) this.dessous(eau, -461, -4);
   }
 
   private image(nom: string): ImageRognee | undefined {

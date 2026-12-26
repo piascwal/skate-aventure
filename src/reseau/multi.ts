@@ -1,8 +1,10 @@
 /* La partie à plusieurs vue par le jeu : rôle (hôte ou invité), joueurs du salon, réglages choisis par l'hôte,
    fantômes des autres, envoi régulier de notre position, classement. */
 import { nettoiePseudo } from '@piascwal/lan-kit';
+import { MARGE_CHRONO, avancee, bornesDe, creeDuel, suitDuel } from '../jeu/duel';
 import { type Resultat } from '../jeu/modes';
 import { nomAnim, numeroAnim } from '../jeu/noms-anims';
+import { type Partie } from '../jeu/partie';
 import { type Fantome } from '../rendu/fantomes';
 import { type Concurrent } from '../rendu/hud-course';
 import { Hote } from './hote';
@@ -29,6 +31,7 @@ export class Multi {
   depart: Depart | null = null;
   classement: Ligne[] = [];
   private readonly fantomes = new Map<number, Suivi>();
+  private duel = creeDuel();
   private attente = 0;
   surSalon: () => void = () => {};
   surDepart: (d: Depart) => void = () => {};
@@ -40,7 +43,7 @@ export class Multi {
     role.ecoute = {
       salon: (joueurs, moi, reglages) => {
         // quelqu'un est parti : les numéros des joueurs ont pu changer
-        if (joueurs.length !== this.joueurs.length) this.fantomes.clear();
+        if (joueurs.length !== this.joueurs.length) this.oublie();
         this.joueurs = joueurs;
         this.moi = moi;
         this.reglages = reglages;
@@ -49,7 +52,7 @@ export class Multi {
       depart: (d) => {
         this.depart = d;
         this.classement = [];
-        this.fantomes.clear();
+        this.oublie();
         this.surDepart(d);
       },
       instantane: (i) => {
@@ -64,6 +67,11 @@ export class Multi {
       },
       coupure: () => this.surCoupure(),
     };
+  }
+
+  private oublie(): void {
+    this.fantomes.clear();
+    this.duel = creeDuel();
   }
 
   static joueur(pseudo: string, perso: string): Joueur {
@@ -96,15 +104,30 @@ export class Multi {
     return [...this.fantomes.values()];
   }
 
-  /** Classement en direct : aux points en tricks, au plus avancé sur la piste en chrono. */
-  enDirect(x: number, score: number): Concurrent[] {
-    const mode = this.depart?.mode ?? this.reglages.mode;
-    const moi = { nom: this.joueurs[this.moi]?.nom ?? 'TOI', moi: true, x, score };
-    const autres = [...this.fantomes.values()].map((f) => ({ ...f, moi: false }));
-    const mesure = (j: { x: number; score: number }) => (mode === 'tricks' ? j.score : j.x);
-    return [moi, ...autres]
-      .sort((a, b) => mesure(b) - mesure(a))
-      .map((j) => ({ nom: j.nom, moi: j.moi, detail: mode === 'tricks' ? String(j.score) : '' }));
+  /** Classement en direct : aux points en tricks, au plus avancé sur la piste en chrono (arrivée comprise). */
+  enDirect(p: Partie, temps: number): Concurrent[] {
+    const tricks = (this.depart?.mode ?? this.reglages.mode) === 'tricks';
+    const bornes = bornesDe(p);
+    const joueurs = new Map<number, { x: number; score: number }>(this.fantomes);
+    joueurs.set(this.moi, { x: p.skateur.corps.x, score: p.score });
+    const coureurs = [...joueurs].map(([id, j]) => ({
+      id,
+      mesure: tricks ? j.score : Math.min(j.x, bornes.arrivee),
+    }));
+    suitDuel(this.duel, coureurs, tricks ? 0 : MARGE_CHRONO, temps);
+    const { ordre, dernier } = this.duel;
+    return ordre.map((id) => {
+      const { x, score } = joueurs.get(id)!;
+      return {
+        nom: this.joueurs[id]?.nom ?? '?',
+        perso: this.joueurs[id]?.perso ?? 'mat',
+        moi: id === this.moi,
+        ...(tricks ? { points: score } : { avancee: avancee(x, bornes) }),
+        ...(dernier?.id === id
+          ? { passe: { depuis: temps - dernier.quand, moi: dernier.passe === this.moi } }
+          : {}),
+      };
+    });
   }
 
   choisitPerso(perso: string): void {

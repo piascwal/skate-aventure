@@ -313,8 +313,7 @@ export class App {
       return this.tampon.affiche(ctx, largeur, hauteur);
     }
     const m = this.etat === 'salon' ? null : this.multi;
-    const { skateur, score } = this.session.partie;
-    const course = this.etat === 'fin' ? undefined : m?.enDirect(skateur.corps.x, score);
+    const course = this.etat === 'fin' ? undefined : m?.enDirect(this.session.partie, this.horloge);
     this.session.dessine({ ...t, temps: this.horloge }, this.visuels, m?.visibles() ?? [], course);
     this.tampon.affiche(ctx, largeur, hauteur);
   }

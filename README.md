@@ -175,7 +175,12 @@ dans le salon, chacun y choisit son personnage. Règles dans `src/jeu/modes.ts` 
 
 Le chrono suit le temps réel depuis le départ (`horloge` de `Session`) : une pause ou un téléphone qui rame ne font
 pas gagner de temps. L'hôte tient le classement ; chaque partie a un numéro (`course`), une arrivée tardive de la
-précédente ne compte pas. Pendant la partie, le classement en direct s'affiche à droite (`rendu/hud-course.ts`).
+précédente ne compte pas.
+
+**Voir où en est l'autre** (`rendu/hud-course.ts`, règles pures dans `jeu/duel.ts`) : en chrono, une barre de course en
+haut, où la tête de chacun (`rendu/tete-perso.ts`) avance vers le drapeau ; dans les deux modes, le classement en direct à
+droite, le premier en grand. Un dépassement fait clignoter la ligne et monter une flèche (verte : je passe, rouge : on me
+passe). L'ordre ne change que pour un vrai écart (`MARGE_CHRONO`), jamais deux fois en une seconde.
 
 **Personnages** (`src/jeu/persos/`) : une fiche par skateur (poses des figures composées, figures spéciales, planche
 dessinée en code). Quand la banque n'a pas une animation pour lui, un `Repli` montre une autre de ses images (MAR-1 :

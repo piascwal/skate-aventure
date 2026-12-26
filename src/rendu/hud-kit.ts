@@ -91,7 +91,7 @@ function claque(cb: Combo, temps: number): number {
   return temps - dernier.depuis;
 }
 
-function figure(c: Cadre, kit: Prop, p: Partie, k: number): void {
+function figure(c: Cadre, kit: Prop, p: Partie, k: number, sommet: number): void {
   const cb = p.comboAffiche;
   const img = kit.images[AUTOCOLLANT];
   if (!cb || !img) {
@@ -104,7 +104,7 @@ function figure(c: Cadre, kit: Prop, p: Partie, k: number): void {
   // tombe d'en haut, dépasse un peu, puis se pose : déplacements entiers, l'image n'est jamais étirée
   const rebond = Math.round(Math.sin(f * Math.PI * 2.5) * (1 - f) * 10 * k);
   const x = Math.round(c.largeur / 2 - img.largeur / 2);
-  const y = 4 * k - rebond;
+  const y = (sommet || 4) * k - rebond;
   pose(c, img, x, y, 1);
   const centre = c.largeur / 2;
   const place = img.largeur * PART_NOMS;
@@ -144,13 +144,14 @@ function public_(c: Cadre, kit: Prop, p: Partie, k: number, y: number): void {
   c.ctx.globalCompositeOperation = 'source-over';
 }
 
-/** Vrai si le kit de la banque est là (sinon, l'interface simple prend le relais). */
-export function dessineHudKit(c: Cadre, p: Partie, kit: Prop | undefined): boolean {
+/** Vrai si le kit de la banque est là (sinon, l'interface simple prend le relais). `haut` : place prise en haut de
+    l'écran par la barre de course (pixels d'interface), l'autocollant se pose dessous. */
+export function dessineHudKit(c: Cadre, p: Partie, kit: Prop | undefined, haut = 0): boolean {
   if (!kit || kit.images.length <= JAUGE_PLEINE) return false;
   c.ctx.setTransform(1, 0, 0, 1, 0, 0);
   const k = echelleInterface(c.largeur, c.hauteur);
   const bas = score(c, kit, p, k);
-  figure(c, kit, p, k);
+  figure(c, kit, p, k, haut);
   public_(c, kit, p, k, bas + 3 * k);
   return true;
 }

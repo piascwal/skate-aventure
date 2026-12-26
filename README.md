@@ -283,7 +283,7 @@ distincts (`Preferences`) : `histoire` coupe les vidéos, `troisD` les garde en 
 ### Choisir son personnage, et ses stats
 
 `ui/choix-rider.ts` (histoire et arcade) : personne n'est choisi d'avance ; toucher un personnage le met en avant (il fait un
-kickflip, l'autre passe dans l'ombre, ou sort la caméra en histoire), et « C'est parti » lance. `ui/progres.ts` : les
+kickflip, l'autre sort la caméra et le filme, dans les deux modes), et « C'est parti » lance. `ui/progres.ts` : les
 stats, où le personnage montre l'effet de celle qu'on touche. Les deux dessinent sur `ui/toile-plateaux.ts` (la grande
 diagonale) des `rendu/plateau.ts` (le lieu d'un personnage, son nom, lui) ; ce qu'il joue est écrit dans `jeu/numeros.ts`.
 Un personnage de plus : son lieu dans `LIEUX` de `rendu/plateau.ts`.

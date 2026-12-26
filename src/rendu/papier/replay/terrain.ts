@@ -87,7 +87,7 @@ function affine(t: Trace): Trace {
 }
 
 /** La tranche du sol, face à nous : béton, ou l'échafaudage de la méga-rampe. */
-const tuileFace = (p: Palette): HTMLCanvasElement =>
+export const tuileFace = (p: Palette): HTMLCanvasElement =>
   p.echafaudage ? tuileEchafaudage(p.echafaudage) : tuileBeton(nuance(p.sol, -0.2));
 
 export class TerrainReplay {

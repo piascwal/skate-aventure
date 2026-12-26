@@ -42,3 +42,19 @@ export function textePixel(texte: string): HTMLElement {
   for (const m of texte.toUpperCase().split(/\s+/).filter(Boolean)) s.append(mot(m));
   return s;
 }
+
+/** Un petit dessin en pixels (« # » = allumé), de la couleur du texte. */
+export function dessinPixel(lignes: readonly string[]): HTMLElement {
+  const l = lignes[0]?.length ?? 1;
+  let d = '';
+  lignes.forEach((ligne, y) => {
+    for (let x = 0; x < ligne.length; x++) if (ligne[x] === '#') d += `M${x} ${y}h1v1h-1z`;
+  });
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${l} ${lignes.length}" shape-rendering="crispEdges"><path d="${d}"/></svg>`;
+  const i = document.createElement('i');
+  i.className = 'px-dessin';
+  i.style.setProperty('--l', String(l));
+  i.style.setProperty('--h', String(lignes.length));
+  i.style.setProperty('--masque', `url("data:image/svg+xml,${encodeURIComponent(svg)}")`);
+  return i;
+}

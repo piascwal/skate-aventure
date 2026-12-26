@@ -265,6 +265,14 @@ valeurs et la place de chaque objet, `liste.ts` les textes, `suivi.ts` ce qui se
 premier pas encore fini déjà choisi. En arcade, on voit en plus les défis réussis et à faire. Deux réglages
 distincts (`Preferences`) : `histoire` coupe les vidéos, `troisD` les garde en 2D sans jamais télécharger Three.js.
 
+### Choisir son personnage, et ses stats
+
+`ui/choix-rider.ts` (histoire et arcade) : personne n'est choisi d'avance ; toucher un personnage le met en avant (il fait un
+kickflip, l'autre passe dans l'ombre, ou sort la caméra en histoire), et « C'est parti » lance. `ui/progres.ts` : les
+stats, où le personnage montre l'effet de celle qu'on touche. Les deux dessinent sur `ui/toile-plateaux.ts` (la grande
+diagonale) des `rendu/plateau.ts` (le lieu d'un personnage, son nom, lui) ; ce qu'il joue est écrit dans `jeu/numeros.ts`.
+Un personnage de plus : son lieu dans `LIEUX` de `rendu/plateau.ts`.
+
 ### Le terrain
 
 Un niveau est une suite de **tracés** : des lignes brisées écrites à la tortue (`droit`, `courbe`, `pente`,

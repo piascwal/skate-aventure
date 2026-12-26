@@ -8,6 +8,7 @@ import { type Perso } from './types';
 export const MAT: Perso = {
   id: 'mat',
   nom: 'MAT',
+  role: 'Le père',
   style: { poses: POSES_CORPS, speciaux: SPECIAUX },
   planche: PLANCHES[0]!,
   replis: {},
@@ -17,6 +18,7 @@ export const MAT: Perso = {
 const MAR1: Perso = {
   id: 'mar-1',
   nom: 'MAR-1',
+  role: 'Le fils',
   style: { poses: POSES_MAR1, speciaux: SPECIAUX_MAR1 },
   planche: PLANCHES[1]!,
   replis: REPLIS_MAR1,

@@ -26,7 +26,7 @@ import { chargePreferences } from './preferences';
 import { type Sauvegarde, chargeSauvegarde } from './sauvegarde';
 import { JeuSolo } from './solo';
 import { menuReglages, pleinEcranPaysage } from './reglages';
-import { Musique } from './sons';
+import { Musique, joueSon } from './sons';
 import { type OptionsSession, Session } from './session';
 import { optionsCourse } from './options-partie';
 import { type Tactile, brancheBoutonPause, brancheTactile } from './tactile';
@@ -103,6 +103,10 @@ export class App {
       sauvegarde: this.sauvegarde,
       visuels: this.visuels,
       montre: (e) => this.montre(e),
+      son: (s) => {
+        this.audio.reveille();
+        joueSon(this.audio, s);
+      },
       auMenu: () => {
         this.interface('titre', false, false);
         this.musique.arrete();

@@ -167,7 +167,7 @@ export class DessinBoutique {
     const texte = milliers(e.coins);
     const l = largeurTexte(texte, 2) + 34;
     const x = Math.round(this.plan.largeur * (this.plan.debout ? 0.97 : 0.945) - l);
-    const y = this.plan.debout ? 34 : 7;
+    const y = this.plan.debout ? this.plan.enseigne - 52 : 7;
     ctx.fillStyle = ENCRE;
     ctx.fillRect(x - 2, y, l + 4, 26);
     ctx.fillRect(x, y - 2, l, 30);
@@ -175,7 +175,7 @@ export class DessinBoutique {
     ctx.fillRect(x, y, l, 26);
     ctx.fillStyle = e.eclat > 0 ? OR : '#5a4a7e';
     ctx.fillRect(x, y, l, 2);
-    dessineIconeJeton(ctx, x + 1, y, 26, e.temps);
+    dessineIconeJeton(ctx, x + 1, y, 26);
     ecrisTexte(ctx, texte, x + 28, y + 6, 2, OR, 'gauche', ENCRE);
   }
 }

@@ -246,7 +246,8 @@ solo sur une scène trop petite (`duoPossible`) :
   dessine dans une toile à pixels entiers (`boutique-plan.ts` place les dix planches sur tous les écrans), avec des boutons
   invisibles par-dessus. La planche prise en main est un vrai volume (`rendu/planche-volume.ts`), qu'on tourne du doigt.
 - La planche choisie se voit dans les figures et le ralenti ; en roulant, elle est peinte dans l'image du personnage.
-- Le décor en code laisse la place à l'image `boutique-fond` quand la banque l'a et que le jeu la demande.
+- Images de la banque : `boutique-fond` (`rendu/boutique-decor.ts` ajoute des lattes ou coupe le plafond pour poser l'étagère à
+  la bonne hauteur) et `skate-coin` (huit étapes d'un tour, `moteur/reduction.ts` les met à la taille voulue).
 
 ### Les missions
 

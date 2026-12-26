@@ -67,7 +67,7 @@ export function planBoutique(ecranL: number, ecranH: number, n: number): PlanBou
     largeur,
     hauteur,
     debout,
-    enseigne: Math.round(debout ? haut * 0.62 : haut / 2 - 1),
+    enseigne: Math.round(debout ? haut * 0.72 : haut / 2 - 1),
     places,
     etagere: Math.round(Math.min(parquet - 34, bas + (parquet - bas) * 0.25)),
     parquet,

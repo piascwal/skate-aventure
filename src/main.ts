@@ -1,5 +1,6 @@
 /* Point d'entrée : écran, ressources de la banque, application, vérification de version. */
 import { chargeRessources } from './moteur/banque';
+import { donneJeton } from './rendu/jeton';
 import { surveilleInstallation } from './moteur/application';
 import { creeEcran } from './moteur/ecran';
 import { appliqueNouvelleVersion, installeHorsLigne, telechargeNouvelleVersion } from './moteur/hors-ligne';
@@ -57,6 +58,7 @@ async function demarre(): Promise<void> {
   banniereMiseAJour();
   montreChargement();
   const res = await chargeRessources(PERSONNAGE, AMIS);
+  donneJeton(res.props.get('skate-coin')?.images);
   orienteApp(chargePreferences());
   const app = new App(ecran, res);
   (window as unknown as { app: App }).app = app;

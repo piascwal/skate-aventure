@@ -27,10 +27,6 @@ export interface Vue3D {
   echelle: number;
 }
 
-/** Proportions par rapport à une vraie planche : [le long, en épaisseur, en travers]. */
-export type Proportions = V3;
-const NATUREL: Proportions = [1, 1, 1];
-
 const DEMI_LONGUEUR = 15;
 const DEMI_LARGEUR = 4;
 const DEBUT_BOUT = 9;
@@ -171,13 +167,13 @@ function modele(p: Planche): Facette[] {
 }
 
 /** De la planche (x le long, y vers le grip, z en travers) à l'écran (droite, haut, vers nous). */
-function oriente(v: Vue3D, k: Proportions): (p: V3) => V3 {
+function oriente(v: Vue3D): (p: V3) => V3 {
   const [ct, st] = [Math.cos(v.tour), Math.sin(v.tour)];
   const [cb, sb] = [Math.cos(v.bascule), Math.sin(v.bascule)];
   const [cp, sp] = [Math.cos(v.penche), Math.sin(v.penche)];
   return ([x, y, z]) => {
     // debout, nose en haut, le dessous vers nous
-    const [d, h, n] = [z * k[2], -x * k[0], -(y - 0.4) * k[1]];
+    const [d, h, n] = [z, -x, 0.4 - y];
     const [x1, z1] = [d * ct + n * st, n * ct - d * st];
     const [y2, z2] = [h * cb - z1 * sb, h * sb + z1 * cb];
     return [x1 * cp - y2 * sp, x1 * sp + y2 * cp, z2];
@@ -207,10 +203,10 @@ export class ToilePlanche {
     this.profondeur = new Float32Array(largeur * hauteur);
   }
 
-  dessine(p: Planche, v: Vue3D, proportions = NATUREL): this {
+  dessine(p: Planche, v: Vue3D): this {
     this.pixels.fill(0);
     this.profondeur.fill(-Infinity);
-    const place = oriente(v, proportions);
+    const place = oriente(v);
     for (const f of modele(p)) {
       const [a, b, c, d] = f.coins.map(place) as [V3, V3, V3, V3];
       const lumiere = eclaire(a, b, c, d);

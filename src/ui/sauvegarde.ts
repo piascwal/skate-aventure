@@ -1,9 +1,11 @@
 /* Ce que le joueur a gagné, gardé dans le navigateur. Deux modes séparés : l'histoire (où l'on en est, sans
    missions ni stats à gagner) et l'arcade, où chaque personnage a sa propre progression. */
 import { type Article, type Caisse, caisseVide, debloque, rayon } from '../jeu/boutique';
+import { lieuxOuverts } from '../jeu/deblocage';
 import { type Acquis, acquisVide } from '../jeu/missions/types';
 import { paliersDuRang } from '../jeu/missions/liste';
 import { type Suivi } from '../jeu/missions/suivi';
+import { NIVEAUX } from '../jeu/niveaux';
 import { MAT, PERSOS, persoDe } from '../jeu/persos';
 import { PLANCHES } from '../jeu/planches';
 import { STATS_DEPART, type Stats, meilleurRang, placeStats } from '../jeu/progression';
@@ -34,6 +36,8 @@ export interface Sauvegarde {
   arcade: Record<string, Progression>;
   /** la boutique, commune aux deux modes et aux deux personnages */
   boutique: Caisse;
+  /** lieux dont on a déjà vu l'ouverture au choix du niveau */
+  lieuxVus: number[];
   /** ordre des niveaux avec lequel cette progression est rangée (voir `remetEnOrdre`) */
   parcours: number;
 }
@@ -135,10 +139,33 @@ export function chargeSauvegarde(): Sauvegarde {
     histoire: { records: { ...s.histoire?.records }, rangs: { ...s.histoire?.rangs } },
     arcade,
     boutique: caisseDe(lue, arcade),
+    lieuxVus: lue.lieuxVus ?? [],
     parcours: PARCOURS,
   };
+  // les lieux déjà ouverts avant la v0.102 ne se découvrent pas
+  if (!lue.lieuxVus) sauvegarde.lieuxVus = [...ouverts(sauvegarde)];
   debloqueTout(sauvegarde);
   return sauvegarde;
+}
+
+/** Les lieux où l'on peut jouer, en histoire comme en arcade. */
+export const ouverts = (s: Pick<Sauvegarde, 'histoire' | 'arcade'>): Set<number> =>
+  lieuxOuverts(
+    {
+      histoire: s.histoire.rangs,
+      arcade: Object.values(s.arcade).flatMap((p) => [p.rangs, p.acquis]),
+    },
+    NIVEAUX.length,
+  );
+
+/** Les lieux ouverts depuis la dernière visite du choix du niveau ; ils sont maintenant vus. */
+export function decouvre(s: Sauvegarde): Set<number> {
+  const nouveaux = [...ouverts(s)].filter((n) => !s.lieuxVus.includes(n));
+  if (nouveaux.length) {
+    s.lieuxVus.push(...nouveaux);
+    enregistreSauvegarde(s);
+  }
+  return new Set(nouveaux);
 }
 
 /** Débloque les planches méritées ; à appeler dès qu'on gagne quelque chose. */
@@ -178,10 +205,11 @@ export const pointsRamasses = (p: Progression): number =>
 export const missionsReussies = (p: Progression): number =>
   Object.values(p.acquis).reduce((n, a) => n + a.missions.length, 0);
 
-/** L'histoire et l'arcade repartent de zéro pour tout le monde (les points et les planches sont à retrouver). Les records restent. */
+/** L'histoire et l'arcade repartent de zéro pour tout le monde (les lieux, les points et les planches sont à retrouver). Les records restent. */
 export function reinitialise(s: Sauvegarde): void {
   s.histoire.rangs = {};
   s.boutique = caisseVide();
+  s.lieuxVus = [1];
   for (const [id, { records }] of Object.entries(s.arcade)) s.arcade[id] = { ...complete(), records };
   enregistreSauvegarde(s);
 }

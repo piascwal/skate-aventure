@@ -19,11 +19,13 @@ import {
   type Resultats,
   type Sauvegarde,
   articlesDe,
+  decouvre,
   debloqueTout,
   enregistreSauvegarde,
   noteMissions,
   noteResultat,
   nouveautes,
+  ouverts,
   progressionDe,
 } from './sauvegarde';
 import { type OptionsSession, type Session } from './session';
@@ -34,6 +36,8 @@ interface ResultatSolo {
   /** points de stats trouvés pendant la partie */
   points: number;
   rang: Rang;
+  /** le lieu que cette partie vient d'ouvrir */
+  lieu: string | null;
 }
 
 /** place des riders au choix du niveau : au-dessus du bouton Jouer, et à gauche (ou au-dessus) des défis en arcade */
@@ -155,11 +159,13 @@ export class JeuSolo {
     );
   }
 
-  /** Choix du niveau (sans départ : le premier pas encore fini). */
+  /** Choix du niveau (sans départ : le lieu qui vient de s'ouvrir, ou le premier pas encore fini). */
   niveaux(depart: number | null = this.numero): void {
     const { prefs, sauvegarde, visuels, son, montre, auMenu, vitrine } = this.s;
     auMenu();
-    const n = depart ?? niveauAJouer(this.resultats.rangs, NIVEAUX.length);
+    const lieux = ouverts(sauvegarde);
+    const nouveaux = decouvre(sauvegarde);
+    const n = depart ?? [...nouveaux].at(-1) ?? niveauAJouer(this.resultats.rangs, NIVEAUX.length, lieux);
     const arcade = this.mode === 'arcade';
     const missions = arcade ? this.perso.acquis : null;
     // en arcade, le rider laisse la place aux défis ; dans l'histoire, celui qui filme est là aussi
@@ -167,14 +173,18 @@ export class JeuSolo {
       ? { perso: persoEquipe(sauvegarde, prefs.arcade), cadrage: CADRAGE.arcade }
       : { ...optionsHistoire(sauvegarde, prefs), cadrage: CADRAGE.histoire };
     montre(
-      menuChoixNiveau(this.resultats, missions, n, {
-        montre: (niveau) => vitrine(niveau, riders),
-        son,
-        jouer: (numero) => this.commence(numero),
-        vignette: (niveau) => vignetteNiveau(visuels, niveau),
-        boutique: !arcade ? () => this.boutique(() => this.niveaux(n)) : null,
-        retour: () => (arcade ? this.avantDeJouer() : this.histoire()),
-      }),
+      menuChoixNiveau(
+        { resultats: this.resultats, missions, ouverts: lieux, nouveaux, depart: n },
+        {
+          montre: (niveau) => vitrine(niveau, riders),
+          son,
+          jouer: (numero) => this.commence(numero),
+          histoire: arcade ? () => this.histoire() : null,
+          vignette: (niveau) => vignetteNiveau(visuels, niveau),
+          boutique: !arcade ? () => this.boutique(() => this.niveaux(n)) : null,
+          retour: () => (arcade ? this.avantDeJouer() : this.histoire()),
+        },
+      ),
     );
   }
 
@@ -223,10 +233,13 @@ export class JeuSolo {
   termine(s: Session): boolean {
     const { niveau, missions } = s.partie;
     this.encaisse(s);
+    const avant = ouverts(this.s.sauvegarde);
     const record = noteResultat(this.resultats, niveau.numero, bilan(s.partie).total, s.rang);
     debloqueTout(this.s.sauvegarde);
     enregistreSauvegarde(this.s.sauvegarde);
-    this.resultat = { record, points: missions?.statsTrouvees.length ?? 0, rang: s.rang };
+    const ouvert = [...ouverts(this.s.sauvegarde)].find((n) => !avant.has(n));
+    const lieu = ouvert ? NIVEAUX[ouvert - 1]!().nom : null;
+    this.resultat = { record, points: missions?.statsTrouvees.length ?? 0, rang: s.rang, lieu };
     return record;
   }
 
@@ -234,12 +247,18 @@ export class JeuSolo {
     return this.resultat?.record ?? false;
   }
 
+  /** Le lieu que la partie vient d'ouvrir. */
+  get lieuOuvert(): string | null {
+    return this.resultat?.lieu ?? null;
+  }
+
   /** « Suivant » au bilan. Histoire : le lieu suivant et sa vidéo, ou le film final. Arcade : les points à dépenser, puis
       le choix du niveau. */
   suite(): void {
     const dernier = this.numero >= NIVEAUX.length;
     if (this.mode === 'histoire') return dernier ? this.fin() : this.commence(this.numero + 1);
-    const apres = () => this.niveaux(dernier ? null : this.numero + 1);
+    const suivant = this.numero + 1;
+    const apres = () => this.niveaux(ouverts(this.s.sauvegarde).has(suivant) ? suivant : this.numero);
     const points = this.resultat?.points ?? 0;
     if (points || this.perso.libres) this.stats(points, apres);
     else apres();

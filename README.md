@@ -285,7 +285,14 @@ par `ui/cadrage.ts`), son nom en géant et Jouer. En bas, la pellicule des lieux
 la scène ou on prend les flèches du clavier, et un rideau passe pendant que le décor change. Un lieu de plus s'y ajoute
 tout seul (elle défile s'il le faut) ; un nom trop long a sa version courte dans `COURTS`. Le premier lieu pas encore fini
 est déjà choisi. En arcade, un volet montre les défis en cartes (`ui/defis.ts`), dorées une fois réussies ; à la pause,
-c'est la liste courte (`ui/liste-missions.ts`). Deux réglages distincts (`Preferences`) : `histoire` coupe les vidéos,
+c'est la liste courte (`ui/liste-missions.ts`).
+
+**L'ordre des lieux** (`jeu/deblocage.ts`) : finir un lieu en histoire (franchir l'arrivée, ou aller au bout du run au Hangar
+et au contest, quel que soit le rang) ouvre le suivant dans les deux modes. Un lieu déjà joué reste ouvert, et tout l'est à
+plusieurs. Un lieu fermé est en ombre, avec ce qu'il faut finir (`ui/lieu-verrouille.ts`) ; à la première visite après son
+ouverture, son cadenas saute (`lieuxVus` dans la sauvegarde).
+
+Deux réglages distincts (`Preferences`) : `histoire` coupe les vidéos,
 `troisD` les garde en 2D sans jamais télécharger Three.js.
 
 ### Choisir son personnage, et ses stats

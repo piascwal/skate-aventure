@@ -6,7 +6,7 @@ import { type FicheMissions, type IdMission, type Mission } from './types';
 
 export const ficheDe = (n: Pick<Niveau, 'nom'>): FicheMissions | null => FICHES[n.nom] ?? null;
 
-const minutes = (s: number): string => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+export const minutes = (s: number): string => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 
 export const milliers = (n: number): string => String(n).replace(/\B(?=(\d{3})+$)/g, ' ');
 

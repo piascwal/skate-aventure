@@ -9,8 +9,8 @@ import { PIXELS_ECRAN } from '../rendu/pixels';
 import { type Visuels, dessineJeu } from '../rendu/scene';
 
 /** taille de la vue dessinée, puis de la vignette (pixels) */
-const VUE = { largeur: Math.round(PIXELS_ECRAN * 2.2), hauteur: PIXELS_ECRAN };
-const VIGNETTE = { largeur: 440, hauteur: 80 };
+const VUE = { largeur: Math.round(PIXELS_ECRAN * 1.5), hauteur: PIXELS_ECRAN };
+const VIGNETTE = { largeur: 288, hauteur: 160 };
 /** endroit montré : distance au départ (unités), et hauteur du cadrage dans la vue (0 = haut, 1 = bas) */
 const VUES: Readonly<Record<string, { x: number; y: number }>> = {
   MARSEILLE: { x: 900, y: 0.4 },

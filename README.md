@@ -276,9 +276,13 @@ valeurs et la place de chaque objet, `liste.ts` les textes, `suivi.ts` ce qui se
 
 ### Le choix du niveau
 
-`ui/choix-niveau.ts` montre les lieux en colonne (vignette dessinée par le jeu, `ui/vignette-niveau.ts`, et nom), avec le
-premier pas encore fini déjà choisi. En arcade, on voit en plus les défis réussis et à faire. Deux réglages
-distincts (`Preferences`) : `histoire` coupe les vidéos, `troisD` les garde en 2D sans jamais télécharger Three.js.
+`ui/choix-niveau.ts` : le lieu choisi prend tout l'écran, dessiné par le jeu (une session en vitrine, avec les riders placés
+par `ui/cadrage.ts`), son nom en géant et Jouer. En bas, la pellicule des lieux (`ui/vignette-niveau.ts`) : on touche, on balaie
+la scène ou on prend les flèches du clavier, et un rideau passe pendant que le décor change. Un lieu de plus s'y ajoute
+tout seul (elle défile s'il le faut) ; un nom trop long a sa version courte dans `COURTS`. Le premier lieu pas encore fini
+est déjà choisi. En arcade, un volet montre les défis en cartes (`ui/defis.ts`), dorées une fois réussies ; à la pause,
+c'est la liste courte (`ui/liste-missions.ts`). Deux réglages distincts (`Preferences`) : `histoire` coupe les vidéos,
+`troisD` les garde en 2D sans jamais télécharger Three.js.
 
 ### Choisir son personnage, et ses stats
 

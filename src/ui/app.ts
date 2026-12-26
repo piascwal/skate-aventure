@@ -77,8 +77,8 @@ export class App {
     );
   }
 
-  private vitrine(niveau = NIVEAUX[0]!()): Session {
-    return new Session(niveau, this.audio, { vitrine: true, perso: persoDe(this.prefs.rider) });
+  private vitrine(niveau = NIVEAUX[0]!(), options: OptionsSession = {}): Session {
+    return new Session(niveau, this.audio, { perso: persoDe(this.prefs.rider), ...options, vitrine: true });
   }
 
   private creePlusieurs(res: Ressources): JeuPlusieurs {
@@ -111,7 +111,7 @@ export class App {
         this.interface('titre', false, false);
         this.musique.arrete();
       },
-      vitrine: (niveau) => (this.session = this.vitrine(niveau)),
+      vitrine: (niveau, options) => (this.session = this.vitrine(niveau, options)),
       film: (c, fin) => this.joueChapitre(c, fin),
       joue: (niveau, options) => {
         pleinEcranPaysage(this.prefs);
@@ -143,7 +143,7 @@ export class App {
     this.interface('titre', false, false);
     this.histoire = null;
     this.musique.arrete();
-    if (!this.session.vitrine || this.session.partie.niveau.numero > 1) this.session = this.vitrine();
+    this.session = this.vitrine();
     const titre = () => this.afficheTitre();
     this.montre(
       menuTitre({

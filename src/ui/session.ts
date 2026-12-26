@@ -1,6 +1,6 @@
 /* Une partie en cours à l'écran : intro, jeu, arrivée ; caméra, animation, sons et effets. */
 import { type Pose, poseDe } from '../jeu/animation';
-import { type Camera, creeCamera, majCamera, vuePour } from '../jeu/camera';
+import { type Camera, creeCamera, vuePour } from '../jeu/camera';
 import { creeDuo, duoPossible, relaisPossible } from '../jeu/duo';
 import { type EcartPlanche } from '../jeu/duo-planches';
 import { ralentiDuMove } from '../jeu/duo-moves';
@@ -29,6 +29,7 @@ import { type Concurrent } from '../rendu/hud-course';
 import { Lecteur } from '../rendu/lecteur';
 import { type Visuels, dessineJeu } from '../rendu/scene';
 import { type Cadre } from '../rendu/vue';
+import { CADRAGE_TITRE, type Cadrage, cadreVue } from './cadrage';
 import { Replay } from './replay';
 import { effetDe } from './effets-jeu';
 import { joueSon } from './sons';
@@ -37,8 +38,6 @@ import { joueSon } from './sons';
 export const DELAI_RESULTAT = 2;
 /** vitesse à laquelle le fond rattrape la hauteur du sol (par seconde) */
 const SUIVI_SOL = 3;
-/** ce qu'on voit au-delà du mur qui ferme un niveau à gauche */
-const VUE_DU_MUR = 90;
 
 /** le jeu presque figé par un move à deux : ce que le replay garde de ce temps */
 const PART_FIGEE = 0.5;
@@ -60,6 +59,8 @@ export interface EtatVisible {
 export interface OptionsSession {
   /** sur l'écran titre, le skateur attend, on ne joue pas */
   vitrine?: boolean;
+  /** vitrine : place du skateur, à gauche et au-dessus de sa place en jeu (part de la vue) */
+  cadrage?: Cadrage;
   talents?: Talents;
   perso?: Perso;
   /** en solo : l'autre rider, qui suit et filme */
@@ -90,6 +91,7 @@ export class Session {
   private figuresVues = 0;
 
   readonly vitrine: boolean;
+  private readonly cadrage: Cadrage;
   private depart: Perso;
   readonly filmeur: Filmeur | null;
   /** en duo : les moves à deux à l'écran (peinture, nom, coup de zoom, ralenti) */
@@ -101,9 +103,18 @@ export class Session {
   constructor(
     niveau: Niveau,
     private readonly audio: Audio,
-    { vitrine = false, talents, perso = MAT, filmeur, acquis, horloge }: OptionsSession = {},
+    {
+      vitrine = false,
+      cadrage = CADRAGE_TITRE,
+      talents,
+      perso = MAT,
+      filmeur,
+      acquis,
+      horloge,
+    }: OptionsSession = {},
   ) {
     this.vitrine = vitrine;
+    this.cadrage = cadrage;
     this.depart = perso;
     this.horloge = horloge ?? null;
     this.partie = creePartie(niveau, talents, perso.style);
@@ -229,20 +240,7 @@ export class Session {
     // en voltige ou sur une ligne haute, il suit le sol qui passe dessous (sinon il décroche quand la piste descend)
     const ySol = genre === 'sol' ? c.y : enLAir ? solSous(p.niveau.traces, c.x, c.y) : undefined;
     if (ySol !== undefined) this.sol += (ySol - this.sol) * Math.min(1, SUIVI_SOL * dt);
-    // au sol, la vitesse le long de la piste : elle ne s'inverse pas en haut d'une boucle
-    // (une voûte se parcourt vers l'avant, à l'envers de son tracé)
-    const avance = sol ? Math.abs(sol.vitesse) * (genre === 'voute' ? 1 : c.sens) : c.vx;
-    // un mur ferme le niveau à gauche : on en montre un bout, sinon le wall ride se ferait au ras de l'écran
-    const mur = p.niveau.traces[p.niveau.depart.trace]?.mur ? VUE_DU_MUR : 0;
-    const limites = { xMin: p.niveau.xMin - mur, xMax: p.niveau.xMax, public: p.niveau.scene !== undefined };
-    const decalage = this.vitrine ? vue.largeur * 0.22 : 0;
-    majCamera(
-      this.cam,
-      { x: c.x + decalage, y: c.y, avance: this.vitrine ? 0 : avance, chute: sol ? 0 : c.vy },
-      vue,
-      limites,
-      dt,
-    );
+    cadreVue(this.cam, p, this.vitrine ? this.cadrage : null, vue, dt);
     // le geste d'un move à deux se voit aussi dans le replay
     this.enregistre(Math.max(dt, reel * PART_FIGEE));
   }

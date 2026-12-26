@@ -3,7 +3,6 @@ import { describe, expect, it } from 'vitest';
 import {
   ATTENTE,
   CHOISI,
-  DE_COTE,
   EN_BALADE,
   FILMEUR,
   demonstration,
@@ -35,14 +34,7 @@ describe('numéros des personnages dans les menus', () => {
   });
 
   it('chaque animation existe pour les deux personnages', () => {
-    const numeros = [
-      ATTENTE,
-      CHOISI,
-      DE_COTE,
-      EN_BALADE,
-      FILMEUR,
-      ...STATS.map((s) => demonstration(s.id, 3)),
-    ];
+    const numeros = [ATTENTE, CHOISI, EN_BALADE, FILMEUR, ...STATS.map((s) => demonstration(s.id, 3))];
     for (const perso of ['mat', 'mar-1']) {
       const fiche = JSON.parse(
         readFileSync(`public/sprites/animations/${perso}/animations.json`, 'utf8'),

@@ -70,6 +70,8 @@ const ECLAIR = 0.22;
 export class Plateau {
   /** faux tant que ses images se chargent : on voit son lieu et son nom, pas encore lui */
   present = true;
+  /** vers où il regarde */
+  sens: 1 | -1 = 1;
   private numero: Numero;
   private temps = 0;
   private defile = 0;
@@ -130,18 +132,17 @@ export class Plateau {
     }
   }
 
-  /** `ombre` : de 0 (en pleine lumière) à 1 (laissé dans le noir). */
+  /** `ombre` : de 0 (en pleine lumière) à 1 (son lieu dans la pénombre, lui reste éclairé). */
   dessine(ctx: CanvasRenderingContext2D, z: Zone, ombre: number): void {
     const lieu = LIEUX[this.perso.id] ?? PORT;
     this.fond(ctx, z, lieu);
     this.nom(ctx, z, lieu);
-    this.voile(ctx, z, ombre * 0.62, '#120a1c');
+    this.voile(ctx, z, ombre * 0.5, '#120a1c');
     if (this.present) this.skateur(ctx, z);
     for (const e of this.eclats) {
       ctx.fillStyle = e.couleur;
       ctx.fillRect(Math.round(z.centre + e.x), Math.round(z.sol + e.y), 5, 5);
     }
-    this.voile(ctx, z, ombre * 0.2, '#120a1c');
     this.voile(ctx, z, (this.eclair / ECLAIR) * 0.85, '#ffffff');
   }
 
@@ -222,7 +223,7 @@ export class Plateau {
       x: 0,
       y: 0,
       angle: 0,
-      sens: 1,
+      sens: this.sens,
       net: true,
     });
     ctx.restore();

@@ -24,7 +24,7 @@ import { dessinePublicDevant } from './foule';
 import { dessineScene } from './scene-contest';
 import { dessineHud } from './hud';
 import { dessineContest } from './hud-contest';
-import { type Concurrent, dessineCourse } from './hud-course';
+import { type Concurrent, BAS_BARRE, avecBarre, dessineCourse } from './hud-course';
 import { dessineHudKit } from './hud-kit';
 import { dessineMissions, dessineObjetsMissions } from './missions';
 import { type Lecteur } from './lecteur';
@@ -94,11 +94,12 @@ function joueur(c: Cadre, p: Partie, pose: Pose, lecteur: Lecteur, v: Visuels, x
 /** Score, chrono, combo et, pour un contest, la note du jury. */
 function interfaceDuJeu(c: Cadre, p: Partie, v: Visuels, course?: readonly Concurrent[]): void {
   const kit = v.res.props.get('hud-skate');
-  dessineHud(c, p, v.icones, kit ? (cc, pp) => dessineHudKit(cc, pp, kit) : undefined);
+  const haut = avecBarre(course) ? BAS_BARRE : 0;
+  dessineHud(c, p, v.icones, kit ? (cc, pp) => dessineHudKit(cc, pp, kit, haut) : undefined);
   dessineAstuceDuo(c, p);
   if (p.contest) dessineContest(c, p.contest);
   if (p.missions) dessineMissions(c, p.missions, p.contest !== null);
-  if (course) dessineCourse(c, course);
+  if (course) dessineCourse(c, course, v.res);
 }
 
 /** Kits de la banque pour les barres, loopings, rampes et jetées du niveau, et ce qui porte les poteaux. */

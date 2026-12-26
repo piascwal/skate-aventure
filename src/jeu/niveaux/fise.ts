@@ -113,6 +113,7 @@ function final(k: Constructeur, avant: Trace): void {
 /** Toujours le dernier niveau : son numéro suit le nombre de niveaux. */
 export function niveauFise(numero: number): Niveau {
   const k = new Constructeur();
+  k.lieu = 'fise';
   const { tour, quarter } = megaRampe(k);
   street(k, quarter);
   lignesDuFise(k);
@@ -121,6 +122,7 @@ export function niveauFise(numero: number): Niveau {
     numero,
     nom: 'FISE DE MONTPELLIER',
     ambiance: 'fise',
+    lieu: 'fise',
     depart: tour,
     deck: true,
     tempsReference: 89,

@@ -220,11 +220,11 @@ export class JeuSolo {
   }
 
   /** Les skate coins ramassés depuis la dernière fois s'ajoutent au total : à la pause (ils débloquent tout de suite, et rien
-      n'est perdu si l'on quitte) et à la fin. Le total ne baisse jamais : ceux qu'un choc fait perdre après coup restent. */
+      n'est perdu si l'on quitte) et à la fin. Ceux en jeu dans un combo (`Partie.mise`) n'y sont pas tant qu'il n'est pas posé. */
   encaisse(s: Session): void {
     const { sauvegarde } = this.s;
-    sauvegarde.boutique.ramasses += Math.max(0, s.partie.jetons - this.encaisses);
-    this.encaisses = Math.max(this.encaisses, s.partie.jetons);
+    sauvegarde.boutique.ramasses += s.partie.jetons - this.encaisses;
+    this.encaisses = s.partie.jetons;
     debloqueTout(sauvegarde);
     enregistreSauvegarde(sauvegarde);
   }

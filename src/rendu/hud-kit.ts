@@ -9,8 +9,8 @@ import { type Prop } from '../moteur/banque';
 import { type ImageRognee } from '../moteur/images';
 import { enLignes } from './combo-ralenti';
 import { chrono } from './hud';
+import { dessineCompteur, dessineMise, placeMise } from './hud-coins';
 import { JAUGE_PLEINE, dessineJauge } from './jauge';
-import { dessineIconeJeton } from './jeton';
 import { echelleInterface } from './pixels';
 import { ecrisTexte, HAUTEUR_GLYPHE, LARGEUR_GLYPHE, largeurTexte } from './police';
 import { type Cadre } from './vue';
@@ -18,9 +18,6 @@ import { type Cadre } from './vue';
 const CREME = '#ffecb2';
 const ENCRE = '#1a1020';
 const ROUGE = '#c4343c';
-const OR = '#ffd84a';
-/** temps pendant lequel le compte des skate coins reste affiché (s) */
-const DUREE_COMPTEUR = 2.5;
 /** ordre des images dans la fiche du kit */
 const GRIP = 0;
 const AUTOCOLLANT = 1;
@@ -55,20 +52,8 @@ function score(c: Cadre, kit: Prop, p: Partie, k: number): void {
   const debut = contest && contest.regles.runs > 1 ? `RUN ${contest.run + 1}/${contest.regles.runs}  ` : '';
   const infos = debut + chrono(tempsAffiche(p));
   ecrisTexte(c.ctx, infos, m + 3 * k, m + t.h + 3 * k, k, CREME, 'gauche', ENCRE);
-  if (compteJetons(p.jetons, c.temps)) {
-    const x = m + 3 * k + largeurTexte(infos, k) + 8 * k;
-    const cote = 13 * k;
-    dessineIconeJeton(c.ctx, x, m + t.h + 3 * k - (cote - HAUTEUR_GLYPHE * k) / 2, cote);
-    ecrisTexte(c.ctx, String(p.jetons), x + cote + k, m + t.h + 3 * k, k, OR, 'gauche', ENCRE);
-  }
-}
-
-/** Les skate coins ramassés ne s'affichent que quand leur nombre vient de changer. */
-const compteur = { n: 0, depuis: -99 };
-
-function compteJetons(n: number, temps: number): boolean {
-  if (n !== compteur.n) Object.assign(compteur, { n, depuis: n ? temps : -99 });
-  return temps - compteur.depuis < DUREE_COMPTEUR;
+  const x = m + 3 * k + largeurTexte(infos, k) + 8 * k;
+  dessineCompteur(c, p, x, m + t.h + 3 * k + (HAUTEUR_GLYPHE * k) / 2, k);
 }
 
 /** Dernière figure ajoutée : l'autocollant retombe en rebondissant, le multiplicateur grossit. */
@@ -88,6 +73,7 @@ function figure(c: Cadre, kit: Prop, p: Partie, k: number, sommet: number): void
   const img = kit.images[AUTOCOLLANT];
   if (!cb || !img) {
     dernier.n = 0;
+    dessineMise(c, p, null, k);
     return;
   }
   const age = claque(cb, c.temps);
@@ -117,6 +103,7 @@ function figure(c: Cadre, kit: Prop, p: Partie, k: number, sommet: number): void
     'centre',
     null,
   );
+  dessineMise(c, p, placeMise(c, { x, y, l: img.largeur, h: img.hauteur }, k), k);
 }
 
 /** Vrai si le kit de la banque est là (sinon, l'interface simple prend le relais). `haut` : place prise en haut de

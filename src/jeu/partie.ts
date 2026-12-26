@@ -13,10 +13,11 @@ import { majFeu } from './feu';
 import { Grille } from './geometrie/grille';
 import { type EntreeJeu, entreeVide } from './entree';
 import { type SuiviLooping, compteGap, compteLooping, gapFranchi, suitLooping } from './gaps';
-import { interagit } from './interactions';
+import { centre, interagit } from './interactions';
 import { comboPourMissions, majMissions, type Suivi } from './missions/suivi';
+import { encaisseMise, perdMise } from './mise';
 import { type Niveau } from './niveaux/types';
-import { type Objets, creeObjets, majPerdu, majPigeon, majPnj } from './objets';
+import { type Jeton, type Objets, creeObjets, majPerdu, majPigeon, majPnj } from './objets';
 import { type Terrain } from './physique/corps';
 import { type Style } from './persos/types';
 import { TALENTS_NEUTRES, type Talents } from './progression';
@@ -33,6 +34,7 @@ export type Son =
   | 'banque'
   | 'chute'
   | 'jeton'
+  | 'encaisse'
   | 'ressort'
   | 'boost'
   | 'balise'
@@ -59,7 +61,10 @@ export interface Partie {
   objets: Objets;
   temps: number;
   score: number;
+  /** skate coins encaissés : ce nombre ne baisse jamais */
   jetons: number;
+  /** skate coins ramassés pendant le combo en cours : gagnés s'il est posé, perdus à la chute (`mise.ts`) */
+  mise: Jeton[];
   /** combos encaissés d'au moins deux figures */
   combos: number;
   meilleurCombo: number;
@@ -98,6 +103,7 @@ export function creePartie(niveau: Niveau, talents: Talents = TALENTS_NEUTRES, s
     temps: 0,
     score: 0,
     jetons: 0,
+    mise: [],
     combos: 0,
     meilleurCombo: 0,
     nomMeilleurCombo: '',
@@ -130,6 +136,8 @@ function traiteTricks(p: Partie): void {
     if (ev.type === 'chute') {
       p.ferveur = 0;
       sk.tricks.enFeu = 0;
+      const m = centre(p);
+      perdMise(p, m.x, m.y);
       if (p.contest) p.contest.chutes++;
     }
     if (ev.type === 'parfait') {
@@ -139,6 +147,7 @@ function traiteTricks(p: Partie): void {
     }
     if (ev.type === 'banque') {
       p.score += ev.points;
+      encaisseMise(p);
       if (ev.multiplicateur > 1) p.combos++;
       if (p.contest) noteCombo(p.contest, ev.ids, ev.points);
       comboPourMissions(p, ev.points, ev.ids);
@@ -236,6 +245,8 @@ function repart(p: Partie): void {
   sk.invincible = JEU.invincibilite;
   p.skateur = sk;
   p.sons.push('perte');
+  const m = centre(p);
+  perdMise(p, m.x, m.y);
 }
 
 /** Après la ligne d'arrivée, il se laisse rouler jusqu'à l'arrêt (le décor continue loin derrière). */

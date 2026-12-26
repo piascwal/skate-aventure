@@ -16,6 +16,12 @@ const BRUITAGES: Partial<Record<Son, readonly Note[]>> = {
   tag: [n(0, 587, 0.05), n(0.05, 880, 0.05), n(0.1, 1175, 0.16, { onde: 'triangle' })],
   parfait: [n(0, 784, 0.08), n(0.08, 1047, 0.08), n(0.16, 1319, 0.14)],
   banque: [n(0, 523, 0.07), n(0.07, 659, 0.07), n(0.14, 784, 0.07), n(0.21, 1047, 0.18)],
+  encaisse: [
+    n(0.12, 1319, 0.05, { volume: 0.18 }),
+    n(0.18, 1568, 0.05, { volume: 0.18 }),
+    n(0.24, 1976, 0.05, { volume: 0.18 }),
+    n(0.3, 2637, 0.2, { volume: 0.2 }),
+  ],
   jeton: [n(0, 1319, 0.05, { volume: 0.18 }), n(0.05, 1976, 0.12, { volume: 0.18 })],
   ressort: [n(0, 180, 0.3, { vers: 900, onde: 'triangle', volume: 0.35 })],
   boost: [n(0, 300, 0.25, { vers: 1200, onde: 'sawtooth', volume: 0.15 })],

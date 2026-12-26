@@ -9,12 +9,9 @@ import {
   rayon,
   seuilDe,
 } from '../src/jeu/boutique';
-import { interagit } from '../src/jeu/interactions';
 import { NIVEAUX } from '../src/jeu/niveaux';
-import { creePartie } from '../src/jeu/partie';
 import { MAT, PERSOS } from '../src/jeu/persos';
 import { TROPHEE } from '../src/jeu/planches';
-import { JEU } from '../src/jeu/reglages';
 import { planBoutique } from '../src/rendu/boutique-plan';
 import { ToilePlanche } from '../src/rendu/planche-volume';
 import { articlesDe, chargeSauvegarde, reinitialise } from '../src/ui/sauvegarde';
@@ -106,16 +103,6 @@ describe('boutique', () => {
   it('une première partie commence avec rien', () => {
     navigateurAvec();
     expect(chargeSauvegarde().boutique).toEqual(caisseVide());
-  });
-
-  it('un choc ne fait perdre qu’une partie des skate coins', () => {
-    const p = creePartie(NIVEAUX[0]!());
-    const pnj = p.objets.pnjs[0]!;
-    p.jetons = 100;
-    Object.assign(p.skateur.corps, { x: pnj.x, y: pnj.y });
-    interagit(p);
-    expect(p.jetons).toBe(100 - JEU.jetonsPerdusMax);
-    expect(p.objets.perdus).toHaveLength(JEU.jetonsPerdusMax);
   });
 
   it('les dix planches d’une page tiennent à l’écran sans se toucher, sur tous les écrans', () => {

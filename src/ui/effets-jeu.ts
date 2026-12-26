@@ -20,6 +20,7 @@ export function effetDe(s: Son, p: Partie, e: Effets, cam: Camera): void {
     e.eclair = 0.35;
   }
   if (s === 'jeton' || s === 'ressort' || s === 'boost') e.emet('eclat', c.x, c.y - 24, 6);
+  if (s === 'encaisse') e.emet('eclat', c.x, c.y - 24, 18);
   if (s === 'objet') e.emet('eclat', c.x, c.y - 24, 20);
   // un move à deux : ni éclats, ni éclair, ni secousse, on doit voir le geste (`rendu/ecran-move.ts`)
   if (s === 'tag') vibre(VIBRATION_MOVE);

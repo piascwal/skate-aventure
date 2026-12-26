@@ -39,6 +39,8 @@ const DALLES_PAR_IMAGE = 4;
 const DEMI_TOUR = 2.5;
 /** milieu du corps, au-dessus des pieds */
 const MILIEU = 25;
+/** le fond se voit de côté, donc de loin */
+const LOIN = 9000;
 const GERBE = 14;
 const PLUIE = 90;
 const ALLEGEE = 0.7;
@@ -80,6 +82,7 @@ export class Replay3D {
     const { res } = visuels;
     etalonneLieu(res, n.lieu);
     this.studio = new Studio(PALETTES[n.ambiance].ciel[0] ?? '#2a1c33');
+    this.studio.camera.far = LOIN;
     this.studio.rendu.domElement.addEventListener('webglcontextlost', () => (this.perdu = true));
     let t = 0;
     for (const i of images) this.temps.push((t += i.dt));
@@ -194,11 +197,11 @@ export class Replay3D {
     this.ferveur += ((enPause ? 0.9 : 0.35) - this.ferveur) * Math.min(1, dt * 0.8);
     this.foule.maj(im.x, this.horloge, this.ferveur, tour);
     this.eclats.maj(dt * (0.4 + vitesse * 0.6));
-    this.fond.maj(im.x, -im.sol);
     const k = this.legere ? ALLEGEE : 1;
     const [l, h] = [Math.round(largeur * k), Math.round(hauteur * k)];
     this.studio.taille(l, h);
     this.studio.cadre({ ...v, z: z * 0.5 }, -im.sol);
+    this.fond.maj(im.x, -im.sol, this.studio.camera.position, tour);
     this.percee.maj(this.studio.camera, new Vector3(im.x, -im.y, z), im.angle, !im.piste, l, h);
     this.lueur.maj(im.x + Math.sin(im.angle) * MILIEU, -im.y + Math.cos(im.angle) * MILIEU, z, tour);
     return this.studio.image();

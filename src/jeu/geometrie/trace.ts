@@ -48,7 +48,9 @@ export interface Trace {
   appui?: number;
   /** rail dessiné par une pièce du lieu (garde-corps de la jetée, banc du kit béton) ou par une image de décor
       (main courante de la tour du sauveteur) plutôt que par le kit de barres */
-  habillage?: 'garde-corps' | 'banc' | 'image';
+  habillage?: 'garde-corps' | 'banc' | 'image' | 'muret';
+  /** piste en bois sur échafaudage (méga-rampe) : hauteur du point le plus bas de toute la structure */
+  ossature?: number;
   /** fond de piscine vide : on voit la paroi d'en face entre les deux lèvres (kit béton du lieu) */
   piscine?: boolean;
   /** mur du bout du monde : on y monte et on retombe dedans, la flèche ne fait jamais sortir par le haut */

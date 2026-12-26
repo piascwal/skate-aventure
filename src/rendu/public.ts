@@ -6,6 +6,7 @@ import { type Ressources } from '../moteur/banque';
 import { type ImageRognee, pixelise } from '../moteur/images';
 import { hasard } from './fond-outils';
 import { type Palette } from './palette';
+import { barrieresIllustrees } from './barrieres';
 import { UNITE_PAR_PIXEL } from './pixels';
 import { nuance } from './textures';
 import { PROFONDEUR_SOL } from './sol-illustre';
@@ -116,6 +117,7 @@ export const PUBLIC_ILLUSTRE: Record<string, readonly string[]> = {
   'san-francisco': ['public-employe', 'public-livreuse', 'public-touriste', 'public-skateuse'],
   'big-one': ['public-ado', 'public-filmeuse', 'public-dj', 'public-enfant'],
   plage: ['public-surfeuse', 'public-sauveteur', 'public-glacier', 'public-touriste'],
+  fise: ['public-fise-bob', 'public-fise-casque', 'public-fise-papa', 'public-fise-photographe'],
 };
 
 /** riders du public (skate, rollers, trottinettes, BMX), venus voir le skateur dans tous les lieux */
@@ -133,10 +135,13 @@ export const RIDERS = [
   'public-rider-bmx-turquoise',
   'public-rider-bmx-orange',
 ];
-/** part des places du public prises par les riders */
+/** part des places du public prises par les riders ; au FISE, presque tout le monde roule */
 const PART_RIDERS = 0.3;
+const PART_RIDERS_FISE = 0.5;
 
 type Spectateur = { regarde: ImageRognee; crie: ImageRognee };
+/** les gens du lieu, les riders, et la part des places que prennent les riders */
+type Gens = { lieu: Spectateur[]; riders: Spectateur[]; part: number };
 /** un spectateur illustré tous les ECART_ILLUSTRE emplacements (ils sont plus larges que les silhouettes) */
 const ECART_ILLUSTRE = 4;
 
@@ -147,24 +152,21 @@ function spectateurs(res: Ressources, ids: readonly string[]): Spectateur[] {
   });
 }
 
-const illustres = (res: Ressources, lieu: string): Spectateur[] =>
-  spectateurs(res, PUBLIC_ILLUSTRE[lieu] ?? PUBLIC_ILLUSTRE.port!);
+const illustres = (res: Ressources, lieu: string): Gens => ({
+  lieu: spectateurs(res, PUBLIC_ILLUSTRE[lieu] ?? PUBLIC_ILLUSTRE.port!),
+  riders: spectateurs(res, RIDERS),
+  part: lieu === 'fise' ? PART_RIDERS_FISE : PART_RIDERS,
+});
 
-/** Un spectateur illustré, au pixel près ; il crie et saute quand le public s'enflamme. */
 /** Les gens du lieu, et de temps en temps un rider. */
-function choisit(gens: { lieu: Spectateur[]; riders: Spectateur[] }, n: number): Spectateur {
-  const riders = gens.riders.length > 0 && hasard(n + 7) < PART_RIDERS;
+function choisit(gens: Gens, n: number): Spectateur {
+  const riders = gens.riders.length > 0 && hasard(n + 7) < gens.part;
   const liste = riders ? gens.riders : gens.lieu;
   return liste[n % liste.length]!;
 }
 
-function rangeeIllustree(
-  c: Cadre,
-  zone: Public,
-  gens: { lieu: Spectateur[]; riders: Spectateur[] },
-  ferveur: number,
-  rang: number,
-): void {
+/** Des spectateurs illustrés, au pixel près ; ils crient et sautent quand le public s'enflamme. */
+function rangeeIllustree(c: Cadre, zone: Public, gens: Gens, ferveur: number, rang: number): void {
   zone.ys.forEach((y0, i) => {
     if ((i + rang * 2) % ECART_ILLUSTRE) return;
     const x = zone.x0 + i * zone.pas + rang * 9;
@@ -191,17 +193,16 @@ export function dessinePublic(
   lieu = 'port',
 ): void {
   const vrais = illustres(res, lieu);
-  const riders = spectateurs(res, RIDERS);
-  const gens = vrais.length ? [] : silhouettes(res, p);
-  if ((!gens.length && !vrais.length) || !publics.length) return;
+  const gens = vrais.lieu.length ? [] : silhouettes(res, p);
+  if ((!gens.length && !vrais.lieu.length) || !publics.length) return;
   repereMonde(c);
   const [x0, x1] = visibleX(c, 60);
   for (const zone of publics) {
     if (zone.x0 + zone.ys.length * zone.pas < x0 || zone.x0 > x1) continue;
     for (let rang = 1; rang >= 0; rang--)
-      if (vrais.length) rangeeIllustree(c, zone, { lieu: vrais, riders }, ferveur, rang);
+      if (vrais.lieu.length) rangeeIllustree(c, zone, vrais, ferveur, rang);
       else rangee(c, zone, gens, p, ferveur, rang);
-    barriere(c, zone, p, vrais.length > 0);
+    if (!barrieresIllustrees(c, zone, res, lieu, PROFONDEUR_SOL)) barriere(c, zone, p, vrais.lieu.length > 0);
   }
 }
 
@@ -234,22 +235,21 @@ export function placesDuPublic(
   [x0, x1]: readonly [number, number],
 ): PlacePublic[] {
   const lieux = illustres(res, lieu ?? 'port');
-  const riders = spectateurs(res, RIDERS);
-  const gens = lieux.length ? [] : silhouettes(res, p);
-  if (!gens.length && !lieux.length) return [];
+  const gens = lieux.lieu.length ? [] : silhouettes(res, p);
+  if (!gens.length && !lieux.lieu.length) return [];
   return publics.flatMap((zone) =>
     [0, 1].flatMap((rang) =>
       zone.ys.flatMap((y, i): PlacePublic[] => {
-        const x = zone.x0 + i * zone.pas + rang * (lieux.length ? 9 : 7);
+        const x = zone.x0 + i * zone.pas + rang * (lieux.lieu.length ? 9 : 7);
         if (x < x0 || x > x1) return [];
         const graine = Math.floor(hasard(x * 0.37 + rang) * 1000);
-        if (!lieux.length) {
+        if (!lieux.lieu.length) {
           if (i % 2) return [];
           const img = enImage(gens[graine % gens.length]!);
           return [{ x, y, rang, regarde: img, crie: img, unite: HAUTEUR / img.hauteur, graine }];
         }
         if ((i + rang * 2) % ECART_ILLUSTRE) return [];
-        return [{ x, y, rang, ...choisit({ lieu: lieux, riders }, graine), unite: UNITE_PAR_PIXEL, graine }];
+        return [{ x, y, rang, ...choisit(lieux, graine), unite: UNITE_PAR_PIXEL, graine }];
       }),
     ),
   );

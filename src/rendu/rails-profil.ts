@@ -29,7 +29,10 @@ const RAYEE_TOUTES = 3;
 
 const px = (n: number): number => n * UNITE_PAR_PIXEL;
 
-export function kitRailProfil(res: Ressources, ambiance: Ambiance): KitRailProfil | undefined {
+/** pièces des barres basses d'un lieu (« <lieu>-kit-street »), à la place de celles du kit commun */
+const STREET = { barre: 0, fut: 1, pied: 2, fourche: 3 } as const;
+
+export function kitRailProfil(res: Ressources, ambiance: Ambiance, lieu?: string): KitRailProfil | undefined {
   const images = res.props.get('kit-rail-profil')?.images;
   if (!images) return undefined;
   const kit: Partial<KitRailProfil> = {};
@@ -38,6 +41,9 @@ export function kitRailProfil(res: Ressources, ambiance: Ambiance): KitRailProfi
     if (!img) return undefined;
     kit[nom as keyof KitRailProfil] = teinte(img, ambiance);
   }
+  const street = lieu ? res.props.get(`${lieu}-kit-street`)?.images : undefined;
+  for (const [nom, i] of Object.entries(STREET))
+    if (street?.[i]) kit[nom as keyof KitRailProfil] = teinte(street[i], ambiance);
   return kit as KitRailProfil;
 }
 

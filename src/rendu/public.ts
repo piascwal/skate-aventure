@@ -6,6 +6,7 @@ import { type Ressources } from '../moteur/banque';
 import { type ImageRognee, pixelise } from '../moteur/images';
 import { hasard } from './fond-outils';
 import { type Palette } from './palette';
+import { barrieresIllustrees } from './barrieres';
 import { UNITE_PAR_PIXEL } from './pixels';
 import { nuance } from './textures';
 import { PROFONDEUR_SOL } from './sol-illustre';
@@ -201,7 +202,7 @@ export function dessinePublic(
     for (let rang = 1; rang >= 0; rang--)
       if (vrais.lieu.length) rangeeIllustree(c, zone, vrais, ferveur, rang);
       else rangee(c, zone, gens, p, ferveur, rang);
-    barriere(c, zone, p, vrais.lieu.length > 0);
+    if (!barrieresIllustrees(c, zone, res, lieu, PROFONDEUR_SOL)) barriere(c, zone, p, vrais.lieu.length > 0);
   }
 }
 

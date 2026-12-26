@@ -1,6 +1,6 @@
 /* Contacts entre le skateur et les objets : skate coins, ressorts, boosters, balises, passants, arrivée. */
 import { direction, normaleDe } from './geometrie/vecteur';
-import { eparpille } from './objets';
+import { gagneJeton } from './mise';
 import { type Partie, message } from './partie';
 import { HAUTEUR_SKATEUR, JEU } from './reglages';
 import { faitChuter } from './skateur';
@@ -19,24 +19,11 @@ export function centre(p: Partie): { x: number; y: number } {
 const proche = (a: { x: number; y: number }, b: { x: number; y: number }, r: number) =>
   (a.x - b.x) ** 2 + (a.y - b.y) ** 2 < r * r;
 
-/** Un skate coin de plus ; dans un contest, où il ne rapporte pas de points, il chauffe le public. */
-function gagneJeton(p: Partie): void {
-  p.jetons++;
-  p.sons.push('jeton');
-  if (p.contest) p.ferveur = Math.min(1, p.ferveur + JEU.ferveurJeton);
-}
-
 function ramasse(p: Partie): void {
   const m = centre(p);
   for (const e of p.objets.jetons) {
     if (e.pris || !proche(m, e, RAYON_SKATEUR + JEU.rayonJeton)) continue;
-    e.pris = true;
-    gagneJeton(p);
-  }
-  for (const e of p.objets.perdus) {
-    if (e.vie > 2 || !proche(m, e, RAYON_SKATEUR + JEU.rayonJeton)) continue;
-    e.vie = 0;
-    gagneJeton(p);
+    gagneJeton(p, e);
   }
 }
 
@@ -95,10 +82,6 @@ function balises(p: Partie): void {
 
 function choc(p: Partie): void {
   const sk = p.skateur;
-  const perdus = Math.min(p.jetons, JEU.jetonsPerdusMax);
-  const m = centre(p);
-  p.objets.perdus.push(...eparpille(m.x, m.y, perdus));
-  p.jetons -= perdus;
   sk.invincible = JEU.invincibilite;
   faitChuter(sk);
   p.sons.push('perte');

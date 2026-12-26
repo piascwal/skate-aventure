@@ -149,7 +149,6 @@ export const JEU = {
   freinArrivee: 2.2,
   pointsJeton: 10,
   invincibilite: 2,
-  jetonsPerdusMax: 20,
   dureeChute: 1.1,
   rayonJeton: 9,
   rayonRessort: 18,

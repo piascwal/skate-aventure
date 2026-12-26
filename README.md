@@ -237,8 +237,11 @@ solo sur une scène trop petite (`duoPossible`) :
 
 - **Skate coins** (`rendu/jeton.ts`) : des mini planches dorées qui flottent et tournent dans les niveaux (100 à
   200 pour une simple traversée, bien plus en cherchant les lignes hautes). Ils donnent aussi des points et, au hangar,
-  chauffent le public. Un choc en fait perdre 20 au plus, qu'on peut rattraper. En solo, ils s'ajoutent à un total qui ne
-  baisse jamais, à la pause et à la fin (`JeuSolo.encaisse`). Leur compte n'apparaît à l'écran que quand il change.
+  chauffent le public. En solo, ils s'ajoutent à un total qui ne baisse jamais, à la pause et à la fin (`JeuSolo.encaisse`).
+- **En jeu pendant un combo** (`jeu/mise.ts`) : ramassés hors combo, ils sont gagnés tout de suite ; pendant un combo, ils sont
+  misés (`Partie.mise`) et gagnés quand il est posé. À la chute, au choc ou dans un trou, ils s'échappent, puis retrouvent leur
+  place dans le niveau. Ce qui est déjà gagné ne se perd jamais. À l'écran (`rendu/hud-coins.ts`), le compteur est petit à côté
+  du chrono et grossit un moment à chaque gain ; la mise se voit à droite du score du combo (dessous sur un écran debout).
 - **Règles** (`jeu/boutique.ts`, testées) : rien ne s'achète, tout se débloque. On commence avec la planche de son personnage ;
   les autres sont en ombre. Chacune demande un total de skate coins (`seuilDe` : 100, 250, 450, 700, 1000, puis 300 de plus à
   chaque fois), sauf les prix de contest (`PRIX_DE_CONTEST`), pour qui y finit premier, en histoire ou en arcade. Trouver la

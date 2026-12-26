@@ -32,7 +32,8 @@ function compteurs(c: Cadre, p: Partie, icones: Map<string, CanvasImageSource>):
   const icone = k * 8;
   const horloge = icones.get('horloge');
   dessineIconeJeton(c.ctx, marge, marge, icone);
-  ecrisTexte(c.ctx, String(p.jetons), marge + icone + k * 3, marge + k / 2, k, p.jetons ? OR : '#ff6a6a');
+  const jetons = p.mise.length ? `${p.jetons} +${p.mise.length}` : String(p.jetons);
+  ecrisTexte(c.ctx, jetons, marge + icone + k * 3, marge + k / 2, k, p.jetons ? OR : BLANC);
   if (horloge) c.ctx.drawImage(horloge, marge, marge + ligne, icone, icone);
   ecrisTexte(c.ctx, chrono(tempsAffiche(p)), marge + icone + k * 3, marge + ligne + k / 2, k, BLANC);
   ecrisTexte(c.ctx, String(p.score).padStart(6, '0'), c.largeur / 2, marge, k * 1.5, BLANC, 'centre');

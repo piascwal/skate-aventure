@@ -8,13 +8,15 @@ export interface Jeton {
   pris: boolean;
 }
 
-/** Skate coin perdu après un choc : il saute, tombe, et peut être rattrapé un moment. */
+/** Skate coin échappé après une chute : il saute, tombe, disparaît, puis retrouve sa place dans le niveau. */
 export interface JetonPerdu {
   x: number;
   y: number;
   vx: number;
   vy: number;
   vie: number;
+  /** celui du niveau, à remettre en place */
+  jeton: Jeton;
 }
 
 export interface Ressort {
@@ -140,13 +142,14 @@ export function majPerdu(e: JetonPerdu, dt: number): void {
   e.vy += GRAVITE_JETON * dt;
   e.x += e.vx * dt;
   e.y += e.vy * dt;
+  if (e.vie <= 0) e.jeton.pris = false;
 }
 
-/** Éparpille `n` skate coins autour d'un point (après un choc). */
-export function eparpille(x: number, y: number, n: number): JetonPerdu[] {
-  return Array.from({ length: n }, (_, i) => {
+/** Éparpille des skate coins autour d'un point (après une chute). */
+export function eparpille(x: number, y: number, jetons: readonly Jeton[]): JetonPerdu[] {
+  return jetons.map((jeton, i) => {
     const a = -Math.PI / 2 + ((i % 2 ? 1 : -1) * (0.3 + i * 0.25)) / 2;
     const v = 260 + (i % 3) * 60;
-    return { x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, vie: 2.5 };
+    return { x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, vie: 2.5, jeton };
   });
 }

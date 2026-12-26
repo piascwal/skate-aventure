@@ -1,6 +1,7 @@
 /* L'illustration du dessous de chaque planche, debout (nose en haut), en pixel art dessiné en code. Le motif tient entre
    les deux trucks (de y = 34 à y = 86) ; la couleur dominante reste la plus présente, on reconnaît la planche en l'air. */
 import { type Planche } from '../jeu/planches';
+import { COUVRANTS } from './motifs';
 import { type Coin, type Pinceau, melange } from './pinceau';
 
 const NOIR = '#111114';
@@ -324,6 +325,7 @@ const MOTIFS: Readonly<Record<string, Motif>> = {
   trophee,
 };
 
-export const aSonMotif = (p: Planche): boolean => p.id in MOTIFS;
+export const aSonMotif = (p: Planche): boolean => p.id in MOTIFS || p.id in COUVRANTS;
+export const couvreTout = (p: Planche): boolean => p.id in COUVRANTS;
 
-export const peintMotif: Motif = (d, p) => (MOTIFS[p.id] ?? losange)(d, p);
+export const peintMotif: Motif = (d, p) => (COUVRANTS[p.id] ?? MOTIFS[p.id] ?? losange)(d, p);

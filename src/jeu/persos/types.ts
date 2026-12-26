@@ -22,6 +22,8 @@ export interface Perso {
   /** identifiant dans la banque */
   id: string;
   nom: string;
+  /** qui il est dans l'histoire */
+  role: string;
   style: Style;
   planche: Planche;
   replis: Readonly<Record<string, Repli>>;

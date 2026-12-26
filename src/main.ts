@@ -14,6 +14,7 @@ import { chargePreferences } from './ui/preferences';
 import { orienteApp } from './ui/reglages';
 import { textePixel } from './ui/texte-pixel';
 import './ui/style.css';
+import './ui/ecrans-perso.css';
 
 const PERSONNAGE = 'mat';
 /** les amis de MAT dans l'histoire */

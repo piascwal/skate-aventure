@@ -5,11 +5,11 @@ export type Stat = 'vitesse' | 'pop' | 'equilibre' | 'style';
 
 export type Stats = Record<Stat, number>;
 
-export const STATS: readonly { id: Stat; nom: string }[] = [
-  { id: 'vitesse', nom: 'Vitesse' },
-  { id: 'pop', nom: 'Pop' },
-  { id: 'equilibre', nom: 'Équilibre' },
-  { id: 'style', nom: 'Style' },
+export const STATS: readonly { id: Stat; nom: string; effet: string }[] = [
+  { id: 'vitesse', nom: 'Vitesse', effet: 'Va plus vite' },
+  { id: 'pop', nom: 'Pop', effet: 'Saute plus haut' },
+  { id: 'equilibre', nom: 'Équilibre', effet: 'Manuals stables' },
+  { id: 'style', nom: 'Style', effet: 'Plus de points' },
 ];
 
 export const STAT_MAX = 6;

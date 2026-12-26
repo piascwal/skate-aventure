@@ -103,6 +103,10 @@ export class App {
       sauvegarde: this.sauvegarde,
       visuels: this.visuels,
       montre: (e) => this.montre(e),
+      son: (s) => {
+        this.audio.reveille();
+        joueSon(this.audio, s);
+      },
       auMenu: () => {
         this.interface('titre', false, false);
         this.musique.arrete();
@@ -114,7 +118,6 @@ export class App {
         this.demarre(niveau, options);
       },
       titre: () => this.afficheTitre(),
-      son: (s) => joueSon(this.audio, s),
     });
   }
 

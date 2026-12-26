@@ -12,6 +12,8 @@ export interface Placement {
   angle: number;
   sens: 1 | -1;
   alpha?: number;
+  /** agrandi : même une figure fine garde ses pixels nets */
+  net?: boolean;
 }
 
 /** Figures tirées d'images IA détaillées (pas sur la grille de MAT) : réduites en lissant, sinon la réduction
@@ -86,7 +88,7 @@ export function dessineImageAnim(ctx: CanvasRenderingContext2D, a: Anim, image: 
   }
   ctx.scale((p.sens * k) / rx, k / ry);
   if (p.alpha !== undefined) ctx.globalAlpha = p.alpha;
-  if (fine) {
+  if (fine && !p.net) {
     ctx.imageSmoothingEnabled = true;
     ctx.imageSmoothingQuality = 'high';
   }

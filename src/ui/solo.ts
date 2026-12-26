@@ -2,12 +2,11 @@
    leurs vidéos. Arcade : on choisit son personnage, on le prépare (planche, stats), puis un niveau et ses missions. */
 import { NIVEAUX } from '../jeu/niveaux';
 import { type Niveau } from '../jeu/niveaux/types';
-import { bilan } from '../jeu/partie';
+import { type Son, bilan } from '../jeu/partie';
 import { persoDe } from '../jeu/persos';
 import { ficheDe } from '../jeu/missions/liste';
 import { rembourse } from '../jeu/boutique';
 import { annonce } from '../jeu/missions/suivi';
-import { type Son } from '../jeu/partie';
 import { type Rang } from '../jeu/sequences';
 import { niveauAJouer } from '../jeu/suite';
 import { type Visuels } from '../rendu/scene';
@@ -44,6 +43,7 @@ export interface SceneSolo {
   sauvegarde: Sauvegarde;
   visuels: Visuels;
   montre: (ecran: HTMLElement) => void;
+  son: (s: Son) => void;
   /** on est dans les menus : ni commandes tactiles, ni musique */
   auMenu: () => void;
   /** le niveau choisi, montré derrière le menu */
@@ -51,7 +51,6 @@ export interface SceneSolo {
   film: (c: ChapitreAJouer, fin: () => void) => void;
   joue: (niveau: Niveau, options: OptionsSession) => void;
   titre: () => void;
-  son: (s: Son) => void;
 }
 
 export class JeuSolo {
@@ -74,15 +73,16 @@ export class JeuSolo {
 
   histoire(): void {
     this.mode = 'histoire';
-    const { prefs, visuels, montre, titre } = this.s;
-    ouvreChoixRider(prefs, visuels.res, { montre, suite: () => this.niveaux(null), retour: titre });
+    const { prefs, visuels, montre, son, titre } = this.s;
+    ouvreChoixRider(prefs, visuels.res, { montre, son, suite: () => this.niveaux(null), retour: titre });
   }
 
   arcade(): void {
     this.mode = 'arcade';
-    const { prefs, sauvegarde, visuels, montre, titre } = this.s;
+    const { prefs, sauvegarde, visuels, montre, son, titre } = this.s;
     ouvreChoixPerso(prefs, sauvegarde, visuels.res, {
       montre,
+      son,
       suite: () => this.avantDeJouer(),
       retour: titre,
     });
@@ -126,9 +126,16 @@ export class JeuSolo {
   }
 
   private stats(gagnes: number, suite: () => void): void {
-    const { nom } = persoDe(this.s.prefs.arcade);
-    const enregistre = () => enregistreSauvegarde(this.s.sauvegarde);
-    this.s.montre(menuProgres(this.perso, nom, gagnes, enregistre, suite));
+    const { prefs, sauvegarde, visuels, montre, son } = this.s;
+    const enregistre = () => enregistreSauvegarde(sauvegarde);
+    montre(
+      menuProgres(this.perso, persoDe(prefs.arcade), visuels.res, {
+        gagnes,
+        enregistre,
+        son,
+        continuer: suite,
+      }),
+    );
   }
 
   /** Choix du niveau (sans départ : le premier pas encore fini). */

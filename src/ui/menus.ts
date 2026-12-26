@@ -46,13 +46,27 @@ export function menuTitre(a: ActionsTitre) {
   );
 }
 
+export interface AccesBoutique {
+  /** planches débloquées à y dévoiler */
+  nouveautes: number;
+  ouvre: () => void;
+}
+
+/** Il se remarque quand une planche attend d'être dévoilée. */
+const boutonBoutique = ({ nouveautes, ouvre }: AccesBoutique): HTMLButtonElement =>
+  bouton(
+    nouveautes ? `Boutique +${nouveautes}` : 'Boutique',
+    ouvre,
+    nouveautes ? 'bouton nouveaute' : 'bouton',
+  );
+
 /** Pause ; en arcade, les missions du niveau sont à côté des boutons. */
 export function menuPause(
   reprendre: () => void,
   reglages: () => void,
   quitter: () => void,
   suivi: Suivi | null = null,
-  boutique: (() => void) | null = null,
+  boutique: AccesBoutique | null = null,
 ): HTMLElement {
   return el(
     'div',
@@ -68,7 +82,7 @@ export function menuPause(
         el(
           'div',
           { class: 'rangee' },
-          boutique && bouton('Boutique', boutique),
+          boutique && boutonBoutique(boutique),
           bouton('Réglages', reglages),
           bouton('Quitter', quitter),
         ),
@@ -124,7 +138,7 @@ export function menuFin(
   rejouer: (() => void) | null,
   quitter: () => void,
   revoir: (() => void) | null = null,
-  boutique: (() => void) | null = null,
+  boutique: AccesBoutique | null = null,
 ) {
   const lignes: [string, string][] = r.contest
     ? lignesContest(r, r.contest)
@@ -203,7 +217,7 @@ interface Boutons {
   suivant: (() => void) | null;
   rejouer: (() => void) | null;
   quitter: () => void;
-  boutique: (() => void) | null;
+  boutique: AccesBoutique | null;
 }
 
 /** Colonne de droite du bilan : tableau, puis les boutons. */
@@ -227,7 +241,7 @@ function actions(
       'div',
       { class: 'rangee' },
       suivant && rejouer && bouton('Rejouer', rejouer),
-      boutique && bouton('Boutique', boutique),
+      boutique && boutonBoutique(boutique),
       (suivant || rejouer) && bouton('Menu', quitter),
     ),
   );

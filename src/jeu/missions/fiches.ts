@@ -1,6 +1,7 @@
 /* Les missions de chaque niveau, par nom de niveau. Les lettres se prennent dans une seule partie, en changeant
    de ligne ; la planche est tout en haut, il faut un saut chargé ; les points de stats sont répartis entre les
    lignes. `tests/missions.test.ts` vérifie que chaque objet peut être ramassé. */
+import { COLLECTION } from '../collection';
 import { type Planche } from '../planches';
 import { type FicheMissions, type Place } from './types';
 
@@ -166,7 +167,7 @@ export const FICHES: Readonly<Record<string, FicheMissions>> = {
       { x: 1060, y: -200 },
     ],
     planche: {
-      modele: planche('trophee', 'GOLD', '#f0b428', '#7a4a10', '#fff2b0'),
+      modele: COLLECTION.find((p) => p.id === 'festival')!,
       place: { x: 531, y: -260 },
     },
     stats: [{ x: 1060, y: -290 }],

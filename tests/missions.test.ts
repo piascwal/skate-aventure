@@ -12,6 +12,7 @@ import {
   noteMissions,
   noteResultat,
   articlesDe,
+  debloqueTout,
   progressionDe,
   reinitialise,
 } from '../src/ui/sauvegarde';
@@ -207,12 +208,13 @@ describe('missions : progression', () => {
     const suivi = partie(3).missions!;
     suivi.faites.add('planche');
     noteMissions(progressionDe(s, 'mar-1'), 3, suivi);
+    debloqueTout(s);
     for (const perso of PERSOS) {
       const mur = articlesDe(s, perso.id);
       expect(mur[0]).toMatchObject({ planche: perso.planche, aToi: true, lieu: null });
       expect(new Set(mur.map((a) => a.planche.id)).size).toBe(mur.length);
       const metro = FICHES.BARCELONE!.planche.modele;
-      expect(mur.find((a) => a.planche.id === metro.id)).toMatchObject({ aToi: true, lieu: null });
+      expect(mur.find((a) => a.planche.id === metro.id)).toMatchObject({ aToi: true, nouvelle: true });
       expect(surSaPlanche(perso, metro.id, mur).planche).toBe(metro);
       expect(surSaPlanche(perso, 'neon', mur).planche).toBe(perso.planche);
       expect(mur.find((a) => a.planche.id === 'neon')).toMatchObject({ aToi: false, lieu: 'HANGAR 13' });

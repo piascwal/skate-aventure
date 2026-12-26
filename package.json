@@ -1,7 +1,7 @@
 {
   "name": "skate-aventure",
   "private": true,
-  "version": "0.98.1",
+  "version": "0.99.0",
   "type": "module",
   "scripts": {
     "sprites": "node scripts/sprites.mjs",

@@ -1,5 +1,5 @@
 /* Les planches de skate, dessinées en code (pas d'image dans la banque) : chacune a une couleur dominante,
-   celle de son dessous et de sa tranche, qu'on reconnaît même pendant un flip. Base de la future boutique. */
+   celle de son dessous et de sa tranche, qu'on reconnaît même pendant un flip. Le reste de la collection : `collection.ts` et les fiches des niveaux. */
 
 export interface Planche {
   id: string;
@@ -15,6 +15,7 @@ export interface Planche {
   trucks: string;
 }
 
+/** Les planches de départ, une par personnage. */
 export const PLANCHES: readonly Planche[] = [
   {
     id: 'aigle',
@@ -37,6 +38,18 @@ export const PLANCHES: readonly Planche[] = [
     trucks: '#9aa0aa',
   },
 ];
+
+/** Celle du vainqueur du contest. */
+export const TROPHEE: Planche = {
+  id: 'trophee',
+  nom: 'GOLD',
+  dominante: '#f0b428',
+  motif: '#7a4a10',
+  bouts: '#fff2b0',
+  grip: '#26262e',
+  roues: '#f2f2f2',
+  trucks: '#9aa0aa',
+};
 
 export const PLANCHE_DE_BASE: Planche = PLANCHES[0]!;
 

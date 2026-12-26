@@ -656,114 +656,7 @@ button {
   color: var(--creme);
 }
 
-/* --- Choix du niveau et missions --- */
-.ecran-menu.leger {
-  background: #0b0b1850;
-}
-
-/* les lieux en colonne, tous visibles sans défiler ; à côté, celui qui est choisi */
-.choix {
-  display: grid;
-  grid-template-columns: minmax(0, 0.7fr) minmax(0, 1fr);
-  align-items: center;
-  justify-items: center;
-  gap: clamp(12px, 3vw, 36px);
-  width: min(100%, 900px);
-  height: 100%;
-  min-height: 0;
-}
-
-.lieux {
-  display: grid;
-  grid-auto-rows: minmax(0, 64px);
-  align-content: center;
-  gap: 5px;
-  width: 100%;
-  height: 100%;
-  min-height: 0;
-}
-
-.tuile {
-  --n: 1;
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  min-height: 0;
-  padding: 0 calc(var(--pixel) * 5);
-  overflow: hidden;
-  border: var(--pixel) solid var(--encre);
-  background: var(--bouton);
-  color: var(--creme);
-}
-
-.tuile > .vignette-niveau {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-/* nom lisible sur toutes les images */
-.tuile::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(90deg, #1a1020d0, #1a102000 65%, #1a102080);
-}
-
-.tuile > span {
-  position: relative;
-  z-index: 1;
-}
-
-.tuile .compte {
-  color: var(--creme);
-}
-
-.tuile .compte.complet {
-  color: var(--or);
-}
-
-/* tout tient à côté de la colonne sur un téléphone couché : titre, défis, puis les boutons sur une ligne */
-.detail {
-  gap: clamp(5px, 1.6vmin, 14px);
-  max-width: 100%;
-}
-
-.voile .panneau.detail {
-  padding: 0;
-}
-
-.detail .rangee {
-  align-items: center;
-  flex-wrap: nowrap;
-  gap: calc(var(--pixel) * 4);
-}
-
-.detail .bouton {
-  padding-inline: calc(var(--pixel) * 4);
-}
-
-.detail .bouton .px {
-  flex-wrap: nowrap;
-}
-
-.detail .bouton.principal {
-  padding-inline: calc(var(--pixel) * 8);
-}
-
-.tuile.choisi {
-  border-color: var(--or);
-  color: var(--or);
-}
-
-.tuile.choisi::after {
-  background: linear-gradient(90deg, #1a1020b0, #1a102000 55%);
-}
-
+/* --- Missions, à la pause --- */
 .missions {
   --n: 1;
   display: grid;
@@ -798,18 +691,6 @@ button {
 
 .mission.faite i {
   background: var(--or);
-}
-
-@media (orientation: portrait) {
-  .choix {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: minmax(0, 1fr) auto;
-  }
-
-  .detail .bouton,
-  .detail .bouton.principal {
-    padding-inline: calc(var(--pixel) * 3);
-  }
 }
 
 /* bilan : Rejouer, Boutique et Menu tiennent sur une ligne, même sur un petit téléphone */

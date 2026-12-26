@@ -5,7 +5,7 @@ import { type Suivi, pointsTrouves } from '../jeu/missions/suivi';
 import { type Partie, type bilan } from '../jeu/partie';
 import { appPleinEcran } from '../moteur/application';
 import { chrono } from '../rendu/hud';
-import { listeMissions } from './choix-niveau';
+import { listeMissions } from './liste-missions';
 import { bouton, boutonIcone, el, urlIcone } from './dom';
 import { boutonInstaller, etatHorsLigne } from './installer';
 import { basculePleinEcran } from './reglages';

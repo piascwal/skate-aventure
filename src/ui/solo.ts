@@ -36,6 +36,12 @@ interface ResultatSolo {
   rang: Rang;
 }
 
+/** place des riders au choix du niveau : au-dessus du bouton Jouer, et à gauche (ou au-dessus) des défis en arcade */
+const CADRAGE = {
+  histoire: { x: 0, y: 0.07 },
+  arcade: { x: 0.27, y: 0.07, debout: { x: 0, y: 0.52 } },
+};
+
 /** Ce que l'application fait pour le jeu en solo. */
 export interface SceneSolo {
   prefs: Preferences;
@@ -45,8 +51,8 @@ export interface SceneSolo {
   son: (s: Son) => void;
   /** on est dans les menus : ni commandes tactiles, ni musique */
   auMenu: () => void;
-  /** le niveau choisi, montré derrière le menu */
-  vitrine: (niveau: Niveau) => void;
+  /** le niveau choisi, montré derrière le menu avec ses riders */
+  vitrine: (niveau: Niveau, options: OptionsSession) => void;
   film: (c: ChapitreAJouer, fin: () => void) => void;
   joue: (niveau: Niveau, options: OptionsSession) => void;
   titre: () => void;
@@ -151,17 +157,23 @@ export class JeuSolo {
 
   /** Choix du niveau (sans départ : le premier pas encore fini). */
   niveaux(depart: number | null = this.numero): void {
-    const { visuels, montre, auMenu, vitrine } = this.s;
+    const { prefs, sauvegarde, visuels, son, montre, auMenu, vitrine } = this.s;
     auMenu();
     const n = depart ?? niveauAJouer(this.resultats.rangs, NIVEAUX.length);
-    const missions = this.mode === 'arcade' ? this.perso.acquis : null;
+    const arcade = this.mode === 'arcade';
+    const missions = arcade ? this.perso.acquis : null;
+    // en arcade, le rider laisse la place aux défis ; dans l'histoire, celui qui filme est là aussi
+    const riders: OptionsSession = arcade
+      ? { perso: persoEquipe(sauvegarde, prefs.arcade), cadrage: CADRAGE.arcade }
+      : { ...optionsHistoire(sauvegarde, prefs), cadrage: CADRAGE.histoire };
     montre(
       menuChoixNiveau(this.resultats, missions, n, {
-        montre: vitrine,
+        montre: (niveau) => vitrine(niveau, riders),
+        son,
         jouer: (numero) => this.commence(numero),
         vignette: (niveau) => vignetteNiveau(visuels, niveau),
-        boutique: this.mode === 'histoire' ? () => this.boutique(() => this.niveaux(n)) : null,
-        retour: () => (this.mode === 'arcade' ? this.avantDeJouer() : this.histoire()),
+        boutique: !arcade ? () => this.boutique(() => this.niveaux(n)) : null,
+        retour: () => (arcade ? this.avantDeJouer() : this.histoire()),
       }),
     );
   }

@@ -1,54 +1,40 @@
-/* Le choix du niveau. En colonne, les lieux (vignette et nom) ; à côté, celui qui est choisi et un seul gros bouton.
-   En arcade s'y ajoutent les défis du personnage, réussis et à faire ; dans l'histoire, seulement où l'on en est. */
-import { ficheDe, milliers, missionsDe } from '../jeu/missions/liste';
-import { type Acquis, type IdMission, type Mission, acquisVide } from '../jeu/missions/types';
+/* Le choix du niveau. Le lieu choisi prend tout l'écran, dessiné par le jeu, avec son nom en géant ; les autres sont en bas,
+   sur une pellicule, et l'on passe de l'un à l'autre en les touchant ou en balayant. En arcade, un volet montre les défis du
+   personnage ; dans l'histoire, il n'y en a pas : on voit seulement où l'on en est. */
+import { milliers, missionsDe } from '../jeu/missions/liste';
+import { type Acquis, acquisVide } from '../jeu/missions/types';
 import { NIVEAUX } from '../jeu/niveaux';
 import { type Niveau } from '../jeu/niveaux/types';
-import { bouton, el } from './dom';
+import { type Son } from '../jeu/partie';
+import { cartesDefis } from './defis';
+import { bouton, boutonIcone, el, urlIcone } from './dom';
 import { type Progression, type Resultats } from './sauvegarde';
+import './choix-niveau.css';
 
 export interface ActionsChoix {
   /** un autre niveau est choisi : le montrer derrière le menu */
   montre: (niveau: Niveau) => void;
   jouer: (n: number) => void;
   vignette: (niveau: Niveau) => HTMLElement;
+  son: (s: Son) => void;
   /** dans l'histoire ; en arcade, on vient d'en sortir */
   boutique: (() => void) | null;
   retour: () => void;
 }
 
-/** Défis affichés côte à côte, pour que la liste entière tienne à côté de la colonne des lieux. */
-const LIGNES: readonly (readonly IdMission[])[] = [
-  ['score1', 'score2', 'score3'],
-  ['combo', 'chrono'],
-  ['lettres', 'planche'],
-  ['grab'],
-  ['passage'],
-];
-
-/** Les défis, cochés ou non (« Score : 26 000 », puis les paliers suivants seuls), et les points de stats trouvés. */
-export function listeMissions(
-  missions: readonly Mission[],
-  faites: ReadonlySet<IdMission>,
-  stats: [number, number],
-): HTMLElement {
-  const defi = (texte: string, fait: boolean) =>
-    el('div', { class: `mission${fait ? ' faite' : ''}` }, el('i', {}), el('span', {}, texte));
-  const court = (m: Mission) =>
-    m.id === 'score2' || m.id === 'score3' ? m.texte.replace(/^.*: /, '') : m.texte;
-  const lignes = LIGNES.map((ids) =>
-    missions.filter((m) => ids.includes(m.id)).map((m) => defi(court(m), faites.has(m.id))),
-  );
-  if (stats[1] > 0) lignes.at(-1)?.push(defi(`Stats ${stats[0]}/${stats[1]}`, stats[0] >= stats[1]));
-  return el('div', { class: 'missions' }, ...lignes.map((l) => el('div', { class: 'ligne-defis' }, ...l)));
-}
-
 /** Acquis du personnage par niveau ; null dans l'histoire, qui n'a pas de missions. */
 type Missions = Progression['acquis'] | null;
 
+/** noms trop longs pour une vignette */
+const COURTS: Readonly<Record<string, string>> = { 'FISE DE MONTPELLIER': 'LE FISE' };
+/** balayage : distance à parcourir (px) */
+const BALAYAGE = 45;
+/** le rideau couvre tout l'écran : le décor change derrière lui (ms, voir `rideau` dans la feuille de style) */
+const RIDEAU_FERME = 190;
+
 const acquisDe = (m: Progression['acquis'], n: Niveau): Acquis => m[n.numero] ?? acquisVide();
 
-/** Au bout de la ligne : les défis réussis en arcade, le meilleur rang dans l'histoire. */
+/** Où l'on en est : les défis réussis en arcade, le meilleur rang dans l'histoire. */
 function compte(r: Resultats, m: Missions, n: Niveau): { texte: string; complet: boolean; dit: string } {
   if (!m) {
     const rang = r.rangs[n.numero];
@@ -59,59 +45,129 @@ function compte(r: Resultats, m: Missions, n: Niveau): { texte: string; complet:
   return { texte: `${faites}/${total}`, complet: faites >= total, dit: `${faites} défis sur ${total}` };
 }
 
-/** Une ligne de la colonne : le lieu en image, son nom, et où l'on en est. */
-function tuile(r: Resultats, m: Missions, n: Niveau, image: HTMLElement, choisi: boolean): HTMLButtonElement {
-  const b = el('button', { class: `tuile${choisi ? ' choisi' : ''}`, type: 'button' });
+/** Un lieu sur la pellicule : son image, son nom, et où l'on en est. */
+function vue(r: Resultats, m: Missions, n: Niveau, image: HTMLElement): HTMLButtonElement {
   const { texte, complet, dit } = compte(r, m, n);
-  b.append(
-    image,
-    el('span', { class: 'nom' }, n.nom),
-    el('span', { class: `compte${complet ? ' complet' : ''}` }, texte),
+  return el(
+    'button',
+    { class: 'vue-lieu', type: 'button', 'aria-label': `${n.nom}, ${dit}` },
+    el('span', { class: 'cadre' }, image),
+    texte ? el('span', { class: `compte${complet ? ' complet' : ''}` }, texte) : null,
+    el('span', { class: 'nom' }, COURTS[n.nom] ?? n.nom),
   );
-  b.setAttribute('aria-label', `${n.nom}, ${dit}`);
-  if (choisi) b.setAttribute('aria-current', 'true');
-  return b;
 }
 
-function defis(m: Progression['acquis'], n: Niveau): HTMLElement {
-  const acquis = acquisDe(m, n);
-  const faites = new Set(acquis.missions);
-  return listeMissions(missionsDe(n, faites), faites, [acquis.stats.length, ficheDe(n)?.stats.length ?? 0]);
-}
-
-/** Le niveau choisi : son nom, le record, les défis en arcade, et Jouer. */
-function detail(r: Resultats, m: Missions, n: Niveau, a: ActionsChoix): HTMLElement {
+/** Le nom du lieu en lettres géantes, réglées sur son mot le plus long, et le record. */
+function affiche(r: Resultats, n: Niveau): HTMLElement {
   const record = r.records[n.numero];
   const rang = r.rangs[n.numero];
+  const nom = el('h2', { class: 'nom-lieu' }, n.nom);
+  nom.style.setProperty('--lettres', String(Math.max(...n.nom.split(' ').map((mot) => mot.length))));
   return el(
     'div',
-    { class: 'panneau detail' },
-    el('h2', { class: 'sous-titre' }, n.nom),
+    { class: 'affiche' },
+    nom,
     record !== undefined &&
-      el('div', { class: 'discret' }, `Record ${milliers(record)}${rang ? ` · Rang ${rang}` : ''}`),
-    m && defis(m, n),
+      el('div', { class: 'record' }, `Record ${milliers(record)}`, rang ? el('b', {}, `Rang ${rang}`) : null),
+  );
+}
+
+function volet(m: Progression['acquis'], n: Niveau): HTMLElement {
+  const acquis = acquisDe(m, n);
+  const total = missionsDe(n).length;
+  const faites = acquis.missions.length;
+  const crans = Array.from({ length: total }, (_, i) => el('i', i < faites ? { class: 'plein' } : {}));
+  return el(
+    'div',
+    { class: 'contenu-defis' },
     el(
       'div',
-      { class: 'rangee' },
-      bouton('Retour', a.retour),
-      a.boutique && bouton('Boutique', a.boutique),
-      bouton('Jouer', () => a.jouer(n.numero), 'bouton principal'),
+      { class: `titre-defis${faites >= total ? ' complet' : ''}` },
+      el('h3', {}, faites >= total ? 'Tout réussi' : `Défis ${faites}/${total}`),
+      el('div', { class: 'crans-defis' }, ...crans),
     ),
+    cartesDefis(n, acquis),
   );
+}
+
+/** Balayer la scène ou flèches du clavier : le lieu d'à côté (-1 ou 1). */
+function ecouteCote(ecran: HTMLElement, pellicule: HTMLElement, va: (cote: number) => void): void {
+  let debut: { x: number; y: number } | null = null;
+  ecran.addEventListener('pointerdown', (e) => {
+    debut = pellicule.contains(e.target as Node) ? null : { x: e.clientX, y: e.clientY };
+  });
+  ecran.addEventListener('pointerup', (e) => {
+    if (!debut) return;
+    const [dx, dy] = [e.clientX - debut.x, e.clientY - debut.y];
+    debut = null;
+    if (Math.abs(dx) > BALAYAGE && Math.abs(dx) > Math.abs(dy) * 1.5) va(dx < 0 ? 1 : -1);
+  });
+  ecran.addEventListener('keydown', (e) => {
+    const cote = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+    if (!cote) return;
+    e.preventDefault();
+    va(cote);
+  });
+}
+
+/** La vue choisie au milieu de la pellicule, quand celle-ci défile. */
+function centre(pellicule: HTMLElement, vue: HTMLElement): void {
+  pellicule.scrollLeft = vue.offsetLeft - (pellicule.clientWidth - vue.offsetWidth) / 2;
+}
+
+/** Ferme et rouvre le rideau, dans le sens où l'on va ; `ferme` change le décor derrière lui. */
+function creeRideau(): { bande: HTMLElement; passe: (cote: number, ferme: () => void) => void } {
+  const bande = el('div', { class: 'rideau' });
+  let attente = 0;
+  const passe = (cote: number, ferme: () => void) => {
+    bande.className = 'rideau';
+    void bande.offsetWidth; // relance l'animation, même en plein passage
+    bande.classList.add(cote > 0 ? 'suivant' : 'precedent');
+    clearTimeout(attente);
+    // l'écran a pu se fermer entre-temps : ne pas remplacer la partie qui commence
+    attente = window.setTimeout(() => bande.isConnected && ferme(), RIDEAU_FERME);
+  };
+  return { bande, passe };
 }
 
 export function menuChoixNiveau(r: Resultats, m: Missions, depart: number, a: ActionsChoix): HTMLElement {
   const niveaux = NIVEAUX.map((creer) => creer());
-  const choix = el('div', { class: 'choix' });
-  const choisit = (n: Niveau) => {
-    const tuiles = niveaux.map((x) => {
-      const t = tuile(r, m, x, a.vignette(x), x === n);
-      t.addEventListener('click', () => choisit(x));
-      return t;
-    });
-    choix.replaceChildren(el('div', { class: 'lieux' }, ...tuiles), detail(r, m, n, a));
-    a.montre(n);
+  const vues = niveaux.map((n) => vue(r, m, n, a.vignette(n)));
+  const pellicule = el('nav', { class: 'pellicule', 'aria-label': 'Niveaux' }, ...vues);
+  const scene = el('div', { class: 'scene-lieu' });
+  const defis = m && el('section', { class: 'volet-defis', 'aria-label': 'Défis' });
+  const rideau = creeRideau();
+  const ecran = el('div', { class: `ecran-menu ecran-lieux${m ? ' arcade' : ''}` });
+  let rang = niveaux[depart - 1] ? depart - 1 : 0;
+
+  const pose = () => {
+    const n = niveaux[rang]!;
+    vues.forEach((v, i) => v.setAttribute('aria-current', String(i === rang)));
+    vues[rang]!.focus({ preventScroll: true });
+    centre(pellicule, vues[rang]!);
+    const jouer = () => {
+      a.son('parfait');
+      a.jouer(n.numero);
+    };
+    scene.replaceChildren(affiche(r, n), bouton('Jouer', jouer, 'bouton principal'));
+    if (m) defis?.replaceChildren(el('div', { class: 'fond-defis' }), volet(m, n));
   };
-  choisit(niveaux[depart - 1] ?? niveaux[0]!);
-  return el('div', { class: 'ecran-menu voile leger' }, choix);
+  const choisit = (i: number) => {
+    const n = niveaux[i];
+    if (i === rang || !n) return;
+    rideau.passe(i - rang, () => a.montre(n));
+    rang = i;
+    a.son('tag');
+    pose();
+  };
+  vues.forEach((v, i) => v.addEventListener('click', () => choisit(i)));
+  ecouteCote(ecran, pellicule, (cote) => choisit(rang + cote));
+  const retour = boutonIcone(urlIcone('retour'), 'Retour', a.retour);
+  ecran.append(rideau.bande, scene, ...(defis ? [defis] : []), pellicule, retour);
+  if (a.boutique) ecran.append(bouton('Boutique', a.boutique, 'bouton vers-boutique'));
+  a.montre(niveaux[rang]!);
+  pose();
+  // la pellicule ne se mesure qu'une fois affichée
+  requestAnimationFrame(pose);
+  return ecran;
 }

@@ -49,7 +49,7 @@ export type Evenement =
 export interface Figure {
   def: DefTrick;
   temps: number;
-  /** grab encore tenu */
+  /** grab ou figure spéciale encore tenus */
   tenu: boolean;
   /** temps écoulé depuis qu'on a lâché le grab */
   lache: number;
@@ -75,7 +75,7 @@ export interface EtatTricks {
   /** temps depuis l'appui sur Manual en l'air (on le pose à la réception s'il est récent) */
   depuisDemandeManual: number;
   grind: DefTrick | null;
-  /** public en feu : temps restant pendant lequel Trick tapé en l'air fait une figure spéciale */
+  /** public en feu : temps restant pendant lequel Trick tenu en l'air fait une figure spéciale */
   enFeu: number;
   talents: Talents;
   /** figures propres au personnage */
@@ -166,17 +166,17 @@ function commence(e: EtatTricks, def: DefTrick, tenu: boolean): void {
 
 function avanceFigure(e: EtatTricks, f: Figure, entree: EntreeTricks, dt: number): void {
   f.temps += dt;
-  if (estCourte(f.def)) {
-    if (f.temps >= dureeCourte(f.def, dureeFlip(e))) termineFigure(e);
-    return;
-  }
   if (f.tenu && !entree.grabTenu) f.tenu = false;
+  // une spéciale va au moins au bout de sa durée, puis dure tant que le bouton reste appuyé
+  const pasFinie = estCourte(f.def) && f.temps < dureeCourte(f.def, dureeFlip(e));
+  if (pasFinie) return;
   if (f.tenu) {
     const pts = R.pointsGrabParSeconde * e.talents.points * dt;
     prolonge(e.combo, pts);
     e.pointsSaut += pts;
     return;
   }
+  if (estCourte(f.def)) return termineFigure(e);
   f.lache += dt;
   if (f.lache >= R.recuperationGrab) termineFigure(e);
 }
@@ -213,7 +213,7 @@ const tenue = (e: EtatTricks, cap: Cap): DefTrick =>
 
 /** Commence la figure tenue donnée (grab, ou spéciale en feu), sinon un flip. */
 function commenceSelon(e: EtatTricks, def: DefTrick | null, cap: Cap, entree: EntreeTricks): void {
-  if (def) return commence(e, def, def.famille === 'grab');
+  if (def) return commence(e, def, true);
   const saut = {
     dejaFigure: e.pointsSaut > 0,
     reste: entree.resteEnLAir?.() ?? 0,
@@ -227,8 +227,8 @@ function commenceSelon(e: EtatTricks, def: DefTrick | null, cap: Cap, entree: En
 function figureInachevee(e: EtatTricks): boolean {
   const f = e.figure;
   if (!f) return false;
-  if (estCourte(f.def)) return f.temps < dureeCourte(f.def, dureeFlip(e)) - R.grace;
-  return f.tenu;
+  if (f.tenu) return true;
+  return estCourte(f.def) && f.temps < dureeCourte(f.def, dureeFlip(e)) - R.grace;
 }
 
 export type Reception = 'chute' | 'ok' | 'parfait';
